@@ -1,0 +1,32 @@
+import sys, math, numpy as np, torch
+from pathlib import Path
+torch.set_default_dtype(torch.float64); torch.set_num_threads(2)
+from tma2.headroom.estimators import RobustSettings
+from tma2.headroom import profile as pf
+from tma2.references.classical import bearing_data_from_arrays
+from tma2.regress.hybrid import HybridLayer
+from tma2.segment.score import g5_rows, iter_selected, oracle as oracle_inputs
+pack=sys.argv[1]
+cap=[]
+orig=pf.weighted_median
+def wm(x,lw):
+    cap.append((x.copy(),lw.copy())); return orig(x,lw)
+pf.weighted_median=wm
+base=pf.Prior.load('configs/pic/prior-man2.json')
+layer=HybridLayer(knots=12)
+for j,m,own,tgt,obs in iter_selected(pack,0,int(sys.argv[2])):
+    d=bearing_data_from_arrays(m,own,obs); ks=g5_rows(m,d.n)
+    for k in ks:
+        inp=oracle_inputs(j,m,d,k)
+        if inp is None: continue
+        cap.clear()
+        out,fl=pf.profile_estimate(layer,[(d,k,inp)],d.n,RobustSettings(),pf.ProfileSettings(prior='u',grid=20,flat=True),base)
+        mode=float(out.range[0]); tr=math.hypot(tgt[k,0]-own[k,0],tgt[k,1]-own[k,1])
+        if fl[0] is None: print(j,k,'None'); continue
+        x,lw=cap[0]
+        cov=out.cov.numpy()[0]; st=out.state.numpy()[0]; u=(st[:2]-np.array([d.ox[k],d.oy[k]]))/mode
+        s=math.sqrt(max(float(u@cov[:2,:2]@u),0))/mode
+        i0=int(np.argmin(np.abs(x-math.log(mode))))
+        print(f'{j} k={k} true {tr:.0f} mode {mode:.0f} s_lin {s:.4f} flatmed {fl[0]["range_m"]:.0f} shift {fl[0]["profile_shift"]:+.4f} prof_sd {fl[0]["profile_sd_log_range"]:.4f} n={x.size}')
+        sel=np.abs(x-math.log(mode))<max(4*s,0.3)
+        print('    dx/s:',np.round((x[sel]-math.log(mode))/max(s,1e-9),2).tolist()); print('    -2lw:',np.round(-2*lw[sel],2).tolist())

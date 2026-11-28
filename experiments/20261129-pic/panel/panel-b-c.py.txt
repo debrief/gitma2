@@ -1,0 +1,37 @@
+from a import *
+def engp(d,a,b,pen,col=0):
+    o=d['ordinal']; bs=b if isinstance(b,list) else [b]; out={}
+    for s in bs:
+        ea,eb=d['err_'+a][:,col],d['err_'+s][:,col]
+        ea=np.where(np.isfinite(ea),ea,pen); eb=np.where(np.isfinite(eb),eb,pen)
+        for u in np.unique(o): r=o==u; out.setdefault(u,[]).append(np.log(np.median(ea[r])/np.median(eb[r])))
+    return {u:np.mean(v) for u,v in out.items()}
+def bonf(l,m=16,B=20000):
+    x=np.array(list(l.values())); n=len(x); bm=x[rng.integers(0,n,(B,n))].mean(1); a=0.05/m
+    return '%.3f bonf[%.3f,%.3f]'%(np.exp(x.mean()),*np.exp(np.quantile(bm,[a/2,1-a/2])))
+print('paired conditions? in:',np.array_equal(D[('in','off')]['ordinal'],D[('in','all-central')]['ordinal']),np.allclose(D[('in','off')]['true_range_m'],D[('in','all-central')]['true_range_m']))
+for key,d in D.items():
+    print('==',key)
+    for pen in [1.0,3.0]:
+        print(' pen',pen,'K3',summ(engp(d,'c2-robust','cut-ctl',pen))[:22],'K1',summ(engp(d,'cut-ctl',FT,pen))[:22])
+    # row-level failure both
+    f1=~np.isfinite(d['err_c2-robust'][:,0]); f2=~np.isfinite(d['err_cut-ctl'][:,0])
+    print(' engagements with any unanswered: c2r %d cut %d ; fully unanswered c2r %d cut %d'%(len(np.unique(d['ordinal'][f1])),len(np.unique(d['ordinal'][f2])), 500-len(np.unique(d['ordinal'][~f1])),500-len(np.unique(d['ordinal'][~f2]))))
+    print(' bonf K3 r',bonf(eng(d,'c2-robust','cut-ctl')),'| c',bonf(eng(d,'c2-robust','cut-ctl',1)),'| s',bonf(eng(d,'c2-robust','cut-ctl',2)))
+    print(' bonf K1',bonf(eng(d,'cut-ctl',FT)),'course',bonf(eng(d,'cut-ctl',FT,1)),'speed',bonf(eng(d,'cut-ctl',FT,2)))
+    t=thirds(d); print(' bonf rt/tp tight',bonf(eng(d,'robust-true','true-prior',0,rows=t==0)))
+    # split-half: classify on minutes 5,15; evaluate on 10,20
+    mn=d['minute']; A=np.isin(mn,[5,15]); Bm=np.isin(mn,[10,20])
+    cl=eng(d,'c2-robust','robust-true',0,rows=A); g=eng(d,'c2-robust','cut-ctl',0,rows=Bm); go=eng(d,'cut-ctl','robust-true',0,rows=Bm)
+    c=sorted(set(cl)&set(g)); C=np.array([cl[u] for u in c]); G=np.array([g[u] for u in c])
+    for nm,m in [('<1.25',C<np.log(1.25)),('1.25-2',(C>=np.log(1.25))&(C<np.log(2))),('>2',C>=np.log(2))]:
+        print('  split-half c2r/oracle',nm,'frac %.2f'%m.mean(),summ(G[m]),'logshare %.2f'%(G[m].sum()/G.sum()))
+    # K1 stability of lower limit over bootstrap seeds
+    if key==('in','off'):
+        x=np.array(list(eng(d,'cut-ctl',FT).values())); n=len(x)
+        lims=[np.exp(np.quantile(x[np.random.default_rng(s).integers(0,n,(2000,n))].mean(1),[.025,.975])) for s in range(20)]
+        print(' K1 clean limits over 20 bootstrap seeds: lo %.3f..%.3f hi %.3f..%.3f'%(min(l[0] for l in lims),max(l[0] for l in lims),min(l[1] for l in lims),max(l[1] for l in lims)))
+        # per-seed
+        for s in FT: print('  K1 clean',s,summ(eng(d,'cut-ctl',s))[:22])
+        # 90% CI (TOST)
+        bm=x[rng.integers(0,n,(20000,n))].mean(1); print(' K1 clean 90%% [%.3f,%.3f]'%tuple(np.exp(np.quantile(bm,[.05,.95]))))

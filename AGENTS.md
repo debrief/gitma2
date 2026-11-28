@@ -1057,6 +1057,51 @@ gate; nothing trained, no GPU; done).
   editing in front of C is a candidate for a small follow-up, not adopted.
 - Seeds 372 used; the next fresh seed is 373. No money spent.
 
+039 (a classical control given the generator's priors, `specs/039-prior-informed-control/`; owner
+2026-11-28 "follow panel's recommendation" on spec 038; a registered study, not a gate; nothing
+trained, no GPU; done).
+- **Code:** `headroom/profile.py` (the robust solve's cost profiled over range at the row,
+  weighted by `configs/pic/prior-man2.json` and the speed support, posterior median;
+  `tma2-hpredict --kind profile --profile <json>`); `headroom/cut.py` (the time-late control
+  `timelate.carry.solve_ctl`, without its C″-started search, on the bearings up to the scored row,
+  read at its last moment; `--kind cut`; about 13 s an estimate); `tma2-rdecomp` `pairs` and
+  `shares` overall and by thirds of the range bound; shares also as ratio of medians and trimmed.
+- **Scripts:** `scripts/research/pic_{prior,plan,cutsearch,charts}.py`; `gd_collect.py --name`.
+- **Records:** development `experiments/20261128-pic-dev/`, `-dev2/` (seed 370), decision
+  `20261128-pic-decision/`.
+- **Test record `experiments/20261129-pic/` (seed 373, 500 engagements × 6, scored once):** K1
+  cut-ctl ÷ fine-tuned 1.083 [0.987, 1.180] clean (not separated), 1.487 primary (regressor
+  better); K2 share of the gap C″-robust → fine-tuned closed 0.82 clean (most), 0.47 primary
+  (between); K3 C″-robust ÷ cut-ctl 1.19 to 1.42 in range on all six pairs; Q1 (the range and
+  speed read-out on the true segmentation) between with intervals spanning zero, a cost of 0.79
+  to 0.89 where the bound is tight; Q2 (the read-out behind C″) 0.15 clean, nothing primary.
+- **Panel round 1** (`review.md`, three approve with findings; every number reproduced).
+  Narrowed: "level with the regressor" is 0.80 where the bound is tight against 1.39 where loose;
+  the cut control behaves as a told-truth solve 10% worse and does not reproduce the regressor's
+  loose-bound advantage, so prior or bearings is still open; K3 is a range result and is C″'s
+  failures being repaired (level or worse where C″-robust is within 1.25 of the told-truth
+  solve); under mismatch about half the gain is wild-bearing editing (`c2-edit` ÷ cut-ctl 1.18 in
+  distribution, 1.05 on busier targets); the cut control was built on this generator family and
+  no split is outside its broadened prior; no held-course rows, so nothing licenses replacing
+  C″; the read-out tests itself, not the hypothesis (it costs with no prior at all; its profile
+  omits the layer's ridge and speed-continuity terms).
+- Write-up `site/blog/2026-11-29-prior-informed-control.md`, slides
+  `2026-11-29-prior-informed-control-slides.md` (figures `scripts/research/pic_charts.py`).
+  Nothing is carried; C″ stands. Panel's order (owner's choice): three separating controls on
+  spent seed 373 (the cut control's history handed to the chord layer; C″'s transitions refitted
+  with arcs; a flat-prior cut search), held-course prefixes; spec 040 with the cut control and
+  `c2-edit` as references and hard bounds inside the told-truth solve; only then the cut control
+  as a real-time candidate.
+- Seed 373 used; the next fresh seed is 374.
+
+040 (steady-leg headroom, `specs/040-steady-leg-headroom/`; the owner's work order of 2026-11-28
+in `owner-draft.md`, option A: run it after spec 039 with six amendments, E4 as its own spec;
+not yet specified). Inputs: research notes 14 (the brief, updated by a stand-alone
+investigation) and 15 (its theory note), scripts kept as a record in
+`experiments/20261128-standalone/` (never imported). E0 is answered in `e0.md`: the told-truth
+solve does not bound speed or range and fits a chord between knots at a change's start and end.
+Development on seed 321; the quoted run on fresh seed 374.
+
 ## Stack (owner decisions, 2026-10-31)
 
 Python 3.12 throughout: PyTorch models (from spec 003), NumPy/numba generator and reference
@@ -1582,3 +1627,13 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   moved. A structure classification at one row says little about later rows: check the
   classified class against the reference on the rows read. Check a claim about what a model met
   in training against the ranges files, not from memory.
+- Spec 039 panel: a pooled "not separated" between two systems can be a win in one third of the
+  bound cancelling a loss in another: read every head-to-head by thirds of the bound before
+  writing "level". When a control is built from a system developed on the same generator, say
+  so, and check whether any split lies outside its prior. Put every scored system in the record
+  (the cheap variant left out, C with edited bearings, explained half the headline under
+  mismatch). Split a gain over a standing system by whether that system was near the oracle,
+  classified on other rows. A read-out that integrates a profile must profile the same cost the
+  solve minimises, and must be tested to return the mode where the posterior is tight before it
+  is used to test a prior. Do not register a share on a third of the rows: its interval will
+  contain every line. Forecasts written the same day from a development run are restatements.

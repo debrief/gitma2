@@ -9,9 +9,9 @@ engagement, first ÷ second, geometric mean with a 95% engagement-bootstrap inte
 second is better.
 
 Systems: **C″-robust** (the standing system, robust final solve); **robust-true** (the robust
-solve told the true manoeuvre times; an oracle); **cut-ctl** (spec 016's time-late control run on
-the bearings up to the scored row and read at its last moment; causal; told Annex B's manoeuvre
-statistics); **true-prior**, **c2-prior** (the range-profile read-out told the generator's range
+solve told the true manoeuvre times; an oracle); **cut-ctl** (spec 016's time-late control, without its search started from C″'s
+track, run on the bearings up to the scored row and read at its last moment; causal; told Annex
+B's manoeuvre statistics and a broadened version); **true-prior**, **c2-prior** (the range-profile read-out told the generator's range
 distribution and speed support, on the true segmentation (an oracle) and on C″'s); the
 fine-tuned regressors, three seeds pooled.
 
@@ -76,18 +76,46 @@ Beside each share, as ratio of medians and 10% trimmed: K2 clean 0.70, 0.85; K2 
 | far / clean | 1.651 | 0.766 [0.709, 0.824] |
 | far / primary | 1.718 | 1.001 [0.931, 1.080] |
 
-## What the record supports (first reading; the panel's narrowing follows in `review.md`)
+## What the record supports (as narrowed by the panel, `review.md`)
 
-- A causal classical system told how targets manoeuvre is level with the regressor in range on
-  clean bearings in distribution and better in course and speed, and it is 1.2 to 1.4 times
-  better than the standing C″-robust on every split and condition scored. It closes most of the
-  gap from C″-robust to the regressor on clean data and about half under the primary mismatch.
-- Under the primary mismatch the regressor remains about 1.5 ahead of it in range.
-- It is still 1.17 (clean) to 1.34 (primary) behind the solve told the true manoeuvre times, and
-  1.5 behind it on busier targets.
-- A prior on range and speed, integrated along the solve's valley, is not where the regressor's
-  edge over the told-truth solve comes from: it removes little of the loose-third advantage and
-  costs 11 to 21% where the bound is tight. In a causal system it does almost nothing.
+Three reviewers approved with findings; every registered number reproduced and no label
+changes. The first version of this section said more than the data do; this is the corrected
+one.
+
+- **The cut control against the regressor.** A classical system built on this generator family
+  and told its manoeuvre statistics has the same pooled range error as the regressor on clean
+  in-distribution bearings (not separated by the rule; the regressor about 8% ahead on average,
+  1.10 counting unanswered rows). That is a win where the bound is tight (0.80) cancelling a loss
+  where it is loose (1.39). It behaves as a solve told the true manoeuvre times, about 10% worse,
+  and reproduces none of the regressor's loose-bound advantage. It is better in speed, and in
+  course only where the bound is tight, in distribution only. Under mismatch the regressor is
+  1.5 ahead; on busier targets with clean bearings 1.12.
+- **The cut control against C″-robust.** Better in range on all six pairs (1.19 to 1.42, broad:
+  medians 1.13 to 1.32); in course and speed level on busier targets under mismatch. It repairs
+  C″'s failures: where C″-robust is within 1.25 of the told-truth solve (35 to 46% of
+  engagements) it is level or worse (0.85 [0.75, 0.97] on busier targets under mismatch); where
+  C″-robust is over twice the oracle it is 1.5 to 1.9. Under mismatch about half of its gain is
+  obtained by wild-bearing editing alone (C with edited bearings ÷ cut control 1.18 in
+  distribution, 1.05 [0.97, 1.14] on busier targets).
+- **The share of the gap closed** is "most" on clean in-distribution data (0.82; about two
+  thirds for the typical engagement) and a third to a half under mismatch.
+- **The range and speed read-out** decides nothing about the prior. Q1's intervals contain zero
+  and both lines. The read-out costs where the bound is tight (ratio 0.79 clean, 0.89 under
+  mismatch; none on far ranges) and did so on development data with no prior at all, which a
+  sound posterior read-out would not; its profiled cost omits two terms the layer's solve
+  minimises. Behind C″'s segmentation it closes 0.15 of the gap on clean data, nothing under
+  mismatch, and harms a little on busier targets under mismatch (0.95).
+
+## What it does not support
+
+- That the regressor's gain is, or is not, prior knowledge. Its efficiency below 1 where the
+  bound is loose remains the only evidence.
+- Replacing C″ with the cut control: no held-course rows, no false-manoeuvre rate in real time,
+  rows 5 to 20 min after the zig only, cost per estimate not re-measured, no split outside the
+  control's prior (the busier-target split lies inside its broadened prior), and its three
+  differences from C″ are confounded.
+- That hard bounds on speed and initial range do not help a told-truth solve: not tested here.
+- Forecasts for K1, K2 and in-distribution K3 restate the development run of the same day.
 
 ## Not run, or not answered
 
@@ -97,3 +125,10 @@ Beside each share, as ratio of medians and 10% trimmed: K2 clean 0.70, 0.85; K2 
 - Seconds per estimate were about 13 on development data; not re-measured from the test's logs.
 - The moves-the-solve share by bound third (FR-011) is given for development data only.
 - Track plots and a range-profile figure of one engagement.
+- FR-004's tight-posterior test and the read-out's fall-back and two-mode counts; Q2 pooled over
+  clean and primary; declared against true manoeuvre counts for the cut control; efficiency by
+  thirds (given in `review.md`, finding 10, and `tables.md`).
+- C with edited bearings (`c2-edit`) was scored and is in `tables.md`; the first version of this
+  README did not mention it.
+- No CI ran the unit tests at the test's commit; they pass locally on the same code. The runs
+  used three CPU families, so statements between splits or conditions are descriptive.

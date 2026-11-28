@@ -11,15 +11,15 @@
 
 ## Phase 2: development (spent seeds)
 
-- [ ] T010 Development run, seed 370, in distribution, clean and primary.
-- [ ] T011 Moves-the-solve check; choose the variant by R4; record.
+- [x] T010 Development run, seed 370, in distribution, clean and primary.
+- [x] T011 Moves-the-solve check; choose the variant by R4; record.
 - [x] T012 (as a scored system: `headroom/cut.py`, `--kind cut`, stage dev2) The cut evidence search on a development subset (R6).
-- [ ] T013 Tables script; thresholds over bootstrap seeds.
+- [x] T013 Tables script; thresholds over bootstrap seeds.
 
 ## Phase 3: registration and test
 
-- [ ] T020 Decision record. T021 Test, seed 373, scored once. T022 Three reviewers.
+- [x] T020 Decision record. T021 Test, seed 373, scored once. T022 Three reviewers.
 
 ## Phase 4: reporting
 
-- [ ] T030 Charts, a range-profile figure, write-up, slides, AGENTS.md, PR.
+- [x] T030 Charts, a range-profile figure, write-up, slides, AGENTS.md, PR.

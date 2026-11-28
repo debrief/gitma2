@@ -1,0 +1,61 @@
+import numpy as np,sys
+S=sys.argv[1]
+rng=np.random.default_rng(0)
+def load(sp,c):
+    d=np.load(f'{S}/pictest/{sp}/{c}/errors.npz'); d={k:d[k] for k in d.files}
+    d['err_ft']=None
+    return d
+def eng(d,a,b,q=0,mask=None):
+    # per-engagement median over rows both answer; ft pooled = mean of log over seeds
+    out={}
+    def e(n):
+        return d['err_'+n][:,q]
+    ok=np.ones(len(d['k']),bool) if mask is None else mask.copy()
+    def per(n,ok):
+        x=e(n); m=ok&np.isfinite(x)
+        return m
+    names_a=[a] if a!='ft' else ['ft-s1','ft-s2','ft-s3']
+    names_b=[b] if b!='ft' else ['ft-s1','ft-s2','ft-s3']
+    logs=[]
+    for na in names_a:
+        for nb in names_b:
+            m=ok&np.isfinite(e(na))&np.isfinite(e(nb))
+            o=d['ordinal']
+            r={}
+            for u in np.unique(o[m]):
+                s=m&(o==u)
+                ma,mb=np.median(e(na)[s]),np.median(e(nb)[s])
+                if ma>0 and mb>0: r[u]=np.log(ma/mb)
+            logs.append(r)
+    keys=set.intersection(*[set(r) for r in logs])
+    keys=sorted(keys)
+    return np.array(keys),np.mean([[r[u] for u in keys] for r in logs],axis=0)
+def gm(l):
+    if len(l)<5: return 'n<5'
+    b=[np.mean(rng.choice(l,len(l))) for _ in range(1000)]
+    return f"{np.exp(l.mean()):.3f} [{np.exp(np.percentile(b,2.5)):.3f}, {np.exp(np.percentile(b,97.5)):.3f}] med {np.exp(np.median(l)):.2f} better {np.mean(l>0):.2f} x2good {np.mean(l>np.log(2)):.2f} x2bad {np.mean(l<-np.log(2)):.2f} n={len(l)}"
+for sp in ['in','shift','far']:
+  for c in ['off','all-central']:
+    d=load(sp,c)
+    print('==',sp,c)
+    for a,b in [('c2-robust','cut-ctl'),('cut-ctl','ft'),('cut-ctl','robust-true'),('robust-true','ft'),('imm','cut-ctl'),('c2-edit','cut-ctl'),('c2','c2-edit')]:
+        for q in range(3):
+            k,l=eng(d,a,b,q); print(f' {a}/{b} q{q}',gm(l))
+    # thirds of bound, row-level
+    bd=d['bound'][:,0]; t=np.nanquantile(bd,[1/3,2/3])
+    for nm,mk in [('tight',bd<=t[0]),('mid',(bd>t[0])&(bd<=t[1])),('loose',bd>t[1])]:
+        for a,b in [('cut-ctl','ft'),('c2-robust','cut-ctl'),('cut-ctl','robust-true'),('robust-true','ft')]:
+            k,l=eng(d,a,b,0,mk); print(f'  {nm} {a}/{b}',gm(l))
+    for mn in np.unique(d['minute']):
+        mk=d['minute']==mn
+        k,l=eng(d,'c2-robust','cut-ctl',0,mk); print('  minute',mn,gm(l))
+    # structure split: classify engagement by c2-robust within 1.25x robust-true in course (q1) ; read range
+    k1,l1=eng(d,'c2-robust','robust-true',1); 
+    k0,l0=eng(d,'c2-robust','cut-ctl',0); kf,lf=eng(d,'cut-ctl','ft',0)
+    good=set(k1[np.abs(l1)<np.log(1.25)])
+    g=np.array([u in good for u in k0]); print('  C2 structure ok (course within 1.25 of robust-true) share',g.mean(),'c2r/cut:',gm(l0[g]),'| else',gm(l0[~g]))
+    # efficiency: median |e|/bound
+    for n in ['cut-ctl','ft-s1','robust-true','c2-robust','true-prior']:
+        e=d['err_'+n][:,0]; m=np.isfinite(e)
+        effs=[np.median(e[m&mk]/bd[m&mk])/0.6745 for mk in [bd<=t[0],(bd>t[0])&(bd<=t[1]),bd>t[1]]]
+        print('  eff range',n,[round(x,2) for x in effs], 'answered',m.mean().round(3))

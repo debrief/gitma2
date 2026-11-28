@@ -1,0 +1,15 @@
+import numpy as np
+B='/tmp/claude-0/-home-user-gitma2/ff663f47-91bc-55ce-b843-745389e675e2/scratchpad/pictest/'
+for cd in ['off','all-central']:
+    z=np.load(B+f'in/{cd}/errors.npz'); b=z['bound'][:,0]; a=z['err_robust-true'][:,0]; t=z['err_true-prior'][:,0]
+    fin=np.isfinite(b)&(b>0); print(cd,'cuts',np.quantile(b[fin],[1/3,2/3]), 'bound units vs err: med err rt',np.median(a[np.isfinite(a)]))
+    ok=fin&np.isfinite(a)&np.isfinite(t)
+    for lo,hi in [(0,.01),(.01,.02),(.02,.04),(.04,.08),(.08,.2),(.2,9)]:
+        m=ok&(b>=lo)&(b<hi)
+        if m.sum()<5: continue
+        d=np.abs(t[m]-a[m])  # change in relative range error ~ |delta ln r| lower bound
+        lr=np.log(np.maximum(t[m],1e-9)/np.maximum(a[m],1e-9))
+        print(f'  bound {lo}-{hi} n={m.sum()} med err rt {np.median(a[m]):.4f} tp {np.median(t[m]):.4f} eff rt {np.median(a[m]/b[m])/0.6745:.2f} tp {np.median(t[m]/b[m])/0.6745:.2f} |Δerr|>bound: {(d>b[m]).mean():.2f} >3bound: {(d>3*b[m]).mean():.2f} med|Δerr|/bound {np.median(d/b[m]):.2f}  tp worse {(lr>0).mean():.2f}')
+    # same for c2-prior vs c2-robust
+    a=z['err_c2-robust'][:,0]; t=z['err_c2-prior'][:,0]; ok=fin&np.isfinite(a)&np.isfinite(t)
+    m=ok&(b<np.quantile(b[fin],1/3)); d=np.abs(t[m]-a[m]); print('  c2 tight third med|Δerr|/bound',np.median(d/b[m]))

@@ -1,0 +1,5 @@
+import json, sys, numpy as np
+from pathlib import Path
+from tma2.data.dataset import GenerateOptions, generate_dataset
+root=Path('configs')
+generate_dataset(GenerateOptions(seed=np.uint64(316),count=60,out_dir=Path(sys.argv[1]),ranges=json.loads((root/'man2-ranges.json').read_text()),heldout_ranges=json.loads((root/'man2-heldout.json').read_text()),format="f32pack",created_by="tests",generator_git_commit="0"*40,generator_git_dirty=False))
