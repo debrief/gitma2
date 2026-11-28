@@ -244,6 +244,7 @@ def _task(args: tuple[Any, ...]) -> Task:
     rs = RobustSettings(**settings) if settings is not None else None
     for s in range(0, len(items), batch):
         part = items[s : s + batch]
+        reads: list[dict[str, Any] | None] | None = None
         if plain:
             from tma2.cli.oracle import run_layer
 
@@ -256,7 +257,6 @@ def _task(args: tuple[Any, ...]) -> Task:
                 for i, _q in where[s : s + batch]:
                     pos = int(metas[i]["index"]) - index_start
                     tr.append(Truth(eng[pos], outlier[pos, : data[i].n].astype(bool)))
-            reads: list[dict[str, Any] | None] | None = None
             if prior is not None and prior.get("bounds"):
                 vr.set_checks(blayer, part)
                 o, _info = estimate(layer, part, kind, r_max, tr, rs)
