@@ -47,5 +47,5 @@ def test_omission_costs(man2_pack: Path) -> None:
 def _tgt_xy(pack: Path, index: int) -> tuple[np.ndarray, np.ndarray]:
     for _j, m, _own, tgt, _obs in iter_selected(pack, 0, 8):
         if int(m["index"]) == index:
-            return np.asarray(tgt[:, 0], float), np.asarray(tgt[:, 1], float)
+            return np.asarray(tgt[:, 1], float), np.asarray(tgt[:, 2], float)
     raise AssertionError(index)

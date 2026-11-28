@@ -60,7 +60,7 @@ def _task(args: tuple[str, str | None, int, int, dict[str, Any] | None]) -> list
                 "manoeuvres": m.get("manoeuvres") or [],
                 # for stratifying only (truth): range at each change's start, ownship's course
                 "range_at_start_m": [
-                    float(np.hypot(_tgt[i, 0] - own[i, 0], _tgt[i, 1] - own[i, 1]))
+                    float(np.hypot(_tgt[i, 1] - own[i, 1], _tgt[i, 2] - own[i, 2]))
                     for i in (int(x["start_index"]) for x in (m.get("manoeuvres") or []))
                 ],
                 "ownship_turn_rows": [
