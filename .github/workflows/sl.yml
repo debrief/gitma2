@@ -3,7 +3,8 @@
 # Push `sl/<name>` with configs/sl/runs/<name>.json:
 #   tool          omit | scannull
 #   seed, count, data_split, ranges, heldout   tma2-generate arguments and the split read
-#   conditions    mismatch condition ids of configs/gateh/conditions.json ("off" for none)
+#   conditions    mismatch condition ids of configs/gateh/conditions.json ("off" for none), or of
+#                 conditions_file when given (then "off" is generated through it too)
 #   start, ordinals, shard_size   sigma = 1 deg ordinals, in shards
 #   plan          (omit) the Gate H plan whose robust settings give the whitened cost
 # Results to the orphan branch results/sl-<name>-<run id>.
@@ -60,8 +61,12 @@ jobs:
           read -r TOOL SEED COUNT DSPLIT RANGES HELDOUT GH <<< "$(python3 -c "
           import json, sys; p = json.load(open(sys.argv[1]))
           print(p['tool'], p['seed'], p['count'], p['data_split'], p['ranges'], p['heldout'], p.get('plan') or '-')" "$RUNF")"
+          # with conditions_file every condition (off included) is generated as headroom.yml does,
+          # so that the two workflows' data digests agree
+          CF=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1])).get('conditions_file') or '')" "$RUNF")
           MIS=""
-          if [ "$COND" != "off" ]; then MIS="--mismatch configs/gateh/conditions.json#$COND"; fi
+          if [ -n "$CF" ]; then MIS="--mismatch $CF#$COND";
+          elif [ "$COND" != "off" ]; then MIS="--mismatch configs/gateh/conditions.json#$COND"; fi
           # shellcheck disable=SC2086
           uv run tma2-generate --seed "$SEED" --count "$COUNT" --ranges "$RANGES" \
             --heldout-ranges "$HELDOUT" --format f32pack --out "$RUNNER_TEMP/data" $MIS

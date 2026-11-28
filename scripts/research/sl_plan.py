@@ -37,6 +37,11 @@ def runs_for(proto: dict[str, Any], stage: str) -> tuple[list[dict[str, Any]], d
         {"kind": "bounded", "name": "T-bounds", "bounds": bounds},
     ]
     variants: list[str] = ["T-bounds"]
+    soft = None
+    if proto.get("bounds_tol_soft"):  # the stiff penalty traps the solve (E3 development)
+        soft = {"ranges": proto["ranges"], "tol": proto["bounds_tol_soft"]}
+        runs.append({"kind": "bounded", "name": "T-bounds-soft", "bounds": soft})
+        variants.append("T-bounds-soft")
     for s in proto["shifts_s"]:
         n = f"T-shift{s:+d}"
         runs.append({"kind": "robust", "name": n, "truth_variant": {"shift_s": s}})
@@ -51,12 +56,16 @@ def runs_for(proto: dict[str, Any], stage: str) -> tuple[list[dict[str, Any]], d
         runs.append({"kind": "robust", "name": n, "truth_variant": tv})
         variants.append(n)
     det = (proto.get("detectable") or {}).get(stage)
-    if det:
-        tv = {"min_cost": det["min_cost"], "costs": det["costs"]}
-        runs.append({"kind": "robust", "name": "T-det", "truth_variant": tv})
-        runs.append(
-            {"kind": "bounded", "name": "T-det-bounds", "bounds": bounds, "truth_variant": tv}
-        )
+    if det:  # changes whose omission cost reaches the condition's threshold (costs by sl_costs.py)
+        for cond in det["thresholds"]:
+            tv = {"min_cost": 1.0, "costs": f"configs/sl/costs-{stage}-{cond}.json"}
+            runs.append(
+                {"kind": "robust", "name": "T-det", "truth_variant": tv, "conditions": [cond]}
+            )
+            runs.append(
+                {"kind": "bounded", "name": "T-det-bounds", "bounds": soft or bounds,
+                 "truth_variant": tv, "conditions": [cond]}
+            )  # fmt: skip
         variants += ["T-det", "T-det-bounds"]
     pairs = [[v, "T0"] for v in variants]
     pairs += [[n, "T0"] for n in ("c2-robust", "c2-edit", "cut-ctl", "one_leg")]
