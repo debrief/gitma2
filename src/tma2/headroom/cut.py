@@ -26,9 +26,11 @@ def _settings() -> tuple[dict[str, Any], dict[str, Any]]:
     return settings, priors
 
 
-def cut_state(d: BearingData, k: int) -> tuple[np.ndarray, tuple[float, float, float], int] | None:
-    """(state x, y, vx, vy at row k; (range, course, speed); manoeuvres declared), or None when
-    the searches give no candidate."""
+def cut_state(
+    d: BearingData, k: int
+) -> tuple[np.ndarray, tuple[float, float, float], list[list[int]]] | None:
+    """(state x, y, vx, vy at row k; (range, course, speed); the declared manoeuvres as [start
+    row, end row] pairs), or None when the searches give no candidate."""
     from tma2.timelate.carry import solve_ctl
 
     settings, priors = _settings()
@@ -52,4 +54,6 @@ def cut_state(d: BearingData, k: int) -> tuple[np.ndarray, tuple[float, float, f
     state = np.array([x + x0, y + y0, vx, vy])
     rng = math.hypot(state[0] - float(d.ox[k]), state[1] - float(d.oy[k]))
     course = math.atan2(vx, vy) % (2.0 * math.pi)
-    return state, (rng, course, math.hypot(vx, vy)), int(np.asarray(spans).shape[0])
+    dt = float(d.t[1] - d.t[0])
+    rows = [[int(round(float(a) / dt)), int(round(float(b) / dt))] for a, b in np.asarray(spans)]
+    return state, (rng, course, math.hypot(vx, vy)), rows

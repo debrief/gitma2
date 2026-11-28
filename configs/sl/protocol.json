@@ -1,0 +1,44 @@
+{
+ "description": "Spec 040 (steady-leg headroom): settings of E1 to E3. scripts/research/sl_plan.py writes E3's scoring plans from this file.",
+ "ranges": "configs/man2-ranges.json",
+ "shard_size": 50,
+ "bounds_tol": 0.02,
+ "shifts_s": [
+  -120,
+  -60,
+  60,
+  120,
+  240
+ ],
+ "lengths_s": [
+  60,
+  120,
+  240
+ ],
+ "jitters_s": [
+  30,
+  60
+ ],
+ "jitter_seed": 40,
+ "stages": {
+  "dev": {
+   "seed": 321,
+   "count": 900,
+   "ordinals": 300,
+   "conditions": [
+    "off",
+    "all-central"
+   ]
+  },
+  "test": {
+   "seed": 374,
+   "count": 1500,
+   "ordinals": 500,
+   "conditions": [
+    "off",
+    "all-central"
+   ]
+  }
+ },
+ "detectable": null
+}

@@ -145,10 +145,15 @@ def _task(args: tuple[Any, ...]) -> Task:
                 got = cut_state(d, k)
                 if got is not None:
                     out[i][q] = _row(d, k, got[0], got[1], True, None)
-                    out[i][q]["declared_manoeuvres"] = got[2]
+                    out[i][q]["declared_manoeuvres"] = len(got[2])
+                    out[i][q]["declared_spans"] = got[2]
         return [(j, int(m["index"]), r, None) for j, m, r in zip(ords, metas, out, strict=True)]
     items: list[tuple[BearingData, int, LayerInputs]] = []
     where: list[tuple[int, int]] = []
+    variant = prior.get("variant") if prior is not None else None
+    clipped = [0] * len(data)
+    if variant is not None:
+        from tma2.headroom.variants import alter
     if seg in ("c2", "c2r"):
         p = SegmentParameters.model_validate(c2["parameters"])
         seg_data = data
@@ -186,7 +191,17 @@ def _task(args: tuple[Any, ...]) -> Task:
     for i, (d, m, ks) in enumerate(zip(data, metas, rows, strict=True)):
         for q, k in enumerate(ks):
             if seg == "truth":
-                inp = oracle_inputs(ords[i], m, d, k)
+                mv = m
+                if variant is not None:  # spec 040 E3: the true structure, altered (an oracle)
+                    cs = None
+                    if "min_cost" in variant:
+                        cs = variant["costs"].get(str(ords[i]), {}).get(str(k))
+                    spans, nclip = alter(
+                        m.get("manoeuvres") or [], d.n, float(d.t[1] - d.t[0]), variant, ords[i], cs
+                    )
+                    clipped[i] = max(clipped[i], nclip)
+                    mv = {**m, "manoeuvres": spans}
+                inp = oracle_inputs(ords[i], mv, d, k)
             else:
                 ivs = sg[i].get(k)
                 inp = None
@@ -204,7 +219,16 @@ def _task(args: tuple[Any, ...]) -> Task:
     layer = WhitenedLayer(knots=KNOTS)
     prior_by: dict[tuple[int, float], dict[str, Any]] = {}
     used_prior: dict[tuple[int, int], bool] = {}
-    if prior is not None:  # spec 037: the hybrid, or the static range-prior comparator
+    if prior is not None and prior.get("bounds"):  # spec 040 E3: limits inside the solve
+        from tma2.headroom import variants as vr
+
+        blayer = vr.BoundedLayer(knots=KNOTS)
+        blayer.speed = tuple(prior["bounds"]["speed_mps"])
+        blayer.range0 = tuple(prior["bounds"]["range0_m"])
+        blayer.tol = float(prior["bounds"]["tol"])
+        layer = blayer
+    elif prior is not None and (prior.get("from") or prior.get("static") or prior.get("profile")):
+        # spec 037: the hybrid, or the static range-prior comparator; spec 039: the profile
         from tma2.regress import hybrid as hy
         from tma2.sim.geometry import f32
 
@@ -233,10 +257,13 @@ def _task(args: tuple[Any, ...]) -> Task:
                     pos = int(metas[i]["index"]) - index_start
                     tr.append(Truth(eng[pos], outlier[pos, : data[i].n].astype(bool)))
             reads: list[dict[str, Any] | None] | None = None
-            if prior is not None and prior.get("profile"):
+            if prior is not None and prior.get("bounds"):
+                vr.set_checks(blayer, part)
+                o, _info = estimate(layer, part, kind, r_max, tr, rs)
+            elif prior is not None and prior.get("profile"):
                 assert rs is not None
                 o, reads = pf.profile_estimate(hlayer, part, r_max, rs, pcfg, ptable)
-            elif prior is not None:
+            elif prior is not None and (prior.get("from") or prior.get("static")):
                 pr = [
                     hy.prior_rows(
                         d,
@@ -250,7 +277,7 @@ def _task(args: tuple[Any, ...]) -> Task:
                 hy.set_prior(hlayer, part, pr)
                 for (i, q), (_a, _m, u) in zip(where[s : s + batch], pr, strict=True):
                     used_prior[(i, q)] = u
-            if reads is None:
+            if reads is None and not (prior is not None and prior.get("bounds")):
                 o, _info = estimate(layer, part, kind, r_max, tr, rs)
         for b, (i, q) in enumerate(where[s : s + batch]):
             d, k, _ = part[b]
@@ -264,8 +291,10 @@ def _task(args: tuple[Any, ...]) -> Task:
                     if rd is not None:  # the posterior median replaces the mode; no covariance
                         keep = ("timestamp_s", "converged", "iterations", "profile_used")
                         out[i][q] = {**{c: out[i][q][c] for c in keep}, **rd}
-                elif prior is not None:
+                elif prior is not None and (prior.get("from") or prior.get("static")):
                     out[i][q]["prior_used"] = bool(used_prior.get((i, q), False))
+                if variant is not None:
+                    out[i][q]["variant_clipped"] = int(clipped[i])
     dump = None
     if seg != "truth" and c2 is not None and c2.get("dump"):
         dump = [
@@ -301,6 +330,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--set", action="append", default=[], help="robust: key=value over the plan")
     ap.add_argument("--prior-from", help="hybrid: the regressor's prediction rows on this split")
     ap.add_argument("--prior-weight", type=float, default=1.0, help="multiplies the prior's sds")
+    ap.add_argument("--bounds", help="bounded: JSON {ranges: <ranges file>, tol: 0.02}")
+    ap.add_argument(
+        "--truth-variant",
+        help="truth: JSON, one of shift_s, len_s, jitter_s (+seed), min_cost (+costs file)",
+    )
     ap.add_argument("--profile", help="profile: headroom.profile.ProfileSettings as JSON")
     ap.add_argument("--prior-static", help="hybrid: instead, 'mean,sd' of a fixed ln range prior")
     ap.add_argument("--edit", help="c2/c2r: the bearings C sees (headroom.edit.Edit as JSON)")
@@ -337,6 +371,15 @@ def main(argv: list[str] | None = None) -> int:
             bad.append("--kind hybrid needs exactly one of --prior-from and --prior-static")
         if a.prior_weight <= 0:
             bad.append("--prior-weight must be positive")
+    bounded = a.kind == "bounded"
+    if bounded:  # spec 040: the robust solve with limits on speed and initial range
+        a.kind = "robust"
+        if not a.bounds:
+            bad.append("--kind bounded needs --bounds")
+    elif a.bounds:
+        bad.append("--bounds is for --kind bounded")
+    if a.truth_variant and a.segmentation != "truth":
+        bad.append("--truth-variant applies to --segmentation truth")
     cut = a.kind == "cut"
     if cut:  # spec 039: the time-late control on the prefix (headroom/cut.py); no layer settings
         a.kind = "nominal"
@@ -435,6 +478,27 @@ def main(argv: list[str] | None = None) -> int:
         }
     if cut:
         prior = {"cut": True}
+    if bounded:
+        b = json.loads(a.bounds)
+        rg = json.loads(Path(b["ranges"]).read_text())
+        bset = {
+            "ranges": b["ranges"],
+            "speed_mps": [rg["target_speed_mps"]["min"], rg["target_speed_mps"]["max"]],
+            "range0_m": [rg["target_range0_m"]["min"], rg["target_range0_m"]["max"]],
+            "tol": float(b.get("tol", 0.02)),
+        }
+        prior = {**(prior or {}), "bounds": bset}
+        assert settings is not None
+        settings_hdr = {**(settings_hdr or settings), "bounds": bset}
+    if a.truth_variant:
+        v = json.loads(a.truth_variant)
+        vhdr = dict(v)
+        if "min_cost" in v:
+            raw_c = Path(v["costs"]).read_bytes()
+            v["costs"] = json.loads(raw_c)
+            vhdr["costs_sha256"] = hashlib.sha256(raw_c).hexdigest()
+        prior = {**(prior or {}), "variant": v}
+        settings_hdr = {**(settings_hdr or {}), "truth_variant": vhdr}
     c2 = None
     code = None
     cr_json = None
@@ -514,7 +578,15 @@ def main(argv: list[str] | None = None) -> int:
         schema_version=SCHEMA_VERSION,
         estimator=name,
         mode="per_timestep",
-        kind="hybrid" if hybrid else "profile" if profile else "cut" if cut else a.kind,
+        kind="hybrid"
+        if hybrid
+        else "profile"
+        if profile
+        else "cut"
+        if cut
+        else "bounded"
+        if bounded
+        else a.kind,
         segmentation="none" if cut else a.segmentation,
         segments_from=seg_from,
         segmenter_settings=cr_json,

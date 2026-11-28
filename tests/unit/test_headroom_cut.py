@@ -23,7 +23,7 @@ def test_cut_state_is_causal_and_finite(man2_pack: Path) -> None:
     assert a is not None
     state, (rng, course, speed), declared = a
     assert np.isfinite(state).all() and rng > 0 and 0 <= course < 2 * np.pi and speed > 0
-    assert declared >= 0
+    assert all(0 <= a <= b <= k + 1 for a, b in declared)
     z = d.z.copy()
     z[k + 1 :] += 0.3  # nothing after the row may matter
     b = cut_state(replace(d, z=z), k)
