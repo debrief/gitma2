@@ -19,8 +19,10 @@ KNOTS = 12
 
 
 def _task(args: tuple[str, str | None, int, int, dict[str, Any] | None]) -> list[dict[str, Any]]:
+    import numpy as np
     import torch
 
+    from tma2.detect.scan import ownship_turn_mask
     from tma2.headroom.estimators import RobustSettings
     from tma2.headroom.gls import WhitenedLayer
     from tma2.headroom.omit import cutoffs, omission_costs
@@ -44,6 +46,7 @@ def _task(args: tuple[str, str | None, int, int, dict[str, Any] | None]) -> list
     out = []
     for j, m, own, _tgt, obs in todo:
         d = bearing_data_from_arrays(m, own, obs)
+        dt = float(d.t[1] - d.t[0])
         cs = cutoffs(m, d.n)
         rows = sorted({k for v in cs.values() for k in v})
         z_nf = nf.get(int(m["index"]))
@@ -55,6 +58,14 @@ def _task(args: tuple[str, str | None, int, int, dict[str, Any] | None]) -> list
                 "samples": d.n,
                 "zig_index": int(m["zig_index"]),
                 "manoeuvres": m.get("manoeuvres") or [],
+                # for stratifying only (truth): range at each change's start, ownship's course
+                "range_at_start_m": [
+                    float(np.hypot(_tgt[i, 0] - own[i, 0], _tgt[i, 1] - own[i, 1]))
+                    for i in (int(x["start_index"]) for x in (m.get("manoeuvres") or []))
+                ],
+                "ownship_turn_rows": [
+                    int(i) for i in np.flatnonzero(ownship_turn_mask(own[:, 3], dt, after_s=0.0))
+                ],
                 "cutoffs": cs,
                 "costs": {str(k): v for k, v in costs.items()},
             }

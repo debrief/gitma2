@@ -24,7 +24,13 @@ def runs_for(proto: dict[str, Any], stage: str) -> tuple[list[dict[str, Any]], d
     runs: list[dict[str, Any]] = [
         {"kind": "nominal", "segmentation": "c2", "name": "c2", "dump": True},
         {"kind": "robust", "segmentation": "c2", "name": "c2-robust"},
-        {"kind": "robust", "segmentation": "c2", "name": "c2-edit", "edit": {"wild": True}},
+        {
+            "kind": "robust",
+            "segmentation": "c2",
+            "name": "c2-edit",
+            "edit": {"wild": True},
+            "dump": True,
+        },
         {"kind": "cut", "name": "cut-ctl"},
         {"kind": "robust", "name": "T0"},
         {"kind": "nominal", "name": "T0-plain"},
