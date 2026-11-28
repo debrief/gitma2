@@ -141,6 +141,7 @@ def main() -> int:
         out: dict[str, Any] = {
             "threshold": t, "changes": total, "negative_costs": int(negative),
             "detectable_share": float(np.mean([r["det"] for r in rows])) if rows else None,
+            "median_cost": float(np.median([r["cost"] for r in rows])) if rows else None,
             "systems": {},
         }  # fmt: skip
         lines += [f"## {cond}", "",
@@ -163,6 +164,11 @@ def main() -> int:
                     "undetectable_missed": _rate(have, key, False, rng),
                 }
                 if tol == 120.0:
+                    # the same misses, by the cost on the whole window (detectable later)
+                    whole = [{**r, "det": (r["whole"] or 0.0) >= t} for r in have]
+                    res["misses_detectable_whole_window"] = _share(
+                        whole, lambda r, key=key: not r[key], rng
+                    )
                     res["by_kind"] = {
                         kind: _share([r for r in have if r["kind"] == kind],
                                      lambda r, key=key: not r[key], rng)

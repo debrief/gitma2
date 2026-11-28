@@ -19,7 +19,7 @@ figures, not results. Tables: [tables.md](tables.md), by `scripts/research/sl_e2
 Run `headroom/sl-e2held-dev` (46196856571), the first 150 held-course engagements per condition,
 at the scored rows; [held-tables.md](held-tables.md) by `scripts/research/sl_e2held.py`.
 
-- Clean: C″ declares a transition on about 1% of held-course engagements; the cut control on 20%.
+- Clean: C″ declares a transition on none of 148 held-course engagements; the cut control on 20%.
 - Primary condition: C″ on 93% (2.8 transitions a row), C with edited bearings 74%, the cut
   control 61%.
 

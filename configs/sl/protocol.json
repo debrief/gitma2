@@ -47,8 +47,29 @@
     "off": 25,
     "all-central": 115
    }
+  },
+  "test": {
+   "unit": "plain",
+   "thresholds": {
+    "off": 25,
+    "all-central": 115
+   }
   }
  },
  "bounds_tol_soft": 0.2,
- "detectable_note": "thresholds: 25 on clean data (the stand-alone note's); under the primary condition the scan's 5% threshold on held course, wild bearings edited, whole history (E2 development, seed 321)"
+ "detectable_note": "thresholds: 25 on clean data (the stand-alone note's); under the primary condition the scan's 5% threshold on held course, wild bearings edited, whole history (E2 development, seed 321)",
+ "conditions_file": "configs/rmis/all-conditions.json",
+ "e2": {
+  "ranges": "configs/regress/held-course-ranges.json",
+  "count": 900,
+  "ordinals": 300,
+  "conditions": [
+   "off",
+   "all-central",
+   "out-central",
+   "corr-central",
+   "bias-central",
+   "sigma-central"
+  ]
+ }
 }

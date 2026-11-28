@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-THRESHOLDS = (9.2, 16.0, 25.0, 40.0, 60.0, 100.0)
+THRESHOLDS = (9.2, 16.0, 25.0, 40.0, 60.0, 100.0, 115.0, 150.0, 200.0, 250.0, 400.0)
 BOOT = 2000
 
 
@@ -63,6 +63,9 @@ def main() -> int:
                 "q99": float(np.quantile(x, 0.99)),
                 "over": {str(t): float((x > t).mean()) for t in THRESHOLDS},
                 "over25_ci": _interval(x, lambda a: (a > 25.0).mean(), rng),
+                "over_ci": {
+                    str(t): _interval(x, lambda a, t=t: (a > t).mean(), rng) for t in THRESHOLDS
+                },
             }
             summary["null"].setdefault(cond, {})[key] = row  # type: ignore[union-attr]
             lines.append(
