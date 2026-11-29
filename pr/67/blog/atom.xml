@@ -2,10 +2,167 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://debrief.github.io/gitma2/pr/67/blog</id>
     <title>TMA via ML, second attempt Blog</title>
-    <updated>2026-11-29T23:00:00.000Z</updated>
+    <updated>2026-11-30T10:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://debrief.github.io/gitma2/pr/67/blog"/>
     <subtitle>TMA via ML, second attempt Blog</subtitle>
+    <entry>
+        <title type="html"><![CDATA[Slides: a gate that follows the errors]]></title>
+        <id>https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate-slides</id>
+        <link href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate-slides"/>
+        <updated>2026-11-30T10:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 042 gave the cut control a scan gate whose threshold follows the row's own estimate of the]]></summary>
+        <content type="html"><![CDATA[<p>Spec 042 gave the cut control a scan gate whose threshold follows the row's own estimate of the
+bearing errors, and stopped at development: no setting met the line for a fresh seed. The deck
+shows why. The critical account is the <a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate">write-up</a>; this post is
+its illustrated companion.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/67/slides/2026-11-30-following-gate/index.html" title="Slides: 2026-11-30-following-gate" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/67/slides/2026-11-30-following-gate/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Frontier</strong>: one point per setting of the grid. Across: the worst range cost over six
+manoeuvring conditions, against the cut control. Up: the share of quiet targets given a false
+manoeuvre, the worse of the primary condition and the same mix without outliers. The square
+is spec 041's hardened control.</li>
+<li class=""><strong>Sees</strong>: how often each flag fires on quiet targets, by condition, with the 95th percentile
+of the scan's statistic above each group.</li>
+<li class=""><strong>Told</strong>: false manoeuvres on quiet targets by condition, for the hardened control, the
+selected gate, and a one-level gate given the condition (its best threshold within the 3%
+cost line).</li>
+</ul>
+<p>All from spent seeds 321 and 375 pooled; development data, not a test.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/gc_charts.py --out-dir site/static/img/2026-11-30-following-gate</span><br></div></code></pre></div></div>
+<p>The charts are built from <code>experiments/20261129-gc-dev/summary.json</code> only; sidecars beside each
+SVG name its digest and the commit.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">A setting worth a fresh seed: the stop rule fired.</li>
+<li class="">A way to see the slow bias from the bearings.</li>
+<li class="">Track plots: the study scores declarations and pooled errors and has no single-engagement
+figure.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<p>The owner's choice: stop the real-time segmenter track and write it up as a whole
+(recommended); or test the gate with an error budget given from outside; or take the grid's
+trade points to a fresh seed.</p>]]></content>
+        <category label="slides" term="slides"/>
+        <category label="spec-042" term="spec-042"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[A gate that follows the errors: stopped at development, because the control cannot tell which errors it has]]></title>
+        <id>https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate</id>
+        <link href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate"/>
+        <updated>2026-11-30T09:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 042 tried the two things spec 041's review said were untried: a gate on the cut control's]]></summary>
+        <content type="html"><![CDATA[<p>Spec 042 tried the two things spec 041's review said were untried: a gate on the cut control's
+declarations whose threshold follows the row's own estimate of the bearing errors, and a last
+comparison with "no manoeuvre". On two spent seeds no setting met the line I had set for going
+to a fresh seed, so the study stops at development and no fresh seed was used. The reason is
+specific and, I think, more useful than a pass would have been: a gate told which error
+condition it is in would work; the estimates the control has do not tell it.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-built">What was built<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate#what-was-built" class="hash-link" aria-label="Direct link to What was built" title="Direct link to What was built" translate="no">​</a></h2>
+<p>The cut control searches for the target's manoeuvre history on the bearings up to now and
+declares one. Spec 041 made that declaration stricter and halved the false manoeuvres on quiet
+targets under the primary bearing-error condition, to 0.32 of engagements, for about 5% in
+range on manoeuvring targets.</p>
+<p>Spec 042 added, without touching the search:</p>
+<ul>
+<li class=""><strong>A gate.</strong> No manoeuvre is declared unless a split scan over the whole history reaches a
+threshold. The threshold has two levels; the higher applies where the row's own estimates say
+the errors are not white: a wild bearing was edited out, or the estimated share of the error
+that is correlated in time is high.</li>
+<li class=""><strong>A last look.</strong> The declared history must beat the history with no manoeuvre by a margin.
+The declaration's walk compares each history only with the next, and can stop before that
+comparison is ever made.</li>
+</ul>
+<p>Every setting is read from one stored search per estimate, so all 216 settings and both earlier
+controls are compared on identical searches.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-i-had-seen-and-what-i-added-before-looking-further">What I had seen, and what I added before looking further<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate#what-i-had-seen-and-what-i-added-before-looking-further" class="hash-link" aria-label="Direct link to What I had seen, and what I added before looking further" title="Direct link to What I had seen, and what I added before looking further" translate="no">​</a></h2>
+<p>In exploration on clean and primary data, a gate at 15, raised to 115 wherever a wild bearing
+had been edited, left 4% of quiet targets with a false manoeuvre under the primary condition for
+a cost of 1 to 4%. That looked like the answer.</p>
+<p>It could not be trusted, and the kickoff said why before the runs that would test it were read:
+the flags see outliers and minute-scale correlation, the primary condition contains a slow bias
+they cannot see, and so a gate that works there may be keying on that condition's outliers. I
+added four conditions: each error kind alone, and the primary mix without its outliers. The
+selection rule required a cost within 3% on every manoeuvring condition and took the worse of
+the two mixes. The stop rule: no fresh seed unless some setting brings that rate under half the
+hardened control's.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-development-data-said">What the development data said<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate#what-the-development-data-said" class="hash-link" aria-label="Direct link to What the development data said" title="Direct link to What the development data said" translate="no">​</a></h2>
+<p>Seeds 321 and 375, both spent: 300 to 800 manoeuvring and 297 to 594 held-course engagements a
+condition.</p>
+<p><strong>The stop rule fires.</strong> Seventeen settings stay within the cost line. The best is a gate at 15,
+raised to 115 where the correlated share is at least 0.2:</p>
+<table><thead><tr><th>Quiet targets given a false manoeuvre</th><th>cut control</th><th>hardened</th><th>selected gate</th></tr></thead><tbody><tr><td>clean</td><td>0.187</td><td>0.005</td><td>0.010</td></tr><tr><td>outliers</td><td>0.214</td><td>0.030</td><td>0.042</td></tr><tr><td>correlated</td><td>0.301</td><td>0.010</td><td>0.000</td></tr><tr><td>slow bias</td><td>0.542</td><td>0.111</td><td>0.290</td></tr><tr><td>primary</td><td>0.608</td><td>0.301</td><td>0.247</td></tr><tr><td>primary without outliers</td><td>0.630</td><td>0.286</td><td>0.229</td></tr></tbody></table>
+<p>Its cost is 2 to 3% in every condition, where the hardened control's is 2 to 7%. It is a little
+better than the hardened control under the two mixes and 18 points worse under slow bias alone.
+The line was 0.15.</p>
+<p><strong>The wild-bearing flag was keying on outliers.</strong></p>
+<table><thead><tr><th>gate 15 / 115 where</th><th>false, primary</th><th>false, primary without outliers</th><th>cost with outliers alone</th></tr></thead><tbody><tr><td>a wild bearing was edited</td><td>0.061</td><td>0.522</td><td>1.128</td></tr><tr><td>correlated share ≥ 0.2</td><td>0.247</td><td>0.229</td><td>1.028</td></tr></tbody></table>
+<p>Once wild bearings are edited out they leave the scan's null where clean data has it (95th
+percentile 12 against 10). Raising the threshold there buys nothing and costs 13% on manoeuvring
+targets. Take the outliers out of the mix and the flag stops firing while the errors that
+matter are still there.</p>
+<p><strong>The correlation flag works for correlation and is noisy.</strong> With correlated errors alone the
+gate leaves no false manoeuvre for 2%. But the estimate also reads "correlated" on 22% of clean
+moments, which is where most of the clean-data cost comes from, and misses 22% of primary ones.</p>
+<p><strong>Nothing the control estimates sees the slow bias.</strong> A drift of 0.5° with a 30-minute
+correlation time lifts the scan's null to 34 on its own and leaves no trace at lags up to a
+minute. I tried normalising the statistic three ways before settling on flags; none separated a
+slow drift from a manoeuvre without losing the manoeuvres.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-following-would-be-worth">What following would be worth<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate#what-following-would-be-worth" class="hash-link" aria-label="Direct link to What following would be worth" title="Direct link to What following would be worth" translate="no">​</a></h2>
+<p>The same data say what a gate could do if it were told the condition. One threshold, chosen per
+condition:</p>
+<table><thead><tr><th></th><th>threshold</th><th>false</th><th>cost</th></tr></thead><tbody><tr><td>clean</td><td>15</td><td>0.010</td><td>1.003</td></tr><tr><td>outliers</td><td>25</td><td>0.020</td><td>1.026</td></tr><tr><td>correlated</td><td>90</td><td>0.000</td><td>1.004</td></tr><tr><td>slow bias</td><td>60</td><td>0.013</td><td>1.041</td></tr><tr><td>primary</td><td>115</td><td>0.034</td><td>1.025</td></tr><tr><td>primary without outliers</td><td>115</td><td>0.024</td><td>1.019</td></tr></tbody></table>
+<p>Every condition at about 3% false or under, for about 4% or less. A high threshold is cheap where the errors
+are large and dear where they are not (11 to 15% on clean data and with outliers alone), which is
+why one threshold for everything fails. So the gate is not the limit. Telling the conditions
+apart from 5 to 20 minutes of bearings is. These thresholds were picked on the data they are
+scored on, so the table is an upper reference and not a forecast.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-grid-does-offer">What the grid does offer<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate#what-the-grid-does-offer" class="hash-link" aria-label="Direct link to What the grid does offer" title="Direct link to What the grid does offer" translate="no">​</a></h2>
+<p>Descriptions of the grid, chosen after looking; none is a result.</p>
+<ul>
+<li class="">A setting no worse than the hardened control in any condition and better under the mixes
+(0.22 and 0.21 against 0.30 and 0.29), at 2 to 5% against 2 to 7%: last look 3 with a gate at
+25, raised to 115 on the correlation flag.</li>
+<li class="">The last look alone reaches roughly the hardened control's false rates on clean data, outliers
+and correlation for 1% instead of 3 to 6%, without assuming that half of targets never
+manoeuvre. It is a few points behind under slow bias and the mixes.</li>
+<li class="">A plain trade: a gate at 115 everywhere leaves 3% under the primary condition and nothing
+under slow bias, and costs 11% on clean data.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="review">Review<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate#review" class="hash-link" aria-label="Direct link to Review" title="Direct link to Review" translate="no">​</a></h2>
+<p>Two reviewers are checking the record (reproduction, and method). Their findings will be added
+here and in <code>experiments/20261129-gc-dev/review.md</code>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-not-done">What was not done<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate#what-was-not-done" class="hash-link" aria-label="Direct link to What was not done" title="Direct link to What was not done" translate="no">​</a></h2>
+<ul>
+<li class="">No fresh seed, so nothing here is a test result. The selected setting is the best of 216 on
+these engagements and its figures are optimistic; the stop rule's verdict runs against that
+optimism.</li>
+<li class="">Slow bias and the no-outlier mix rest on one seed.</li>
+<li class="">No estimate of slow drift was built, no correlation estimate with fewer false flags, and no
+continuous threshold.</li>
+<li class="">One error family at central severities, one generator, and a control developed on it.</li>
+<li class="">The cost of an estimate is unchanged at about 20 seconds.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-next">What next<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate#what-next" class="hash-link" aria-label="Direct link to What next" title="Direct link to What next" translate="no">​</a></h2>
+<p>For the owner to decide. Nothing is carried and C″ stands.</p>
+<ol>
+<li class="">Stop the real-time segmenter track here and write specs 039 to 042 up as a whole
+(recommended). The cut control with a stricter declaration is the best real-time segmenter
+measured, its faults are known, and what would fix the main one is now named: knowing the
+error condition.</li>
+<li class="">Give the control the condition from outside. On a real sensor the error budget is a
+calibration fact, not something to estimate in twenty minutes. A study of the gate with a
+declared error budget, including a wrong one, would say what that is worth.</li>
+<li class="">Take the grid's best trade points to a fresh seed as an operating table.</li>
+</ol>
+<p>Record: <code>experiments/20261129-gc-dev/</code>. The illustrated companion is the
+<a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate-slides">slides post</a>; the plan was in the
+<a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/29/following-gate-kickoff">kickoff</a>.</p>]]></content>
+        <category label="write-up" term="write-up"/>
+        <category label="spec-042" term="spec-042"/>
+    </entry>
     <entry>
         <title type="html"><![CDATA[Kickoff: a gate that follows the errors it can see]]></title>
         <id>https://debrief.github.io/gitma2/pr/67/blog/2026/11/29/following-gate-kickoff</id>
@@ -1359,129 +1516,5 @@ places the first turn at 50 min instead of 46.5 on seed 1, outside the 120 s mat
 and 5 still find both turns. This is one draw, not a result.</p>]]></content>
         <category label="kickoff" term="kickoff"/>
         <category label="spec-036" term="spec-036"/>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Slides: an interactive TMA demonstrator]]></title>
-        <id>https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/demonstrator-slides</id>
-        <link href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/demonstrator-slides"/>
-        <updated>2026-11-21T18:00:00.000Z</updated>
-        <summary type="html"><![CDATA[The demonstrator is live on the site. Drag the blue ownship and the red target, add]]></summary>
-        <content type="html"><![CDATA[<p>The <a class="" href="https://debrief.github.io/gitma2/pr/67/demo">demonstrator</a> is live on the site. Drag the blue ownship and the red target, add
-turns, narrow the window, and the target's track is solved from bearings over that window.</p>
-<ul>
-<li class=""><strong>Solvers:</strong> JavaScript least squares, the physics layer in ONNX (one leg, or told the true
-manoeuvre times) and spec 016's time-late whole-period learned model (three seeds).</li>
-<li class=""><strong>Dashboard:</strong> errors across the window beside the Cramér–Rao bound, observability, a
-model-mismatch flag, and bearing and residual charts.</li>
-</ul>
-<p>Spec: <code>specs/035-interactive-demonstrator/</code>. Not a result: one noise draw at a time, in a toy
-world.</p>
-<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/67/slides/2026-11-21-demonstrator-slides/index.html" title="Slides: 2026-11-21-demonstrator-slides" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/67/slides/2026-11-21-demonstrator-slides/index.html">open it full screen</a>.</figcaption></figure>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-built">What was built<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/demonstrator-slides#what-was-built" class="hash-link" aria-label="Direct link to What was built" title="Direct link to What was built" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>The page:</strong> <code>site/src/pages/demo.js</code>. It runs on plain ES modules in
-<code>site/static/demo-data/js/</code>, the same files the Node tests import. Solvers run in a module
-worker.</li>
-<li class=""><strong>Types:</strong> <code>DemoScenario</code>, <code>TmaProblem</code>, <code>TmaSolution</code> and <code>DemoSolverInfo</code> in LinkML (schema
-0.37.0). Imports are validated against the generated JSON Schema.</li>
-<li class=""><strong>The ONNX graph:</strong> <code>tl-layer.onnx</code> is <code>PhysicsLayer()</code> with a reported-row input and its
-parameters as outputs, so the page can draw the whole fitted track. onnxruntime agrees with
-torch within 1.7e-6, and the export reproduces byte for byte.</li>
-<li class=""><strong>Checks:</strong>
-<ul>
-<li class="">Golden least-squares vectors from Python's <code>solve_batch</code>. On 11 problems the page builds,
-the JavaScript port agrees within 1e-6 with the same iteration counts.</li>
-<li class="">14 Node tests.</li>
-<li class="">A Chromium run of the built page (CI job <code>demo</code>).</li>
-</ul>
-</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="demonstration-preset-numbers-seed-1-σ-1">Demonstration (preset numbers, seed 1, σ 1°)<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/demonstrator-slides#demonstration-preset-numbers-seed-1-%CF%83-1" class="hash-link" aria-label="Direct link to Demonstration (preset numbers, seed 1, σ 1°)" title="Direct link to Demonstration (preset numbers, seed 1, σ 1°)" translate="no">​</a></h2>
-<p>Range error, RMS over the window:</p>
-<table><thead><tr><th>Preset</th><th>Least squares</th><th>Learned, whole period (seed 1)</th><th>Other</th></tr></thead><tbody><tr><td>Good geometry</td><td>0.30% (residuals 1.01 σ)</td><td>9.9%</td><td></td></tr><tr><td>Target turn</td><td>33% (one leg)</td><td>12%</td><td>told the turn 1.0%; one leg on the first target leg 1.8%</td></tr><tr><td>No zig</td><td>130% (residuals 1.01 σ; indicator red)</td><td>5.8%</td><td></td></tr></tbody></table>
-<p>Where the geometry is good, the fit wins. Where the bearings cannot fix range, the learned
-model's prior wins.</p>
-<p>Figures: <code>scripts/research/demo_charts.mjs</code>, sidecars beside each SVG.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-not-achieved">What was not achieved<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/demonstrator-slides#what-was-not-achieved" class="hash-link" aria-label="Direct link to What was not achieved" title="Direct link to What was not achieved" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>The learned model is easily out of its training range</strong> (initial range 2–20 km, 5-second
-bearings, at most two hours). It did not state the target-turn preset's turn. Study L stopped
-it against the classical control.</li>
-<li class=""><strong>Size:</strong> 26 MB per seed.</li>
-<li class=""><strong>The ONNX layer thins</strong> a two-hour window to every second bearing, so with noise it differs
-from the JavaScript solve.</li>
-<li class=""><strong>Not built:</strong> Monte Carlo clouds, continuous recompute and the time-late <code>ctl</code> system.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/demonstrator-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
-<p>These are the owner's choice:</p>
-<ul>
-<li class="">show a spread over several noise draws;</li>
-<li class="">run <code>ctl</code> in the browser (a JavaScript port of the search);</li>
-<li class="">show the joint solve across gaps.</li>
-</ul>]]></content>
-        <category label="slides" term="slides"/>
-        <category label="spec-035" term="spec-035"/>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Kickoff: an interactive TMA demonstrator]]></title>
-        <id>https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/demonstrator-kickoff</id>
-        <link href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/demonstrator-kickoff"/>
-        <updated>2026-11-21T16:00:00.000Z</updated>
-        <summary type="html"><![CDATA[The owner asked for a page where stakeholders drag an ownship and a target, narrow an analysis]]></summary>
-        <content type="html"><![CDATA[<p>The owner asked for a page where stakeholders drag an ownship and a target, narrow an analysis
-window and watch a time-late solution respond. The aim is a feel for where the solvers do well,
-and where the geometry or a target manoeuvre breaks them, without reading gate reports. Spec:
-<code>specs/035-interactive-demonstrator/</code> (the owner's draft is kept beside it).</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/demonstrator-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>Both research tracks are closed.</strong> The time-late track stopped with <code>ctl</code> standing (spec 019).
-The long-engagement track stopped with <code>ctl-prior</code> adopted (spec 034).</li>
-<li class=""><strong>The browser work exists already.</strong> Specs 020 and 021 run Gate 2's E end to end in ONNX
-Runtime Web. Spec 021 ported batch least squares and C's host code to JavaScript and checked
-them decision for decision.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/demonstrator-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>SRD:</strong> §1 (a demonstrator on mock data) and §7 step 5 (the browser artefact).</li>
-<li class=""><strong>Owner's decisions (interview):</strong>
-<ul>
-<li class=""><strong>Solvers:</strong> JavaScript least squares and ONNX solvers, both now. The ONNX ones are the
-physics layer (one leg, or told the true manoeuvre times) and E.</li>
-<li class=""><strong>Settings:</strong> bearings every 5 s at 1°.</li>
-<li class=""><strong>Errors:</strong> read across the whole window (RMS and worst) beside the Cramér–Rao bound, not at
-one reference time.</li>
-<li class=""><strong>Ellipses:</strong> off by default.</li>
-</ul>
-</li>
-<li class=""><strong>Acceptance:</strong> the draft's six criteria. Every preset solves with every panel. Noise-free good
-geometry is under 0.1% in range. No zig shows red. A target turn raises the mismatch flag, and
-one target leg clears it. The URL and JSON round trips agree. The build and PR preview work.</li>
-<li class=""><strong>Plan:</strong>
-<ol>
-<li class="">LinkML types.</li>
-<li class="">Track, bearing and metric modules, tested in Node.</li>
-<li class="">A time-late export of the physics layer.</li>
-<li class="">The page.</li>
-<li class="">Golden least-squares vectors from Python, and a Chromium check in CI.</li>
-</ol>
-</li>
-<li class=""><strong>Risks:</strong>
-<ul>
-<li class="">Two least-squares implementations drifting apart (answered by the golden vectors).</li>
-<li class="">One noise draw misread (answered by the bound beside the error).</li>
-<li class="">E's run time in a browser.</li>
-</ul>
-</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/demonstrator-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
-<p>The slides post will carry track plots made by the page's own code from its presets:</p>
-<ul>
-<li class="">good geometry with least squares;</li>
-<li class="">no zig;</li>
-<li class="">a target turn, with one leg against the oracle told the turn.</li>
-</ul>
-<p>It will also carry the turn's range error against time (time down the left, as on the page).</p>]]></content>
-        <category label="kickoff" term="kickoff"/>
-        <category label="spec-035" term="spec-035"/>
     </entry>
 </feed>
