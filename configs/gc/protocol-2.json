@@ -1,6 +1,6 @@
 {
  "description": "Spec 042, second development step, written before any of its settings was evaluated by the author. The review of the first step (experiments/20261129-gc-dev/review.md) found that under the two mixes the gate fails where the true bearing sd is above the stated one (sigma_factor_max 1.5 in all-central and cbs-central), not because of the slow bias; the reviewer's post-hoc check of one crude scale statistic (flag at 1.3, gate 15 / 115) is the only result seen: primary false 0.064 pooled, clean cost 1.034.",
- "estimate": "headroom.follow.error_state: on the edited bearings up to the row, the robust variances of second differences at lags of 1 to 12 rows are fitted by scale x [6 (1 - share) + share (6 - 8 rho + 2 rho^2)], rho = exp(-lag / tau), with the scale free (spec 016's estimate fixes it at 1). Returns scale (variance, in stated-sd^2 units), share, tau.",
+ "estimate": "headroom.follow.error_state: on the edited bearings up to the row, v_h = robust variance of second differences at a lag of h rows over 6 stated sd^2. scale = mean v_h at lags 8 to 12 rows (about the total error variance in stated units); rise = scale / mean v_h at lags 1 and 2 (above 1 where part of the error is correlated).",
  "walk": {
   "margin": 1.0,
   "quiet": 0.01
@@ -32,7 +32,11 @@
    "what": "the scan divided by the scale; two levels; flagged where the stored share >= 0.2"
   },
   "C": {
-   "what": "the scan divided by the scale; two levels; flagged where the free-scale fit's share >= 0.2"
+   "what": "the scan divided by the scale; two levels; flagged where the rise >= r",
+   "rise": [
+    1.3,
+    1.6
+   ]
   }
  },
  "controls": {
@@ -76,5 +80,6 @@
   321,
   375
  ],
- "test_seed": 376
+ "test_seed": 376,
+ "estimate_changed": "2026-11-30, before any setting was evaluated: the first definition (a joint fit of scale, share and tau) failed a synthetic unit check (a half-correlated error at the stated sd read scale 4, share 0.9). Replaced by the two levels above; family C changed with it."
 }
