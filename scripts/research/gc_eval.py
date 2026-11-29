@@ -189,28 +189,43 @@ def main() -> int:
             full["flags"].setdefault(kind, {})[c] = {
                 "rows": len(rows),
                 "flagged": float(np.mean([flagged(r, chosen) for r in rows])),
-                "edits": float(np.mean([chosen.edits is not None and r["edited"] >= chosen.edits
-                                        for r in rows])),
-                "share": float(np.mean([chosen.share is not None and r["share"] >= chosen.share
-                                        for r in rows])),
+                "edits_1": float(np.mean([r["edited"] >= 1 for r in rows])),
+                "edits_2": float(np.mean([r["edited"] >= 2 for r in rows])),
+                "share_0.2": float(np.mean([r["share"] >= 0.2 for r in rows])),
+                "share_0.4": float(np.mean([r["share"] >= 0.4 for r in rows])),
+                "scan_p50": float(np.median([x for x in scan if x is not None])),
+                "scan_p95": float(np.percentile([x for x in scan if x is not None], 95)),
                 "not_scanned": float(np.mean([x is None for x in scan])),
-                "path_without_quiet_end": float(np.mean([bool(r["path"][-1]["spans"])
-                                                         for r in rows])),
-            }  # fmt: skip
+                "path_without_quiet_end": float(
+                    np.mean([bool(r["path"][-1]["spans"]) for r in rows])
+                ),
+            }
     w = {"margin": chosen.margin, "quiet": chosen.quiet}
-    parts = {"last look only": Follow(**w, none_margin=chosen.none_margin),
-             "gate at the low level only": Follow(**w, t_lo=chosen.t_lo),
-             "gate at the high level everywhere": Follow(**w, t_lo=chosen.t_hi),
-             "two-level gate, edits flag only": Follow(**w, t_lo=chosen.t_lo, t_hi=chosen.t_hi,
-                                                       edits=chosen.edits),
-             "two-level gate, share flag only": Follow(**w, t_lo=chosen.t_lo, t_hi=chosen.t_hi,
-                                                       share=chosen.share),
-             "two-level gate, both flags": Follow(**w, t_lo=chosen.t_lo, t_hi=chosen.t_hi,
-                                                  edits=chosen.edits, share=chosen.share),
-             "registered": chosen}  # fmt: skip
-    alone = {n: {"held": {c: d.false_rate(c, s) for c in hcs},
-                 "man": {c: d.cost(c, s, ctl)[0]["ratio"] for c in mc}}
-             for n, s in parts.items() if s.t_lo is not None or s.none_margin is not None}  # fmt: skip
+    lo = chosen.t_lo if chosen.t_lo is not None else 15.0
+    hi = chosen.t_hi if chosen.t_hi is not None else 115.0
+    ed = chosen.edits if chosen.edits is not None else 1
+    sh = chosen.share if chosen.share is not None else 0.2
+    nmg = chosen.none_margin if chosen.none_margin is not None else 5.0
+    parts = {
+        f"last look {nmg:g} only": Follow(**w, none_margin=nmg),
+        f"gate {lo:g} everywhere": Follow(**w, t_lo=lo),
+        f"gate {hi:g} everywhere": Follow(**w, t_lo=hi),
+        f"gate {lo:g} / {hi:g} where edits ≥ {ed}": Follow(**w, t_lo=lo, t_hi=hi, edits=ed),
+        f"gate {lo:g} / {hi:g} where share ≥ {sh:g}": Follow(**w, t_lo=lo, t_hi=hi, share=sh),
+        f"gate {lo:g} / {hi:g} where either": Follow(**w, t_lo=lo, t_hi=hi, edits=ed, share=sh),
+        "the setting read": chosen,
+    }
+    alone = {
+        n: {"held": {c: d.false_rate(c, s) for c in hcs},
+            "man": {c: d.cost(c, s, ctl)[0]["ratio"] for c in mc}}
+        for n, s in parts.items()
+    }  # fmt: skip
+    # a gate told the condition: for each condition its own one-level threshold
+    told = {
+        str(t): {"held": {c: d.false_rate(c, Follow(**w, t_lo=t)) for c in hcs},
+                 "man": {c: d.cost(c, Follow(**w, t_lo=t), ctl)[0]["ratio"] for c in mc}}
+        for t in proto["one_level"]
+    }  # fmt: skip
 
     def js(s: Follow) -> dict[str, Any]:
         return {k: v for k, v in s.__dict__.items() if v is not None}
@@ -222,7 +237,7 @@ def main() -> int:
                   "man": t["man"]} for t in table],
         "within_line": len(ok), "selected": js(min(ok, key=key)["setting"]) if ok else None,
         "stop_rule_fires": bool(stop), "chosen": js(chosen), "chosen_label": label(chosen),
-        "hard_false_primary": hard_prim, "systems": full, "alone": alone,
+        "hard_false_primary": hard_prim, "systems": full, "alone": alone, "one_level": told,
     }  # fmt: skip
 
     def nm(c: str) -> str:
@@ -273,14 +288,16 @@ def main() -> int:
         m = full["held_error"][c]
         L.append(f"| {nm(c)} | " + " | ".join("; ".join(cell(x) for x in m[k])
                                               for k in ("gate_over_ctl", "hard_over_ctl")) + " |")  # fmt: skip
-    L += ["", "## How often the flags fire (share of scored moments)", "",
-          "| targets | condition | flagged | by edits | by share | not scanned | path without a quiet end |",
-          "|---|---|---|---|---|---|---|"]  # fmt: skip
+    L += ["", "## What the row's own estimates read (share of scored moments; the scan statistic)",
+          "",
+          "| targets | condition | edits ≥ 1 | edits ≥ 2 | share ≥ 0.2 | share ≥ 0.4 | flagged by the setting read | scan, median | scan, 95th percentile |",
+          "|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
     for kind, by in full["flags"].items():
         for c, v in by.items():
             L.append(f"| {'quiet' if kind == 'held' else 'manoeuvring'} | {nm(c)} | "
-                     f"{v['flagged']:.3f} | {v['edits']:.3f} | {v['share']:.3f} | "
-                     f"{v['not_scanned']:.3f} | {v['path_without_quiet_end']:.3f} |")  # fmt: skip
+                     f"{v['edits_1']:.3f} | {v['edits_2']:.3f} | {v['share_0.2']:.3f} | "
+                     f"{v['share_0.4']:.3f} | {v['flagged']:.3f} | {v['scan_p50']:.0f} | "
+                     f"{v['scan_p95']:.0f} |")  # fmt: skip
     head = ("| | " + " | ".join(f"false, {nm(c)}" for c in hcs) + " | "
             + " | ".join(f"cost, {nm(c)}" for c in mc) + " |")  # fmt: skip
     sep = "|---|" + "---|" * (len(hcs) + len(mc))
@@ -291,6 +308,16 @@ def main() -> int:
 
     L += ["", "## Each part alone (false rate on held course; range cost ÷ cut-ctl)", "", head, sep]
     L += [trow(n, v["held"], v["man"]) for n, v in alone.items()]
+    L += [
+        "",
+        "## One threshold everywhere, by condition: what a gate told the condition could choose",
+        "",
+        head,
+        sep,
+    ]
+    L += [trow(f"gate {t}", v["held"], v["man"]) for t, v in told.items()]
+    L += [trow("cut-hard", {c: full["held"][c]["cut-hard"]["rate"] for c in hcs},
+               {c: full["man"][c]["hard_over_ctl"][0]["ratio"] for c in mc})]  # fmt: skip
     L += ["", "## Settings within the selection line, best first", "", head, sep]
     L += [trow(t["label"], t["held"], t["man"]) for t in sorted(ok, key=key)[:20]]
     L += ["", "## The grid's frontier without the line (lowest worse-mix false rate per cost band)",
