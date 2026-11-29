@@ -60,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
         return max(t["held"]["all-central"], t["held"]["cbs-central"])
 
     with plt.rc_context(STYLE):
-        fig, ax = plt.subplots(figsize=(7.5, 4.2))
+        fig, ax = plt.subplots(figsize=(9.5, 4.2))
         for t in s["grid"]:
             st = t["setting"]
             kind = ("uses the wild-bearing flag" if "edits" in st
@@ -83,7 +83,14 @@ def main(argv: list[str] | None = None) -> int:
         seen: dict[str, object] = {}
         for h, lb in zip(handles, labels, strict=True):
             seen.setdefault(lb, h)
-        ax.legend(seen.values(), seen.keys(), frameon=False, fontsize=8)
+        ax.legend(
+            seen.values(),
+            seen.keys(),
+            frameon=False,
+            fontsize=8,
+            loc="upper left",
+            bbox_to_anchor=(1.01, 1.0),
+        )
         ax.set_xlabel("worst range cost over six manoeuvring conditions (÷ cut control)")
         ax.set_ylabel("false manoeuvres on quiet targets\n(worse of the two mixes)")
         fig.tight_layout()
