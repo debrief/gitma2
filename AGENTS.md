@@ -1095,12 +1095,46 @@ trained, no GPU; done).
 - Seed 373 used; the next fresh seed is 374.
 
 040 (steady-leg headroom, `specs/040-steady-leg-headroom/`; the owner's work order of 2026-11-28
-in `owner-draft.md`, option A: run it after spec 039 with six amendments, E4 as its own spec;
-not yet specified). Inputs: research notes 14 (the brief, updated by a stand-alone
-investigation) and 15 (its theory note), scripts kept as a record in
-`experiments/20261128-standalone/` (never imported). E0 is answered in `e0.md`: the told-truth
-solve does not bound speed or range and fits a chord between knots at a change's start and end.
-Development on seed 321; the quoted run on fresh seed 374.
+in `owner-draft.md`, option A with six amendments, E4 as its own spec; a registered study, not a
+gate; nothing trained, no detector built; done).
+- **Inputs:** research notes 14 (the brief; section 12 marks each stand-alone finding) and 15,
+  scripts kept as a record in `experiments/20261128-standalone/` (never imported). E0 in `e0.md`:
+  the told-truth solve does not bound speed or range and fits a chord across a change.
+- **Code:** `headroom/omit.py` and `tma2-omit` (E1: the rise in the solve's cost when one true
+  change is left out, on the bearings up to a row; an oracle); `detect/scan.py` and
+  `tma2-scannull` (E2: a linearised one-split scan, no truth); `headroom/variants.py` (E3:
+  `alter` the true structure; `BoundedLayer`, limits by penalty rows); `tma2-hpredict --kind
+  bounded --bounds --truth-variant`; workflow `sl/**` → `.github/workflows/sl.yml` with
+  `configs/sl/runs/`; `configs/sl/protocol.json`; `scripts/research/sl_{plan,costs,fetch,e1,e2,
+  e2held,e3,rules,digests,supplement,oracle_costs,charts}.py`.
+- **Records:** development on seed 321 `experiments/20261128-headroom-e{1,2,3}-dev/`; decision
+  `20261129-headroom-decision/` (`bound.json`); quoted runs on seed 374, scored once:
+  `20261129-headroom-e1/`, `-e2/`, `-e3/`; `-summary/` (one page for the owner, `rules.json`,
+  the panel's `review.md`, post-hoc `supplement.md` and `supplement-run/`).
+- **Results (500 engagements, 1,185 true changes; 299 held-course engagements a condition):**
+  H1 (C″'s misses mostly undetectable) undecided: 0.627 [0.581, 0.670] of its misses are under 25
+  at the scored row (0.54 without changes under 5 min old; 0.43 to 0.71 by threshold); C″ misses
+  18% of detectable changes, the cut control 7%. H2 holds: the scan's 95th percentile on held
+  course is 10 clean, 57 correlated, 113 primary (edited); bias 60 whole, 8 on 12 minutes; C″
+  declares a false transition on 1% of held-course engagements clean and 94% primary (cut
+  control 15% and 62%). H3 revised: ±60 s costs 1.08 × told-truth, ±120 s 1.35 to 1.50, +240 s
+  2.3 (primary 1.04, 1.14 to 1.20, 1.55); length free up to two minutes. H5 rejected on this
+  seed: detectable-only 1.206 [1.151, 1.266], a tail (development straddled 1.1). C″-robust is
+  1.71 × told-truth clean and 1.98 primary; the cut control 1.17 and 1.33.
+- **Panel round 1** (three approve with findings; every number reproduced). H4 (limits on speed
+  and range) **was not tested by the quoted run**: the lower-limit penalty's Jacobian had the
+  wrong sign (fixed in be4ade73 with tests of both floors); corrected, post hoc on the spent
+  seed: 1.03 clean, 0.97 primary, no gain. Post hoc too: the told-truth solve without the
+  changes C″ missed is at 1.53 clean (1.34 without the detectable ones only) and 1.34 primary,
+  so misses are about four fifths of C″'s gap on clean data and under half under bearing errors
+  (C″ is at 1.9 where it found every change). Withdrawn: "a detector that declares only what it
+  can prove sits at 1.2", "false alarms need an error model", "leaning yes" on H1.
+- Write-up `site/blog/2026-11-29-steady-leg-headroom.md`, slides
+  `2026-11-29-steady-leg-headroom-slides.md`. Nothing is carried; C″ stands. Recommended (owner's
+  choice): harden the cut control on held course (false declarations, cost); or the joined-leg
+  splitter (E4) as its own spec; or stop. Not done: one-at-a-time omission, the scan's power on
+  short windows, one-to-one matching, C″'s transitions with true times substituted.
+- Seed 374 used; the next fresh seed is 375.
 
 ## Stack (owner decisions, 2026-10-31)
 
@@ -1637,3 +1671,13 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   solve minimises, and must be tested to return the mode where the posterior is tight before it
   is used to test a prior. Do not register a share on a third of the rows: its interval will
   contain every line. Forecasts written the same day from a development run are restatements.
+- Spec 040 panel: check a hand-written Jacobian against automatic differentiation on *every*
+  branch before any run reads it (the bounded layer's test exercised the ceiling only; the floor
+  had the wrong sign, and its symptoms were recorded as "a stiff penalty traps the solve"). When
+  a constraint the truth satisfies makes a solve worse, suspect the code, not the method. Pack
+  arrays are (t, x, y, course, speed): position is columns 1 and 2. A cost read "at the last
+  scored row by which the change had begun" mixes not-yet with undetectable: give it by time
+  since the change. Do not write that a gap "mostly sits" somewhere without a table that joins
+  the two; the join (classes of engagement, or an oracle without the misses) is cheap. A rule
+  forecast as easy to pass licenses little when it passes. Two workflows that generate the same
+  bearings through different `--mismatch` arguments write different headers and digests.
