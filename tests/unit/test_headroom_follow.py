@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from tma2.headroom import follow, hard
 from tma2.headroom.follow import Follow
 
@@ -48,5 +50,7 @@ def test_a_path_without_a_quiet_end_is_left_alone() -> None:
 
 
 def test_of_reads_a_plan_block() -> None:
-    s = Follow.of({"none_margin": 5, "t_lo": 15, "t_hi": 115, "edits": 1, "search": {}})
+    s = Follow.of({"none_margin": 5, "t_lo": 15, "t_hi": 115, "edits": 1})
     assert (s.none_margin, s.t_lo, s.t_hi, s.edits, s.share, s.margin) == (5, 15, 115, 1, None, 1.0)
+    with pytest.raises(ValueError, match="tlo"):
+        Follow.of({"tlo": 15})

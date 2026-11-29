@@ -43,7 +43,13 @@ class Follow:
 
     @classmethod
     def of(cls, cfg: dict[str, Any]) -> Follow:
-        return cls(**{k: cfg[k] for k in cls.__dataclass_fields__ if k in cfg})
+        """From a plan's block. The block is the whole declaration (the walk's margin and quiet
+        probability included); a key that is not a setting is refused, so a misspelt one cannot
+        silently give the cut control."""
+        unknown = sorted(set(cfg) - set(cls.__dataclass_fields__))
+        if unknown:
+            raise ValueError(f"not a declaration setting: {unknown}")
+        return cls(**cfg)
 
 
 def flagged(rec: dict[str, Any], s: Follow) -> bool:
