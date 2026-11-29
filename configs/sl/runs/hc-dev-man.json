@@ -1,0 +1,28 @@
+{
+ "tool": "hcut",
+ "seed": 321,
+ "count": 900,
+ "data_split": "train",
+ "heldout": "configs/man2-heldout.json",
+ "start": 0,
+ "conditions_file": "configs/rmis/all-conditions.json",
+ "ranges": "configs/man2-ranges.json",
+ "conditions": [
+  "off",
+  "all-central"
+ ],
+ "ordinals": 300,
+ "shard_size": 10,
+ "variants": {
+  "full": {},
+  "warm": {
+   "warm": true
+  },
+  "warm-broad": {
+   "warm": true,
+   "priors": [
+    "broad"
+   ]
+  }
+ }
+}

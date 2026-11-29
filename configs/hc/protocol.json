@@ -1,0 +1,110 @@
+{
+ "description": "Spec 041: the declaration grid and the selection rule, fixed before the development runs are read (research R3).",
+ "margins": [
+  1,
+  2,
+  3,
+  5,
+  8,
+  12,
+  20
+ ],
+ "quiets": [
+  0.01,
+  0.1,
+  0.3,
+  0.5
+ ],
+ "gates": [
+  null,
+  [
+   "12",
+   25
+  ],
+  [
+   "12",
+   40
+  ],
+  [
+   "20",
+   40
+  ],
+  [
+   "whole",
+   60
+  ],
+  [
+   "whole",
+   115
+  ]
+ ],
+ "unhardened": {
+  "margin": 1,
+  "quiet": 0.01,
+  "gate": null
+ },
+ "accuracy_line": 1.05,
+ "selection": "lowest held-course false-declaration rate under all-central among settings with hardened/unhardened range (geometric mean over engagements) <= accuracy_line on off and all-central; ties: smaller margin, smaller quiet, no gate",
+ "stages": {
+  "dev": {
+   "seed": 321
+  },
+  "check": {
+   "seed": 374,
+   "man": {
+    "ranges": "configs/man2-ranges.json",
+    "count": 900,
+    "ordinals": 300,
+    "shard_size": 20,
+    "conditions": [
+     "off",
+     "all-central"
+    ]
+   },
+   "held": {
+    "ranges": "configs/regress/held-course-ranges.json",
+    "count": 900,
+    "ordinals": 150,
+    "shard_size": 25,
+    "conditions": [
+     "off",
+     "all-central",
+     "corr-central",
+     "out-central"
+    ]
+   }
+  },
+  "test": {
+   "seed": 375,
+   "man": {
+    "ranges": "configs/man2-ranges.json",
+    "count": 1500,
+    "ordinals": 500,
+    "shard_size": 20,
+    "conditions": [
+     "off",
+     "all-central"
+    ]
+   },
+   "held": {
+    "ranges": "configs/regress/held-course-ranges.json",
+    "count": 900,
+    "ordinals": 300,
+    "shard_size": 25,
+    "conditions": [
+     "off",
+     "all-central",
+     "corr-central",
+     "out-central"
+    ]
+   }
+  }
+ },
+ "registered": {
+  "margin": 5,
+  "quiet": 0.5,
+  "gate": null,
+  "chosen_on": "seed 321 by the selection rule (experiments/20261129-hc-dev)",
+  "secondary": "the same declaration with a warm-started search (cut-hard-warm)"
+ }
+}

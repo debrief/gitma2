@@ -1057,6 +1057,131 @@ gate; nothing trained, no GPU; done).
   editing in front of C is a candidate for a small follow-up, not adopted.
 - Seeds 372 used; the next fresh seed is 373. No money spent.
 
+039 (a classical control given the generator's priors, `specs/039-prior-informed-control/`; owner
+2026-11-28 "follow panel's recommendation" on spec 038; a registered study, not a gate; nothing
+trained, no GPU; done).
+- **Code:** `headroom/profile.py` (the robust solve's cost profiled over range at the row,
+  weighted by `configs/pic/prior-man2.json` and the speed support, posterior median;
+  `tma2-hpredict --kind profile --profile <json>`); `headroom/cut.py` (the time-late control
+  `timelate.carry.solve_ctl`, without its C″-started search, on the bearings up to the scored row,
+  read at its last moment; `--kind cut`; about 13 s an estimate); `tma2-rdecomp` `pairs` and
+  `shares` overall and by thirds of the range bound; shares also as ratio of medians and trimmed.
+- **Scripts:** `scripts/research/pic_{prior,plan,cutsearch,charts}.py`; `gd_collect.py --name`.
+- **Records:** development `experiments/20261128-pic-dev/`, `-dev2/` (seed 370), decision
+  `20261128-pic-decision/`.
+- **Test record `experiments/20261129-pic/` (seed 373, 500 engagements × 6, scored once):** K1
+  cut-ctl ÷ fine-tuned 1.083 [0.987, 1.180] clean (not separated), 1.487 primary (regressor
+  better); K2 share of the gap C″-robust → fine-tuned closed 0.82 clean (most), 0.47 primary
+  (between); K3 C″-robust ÷ cut-ctl 1.19 to 1.42 in range on all six pairs; Q1 (the range and
+  speed read-out on the true segmentation) between with intervals spanning zero, a cost of 0.79
+  to 0.89 where the bound is tight; Q2 (the read-out behind C″) 0.15 clean, nothing primary.
+- **Panel round 1** (`review.md`, three approve with findings; every number reproduced).
+  Narrowed: "level with the regressor" is 0.80 where the bound is tight against 1.39 where loose;
+  the cut control behaves as a told-truth solve 10% worse and does not reproduce the regressor's
+  loose-bound advantage, so prior or bearings is still open; K3 is a range result and is C″'s
+  failures being repaired (level or worse where C″-robust is within 1.25 of the told-truth
+  solve); under mismatch about half the gain is wild-bearing editing (`c2-edit` ÷ cut-ctl 1.18 in
+  distribution, 1.05 on busier targets); the cut control was built on this generator family and
+  no split is outside its broadened prior; no held-course rows, so nothing licenses replacing
+  C″; the read-out tests itself, not the hypothesis (it costs with no prior at all; its profile
+  omits the layer's ridge and speed-continuity terms).
+- Write-up `site/blog/2026-11-29-prior-informed-control.md`, slides
+  `2026-11-29-prior-informed-control-slides.md` (figures `scripts/research/pic_charts.py`).
+  Nothing is carried; C″ stands. Panel's order (owner's choice): three separating controls on
+  spent seed 373 (the cut control's history handed to the chord layer; C″'s transitions refitted
+  with arcs; a flat-prior cut search), held-course prefixes; spec 040 with the cut control and
+  `c2-edit` as references and hard bounds inside the told-truth solve; only then the cut control
+  as a real-time candidate.
+- Seed 373 used; the next fresh seed is 374.
+
+040 (steady-leg headroom, `specs/040-steady-leg-headroom/`; the owner's work order of 2026-11-28
+in `owner-draft.md`, option A with six amendments, E4 as its own spec; a registered study, not a
+gate; nothing trained, no detector built; done).
+- **Inputs:** research notes 14 (the brief; section 12 marks each stand-alone finding) and 15,
+  scripts kept as a record in `experiments/20261128-standalone/` (never imported). E0 in `e0.md`:
+  the told-truth solve does not bound speed or range and fits a chord across a change.
+- **Code:** `headroom/omit.py` and `tma2-omit` (E1: the rise in the solve's cost when one true
+  change is left out, on the bearings up to a row; an oracle); `detect/scan.py` and
+  `tma2-scannull` (E2: a linearised one-split scan, no truth); `headroom/variants.py` (E3:
+  `alter` the true structure; `BoundedLayer`, limits by penalty rows); `tma2-hpredict --kind
+  bounded --bounds --truth-variant`; workflow `sl/**` → `.github/workflows/sl.yml` with
+  `configs/sl/runs/`; `configs/sl/protocol.json`; `scripts/research/sl_{plan,costs,fetch,e1,e2,
+  e2held,e3,rules,digests,supplement,oracle_costs,charts}.py`.
+- **Records:** development on seed 321 `experiments/20261128-headroom-e{1,2,3}-dev/`; decision
+  `20261129-headroom-decision/` (`bound.json`); quoted runs on seed 374, scored once:
+  `20261129-headroom-e1/`, `-e2/`, `-e3/`; `-summary/` (one page for the owner, `rules.json`,
+  the panel's `review.md`, post-hoc `supplement.md` and `supplement-run/`).
+- **Results (500 engagements, 1,185 true changes; 299 held-course engagements a condition):**
+  H1 (C″'s misses mostly undetectable) undecided: 0.627 [0.581, 0.670] of its misses are under 25
+  at the scored row (0.54 without changes under 5 min old; 0.43 to 0.71 by threshold); C″ misses
+  18% of detectable changes, the cut control 7%. H2 holds: the scan's 95th percentile on held
+  course is 10 clean, 57 correlated, 113 primary (edited); bias 60 whole, 8 on 12 minutes; C″
+  declares a false transition on 1% of held-course engagements clean and 94% primary (cut
+  control 15% and 62%). H3 revised: ±60 s costs 1.08 × told-truth, ±120 s 1.35 to 1.50, +240 s
+  2.3 (primary 1.04, 1.14 to 1.20, 1.55); length free up to two minutes. H5 rejected on this
+  seed: detectable-only 1.206 [1.151, 1.266], a tail (development straddled 1.1). C″-robust is
+  1.71 × told-truth clean and 1.98 primary; the cut control 1.17 and 1.33.
+- **Panel round 1** (three approve with findings; every number reproduced). H4 (limits on speed
+  and range) **was not tested by the quoted run**: the lower-limit penalty's Jacobian had the
+  wrong sign (fixed in be4ade73 with tests of both floors); corrected, post hoc on the spent
+  seed: 1.03 clean, 0.97 primary, no gain. Post hoc too: the told-truth solve without the
+  changes C″ missed is at 1.53 clean (1.34 without the detectable ones only) and 1.34 primary,
+  so misses are about four fifths of C″'s gap on clean data and under half under bearing errors
+  (C″ is at 1.9 where it found every change). Withdrawn: "a detector that declares only what it
+  can prove sits at 1.2", "false alarms need an error model", "leaning yes" on H1.
+- Write-up `site/blog/2026-11-29-steady-leg-headroom.md`, slides
+  `2026-11-29-steady-leg-headroom-slides.md`. Nothing is carried; C″ stands. Recommended (owner's
+  choice): harden the cut control on held course (false declarations, cost); or the joined-leg
+  splitter (E4) as its own spec; or stop. Not done: one-at-a-time omission, the scan's power on
+  short windows, one-to-one matching, C″'s transitions with true times substituted.
+- Seed 374 used; the next fresh seed is 375.
+
+041 (hardening the cut control on held course, `specs/041-harden-cut-control/`; owner 2026-11-29
+option A after spec 040; a registered study, not a gate; nothing trained, CPU only; done).
+- **Code:** `headroom/hard.py` (`cut_path`: the cut control's whole elimination path, scan
+  statistics and editing state for one estimate; `declare(rec, margin, quiet, gate)`; equals
+  `cut_state` at margin 1, quiet 0.01); `tma2-hcut` (paths for a grid, `sl.yml` tool `hcut`);
+  `tma2-hpredict --kind cut --cut '{margin, quiet, gate, search}'` (`headroom.yml` `runs[].cut`).
+- **Scripts:** `scripts/research/hc_{eval,plan,held,match,rules,digests,supplement,charts}.py`;
+  protocol `configs/hc/protocol.json`; plans `configs/headroom/hc-{check,test}-{man,held}.json`.
+- **Records:** development `experiments/20261129-hc-dev/` (seed 321: the rule chose margin 5,
+  quiet probability 0.5, no gate: `cut-hard`), check `20261129-hc-check/` (seed 374), decision
+  `20261129-hc-decision/`.
+- **Test record `experiments/20261129-hc/` (seed 375, scored once; 297 held-course engagements ×
+  4 conditions, 500 manoeuvring × 2):** share of held-course engagements with a false manoeuvre,
+  `cut-ctl` → `cut-hard`: clean 0.178 → 0.003, outliers 0.212 → 0.020, correlated 0.310 → 0.027,
+  primary 0.623 → 0.320 [0.269, 0.374] (paired −0.303 [−0.350, −0.249]); C″ 0.003 / 0.805 /
+  0.778 / 0.949. Manoeuvring, `cut-hard` ÷ `cut-ctl` in range 1.049 [1.023, 1.079] clean, 1.064
+  [1.031, 1.099] primary; ÷ T0: `cut-ctl` 1.125 / 1.309, `cut-hard` 1.181 / 1.392, C″-robust
+  1.724 / 2.067. By the registered rule: **hardened preferred**.
+- **Panel round 1** (`review.md`, three approve with findings; every number reproduced).
+  Narrowed: clause (b) passing means "a cost above 5% is not shown"; the cost is real (about 5%
+  in range on three seeds, 8% in course clean, a tail: one engagement in 25 twice as bad) and
+  the setting was selected at the edge of the line. One quiet target in three still gets a false
+  manoeuvre under the primary condition: least bad, not a real-time candidate. Post hoc: on
+  held-course targets `cut-hard` ÷ `cut-ctl` in error is 0.87 range, 0.69 course under the
+  primary condition; two thirds of the remaining false moments carry two or more manoeuvres
+  (the greedy walk can stop before "no manoeuvre"); the regressor is ahead of `cut-hard` in
+  range on clean data (1.13) and by 1.48 primary; C with edited bearings ÷ `cut-hard` 1.22
+  primary. Withdrawn: "gives up weak changes" (the unhardened control found undetectable changes
+  at the matching's chance rate). Not tested: a scan gate whose threshold follows the error
+  condition (fixed gates gave 0.04 false at a 9% clean cost on seed 321), a short-window check
+  at the declared manoeuvre, editing and the effective sd as switches, the cost of an estimate;
+  the warm start changed sign between seeds (1.077 on 374, 0.981 on 375). A quiet probability of
+  0.5 is knowledge of the evaluation's design.
+- Post-hoc grid on the spent seed (`experiments/20261129-hc/posthoc-grid/`; new searches, so
+  the registered pair re-reads 0.333 false, 1.061 clean, 1.058 primary): the rule would have
+  chosen margin 5, quiet 0.1 here; margin 5 with quiet 0.01 gives 0.384 at 1.037 / 1.022; a
+  whole-history scan gate at 115 gives 0.027 false under the primary condition at 1.031 there
+  and 1.126 clean; short-window gates veto older manoeuvres (3 to 7 times worse).
+- Write-up `site/blog/2026-11-29-harden-cut-control.md`, slides
+  `2026-11-29-harden-cut-control-slides.md` (figures `scripts/research/hc_charts.py`); owner page
+  `experiments/20261129-hc/owner.md`. Nothing is carried; C″ stands. Panel's order (owner's
+  choice): a gate following the estimated error condition and a declaration that always
+  considers "no manoeuvre", registered with a clean-cost line harm must stay under; or the
+  joined-leg splitter; or stop.
+- Seed 375 used; the next fresh seed is 376.
+
 ## Stack (owner decisions, 2026-10-31)
 
 Python 3.12 throughout: PyTorch models (from spec 003), NumPy/numba generator and reference
@@ -1582,3 +1707,31 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   moved. A structure classification at one row says little about later rows: check the
   classified class against the reference on the rows read. Check a claim about what a model met
   in training against the ranges files, not from memory.
+- Spec 039 panel: a pooled "not separated" between two systems can be a win in one third of the
+  bound cancelling a loss in another: read every head-to-head by thirds of the bound before
+  writing "level". When a control is built from a system developed on the same generator, say
+  so, and check whether any split lies outside its prior. Put every scored system in the record
+  (the cheap variant left out, C with edited bearings, explained half the headline under
+  mismatch). Split a gain over a standing system by whether that system was near the oracle,
+  classified on other rows. A read-out that integrates a profile must profile the same cost the
+  solve minimises, and must be tested to return the mode where the posterior is tight before it
+  is used to test a prior. Do not register a share on a third of the rows: its interval will
+  contain every line. Forecasts written the same day from a development run are restatements.
+- Spec 040 panel: check a hand-written Jacobian against automatic differentiation on *every*
+  branch before any run reads it (the bounded layer's test exercised the ceiling only; the floor
+  had the wrong sign, and its symptoms were recorded as "a stiff penalty traps the solve"). When
+  a constraint the truth satisfies makes a solve worse, suspect the code, not the method. Pack
+  arrays are (t, x, y, course, speed): position is columns 1 and 2. A cost read "at the last
+  scored row by which the change had begun" mixes not-yet with undetectable: give it by time
+  since the change. Do not write that a gap "mostly sits" somewhere without a table that joins
+  the two; the join (classes of engagement, or an oracle without the misses) is cheap. A rule
+  forecast as easy to pass licenses little when it passes. Two workflows that generate the same
+  bearings through different `--mismatch` arguments write different headers and digests.
+- Spec 041 panel: a rule clause "not wholly above the line" puts the burden of proof on harm
+  and passes any cost up to the line plus the interval's half-width: register "wholly below" for
+  a cost you mean to bound. Selecting the best setting *within* a line picks the one whose cost
+  estimate was most luckily low. Score both halves of a trade in one currency (the error on the
+  quiet targets, not only the false rate). Give a matching's chance rate at each engagement's
+  own rows before reading a "found" share. Store ownship positions in a path record that will be
+  re-read. Put every scored system in the first record. Name measures in a spec only if each
+  gets its own switch and its own row.

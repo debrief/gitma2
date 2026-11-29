@@ -1,0 +1,50 @@
+import numpy as np, json, math, sys
+B='/tmp/claude-0/-home-user-gitma2/ff663f47-91bc-55ce-b843-745389e675e2/scratchpad/pictest/'
+FT=['ft-s1','ft-s2','ft-s3']
+def eng(z,a,b,col,rows=None):
+    ea,eb=z['err_'+a][:,col],z['err_'+b][:,col]; o=z['ordinal']
+    ok=np.isfinite(ea)&np.isfinite(eb)
+    if rows is not None: ok&=rows
+    d={}
+    for u in np.unique(o[ok]):
+        m=ok&(o==u); x,y=np.median(ea[m]),np.median(eb[m])
+        if x>0 and y>0: d[int(u)]=math.log(x/y)
+    return d
+def pl(z,a,b,col,rows=None):
+    if b=='ft':
+        ds=[eng(z,a,s,col,rows) for s in FT]; c=set.intersection(*map(set,ds))
+        return {u:np.mean([d[u] for d in ds]) for u in sorted(c)}
+    return eng(z,a,b,col,rows)
+def boot(v,seed=1,n=4000):
+    v=np.array(list(v.values())); r=np.random.default_rng(seed)
+    m=v[r.integers(0,len(v),(n,len(v)))].mean(1)
+    return math.exp(v.mean()),math.exp(np.quantile(m,.025)),math.exp(np.quantile(m,.975)),math.exp(np.median(v)),len(v),(v>0).mean(),(v>math.log(2)).mean(),(v<-math.log(2)).mean()
+def share(num,den,seed=1,n=4000):
+    c=sorted(set(num)&set(den)); a=np.array([num[u] for u in c]); b=np.array([den[u] for u in c])
+    r=np.random.default_rng(seed); p=r.integers(0,len(c),(n,len(c)))
+    am,bm=a[p].mean(1),b[p].mean(1); s=am/bm
+    k=len(c)//10; sa,sb=np.sort(a),np.sort(b)
+    return a.mean()/b.mean(),np.quantile(s,.025),np.quantile(s,.975),(np.quantile(bm,.025),np.quantile(bm,.975)),np.median(a)/np.median(b),sa[k:len(c)-k].mean()/sb[k:len(c)-k].mean(),len(c)
+f=lambda t:' '.join(f'{x:.3f}' if isinstance(x,(float,np.floating)) else str(x) for x in t)
+for sp in ['in','shift','far']:
+  for cd in ['off','all-central']:
+    z=np.load(B+f'{sp}/{cd}/errors.npz')
+    print('==',sp,cd,'rows',len(z['ordinal']),'eng',len(np.unique(z['ordinal'])))
+    for c,nm in enumerate(['rng','crs','spd']):
+        print(' K3',nm,f(boot(pl(z,'c2-robust','cut-ctl',c))))
+    for c,nm in enumerate(['rng','crs','spd']):
+        print(' K1',nm,f(boot(pl(z,'cut-ctl','ft',c))[:3]),' ctl/true',f(boot(pl(z,'cut-ctl','robust-true',c))[:3]))
+    print(' c2/ft',f(boot(pl(z,'c2-robust','ft',0))[:3]),'c2/true',f(boot(pl(z,'c2-robust','robust-true',0))[:3]),'true/ft',f(boot(pl(z,'robust-true','ft',0))[:3]))
+    print(' true/trueprior',f(boot(pl(z,'robust-true','true-prior',0))[:3]),'c2/c2prior',f(boot(pl(z,'c2-robust','c2-prior',0))[:3]))
+    print(' K2',f(share(pl(z,'c2-robust','cut-ctl',0),pl(z,'c2-robust','ft',0))[:3]+share(pl(z,'c2-robust','cut-ctl',0),pl(z,'c2-robust','ft',0))[4:]))
+    print(' K2or',f(share(pl(z,'c2-robust','cut-ctl',0),pl(z,'c2-robust','robust-true',0))[:3]))
+    print(' Q2',f(share(pl(z,'c2-robust','c2-prior',0),pl(z,'c2-robust','ft',0))[:3]+share(pl(z,'c2-robust','c2-prior',0),pl(z,'c2-robust','ft',0))[4:]))
+    b=z['bound'][:,0]; fin=np.isfinite(b)&(b>0); cuts=np.quantile(b[fin],[1/3,2/3]); th=np.searchsorted(cuts,b,side='right')
+    for q in range(3):
+        r=fin&(th==q)
+        s=share(pl(z,'robust-true','true-prior',0,r),pl(z,'robust-true','ft',0,r))
+        print('  third',q,'ctl/ft',f(boot(pl(z,'cut-ctl','ft',0,r))[:3]),'true/tp',f(boot(pl(z,'robust-true','true-prior',0,r))[:3]),'true/ft',f(boot(pl(z,'robust-true','ft',0,r))[:3]),'Q1',f(s[:3]),'den',f([math.exp(x) for x in s[3]]))
+    o=z['ordinal']
+    for s in ['c2-robust','cut-ctl','robust-true','true-prior','c2-prior']+FT:
+        e=z['err_'+s][:,0]; fi=np.isfinite(z['err_'+s]).all(1)
+        print('  ',s,'answered',round(fi.mean(),3),'med',round(float(np.median([np.median(e[(o==u)&fi]) for u in np.unique(o[fi])])),3), 'rowmed',round(float(np.median(e[fi])),3))

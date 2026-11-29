@@ -1,0 +1,131 @@
+# Spec 040 (steady-leg headroom) E1 and E2: tma2-omit (the omission cost of every true change, an
+# oracle) and tma2-scannull (the split scan's null on held-course targets), in shards.
+# Push `sl/<name>` with configs/sl/runs/<name>.json:
+#   tool          omit | scannull | hcut (spec 041: the cut control's paths; "variants" in the run file)
+#   seed, count, data_split, ranges, heldout   tma2-generate arguments and the split read
+#   conditions    mismatch condition ids of configs/gateh/conditions.json ("off" for none), or of
+#                 conditions_file when given (then "off" is generated through it too)
+#   start, ordinals, shard_size   sigma = 1 deg ordinals, in shards
+#   plan          (omit) the Gate H plan whose robust settings give the whitened cost
+# Results to the orphan branch results/sl-<name>-<run id>.
+name: Steady-leg headroom (spec 040)
+
+on:
+  push:
+    branches: ["sl/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.plan.outputs.name }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          NAME="${GITHUB_REF_NAME#sl/}"
+          test -f "configs/sl/runs/$NAME.json"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          python3 - "configs/sl/runs/$NAME.json" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          p = json.load(open(sys.argv[1]))
+          assert p["tool"] in ("omit", "scannull", "hcut")
+          s0, n, sz = p.get("start", 0), p["ordinals"], p["shard_size"]
+          m = [{"condition": c, "start": s, "count": min(sz, s0 + n - s)}
+               for c in p["conditions"] for s in range(s0, s0 + n, sz)]
+          print("matrix=" + json.dumps({"include": m}))
+          PY
+
+  run:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      OMP_NUM_THREADS: "1"
+      RUNF: configs/sl/runs/${{ needs.setup.outputs.name }}.json
+      COND: ${{ matrix.condition }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: Generate
+        run: |
+          set -o pipefail
+          read -r TOOL SEED COUNT DSPLIT RANGES HELDOUT GH <<< "$(python3 -c "
+          import json, sys; p = json.load(open(sys.argv[1]))
+          print(p['tool'], p['seed'], p['count'], p['data_split'], p['ranges'], p['heldout'], p.get('plan') or '-')" "$RUNF")"
+          # with conditions_file every condition (off included) is generated as headroom.yml does,
+          # so that the two workflows' data digests agree
+          CF=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1])).get('conditions_file') or '')" "$RUNF")
+          MIS=""
+          if [ -n "$CF" ]; then MIS="--mismatch $CF#$COND";
+          elif [ "$COND" != "off" ]; then MIS="--mismatch configs/gateh/conditions.json#$COND"; fi
+          # shellcheck disable=SC2086
+          uv run tma2-generate --seed "$SEED" --count "$COUNT" --ranges "$RANGES" \
+            --heldout-ranges "$HELDOUT" --format f32pack --out "$RUNNER_TEMP/data" $MIS
+          if [ "$TOOL" = "omit" ]; then
+            uv run tma2-generate --seed "$SEED" --count "$COUNT" --ranges "$RANGES" \
+              --heldout-ranges "$HELDOUT" --format f32pack --out "$RUNNER_TEMP/data-nf" --noise-free
+          fi
+          sha256sum "$RUNNER_TEMP/data/$DSPLIT.f32pack"
+          { echo "TOOL=$TOOL"; echo "DSPLIT=$DSPLIT"; echo "GH=$GH"; } >> "$GITHUB_ENV"
+      - name: Run
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          OUT="$RUNNER_TEMP/out/$TOOL-$COND-$(printf '%05d' "${{ matrix.start }}").json"
+          if [ "$TOOL" = "omit" ]; then
+            PLAN=""
+            if [ "$GH" != "-" ]; then PLAN="--plan $GH"; fi
+            # shellcheck disable=SC2086
+            uv run tma2-omit --in "$RUNNER_TEMP/data/$DSPLIT.f32pack" \
+              --noise-free "$RUNNER_TEMP/data-nf/$DSPLIT.f32pack" $PLAN \
+              --start "${{ matrix.start }}" --count "${{ matrix.count }}" --workers 4 --out "$OUT"
+          elif [ "$TOOL" = "hcut" ]; then
+            VARS=$(python3 -c "import json, sys; print(json.dumps(json.load(open(sys.argv[1])).get('variants') or {'full': {}}))" "$RUNF")
+            uv run tma2-hcut --in "$RUNNER_TEMP/data/$DSPLIT.f32pack" --variants "$VARS" \
+              --start "${{ matrix.start }}" --count "${{ matrix.count }}" --workers 4 --out "$OUT"
+          else
+            uv run tma2-scannull --in "$RUNNER_TEMP/data/$DSPLIT.f32pack" \
+              --start "${{ matrix.start }}" --count "${{ matrix.count }}" --out "$OUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sl-${{ matrix.condition }}-${{ matrix.start }}
+          path: ${{ runner.temp }}/out/*
+
+  collect:
+    needs: [setup, run]
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      NAME: ${{ needs.setup.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sl-*
+          path: ${{ runner.temp }}/sl
+          merge-multiple: true
+      - name: Push the results branch
+        run: |
+          DEST="experiments/sl-runs/$NAME-$GITHUB_RUN_ID"
+          BRANCH="results/sl-$NAME-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "configs/sl/runs/$NAME.json" "$RUNNER_TEMP/run.json"
+          git checkout --orphan "$BRANCH"
+          git rm -rqf .
+          mkdir -p "$DEST"
+          cp -r "$RUNNER_TEMP/sl/." "$DEST/"
+          cp "$RUNNER_TEMP/run.json" "$DEST/run.json"
+          echo "{\"run_id\": \"$GITHUB_RUN_ID\", \"commit\": \"$GITHUB_SHA\", \"cpu_model\": \"$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs)\"}" > "$DEST/ci.json"
+          git add -f "$DEST"
+          git commit -m "Steady-leg headroom $NAME ($GITHUB_RUN_ID)"
+          git push origin "$BRANCH"

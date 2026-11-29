@@ -1,0 +1,162 @@
+{
+  "description": "Spec 040 E3 (dev, second run): the detectable-only variants, the soft limits, and C with edited bearings' segmentation; seed 321, 300 engagements per condition.",
+  "stage": "dev",
+  "plan": "configs/gateh/gh-a.json",
+  "conditions_file": "configs/rmis/all-conditions.json",
+  "ranges": "configs/man2-ranges.json",
+  "split": "tuning",
+  "seed": 321,
+  "count": 900,
+  "data_split": "train",
+  "start": 0,
+  "ordinals": 300,
+  "shards": 6,
+  "shard_size": 50,
+  "segments_cache": true,
+  "conditions": [
+    "off",
+    "all-central"
+  ],
+  "runs": [
+    {
+      "kind": "nominal",
+      "segmentation": "c2",
+      "name": "c2",
+      "dump": true
+    },
+    {
+      "kind": "robust",
+      "segmentation": "c2",
+      "name": "c2-edit",
+      "edit": {
+        "wild": true
+      },
+      "dump": true
+    },
+    {
+      "kind": "robust",
+      "name": "T0"
+    },
+    {
+      "kind": "bounded",
+      "name": "T-bounds-soft",
+      "bounds": {
+        "ranges": "configs/man2-ranges.json",
+        "tol": 0.2
+      }
+    },
+    {
+      "kind": "robust",
+      "name": "T-det",
+      "truth_variant": {
+        "min_cost": 1.0,
+        "costs": "configs/sl/costs-dev-off.json"
+      },
+      "conditions": [
+        "off"
+      ]
+    },
+    {
+      "kind": "bounded",
+      "name": "T-det-bounds",
+      "bounds": {
+        "ranges": "configs/man2-ranges.json",
+        "tol": 0.2
+      },
+      "truth_variant": {
+        "min_cost": 1.0,
+        "costs": "configs/sl/costs-dev-off.json"
+      },
+      "conditions": [
+        "off"
+      ]
+    },
+    {
+      "kind": "robust",
+      "name": "T-det",
+      "truth_variant": {
+        "min_cost": 1.0,
+        "costs": "configs/sl/costs-dev-all-central.json"
+      },
+      "conditions": [
+        "all-central"
+      ]
+    },
+    {
+      "kind": "bounded",
+      "name": "T-det-bounds",
+      "bounds": {
+        "ranges": "configs/man2-ranges.json",
+        "tol": 0.2
+      },
+      "truth_variant": {
+        "min_cost": 1.0,
+        "costs": "configs/sl/costs-dev-all-central.json"
+      },
+      "conditions": [
+        "all-central"
+      ]
+    }
+  ],
+  "imm": "imm-cv0.03-ct1-w0.01-s0.0003-p4-r2",
+  "ekf": "ekf-sa0.00003-p4-r0.5",
+  "checkpoints": [
+    {
+      "name": "ft-s1",
+      "branch": "results/gputrain-ft-s1-45108906382",
+      "dir": "experiments/gputrain-runs/ft-s1-45108906382",
+      "sha256": "5ecb77e93b52b08def521c4fdce4c8574cc0228ab279d12a11b039be2639f6f5"
+    },
+    {
+      "name": "ft-s2",
+      "branch": "results/gputrain-ft-s2-45109019065",
+      "dir": "experiments/gputrain-runs/ft-s2-45109019065",
+      "sha256": "9695333fb1a3a265487d8f813fb247e81ef51ea02537648cd705d330ec71c8ab"
+    },
+    {
+      "name": "ft-s3",
+      "branch": "results/gputrain-ft-s3-45109133362",
+      "dir": "experiments/gputrain-runs/ft-s3-45109133362",
+      "sha256": "e151ac91bfc86903ff61c296d43eb70024ff94f437f7b809fcba49163e96de86"
+    }
+  ],
+  "interval_scale": "experiments/20261126-rmis-val/interval-fit.json",
+  "decomp": {
+    "comparator": "c2",
+    "regressors": [
+      "ft-s1",
+      "ft-s2",
+      "ft-s3"
+    ],
+    "hardened": [
+      "c2-edit",
+      "T-bounds-soft",
+      "T-det",
+      "T-det-bounds"
+    ],
+    "true": "T0",
+    "segments": "c2",
+    "pairs": [
+      [
+        "T-bounds-soft",
+        "T0"
+      ],
+      [
+        "T-det",
+        "T0"
+      ],
+      [
+        "T-det-bounds",
+        "T0"
+      ],
+      [
+        "T-det-bounds",
+        "T-det"
+      ],
+      [
+        "c2-edit",
+        "T0"
+      ]
+    ]
+  }
+}

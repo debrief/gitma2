@@ -1,0 +1,256 @@
+{
+  "description": "Spec 040 E3 (dev): oracle variants of the true structure, seed 321, the first 300 sigma = 1 deg engagements per condition. Written by scripts/research/sl_plan.py from configs/sl/protocol.json.",
+  "stage": "dev",
+  "plan": "configs/gateh/gh-a.json",
+  "conditions_file": "configs/rmis/all-conditions.json",
+  "ranges": "configs/man2-ranges.json",
+  "split": "tuning",
+  "seed": 321,
+  "count": 900,
+  "data_split": "train",
+  "start": 0,
+  "ordinals": 300,
+  "shards": 6,
+  "shard_size": 50,
+  "segments_cache": true,
+  "conditions": [
+    "off",
+    "all-central"
+  ],
+  "runs": [
+    {
+      "kind": "nominal",
+      "segmentation": "c2",
+      "name": "c2",
+      "dump": true
+    },
+    {
+      "kind": "robust",
+      "segmentation": "c2",
+      "name": "c2-robust"
+    },
+    {
+      "kind": "robust",
+      "segmentation": "c2",
+      "name": "c2-edit",
+      "edit": {
+        "wild": true
+      }
+    },
+    {
+      "kind": "cut",
+      "name": "cut-ctl"
+    },
+    {
+      "kind": "robust",
+      "name": "T0"
+    },
+    {
+      "kind": "nominal",
+      "name": "T0-plain"
+    },
+    {
+      "kind": "bounded",
+      "name": "T-bounds",
+      "bounds": {
+        "ranges": "configs/man2-ranges.json",
+        "tol": 0.02
+      }
+    },
+    {
+      "kind": "robust",
+      "name": "T-shift-120",
+      "truth_variant": {
+        "shift_s": -120
+      }
+    },
+    {
+      "kind": "robust",
+      "name": "T-shift-60",
+      "truth_variant": {
+        "shift_s": -60
+      }
+    },
+    {
+      "kind": "robust",
+      "name": "T-shift+60",
+      "truth_variant": {
+        "shift_s": 60
+      }
+    },
+    {
+      "kind": "robust",
+      "name": "T-shift+120",
+      "truth_variant": {
+        "shift_s": 120
+      }
+    },
+    {
+      "kind": "robust",
+      "name": "T-shift+240",
+      "truth_variant": {
+        "shift_s": 240
+      }
+    },
+    {
+      "kind": "robust",
+      "name": "T-len60",
+      "truth_variant": {
+        "len_s": 60
+      }
+    },
+    {
+      "kind": "robust",
+      "name": "T-len120",
+      "truth_variant": {
+        "len_s": 120
+      }
+    },
+    {
+      "kind": "robust",
+      "name": "T-len240",
+      "truth_variant": {
+        "len_s": 240
+      }
+    },
+    {
+      "kind": "robust",
+      "name": "T-jitter30",
+      "truth_variant": {
+        "jitter_s": 30,
+        "seed": 40
+      }
+    },
+    {
+      "kind": "robust",
+      "name": "T-jitter60",
+      "truth_variant": {
+        "jitter_s": 60,
+        "seed": 40
+      }
+    }
+  ],
+  "imm": "imm-cv0.03-ct1-w0.01-s0.0003-p4-r2",
+  "ekf": "ekf-sa0.00003-p4-r0.5",
+  "checkpoints": [
+    {
+      "name": "ft-s1",
+      "branch": "results/gputrain-ft-s1-45108906382",
+      "dir": "experiments/gputrain-runs/ft-s1-45108906382",
+      "sha256": "5ecb77e93b52b08def521c4fdce4c8574cc0228ab279d12a11b039be2639f6f5"
+    },
+    {
+      "name": "ft-s2",
+      "branch": "results/gputrain-ft-s2-45109019065",
+      "dir": "experiments/gputrain-runs/ft-s2-45109019065",
+      "sha256": "9695333fb1a3a265487d8f813fb247e81ef51ea02537648cd705d330ec71c8ab"
+    },
+    {
+      "name": "ft-s3",
+      "branch": "results/gputrain-ft-s3-45109133362",
+      "dir": "experiments/gputrain-runs/ft-s3-45109133362",
+      "sha256": "e151ac91bfc86903ff61c296d43eb70024ff94f437f7b809fcba49163e96de86"
+    }
+  ],
+  "interval_scale": "experiments/20261126-rmis-val/interval-fit.json",
+  "decomp": {
+    "comparator": "c2-robust",
+    "regressors": [
+      "ft-s1",
+      "ft-s2",
+      "ft-s3"
+    ],
+    "hardened": [
+      "c2-edit",
+      "cut-ctl",
+      "T-bounds",
+      "T-shift-120",
+      "T-shift-60",
+      "T-shift+60",
+      "T-shift+120",
+      "T-shift+240",
+      "T-len60",
+      "T-len120",
+      "T-len240",
+      "T-jitter30",
+      "T-jitter60"
+    ],
+    "true": "T0",
+    "segments": "c2",
+    "pairs": [
+      [
+        "T-bounds",
+        "T0"
+      ],
+      [
+        "T-shift-120",
+        "T0"
+      ],
+      [
+        "T-shift-60",
+        "T0"
+      ],
+      [
+        "T-shift+60",
+        "T0"
+      ],
+      [
+        "T-shift+120",
+        "T0"
+      ],
+      [
+        "T-shift+240",
+        "T0"
+      ],
+      [
+        "T-len60",
+        "T0"
+      ],
+      [
+        "T-len120",
+        "T0"
+      ],
+      [
+        "T-len240",
+        "T0"
+      ],
+      [
+        "T-jitter30",
+        "T0"
+      ],
+      [
+        "T-jitter60",
+        "T0"
+      ],
+      [
+        "c2-robust",
+        "T0"
+      ],
+      [
+        "c2-edit",
+        "T0"
+      ],
+      [
+        "cut-ctl",
+        "T0"
+      ],
+      [
+        "one_leg",
+        "T0"
+      ],
+      [
+        "T0",
+        "fine_tuned"
+      ],
+      [
+        "T-bounds",
+        "fine_tuned"
+      ],
+      [
+        "c2-robust",
+        "cut-ctl"
+      ]
+    ],
+    "split": "in"
+  }
+}
