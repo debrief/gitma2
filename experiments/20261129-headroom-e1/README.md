@@ -40,13 +40,31 @@ Beside it (registered, not decided):
 - Detectable share of C″'s clean misses by kind: course 0.39, speed 0.27, both 0.46; 0.56 where
   ownship's zig falls in the following leg against 0.29 where not; 0.50 under 8 km, 0.29 over 16.
 
-**What it supports.** About three fifths of C″'s misses carry too little evidence at the scored
-row for a test at 25 to find, and about two fifths are there to be found: C″ misses 18% of the
-detectable changes where the cut control misses 7%. Under the primary condition the gap on
-detectable changes is 26% against 8%.
+**What it supports.** By the registered reading, between half and two thirds of C″'s misses are
+under the threshold at the scored row, and the rest are there to be found: C″ misses 18% of the
+detectable changes where the cut control misses 7%.
 
-**What it does not.** "Detectable" is a threshold on an oracle's cost with the other changes
-told and true times: a real detector faces a harder problem, so the detectable two fifths is an
-upper limit on what a detector could add. The cut control's lower miss rate comes with false
-declarations on held course (E2: 15% clean, 62% primary). 7 (clean) and 13 (primary) negative
-costs were floored at zero.
+**Narrowed by the panel** (`../20261129-headroom-summary/review.md`):
+
+- The reading point mixes "not yet" with "undetectable". Of the 432 clean misses, 40 were still
+  in progress at the row and 58 had ended under 5 minutes before; U is 1.00 and 0.90 there, 0.75
+  from 5 to 15 minutes and 0.48 beyond. Among misses with at least 5 minutes of bearings after
+  the change, U = 0.54 (n 334) (`../20261129-headroom-summary/supplement.md`, post hoc).
+- U turns on conventions: 0.43 / 0.63 / 0.71 at thresholds 10 / 25 / 50; 0.57 / 0.63 / 0.69 at
+  tolerances 60 / 120 / 240 s; 0.46 on the whole window. "Undecided" is the outcome; the point
+  estimate is below the 2/3 line and the interval crosses it by 0.003 to 0.007 depending on the
+  bootstrap seed. For the cut control U = 0.786 [0.734, 0.834], wholly above 2/3.
+- "Detectable" is a single-omission cost with the other changes told at their true times; it is
+  not additive (spec 017) and has solver noise near the threshold (7 and 13 negative costs).
+- Under the primary condition the threshold 115 is the *edited* scan's null, while the cost is
+  on unedited bearings (whose null is 129): detectable shares there lean high. And C″ declares
+  three false transitions a row there (E2), so chance overlap inside ±120 s is substantial: its
+  miss rate (0.437) is understated and "of detectable, missed 0.264" is a lower limit. The
+  matching is not one to one.
+- 18% against 7% compares systems that also differ in arc model, prior and search.
+- A solve that fails at a row is recorded as "not begun" and the change is read at an earlier
+  row or dropped; not counted in this record.
+- Primary, of undetectable changes missed: 0.670 (C″), 0.630 (edited), 0.717 (cut control).
+
+**What it does not.** The cut control's lower miss rate comes with false declarations on held
+course (E2: 15% clean, 62% primary).

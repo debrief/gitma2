@@ -28,8 +28,8 @@ error over the scored rows (above 1: T0 better); T0 is an oracle told the true t
 | jitter 30 s | 1.031 [1.000, 1.067] | 1.044 | 1.01 | 0.04 |
 | jitter 60 s | 1.089 [1.039, 1.141] | 1.048 | 1.03 | 0.11 |
 | detectable only | 1.206 [1.151, 1.266] | 1.215 | 1.00 | 0.13 |
-| limits, stiff | 1.326 [1.243, 1.415] | 1.188 | 1.00 | 0.16 |
-| limits, soft | 1.042 [1.018, 1.068] | 0.998 | 1.00 | 0.03 |
+| limits, stiff (faulty) | 1.326 [1.243, 1.415] | 1.188 | 1.00 | 0.16 |
+| limits, soft (faulty) | 1.042 [1.018, 1.068] | 0.998 | 1.00 | 0.03 |
 | cut control | 1.169 [1.071, 1.282] | 1.329 | 1.18 | 0.27 |
 | C″-robust | 1.712 [1.577, 1.869] | 1.975 | 1.45 | 0.38 |
 
@@ -38,17 +38,33 @@ error over the scored rows (above 1: T0 better); T0 is an oracle told the true t
   minute is not the main requirement.** Forecast: the same. H3 is **revised**: a minute costs 8%,
   two minutes 35 to 50%, four minutes more than doubles the error; transition length does not
   matter up to two minutes (a shorter chord is slightly better than the true one: 0.92).
-- H4: the better of the two penalties is the soft one, 1.042 [1.018, 1.068]: **the rule does
-  not fire**; limits by penalty give no gain and the stiff form damages the solve. Forecast: no
-  gain. H4 is **rejected for limits imposed this way**; nothing is said about another way.
+- H4: the rule read the soft penalty, 1.042 [1.018, 1.068], and did not fire. **Withdrawn as a
+  test of H4**: the panel found the lower-limit penalty's Jacobian had the wrong sign
+  (`headroom/variants.py`), so an iterate under a floor was pushed further under. Every T-bounds,
+  T-bounds-soft and T-det-bounds figure here is that fault, and the decision record's "the stiff
+  penalty traps the solve" misdiagnosed it. H4 is **untested** by this run. Fixed after the run
+  (commit be4ade73, with tests of both floors); the corrected limits are in the supplement.
 - H5: T-det ÷ T0 = 1.206 [1.151, 1.266], wholly above 1.1: **T-det does not replace told-truth**.
-  Forecast: undecided (wrong: the test is firmer than development's 1.135). H5 is **rejected**:
-  leaving out changes under the threshold costs 21% as a tail (median 1.00, twice as bad in 13%).
+  Forecast: undecided (development: 1.135 [1.075, 1.204], straddling the line; one seed of two
+  fires). Under the primary condition T-det keeps changes over 115. What was measured is every
+  change under the threshold dropped at once, hard, where the costs were computed one at a time:
+  a tail (median 1.00, twice as bad in 13%), and many of the dropped changes are merely recent.
 
 **Beside.** The cut control is 1.17 × T0 clean and 1.33 primary; C″-robust 1.71 and 1.98;
-C″-robust ÷ cut control 1.47 and 1.49. By thirds of the range bound the timing costs are larger
-where the bound is tight (+240 s: 2.86 tight, 1.79 loose). In course and speed T0 is ahead of
+C″-robust ÷ cut control 1.47 and 1.49. By thirds of the range bound the cost of a late transition is larger
+where the bound is tight on clean data (+240 s: 2.86 tight, 1.79 loose); early shifts and the
+primary condition show no such pattern, and the thirds overlap (they are formed by row). In course and speed T0 is ahead of
 the fine-tuned regressor (T0 ÷ regressor 0.79 and 0.71 clean).
+
+**Narrowed by the panel.** A uniform shift is not a detector's error: jitter of 60 s (1.09) is
+the nearer reading and agrees. A negative shift plants a knot before a change has begun and a
+positive one withholds it, so ±120 s are different faults. The chord absorbs timing (E0), so
+"a minute costs 8%" is a property of this solve. The cut control leaves out most weak changes
+(it misses 68% of them) and sits at 1.17 in range, 1.03 in course, 0.99 in speed, no worse than
+T-det: T-det is no floor for a detector. `decomp.json` holds aggregates only; per-engagement
+errors are in the results branch, not this record. In `summary.json` the fields
+`share_twice_as_good` / `_bad` are the reading script's (second system ÷ first), the reverse of
+the table's columns.
 
 **What it does not support.** Every ratio is against an oracle told true times; none is a bound.
 A shifted structure moves every transition the same way, which a real detector's errors do not.
