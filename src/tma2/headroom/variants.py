@@ -108,7 +108,10 @@ class BoundedLayer(WhitenedLayer):
         def penalty(val: Tensor, grad: Tensor, lo: float, hi: float, w: Tensor) -> None:
             over = torch.relu(val - hi) / (self.tol * hi)
             under = torch.relu(lo - val) / (self.tol * max(lo, 1e-9))
-            sign = (val > hi).to(theta.dtype) / (self.tol * hi) - (val < lo).to(theta.dtype) / (
+            # d(over − under)/d val is positive on both sides. Until 2026-11-29 the lower side
+            # carried a minus sign, so an iterate under a floor was pushed further under: every
+            # T-bounds figure of spec 040's quoted run is that fault (panel, review 2).
+            sign = (val > hi).to(theta.dtype) / (self.tol * hi) + (val < lo).to(theta.dtype) / (
                 self.tol * max(lo, 1e-9)
             )
             rows.append(((over - under) * w).unsqueeze(1))

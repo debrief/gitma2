@@ -95,5 +95,17 @@ def test_bounded_layer_leaves_an_in_bounds_solve_alone(man2_pack: Path) -> None:
         layer.speed = (0.01, 0.5 * sp)
         low, _ = estimate(layer, items, "robust", d.n, None, RobustSettings())
         assert float(low.speed[0]) < 0.6 * sp
+        # the floor too (panel, review 2: its Jacobian once had the wrong sign and trapped the
+        # solve): a floor above the fitted speed must raise the speed to it
+        layer.speed = (1.3 * sp, 1e9)
+        high, _ = estimate(layer, items, "robust", d.n, None, RobustSettings())
+        assert 1.2 * sp < float(high.speed[0]) < 1.45 * sp
+        rng = float(plain.range[0])
+        layer.speed = (0.0, 1e9)
+        r0 = float(np.hypot(d.ox[0] - plain.theta[0, 0], d.oy[0] - plain.theta[0, 1]))
+        layer.range0 = (1.3 * r0, 1e12)
+        far, _ = estimate(layer, items, "robust", d.n, None, RobustSettings())
+        r1 = float(np.hypot(d.ox[0] - far.theta[0, 0], d.oy[0] - far.theta[0, 1]))
+        assert r1 > 1.2 * r0 and np.isfinite(rng)
     finally:
         torch.set_default_dtype(torch.float32)
