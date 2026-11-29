@@ -87,3 +87,29 @@ def test_cheaper_searches_run(man2_pack: Path) -> None:
     z[ks[0] + 1 :] += 0.3
     again = hard.cut_path(replace(d, z=z), ks[0])
     assert again is not None and again["path"][0]["state"] == full["path"][0]["state"]
+
+
+def test_scorer_tool_with_default_settings_is_the_cut_control(
+    man2_pack: Path, tmp_path: Path
+) -> None:
+    import json
+
+    from tma2.cli.hpredict import main
+
+    outs = []
+    for name, extra in (("a", []), ("b", ["--cut", '{"margin": 1, "quiet": 0.01}'])):
+        out = tmp_path / f"{name}.ndjson"
+        rc = main(["--in", str(man2_pack), "--kind", "cut", "--start", "0", "--count", "1",
+                   "--workers", "1", "--out", str(out), *extra])  # fmt: skip
+        assert rc == 0
+        recs = [json.loads(ln) for ln in out.read_text().splitlines()]
+        outs.append([r["rows"] for r in recs if r.get("record") == "prediction"])
+    assert outs[0] and outs[0] == outs[1]
+    hard_rows = tmp_path / "c.ndjson"
+    rc = main(["--in", str(man2_pack), "--kind", "cut", "--start", "0", "--count", "1",
+               "--workers", "1", "--out", str(hard_rows),
+               "--cut", '{"margin": 1e9, "quiet": 0.01}'])  # fmt: skip
+    assert rc == 0
+    rows = [r for ln in hard_rows.read_text().splitlines()
+            for r in (json.loads(ln).get("rows") or [])]  # fmt: skip
+    assert rows and all(r.get("declared_manoeuvres", 0) == 0 for r in rows)

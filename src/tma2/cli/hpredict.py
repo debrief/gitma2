@@ -140,9 +140,34 @@ def _task(args: tuple[Any, ...]) -> Task:
     if prior is not None and prior.get("cut"):  # spec 039: the time-late control cut at row k
         from tma2.headroom.cut import cut_state
 
+        cut_cfg = prior["cut"] if isinstance(prior["cut"], dict) else None
         for i, (d, ks) in enumerate(zip(data, rows, strict=True)):
+            warm = None
             for q, k in enumerate(ks):
-                got = cut_state(d, k)
+                if cut_cfg is None:
+                    got = cut_state(d, k)
+                else:  # spec 041: the declaration and the search as settings (headroom/hard.py)
+                    from tma2.headroom import hard
+
+                    sc = cut_cfg.get("search") or {}
+                    rec = hard.cut_path(
+                        d, k,
+                        hard.Search(steps=sc.get("steps"), candidates=sc.get("candidates"),
+                                    priors=tuple(sc.get("priors", ("v3", "broad"))),
+                                    warm=bool(sc.get("warm"))),
+                        warm,
+                    )  # fmt: skip
+                    got = None
+                    warm = None
+                    if rec is not None:
+                        gate = tuple(cut_cfg["gate"]) if cut_cfg.get("gate") else None
+                        ix = hard.declare(rec, float(cut_cfg.get("margin", 1.0)),
+                                          float(cut_cfg.get("quiet", 0.01)), gate)  # fmt: skip
+                        # the next row's warm start is the history this setting declared
+                        warm = rec["warm"][ix]
+                        h = rec["path"][ix]
+                        if all(np.isfinite(h["state"])):
+                            got = (np.asarray(h["state"]), hard.read_out(h, d, k), h["spans"])
                 if got is not None:
                     out[i][q] = _row(d, k, got[0], got[1], True, None)
                     out[i][q]["declared_manoeuvres"] = len(got[2])
@@ -332,6 +357,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--prior-weight", type=float, default=1.0, help="multiplies the prior's sds")
     ap.add_argument("--bounds", help="bounded: JSON {ranges: <ranges file>, tol: 0.02}")
     ap.add_argument(
+        "--cut",
+        help="cut (spec 041): JSON {margin, quiet, gate: [window, threshold], search: {...}}",
+    )
+    ap.add_argument(
         "--truth-variant",
         help="truth: JSON, one of shift_s, len_s, jitter_s (+seed), min_cost (+costs file)",
     )
@@ -385,6 +414,8 @@ def main(argv: list[str] | None = None) -> int:
         a.kind = "nominal"
         if a.segmentation != "truth" or a.plan:
             bad.append("--kind cut takes no segmentation and no plan")
+    elif a.cut:
+        bad.append("--cut is for --kind cut")
     profile = a.kind == "profile"
     if profile:  # spec 039: the robust solve read out as a posterior median (headroom/profile.py)
         a.kind = "robust"
@@ -477,7 +508,9 @@ def main(argv: list[str] | None = None) -> int:
             "profile_prior_sha256": hashlib.sha256(Path(pset["prior"]).read_bytes()).hexdigest(),
         }
     if cut:
-        prior = {"cut": True}
+        prior = {"cut": json.loads(a.cut) if a.cut else True}
+        if a.cut:
+            settings_hdr = {"cut": prior["cut"]}
     if bounded:
         b = json.loads(a.bounds)
         rg = json.loads(Path(b["ranges"]).read_text())
