@@ -2,10 +2,153 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://debrief.github.io/gitma2/pr/66/blog</id>
     <title>TMA via ML, second attempt Blog</title>
-    <updated>2026-11-29T14:00:00.000Z</updated>
+    <updated>2026-11-29T16:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://debrief.github.io/gitma2/pr/66/blog"/>
     <subtitle>TMA via ML, second attempt Blog</subtitle>
+    <entry>
+        <title type="html"><![CDATA[Slides: what a better steady-leg detector has to deliver]]></title>
+        <id>https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom-slides</id>
+        <link href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom-slides"/>
+        <updated>2026-11-29T16:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 040 measured, before anyone builds a new detector, where the gap between our real-time]]></summary>
+        <content type="html"><![CDATA[<p>Spec 040 measured, before anyone builds a new detector, where the gap between our real-time
+segmenter and a solve told the true manoeuvre times lies. The deck shows the three experiments
+on the fresh seed and what the review panel made of them. The critical account is the
+<a class="" href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom">write-up</a>; this post is its illustrated companion.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/66/slides/2026-11-29-steady-leg-headroom/index.html" title="Slides: 2026-11-29-steady-leg-headroom" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/66/slides/2026-11-29-steady-leg-headroom/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Miss by cost</strong> (E1): the share of true target changes each system misses, grouped by how
+much leaving the change out raises the solve's cost at the scored moment.</li>
+<li class=""><strong>Scan null</strong> (E2): the 95th percentile of a split test's statistic on targets that hold
+their course, by bearing-error condition and window length, with wild bearings edited out.
+The dashed line is the threshold of 25.</li>
+<li class=""><strong>Variants</strong> (E3): the solve told the true structure, altered, against the same solve
+unaltered. The two "limits" bars carry the sign error described in the write-up.</li>
+<li class=""><strong>Gap</strong> (after the panel, on the spent seed): the told-truth solve without the changes C″
+missed, the corrected limits, the cut control and C″.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/sl_charts.py --out-dir site/static/img/2026-11-29-steady-leg-headroom</span><br></div></code></pre></div></div>
+<p>The charts are built from the committed <code>summary.json</code> files of
+<code>experiments/20261129-headroom-e1/</code>, <code>-e2/</code>, <code>-e3/</code> and <code>-summary/supplement-run/</code>; sidecars
+beside each SVG name the inputs' digests and the commit.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">A test of limits on speed and range in the quoted run (a sign error; corrected afterwards).</li>
+<li class="">A decided answer on whether C″'s misses are mostly undetectable.</li>
+<li class="">Timing isolated from structure in C″'s own errors; the scan's power on short windows.</li>
+<li class="">Track plots: the study scores structure and has no single-engagement figure.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<p>The owner's choice: harden the cut control on held course (recommended), the joined-leg splitter
+as its own spec, or stop here.</p>]]></content>
+        <category label="slides" term="slides"/>
+        <category label="spec-040" term="spec-040"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[What a better steady-leg detector has to deliver: fewer false transitions under bearing errors, and the changes C″ could have found]]></title>
+        <id>https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom</id>
+        <link href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom"/>
+        <updated>2026-11-29T15:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 040 ran the owner's work order: three measurements on repository data to say where the gap]]></summary>
+        <content type="html"><![CDATA[<p>Spec 040 ran the owner's work order: three measurements on repository data to say where the gap
+between our real-time segmenter and a solve told the true manoeuvre times lies, before anyone
+builds a new detector. Nothing was trained and no detector was built. Of the five hypotheses
+from the stand-alone investigation, one holds, one is revised, one is undecided and two fail.
+One of the two failed in my first record for the wrong reason: a sign error of mine, which the
+review panel found.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-measured">What was measured<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom#what-was-measured" class="hash-link" aria-label="Direct link to What was measured" title="Direct link to What was measured" translate="no">​</a></h2>
+<p>All on fresh seed 374, scored once, with the estimands and rules fixed beforehand
+(<code>experiments/20261129-headroom-decision/</code>). A rule fires only when its 95% interval lies wholly
+beyond its line.</p>
+<ul>
+<li class=""><strong>E1, omission cost.</strong> For each of 1,185 true target changes in 500 engagements: how much the
+solve's cost rises when that change is left out of the true structure, using only the bearings
+up to the scored moment. A change is called detectable when the rise is at least 25 in units
+of the bearing variance (115 under the primary bearing-error condition). This is joined to
+whether C″, C with wild bearings edited out, and the cut control of spec 039 had declared it.</li>
+<li class=""><strong>E2, the null of a split test.</strong> A scan for one split on targets that hold their course, 300
+engagements under each of six bearing-error conditions, over the whole history and over the
+last 40, 20 and 12 minutes. It turns a threshold into a false-alarm rate. Beside it, how often
+the scored systems declare a transition on the same quiet targets.</li>
+<li class=""><strong>E3, what the solve needs.</strong> The solve told the true structure (T0, an oracle), and the same
+solve with that structure shifted in time, given other transition lengths, jittered, stripped
+of its undetectable changes, or given limits on speed and initial range.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-rules-returned">What the rules returned<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom#what-the-rules-returned" class="hash-link" aria-label="Direct link to What the rules returned" title="Direct link to What the rules returned" translate="no">​</a></h2>
+<table><thead><tr><th></th><th>Hypothesis</th><th>Outcome</th><th>Figure</th></tr></thead><tbody><tr><td>H1</td><td>Most of C″'s missed changes are undetectable</td><td>Undecided</td><td>0.627 [0.581, 0.670] of its misses are under the threshold; the line is two thirds</td></tr><tr><td>H2</td><td>25 is safe on white noise and far too low under bearing errors; a short window removes bias</td><td>Holds</td><td>95th percentile of the null: 10 clean, 57 correlated, 113 primary; bias 60 on the whole history, 8 on 12 minutes</td></tr><tr><td>H3</td><td>The estimate is very sensitive to transition timing and length</td><td>Revised</td><td>a minute costs 8%, two minutes 35 to 50%, four minutes late 2.3 times; length is free up to two minutes</td></tr><tr><td>H4</td><td>Limits on speed and initial range improve the told-truth solve</td><td>Not tested by the quoted run; corrected afterwards: no gain</td><td>1.03 clean, 0.97 primary</td></tr><tr><td>H5</td><td>Undetectable changes can be left out at little cost</td><td>Rejected on this seed</td><td>1.206 [1.151, 1.266]</td></tr></tbody></table>
+<p>"Holds" and "revised" are my judgements. "Undecided" and "rejected" are the rules' outputs.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reading-them">Reading them<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom#reading-them" class="hash-link" aria-label="Direct link to Reading them" title="Direct link to Reading them" translate="no">​</a></h2>
+<p><strong>H1 is undecided, and softer than the headline number.</strong> C″ misses 36% of changes on clean
+data. By the registered reading 63% of those misses are under the threshold at the scored row.
+But that reading mixes "not yet" with "never": 98 of the 432 misses were still in progress or
+under five minutes old. Setting those aside the share is 54%, and on the whole window 46%. It
+also runs from 43% to 71% as the threshold goes from 10 to 50. What is firm is the other side:
+C″ misses 18% of the changes that are detectable at the row, where the cut control misses 7%.</p>
+<p><strong>H2 holds.</strong> On white noise no held-course engagement exceeds 25. Under the primary condition
+68% do, even with wild bearings edited out. Editing removes the outliers' part almost entirely
+(53 to 12), and a 12-minute window removes the bias part (60 to 8) and about two thirds of the
+correlated part (57 to 21). The scored systems show the same thing from the other side: on
+held-course targets C″ declares a false transition on 1% of engagements with clean bearings and
+94% under the primary condition. The cut control declares on 15% and 62%.</p>
+<p><strong>H3 is milder than the stand-alone note said.</strong> The note had the true structure declared two
+minutes late at 3.5 times the error. Here it is 1.35 (1.14 under the primary condition). Within
+a minute the cost is 8%, and jitter of a minute costs 9%. Transition length does not matter up
+to two minutes. A uniform shift is not what a real detector does, and the solve fits a chord
+across each transition, which absorbs some timing error; so this is a property of this solve.</p>
+<p><strong>H4 was not tested by the quoted run.</strong> I had added the limits as penalty rows, and the
+derivative on the lower limit had the wrong sign. Once an iterate fell under a floor the solver
+pushed it further under. The symptoms looked like a stiff penalty trapping the solve, and I
+recorded that diagnosis in the decision record. A reviewer checked the derivative against
+automatic differentiation and found the error. With the sign corrected and both floors tested,
+the limits change nothing that matters: 1.03 [1.01, 1.06] on clean data, 0.97 [0.94, 1.01] under
+the primary condition. That re-run is on the spent seed, after the fact.</p>
+<p><strong>H5 fails, as a tail.</strong> Leaving out every change under the threshold costs 21% on average,
+nothing in the typical engagement, and doubles the error in 13%. Development on another seed
+gave 1.135, straddling the line. And the cut control omits most weak changes yet is no worse, so
+this is no floor for a detector.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-cs-gap-sits">Where C″'s gap sits<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom#where-cs-gap-sits" class="hash-link" aria-label="Direct link to Where C″'s gap sits" title="Direct link to Where C″'s gap sits" translate="no">​</a></h2>
+<p>C″ with the robust solve is 1.71 times T0 on clean data and 1.98 under the primary condition. My
+first summary said the detectable misses were where that gap "mostly sits". No table showed it.
+Two checks made after the panel, both post hoc:</p>
+<table><thead><tr><th></th><th>clean</th><th>primary</th></tr></thead><tbody><tr><td>T0 without the detectable changes C″ missed</td><td>1.34</td><td>1.24</td></tr><tr><td>T0 without every change C″ missed</td><td>1.53</td><td>1.34</td></tr><tr><td>Share of the log gap C″'s misses reproduce (detectable; all)</td><td>0.54; 0.79</td><td>0.31; 0.43</td></tr><tr><td>C″ ÷ T0 where C″ found every change begun</td><td>1.29</td><td>1.90</td></tr></tbody></table>
+<p>On clean data misses are about four fifths of the gap and the detectable ones more than half.
+Under bearing errors misses are under half: C″ is at 1.9 even where it found everything, because
+it is also declaring transitions that are not there.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-panel-changed">What the panel changed<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom#what-the-panel-changed" class="hash-link" aria-label="Direct link to What the panel changed" title="Direct link to What the panel changed" translate="no">​</a></h2>
+<p>Three reviewers approved with findings. Every number reproduced and the rule outputs stand. What
+they changed:</p>
+<ul>
+<li class="">H4's outcome withdrawn, as above.</li>
+<li class="">"Leaning yes" on H1 removed: the point estimate is below the line.</li>
+<li class="">Two of my conclusions withdrawn. "A detector that declares only what it can prove sits at 1.2
+at best" is contradicted by the cut control. "A stated false-alarm rate needs an error model"
+is contradicted by E2's own rule: a threshold of 180 on edited bearings gives a 1% first-split
+rate. That costs about half the changes, and whether an error model does better was not tested.</li>
+<li class="">The primary-condition figures in E1 are weaker than the clean ones: the threshold comes from
+the edited scan while the costs are on unedited bearings, and with three false transitions a
+row, C″ "finds" some changes by chance.</li>
+<li class="">The recommendation. I had proposed going straight to the joined-leg splitter. The evidence
+does not single it out.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-not-done">What was not done<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom#what-was-not-done" class="hash-link" aria-label="Direct link to What was not done" title="Direct link to What was not done" translate="no">​</a></h2>
+<p>One-at-a-time omission of weak changes; the scan's power on short windows and its null when run
+at every row; one-to-one matching of declared and true transitions; C″'s transitions with the
+true times substituted, which would isolate timing. Every reference is an oracle told the true
+times, not a bound. One generator, one family of bearing errors.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-next">What next<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom#what-next" class="hash-link" aria-label="Direct link to What next" title="Direct link to What next" translate="no">​</a></h2>
+<p>Recommended, for the owner to decide: harden the cut control on held course. It is the best
+real-time segmenter we have measured (1.17 times T0 on clean data, 1.33 under the primary
+condition), and its faults are now specific: false declarations on quiet targets and 13 seconds
+an estimate. The alternatives are the joined-leg splitter as its own spec, or stopping here.</p>
+<p>Records: <code>experiments/20261129-headroom-e1/</code>, <code>-e2/</code>, <code>-e3/</code>, <code>-summary/</code> (the one page for the
+owner and the panel's reviews). The illustrated companion is the
+<a class="" href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom-slides">slides post</a>.</p>]]></content>
+        <category label="write-up" term="write-up"/>
+        <category label="spec-040" term="spec-040"/>
+    </entry>
     <entry>
         <title type="html"><![CDATA[Kickoff: what a better steady-leg detector has to deliver]]></title>
         <id>https://debrief.github.io/gitma2/pr/66/blog/2026/11/29/steady-leg-headroom-kickoff</id>
@@ -1381,205 +1524,5 @@ log evidence of the true gap history minus the declared one, against alone ÷ jo
 digests and the commit.</p>]]></content>
         <category label="slides" term="slides"/>
         <category label="spec-033" term="spec-033"/>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Several periods of one target across long gaps: what joining depends on]]></title>
-        <id>https://debrief.github.io/gitma2/pr/66/blog/2026/11/21/long-gaps</id>
-        <link href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/21/long-gaps"/>
-        <updated>2026-11-21T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[Spec 025 found that one solve through the gaps beats solving each period of a target alone,]]></summary>
-        <content type="html"><![CDATA[<p>Spec 025 found that one solve through the gaps beats solving each period of a target alone,
-across gaps of 5 to 30 minutes. This development study stretched the gaps to 30–90 minutes. It
-ran twice on one spent seed: once with an ownship that turns often, and once with one that holds
-course. Nothing was trained and nothing here is a registered result.</p>
-<p>What the data support, as narrowed by the review panel:</p>
-<ul>
-<li class="">Joining helps a period that has no ownship turn of its own, by about 2, across gaps under
-about 70 minutes.</li>
-<li class="">Beyond 70 minutes the readings fall below 1 in both runs, but they are not separated.</li>
-<li class="">The true gap structure would still help there. What falls short is choosing the gap history:
-in most engagements the evidence does not prefer the true one.</li>
-</ul>
-<p>The illustrated companion is <a class="" href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/21/long-gaps-slides">the slides post</a>.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-run">What was run<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/21/long-gaps#what-was-run" class="hash-link" aria-label="Direct link to What was run" title="Direct link to What was run" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>Engagements:</strong> 40 six-hour engagements from the long simulator (specs 023–026), with Annex
-B targets and no realism layer.</li>
-<li class=""><strong>Layout:</strong> each engagement is cut into 2 to 4 periods of 15–30 minutes, with gaps of 30–90
-minutes.</li>
-<li class=""><strong>Two runs</strong> on the same engagements, targets and layouts:<!-- -->
-<ul>
-<li class="">the ownship turns every 20–40 minutes;</li>
-<li class="">the ownship holds each leg 1–2 hours.</li>
-</ul>
-</li>
-<li class=""><strong>Systems,</strong> unchanged from spec 030:<!-- -->
-<ul>
-<li class=""><code>ctl</code> alone on each period;</li>
-<li class="">the joint solve over the span, with the gaps' bearings masked;</li>
-<li class="">the carried prior k4.</li>
-</ul>
-</li>
-<li class=""><strong>Seed:</strong> spent seed 348.</li>
-<li class=""><strong>Diagnostic:</strong> on the 21 engagements with a gap of at least 70 minutes, the evidence of the
-declared gap history was compared with the true history fitted the same way.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-it-found">What it found<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/21/long-gaps#what-it-found" class="hash-link" aria-label="Direct link to What it found" title="Direct link to What it found" translate="no">​</a></h2>
-<table><thead><tr><th></th><th>turning every 20–40 min</th><th>holding 1–2 h</th></tr></thead><tbody><tr><td>later periods with their own turn</td><td>0.78</td><td>0.23</td></tr><tr><td>median error: alone / joint / k4</td><td>0.117 / 0.121 / 0.112</td><td>0.273 / 0.174 / 0.188</td></tr><tr><td>alone ÷ joint, all periods</td><td>1.20 [0.90, 1.60] (109)</td><td>1.34 [1.010, 1.84] (92)</td></tr><tr><td>… gap 30–50 / 50–70 / 70–90 min</td><td>1.40 / 1.27 / 0.80</td><td>1.34 / <strong>2.85 [1.49, 6.05]</strong> / 0.71 [0.47, 1.02]</td></tr><tr><td>… periods without their own turn, gaps under 70 min</td><td><strong>2.24 [1.13, 4.50]</strong></td><td><strong>2.13 [1.29, 3.55]</strong></td></tr><tr><td>alone ÷ k4</td><td>0.94</td><td>1.05</td></tr></tbody></table>
-<ul>
-<li class=""><strong>Whether a period has its own ownship turn matters most.</strong> Without one, joining helps by
-about 2, separated in both runs below 70 minutes. With one, it reads 1.1–1.25, not separated.
-On rows a period determines alone, alone ÷ joint is 0.89 in both runs.</li>
-<li class=""><strong>Gap length.</strong>
-<ul>
-<li class="">Of 18 band intervals one is separated: holding course, 50–70 minutes.</li>
-<li class="">A trend with gap length is not separated in either run.</li>
-<li class="">In the turning run the median period at 50–70 minutes favours <code>ctl</code> alone (0.80).</li>
-<li class="">The bands were chosen after looking at the data.</li>
-</ul>
-</li>
-<li class=""><strong>Beyond 70 minutes</strong> the geometric means read below 1 in both runs (0.80, 0.71), with medians
-0.95 and 0.88. Neither is separated. The two runs barely agree period by period (r = 0.15), so
-they are not a replication.</li>
-<li class=""><strong>Holding course roughly doubles everyone's error</strong> (by geometric mean; the median for alone
-rises by 1.49).</li>
-<li class=""><strong>k4,</strong> as tuned on spec 030's short gaps and propagated at constant velocity, is level with
-<code>ctl</code> alone. After an hour its uncertainty covers almost everything.</li>
-<li class=""><strong>Cost.</strong> The joint solve takes 11 to 16 times as long as <code>ctl</code> alone.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="beyond-about-an-hour-the-gap-history-is-not-chosen-well">Beyond about an hour: the gap history is not chosen well<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/21/long-gaps#beyond-about-an-hour-the-gap-history-is-not-chosen-well" class="hash-link" aria-label="Direct link to Beyond about an hour: the gap history is not chosen well" title="Direct link to Beyond about an hour: the gap history is not chosen well" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>The information exists given the history.</strong> The span fitted with the true gap structure still
-beats <code>ctl</code> alone beyond 70 minutes: 2.35 [0.96, 5.98] holding course, 2.48 [1.30, 4.90] turning.
-The joint solve is about 3 times that reference's error.</li>
-<li class=""><strong>The evidence rarely separates the true gap history from a simpler one.</strong> The joint solve
-declares fewer manoeuvres than happened: 123 against 178.<!-- -->
-<ul>
-<li class="">In most engagements the Laplace evidence does not prefer the true history.</li>
-<li class="">Most differences are within ±10 units: the declared history is better by more than 10 in 5
-engagements, the truth in 3.</li>
-<li class="">Search shortfall is a minority.</li>
-</ul>
-</li>
-<li class=""><strong>Whether a better search would help is not resolved.</strong> The diagnostic's re-run ran on
-another CPU family. In 5 of 21 engagements it declared a different history from the scored run,
-so its cross-tabulation against errors is not a result.</li>
-<li class=""><strong>A limit of the comparison.</strong> The "true" history is a prior-fitted Laplace mode, and pairing
-defects of 1–3.5 nats are known.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-it-supports-and-what-not">What it supports, and what not<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/21/long-gaps#what-it-supports-and-what-not" class="hash-link" aria-label="Direct link to What it supports, and what not" title="Direct link to What it supports, and what not" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>A suggestion, not a rule:</strong> join a period that has no ownship turn of its own with its
-neighbours across gaps up to about an hour. Beyond that, nothing here shows that joining helps
-or harms. This is one spent seed, with bands chosen after the data.</li>
-<li class=""><strong>Not to be claimed:</strong>
-<ul>
-<li class="">that joining fails beyond an hour;</li>
-<li class="">that the limit is identifiability rather than search;</li>
-<li class="">that carried priors carry nothing in general.</li>
-</ul>
-</li>
-<li class=""><strong>Limits:</strong>
-<ul>
-<li class="">the long simulator's ownship steers on the true target;</li>
-<li class="">C″'s start reads only the first ownship turn;</li>
-<li class="">20 to 30 periods per band.</li>
-</ul>
-</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-time-late-gap-track">The time-late gap track<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/21/long-gaps#the-time-late-gap-track" class="hash-link" aria-label="Direct link to The time-late gap track" title="Direct link to The time-late gap track" translate="no">​</a></h2>
-<table><thead><tr><th>spec</th><th>result</th></tr></thead><tbody><tr><td>025</td><td>joining beats solving alone across gaps of 5–30 min (registered)</td></tr><tr><td>027</td><td>a carried start does not substitute for joining (registered)</td></tr><tr><td>030</td><td>a carried prior helps a period that cannot answer alone, but does not replace joining (registered)</td></tr><tr><td>033</td><td>across 30–90 min gaps joining still helps periods without their own turn below about an hour; beyond, nothing is shown (development)</td></tr></tbody></table>
-<p>A per-period consistency flag was judged not worth registering
-(<code>experiments/20261120-tl11-flag-look/</code>).</p>
-<p>What follows is the owner's choice:</p>
-<ol>
-<li class="">Stop here.</li>
-<li class="">Register a gap × own-turn rule on fresh seeds (369 onward), with enough periods per band.</li>
-<li class="">First, a development check of the evidence on the scored run's own histories.</li>
-</ol>
-<p>Records:</p>
-<ul>
-<li class=""><code>experiments/20261120-tl12-dev/</code>;</li>
-<li class=""><code>experiments/20261120-tl12-hold-dev/</code>, with <code>evidence/</code> and the panel's <code>review.md</code>;</li>
-<li class="">spec <code>specs/033-long-gaps/</code>.</li>
-</ul>
-<p>This study was developed as spec 031 and renumbered after another session's 031 and 032 merged
-first.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="follow-up-2026-11-21-the-evidence-re-check">Follow-up, 2026-11-21: the evidence re-check<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/21/long-gaps#follow-up-2026-11-21-the-evidence-re-check" class="hash-link" aria-label="Direct link to Follow-up, 2026-11-21: the evidence re-check" title="Direct link to Follow-up, 2026-11-21: the evidence re-check" translate="no">​</a></h2>
-<p>The owner chose to re-check the evidence before deciding (<code>experiments/20261121-tl13-evidence/</code>).
-This time each engagement's histories and errors came from one job on one machine. Three
-statements above change:</p>
-<ul>
-<li class=""><strong>A gain from the true gap history is not shown, at this size.</strong> Refitted the same way, the
-declared history with its gap manoeuvres replaced by the true ones is level with it after long
-gaps: 0.96 [0.67, 1.40]. Many of those refits sit in poor minima, so this may be a fitting
-failure rather than an absence of information. The 2.35 and 2.48 above come from the whole true
-history, which also knows the observed periods' manoeuvres. "What falls short is choosing the
-gap history" is withdrawn.</li>
-<li class=""><strong>Beyond about 70 minutes nothing is shown either way</strong> (alone ÷ joint 0.97 [0.58, 1.73],
-median 1.03). The interval still contains the earlier 0.71; the shift is the search's known
-sensitivity to the CPU family, so read neither figure as a direction.</li>
-<li class=""><strong>The truth's refit does not beat the declared history.</strong> Against the better declared fit, the
-truth's evidence is higher by more than 3 units in 1 of 21 engagements, lower in 11, and within
-3 in 9. The truth is refitted from neutral starts and such refits can lose 10 to 24 units, so
-this does not show that the search is not the limit.</li>
-</ul>
-<p>The suggestion is now narrower. Joining helps a period without its own ownship turn across gaps
-under about an hour. Beyond that, nothing is shown either way.</p>
-<p><strong>Owner 2026-11-21: the gap track is closed.</strong> Where several periods of one target are separated by
-gaps under about an hour, the joint solve stays the standing time-late system. Nothing beyond that
-is claimed, and no further study is planned unless the owner reopens the track.</p>]]></content>
-        <category label="write-up" term="write-up"/>
-        <category label="spec-033" term="spec-033"/>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Slides: the carried prior where the ownship's legs outlast the window]]></title>
-        <id>https://debrief.github.io/gitma2/pr/66/blog/2026/11/20/long-legs-slides</id>
-        <link href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/20/long-legs-slides"/>
-        <updated>2026-11-20T23:45:00.000Z</updated>
-        <summary type="html"><![CDATA[These slides are the illustrated companion to the write-up. On]]></summary>
-        <content type="html"><![CDATA[<p>These slides are the illustrated companion to <a class="" href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/20/long-legs">the write-up</a>. On
-blind 2-hour windows, <code>ctl</code> ÷ <code>ctl-prior</code> is <strong>1.54 [1.16, 2.03]</strong> ("ctl-prior better"). Against
-a joint solve over the same past bearings it is 1.11 (not separated). There is no harm. Spec:
-<code>specs/032-long-legs/</code>.</p>
-<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/66/slides/2026-11-20-long-legs-slides/index.html" title="Slides: 2026-11-20-long-legs-slides" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/66/slides/2026-11-20-long-legs-slides/index.html">open it full screen</a>.</figcaption></figure>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-built">What was built<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/20/long-legs-slides#what-was-built" class="hash-link" aria-label="Direct link to What was built" title="Direct link to What was built" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>The scorer:</strong> <code>src/tma2/long/study32.py</code>, run by <code>tma2-long study32</code>.</li>
-<li class=""><strong><code>jointheld</code></strong> always writes its <code>.npz</code>.</li>
-<li class=""><strong>Configs:</strong> <code>configs/long/legs-{tuning,val,test}.json</code> and run files
-<code>configs/long/runs/legs-*.json</code>.</li>
-<li class=""><strong>Scripts:</strong> <code>scripts/research/legs_{digests,charts}.py</code>.</li>
-<li class=""><strong>Tests:</strong> <code>tests/unit/test_long_study32.py</code>.</li>
-<li class=""><strong>Records:</strong>
-<ul>
-<li class="">tuning: <code>experiments/20261120-legs-tuning/</code>;</li>
-<li class="">decision: <code>20261120-legs-decision/</code>;</li>
-<li class="">validation: <code>20261120-legs-val/</code>;</li>
-<li class="">test: <code>20261120-legs/</code>, with <code>review.md</code>.</li>
-</ul>
-</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-not-achieved">What was not achieved<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/20/long-legs-slides#what-was-not-achieved" class="hash-link" aria-label="Direct link to What was not achieved" title="Direct link to What was not achieved" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>Unscored:</strong> the windows where contact was lost (half the blind windows).</li>
-<li class=""><strong>Untested:</strong> ordinary ranges with the ownship holding course, and chains of blind windows.</li>
-<li class=""><strong>Not calibrated:</strong> the carried uncertainty, which is not a stated uncertainty.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-comes-next-the-owners-choice">What comes next (the owner's choice)<a href="https://debrief.github.io/gitma2/pr/66/blog/2026/11/20/long-legs-slides#what-comes-next-the-owners-choice" class="hash-link" aria-label="Direct link to What comes next (the owner's choice)" title="Direct link to What comes next (the owner's choice)" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>Recommended:</strong> adopt 2-hour <code>ctl-prior</code> for the tended contact, and close the track with a
-synthesis.</li>
-<li class=""><strong>Alternatives:</strong>
-<ul>
-<li class="">an E2 study at ordinary ranges;</li>
-<li class="">repair the hand-over;</li>
-<li class="">lost-contact prediction.</li>
-</ul>
-</li>
-</ul>
-<p>Figures: <code>scripts/research/legs_charts.py</code>, with a sidecar beside each SVG.</p>]]></content>
-        <category label="slides" term="slides"/>
-        <category label="spec-032" term="spec-032"/>
     </entry>
 </feed>
