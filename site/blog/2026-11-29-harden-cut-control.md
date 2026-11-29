@@ -102,7 +102,11 @@ that the unhardened control was finding undetectable changes at the chance rate 
 (26% found, 29% by chance), so there was nothing to give up. The matching does not say what the
 5% consists of.
 
-POSTHOC_GRID
+## Other settings on this seed
+
+Only the registered pair was scored on seed 375. A grid of every other setting on the same,
+now spent, seed is running as a post-hoc reading and will be added to the record
+(`experiments/20261129-hc/posthoc-grid/`); it changes no decided figure.
 
 ## What the panel changed
 
