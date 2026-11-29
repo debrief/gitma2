@@ -1,0 +1,1460 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+    <id>https://debrief.github.io/gitma2/pr/68/blog</id>
+    <title>TMA via ML, second attempt Blog</title>
+    <updated>2026-11-29T22:00:00.000Z</updated>
+    <generator>https://github.com/jpmonette/feed</generator>
+    <link rel="alternate" href="https://debrief.github.io/gitma2/pr/68/blog"/>
+    <subtitle>TMA via ML, second attempt Blog</subtitle>
+    <entry>
+        <title type="html"><![CDATA[Slides: hardening the cut control on held course]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control-slides</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control-slides"/>
+        <updated>2026-11-29T22:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 041 made the cut control's declaration stricter and measured the trade: false manoeuvres on]]></summary>
+        <content type="html"><![CDATA[<p>Spec 041 made the cut control's declaration stricter and measured the trade: false manoeuvres on
+quiet targets against accuracy on manoeuvring ones. The deck shows the development grid, the
+fresh-seed result and what the review panel made of it. The critical account is the
+<a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control">write-up</a>; this post is its illustrated companion.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/68/slides/2026-11-29-harden-cut-control/index.html" title="Slides: 2026-11-29-harden-cut-control" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/68/slides/2026-11-29-harden-cut-control/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Held</strong> (seed 375): the share of held-course engagements on which each system declares a
+false manoeuvre, by bearing-error condition.</li>
+<li class=""><strong>Trade</strong> (development, seed 321): one point per setting of margin, quiet probability and scan
+gate; false rate on held course under the primary condition against range error on manoeuvring
+targets relative to the unhardened control. The registered setting is marked.</li>
+<li class=""><strong>Systems</strong> (seed 375): each system's range error against the solve told the true manoeuvre
+times, clean and under the primary condition.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/hc_charts.py --out-dir site/static/img/2026-11-29-harden-cut-control</span><br></div></code></pre></div></div>
+<p>The charts are built from committed JSON only (<code>experiments/20261129-hc/held.json</code>,
+<code>man/summary.json</code> and <code>experiments/20261129-hc-dev/summary.json</code>); sidecars beside each SVG name
+the inputs' digests and the commit.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">A usable false-manoeuvre rate under the primary bearing-error condition (0.32).</li>
+<li class="">A test of the scan gate with a threshold that follows the error condition, of a short-window
+check at the declared manoeuvre, or of editing and the effective sd as switches.</li>
+<li class="">The cost of an estimate, and a cheaper variant that is characterised.</li>
+<li class="">Track plots: the study scores declarations and pooled errors and has no single-engagement
+figure.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<p>The owner's choice: an adaptive gate with a declaration that always considers "no manoeuvre";
+the joined-leg splitter as its own spec; or stop here.</p>]]></content>
+        <category label="slides" term="slides"/>
+        <category label="spec-041" term="spec-041"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Hardening the cut control: false manoeuvres on quiet targets halved for about 5% in range, and still one quiet target in three under bearing errors]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control"/>
+        <updated>2026-11-29T21:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 041 took the best real-time segmenter we have measured, the cut control of spec 039, and]]></summary>
+        <content type="html"><![CDATA[<p>Spec 041 took the best real-time segmenter we have measured, the cut control of spec 039, and
+asked whether its false manoeuvres on targets that hold their course can be removed by classical
+means without giving back its accuracy on targets that manoeuvre. Nothing was trained. By the
+rule registered beforehand the hardened control is preferred to the unhardened one. The review
+panel narrowed what that means: the cost is real, the remaining false rate under bearing errors
+is not usable, and only one of the five measures the spec named was really tested.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-built-and-measured">What was built and measured<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control#what-was-built-and-measured" class="hash-link" aria-label="Direct link to What was built and measured" title="Direct link to What was built and measured" translate="no">​</a></h2>
+<p>The cut control runs the time-late search on the bearings up to the scored moment and reads its
+last state. Its declaration walks a path of candidate histories, dropping a manoeuvre while
+removal costs less than a margin in log evidence, with a prior probability that the target is
+quiet. Spec 041 opened those two settings (<code>src/tma2/headroom/hard.py</code>; at the defaults it
+equals the cut control exactly).</p>
+<ul>
+<li class=""><strong>Development</strong> on spent seed 321: a grid of seven margins, four quiet probabilities and six
+scan gates, read from one stored path per estimate. A rule written first chose the lowest
+false rate on held course under the primary condition among settings within 5% of the
+unhardened control's range error: margin 5, quiet probability 0.5, no gate (<code>cut-hard</code>).</li>
+<li class=""><strong>Check</strong> on spent seed 374: replicated.</li>
+<li class=""><strong>Quoted run</strong> on fresh seed 375, scored once (<code>experiments/20261129-hc/</code>): 500 manoeuvring
+engagements, clean and under the primary bearing-error condition; 297 held-course engagements
+under four conditions.</li>
+</ul>
+<p>The trade rule: (a) the false rate on held course under the primary condition, paired, wholly
+below the unhardened control's; and (b) the range error on manoeuvring targets not wholly above
+1.05 times it, clean and primary.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-rule-returned">What the rule returned<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control#what-the-rule-returned" class="hash-link" aria-label="Direct link to What the rule returned" title="Direct link to What the rule returned" translate="no">​</a></h2>
+<table><thead><tr><th></th><th>cut control</th><th>hardened</th><th></th></tr></thead><tbody><tr><td>(a) held course, primary: engagements with a false manoeuvre</td><td>0.623</td><td>0.320 [0.269, 0.374]</td><td>paired −0.303 [−0.350, −0.249]</td></tr><tr><td>(b) manoeuvring, range, hardened ÷ cut control</td><td></td><td>1.049 [1.023, 1.079] clean</td><td>1.064 [1.031, 1.099] primary</td></tr></tbody></table>
+<p>Both hold: <strong>hardened preferred</strong>, as forecast.</p>
+<p>Clause (b) passing means a cost above 5% is not shown. It does not mean accuracy is kept: the
+cost is separated from zero on both conditions, and a test of "under 5%" would fail on both. I
+wrote a rule that puts the burden of proof on harm, and then selected the setting at the edge of
+its line, which favours the setting whose cost estimate was most luckily low. The panel's
+wording is the fair one: preferred by the registered rule, at a cost of about 5% on three seeds.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="held-course">Held course<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control#held-course" class="hash-link" aria-label="Direct link to Held course" title="Direct link to Held course" translate="no">​</a></h2>
+<p>Share of 297 held-course engagements with a false manoeuvre at any scored moment:</p>
+<table><thead><tr><th></th><th>C″</th><th>C, edited bearings</th><th>cut control</th><th>hardened</th></tr></thead><tbody><tr><td>clean</td><td>0.003</td><td>0.003</td><td>0.178</td><td>0.003</td></tr><tr><td>outliers</td><td>0.805</td><td>0.040</td><td>0.212</td><td>0.020</td></tr><tr><td>correlated</td><td>0.778</td><td>0.778</td><td>0.310</td><td>0.027</td></tr><tr><td>primary (all kinds)</td><td>0.949</td><td>0.788</td><td>0.623</td><td>0.320</td></tr></tbody></table>
+<p>The hardening removes the cut control's false manoeuvres on clean data and nearly all of them
+under outliers or correlated errors alone. Under the primary condition one quiet target in three
+still gets one. No scored system has a usable rate there.</p>
+<p>After the panel, post hoc: on these quiet targets the hardened control's estimates are also
+better than the unhardened one's, by 13% in range and 31% in course under the primary condition
+(3% and 6% on clean data). Where the unhardened control declared a manoeuvre on a quiet target
+its median error was 2.4 times in range and 6.2 times in course what it was elsewhere. Two
+thirds of the hardened control's remaining false moments carry two or more manoeuvres: the
+declaration walks its path greedily and can stop before "no manoeuvre" is ever considered.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="manoeuvring-targets">Manoeuvring targets<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control#manoeuvring-targets" class="hash-link" aria-label="Direct link to Manoeuvring targets" title="Direct link to Manoeuvring targets" translate="no">​</a></h2>
+<p>Range error against the solve told the true manoeuvre times (T0, an oracle, not a bound):</p>
+<table><thead><tr><th></th><th>clean</th><th>primary</th></tr></thead><tbody><tr><td>cut control</td><td>1.125</td><td>1.309</td></tr><tr><td>hardened</td><td>1.181</td><td>1.392</td></tr><tr><td>C, edited bearings, robust solve</td><td>1.725</td><td>1.705</td></tr><tr><td>C″-robust</td><td>1.724</td><td>2.067</td></tr></tbody></table>
+<ul>
+<li class="">The cost of hardening is a tail. Three quarters of engagements are unchanged on clean data
+and over half under the primary condition; about one in 25 is twice as bad.</li>
+<li class="">In course on clean data the cost is 8%; where the range bound is tight under the primary
+condition about 10% in range.</li>
+<li class="">Against the fine-tuned regressors of spec 037 the hardening turns "not separated on clean
+data" (1.08 [1.00, 1.17]) into "regressor better" in range (1.13 [1.04, 1.23]); under the
+primary condition the regressor is ahead by 1.48.</li>
+<li class="">C″-robust ÷ hardened is 1.46 clean and 1.50 primary on this seed, and 1.27 and 1.29 on seed
+374. Against C with edited bearings the lead under the primary condition is 1.22: about half
+is wild-bearing editing, as in spec 039.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-matching-says-and-does-not">What the matching says, and does not<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control#what-the-matching-says-and-does-not" class="hash-link" aria-label="Direct link to What the matching says, and does not" title="Direct link to What the matching says, and does not" translate="no">​</a></h2>
+<p>Matched one to one against 1,173 true changes, the hardened control misses 5.1% of detectable
+changes on clean data (unhardened 4.9%) and 12.4% under the primary condition (9.7%); the
+intervals overlap. My first record said the hardening "gives up weak changes". The panel showed
+that the unhardened control was finding undetectable changes at the chance rate of the matching
+(26% found, 29% by chance), so there was nothing to give up. The matching does not say what the
+5% consists of.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="other-settings-on-this-seed-post-hoc">Other settings on this seed (post hoc)<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control#other-settings-on-this-seed-post-hoc" class="hash-link" aria-label="Direct link to Other settings on this seed (post hoc)" title="Direct link to Other settings on this seed (post hoc)" translate="no">​</a></h2>
+<p>After the panel I ran the whole development grid on seed 375, now spent, from one stored path
+per estimate (<code>experiments/20261129-hc/posthoc-grid/</code>). These are new searches on other
+machines, so the registered pair re-reads as 0.333 false and 1.061 clean, 1.058 primary, against
+0.320, 1.049 and 1.064 in the quoted run. Nothing here is a decided figure.</p>
+<table><thead><tr><th>margin</th><th>quiet</th><th>gate</th><th>false, primary</th><th>false, clean</th><th>range cost, clean</th><th>range cost, primary</th></tr></thead><tbody><tr><td>1</td><td>0.01</td><td>none (unhardened)</td><td>0.620</td><td>0.172</td><td>1.000</td><td>1.000</td></tr><tr><td>5</td><td>0.01</td><td>none</td><td>0.384</td><td>0.000</td><td>1.037</td><td>1.022</td></tr><tr><td>5</td><td>0.1</td><td>none</td><td>0.347</td><td>0.000</td><td>1.045</td><td>1.048</td></tr><tr><td>5</td><td>0.5</td><td>none (registered)</td><td>0.333</td><td>0.000</td><td>1.061</td><td>1.058</td></tr><tr><td>8</td><td>0.01</td><td>none</td><td>0.286</td><td>0.000</td><td>1.085</td><td>1.052</td></tr><tr><td>1</td><td>0.01</td><td>whole history, 60</td><td>0.192</td><td>0.000</td><td>1.066</td><td>1.011</td></tr><tr><td>1</td><td>0.01</td><td>whole history, 115</td><td>0.027</td><td>0.000</td><td>1.126</td><td>1.031</td></tr></tbody></table>
+<ul>
+<li class="">On this seed the registered pair is outside its own 5% line, and the rule would have chosen
+margin 5 with a quiet probability of 0.1. That is the selection effect the panel described.</li>
+<li class="">The margin does the work. Raising the quiet probability from 0.01 to 0.5 at margin 5 buys
+five points of false rate (0.38 to 0.33) for two to four points of range cost.</li>
+<li class="">The whole-history scan gate at 115 removes nearly all false manoeuvres under the primary
+condition (0.03) for 3% in range there, and costs 13% on clean data, where 115 is far above
+what the null needs (spec 040: 95th percentile 10 on clean data, 113 primary). A gate whose
+threshold follows the error condition is the obvious next thing to try, and this table is one
+spent seed's reason to expect something from it, not a result.</li>
+<li class="">The short-window gates are not usable as built (range error three to seven times worse): they
+veto every manoeuvre older than the window.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-panel-changed">What the panel changed<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control#what-the-panel-changed" class="hash-link" aria-label="Direct link to What the panel changed" title="Direct link to What the panel changed" translate="no">​</a></h2>
+<p>Three reviewers approved with findings; every number reproduced and the rule's outcome stands.</p>
+<ul>
+<li class="">"Accuracy kept" became "a cost above 5% is not shown", with the cost stated.</li>
+<li class="">The regressors, C with edited bearings and the error on held-course targets were missing from
+the first record and are now in it.</li>
+<li class="">"Gives up weak changes" withdrawn, as above.</li>
+<li class="">The recommendation. I had leaned towards the hardened control as a real-time candidate. It is
+the least bad of the systems scored on quiet targets under bearing errors, not a candidate.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-not-done">What was not done<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control#what-was-not-done" class="hash-link" aria-label="Direct link to What was not done" title="Direct link to What was not done" translate="no">​</a></h2>
+<ul>
+<li class="">Of the five measures the spec named, only the margin and the quiet probability were tested.
+The scan gate was tried at fixed thresholds from the primary-condition null, so it cost 9% on
+clean data while giving the lowest false rate of all (0.04 on seed 321); the short-window
+check was a global veto, not a check at the declared manoeuvre; editing and the effective
+bearing sd were never switched.</li>
+<li class="">The cost of an estimate was not measured in the quoted run (about 20 s on shared runners in
+development). The warm start from the previous scored moment is a different estimator whose
+difference from the full search changed sign between seeds (1.077 on 374, 0.981 here).</li>
+<li class="">A quiet probability of 0.5 says half of targets never manoeuvre. That is knowledge of this
+evaluation's design, not of Annex B.</li>
+<li class="">One generator, one family of bearing errors, and a control developed on both. Bearings lost
+in ownship's turns are not simulated.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-next">What next<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control#what-next" class="hash-link" aria-label="Direct link to What next" title="Direct link to What next" translate="no">​</a></h2>
+<p>For the owner to decide. Nothing is carried and C″ stands. The panel's order:</p>
+<ol>
+<li class="">A gate on the whole history whose threshold follows the estimated bearing-error condition,
+and a declaration that always considers "no manoeuvre", registered with a line on the
+clean-data cost that harm must stay under, not merely fail to exceed.</li>
+<li class="">The joined-leg splitter as its own spec.</li>
+<li class="">Stop here: the real-time track has a preferred classical control with known faults.</li>
+</ol>
+<p>Records: <code>experiments/20261129-hc-dev/</code>, <code>-hc-check/</code>, <code>-hc-decision/</code>, <code>-hc/</code> (the quoted
+record, the panel's reviews and the supplement). The illustrated companion is the
+<a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control-slides">slides post</a>; the plan was in the
+<a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control-kickoff">kickoff</a>.</p>]]></content>
+        <category label="write-up" term="write-up"/>
+        <category label="spec-041" term="spec-041"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Kickoff: fewer false manoeuvres from the cut control]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control-kickoff</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control-kickoff"/>
+        <updated>2026-11-29T17:00:00.000Z</updated>
+        <summary type="html"><![CDATA[The cut control is the best real-time segmenter we have measured, and it declares manoeuvres]]></summary>
+        <content type="html"><![CDATA[<p>The cut control is the best real-time segmenter we have measured, and it declares manoeuvres
+that did not happen. This task asks whether classical means can remove most of those without
+giving back its accuracy, and what an estimate can be made to cost. Spec:
+<code>specs/041-harden-cut-control/</code>, the owner's choice after spec 040. Nothing is trained.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
+<ul>
+<li class=""><a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom">Spec 040</a>: under bearing errors C″'s main fault is
+false transitions, not misses. The cut control of
+<a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control">spec 039</a> is at 1.17 times the solve told the true
+manoeuvre times on clean bearings and 1.33 under the primary error condition, where C″ with
+the robust solve is at 1.71 and 1.98.</li>
+<li class="">Its faults: on targets that hold their course it declares a manoeuvre on 15% of engagements
+with clean bearings and 62% under the primary condition. It takes about 13 seconds an estimate.</li>
+<li class="">A split test's null is known by condition and window length (spec 040, E2): editing wild
+bearings and a short window bring it most of the way back.</li>
+<li class="">Standing: C″ for real-time estimates, C frozen. The cut control is a control, not carried.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
+<ul>
+<li class="">SRD §5 and §7, Annexes A and B. A registered study with a trade rule written first; not a gate.</li>
+<li class="">Plan:<!-- -->
+<ol>
+<li class="">Make each hardening measure switchable: a declaration margin and quiet probability,
+wild-bearing editing, an effective bearing sd, a threshold from the scan's null, a
+short-window check of a declared manoeuvre.</li>
+<li class="">On spent seeds 321 and 374, measure each measure alone and together, on held-course and on
+manoeuvring engagements. Choose settings by a rule written before the runs are read.</li>
+<li class="">Measure cheaper variants: a start from the previous scored moment's history; fewer
+candidates.</li>
+<li class="">Fix estimands, the trade rule and forecasts; score fresh seed 375 once; three reviewers.</li>
+</ol>
+</li>
+<li class="">The trade rule: the hardened control is preferred only if its false-declaration rate on held
+course under the primary condition is wholly below the unhardened one's, and its range error
+on manoeuvring targets is not wholly worse by more than 5% on clean or primary data.</li>
+<li class="">Risks: every measure that stops false declarations also stops true ones, so the trade may
+have no good point; a warm start can lock in a wrong history; the control was built on this
+simulator's error family.</li>
+<li class="">Stop rule: if on development data no setting halves the primary-condition false-declaration
+rate within the 5% accuracy line, say so and register that as the result.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/harden-cut-control-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
+<ul>
+<li class="">False declarations on held course by system and condition, as a bar chart (seed 375,
+held-course ranges, about 300 engagements a condition).</li>
+<li class="">The trade: false-declaration rate against range error on manoeuvring engagements, one point
+per setting on development data, the registered setting marked.</li>
+<li class="">Each system against the told-truth solve in range, course and speed, clean and primary (500
+manoeuvring engagements of seed 375).</li>
+<li class="">Seconds per estimate against accuracy for the cheaper variants.</li>
+</ul>
+<p><strong>Added 29 November 2026: process checks.</strong> Two checks now run in CI. The first is a seed
+registry (<code>configs/seeds.json</code>, <code>tma2-seeds</code>). It records who claimed each seed from 314 onward
+and refuses a second claim, after seeds 349–351 and 362–363 were each claimed twice by parallel
+sessions. The second is a registration linter (<code>tma2-reglint</code>). It checks a study's
+<code>registration.json</code> for the faults its review panels kept finding: tail statistics without
+shares, cost clauses that put the burden of proof on harm, rules that cannot fire, and lines
+inside the planned interval's noise. See
+<a class="" href="https://debrief.github.io/gitma2/pr/68/process/registration">Registering a study</a>.</p>]]></content>
+        <category label="kickoff" term="kickoff"/>
+        <category label="spec-041" term="spec-041"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Slides: what a better steady-leg detector has to deliver]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom-slides</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom-slides"/>
+        <updated>2026-11-29T16:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 040 measured, before anyone builds a new detector, where the gap between our real-time]]></summary>
+        <content type="html"><![CDATA[<p>Spec 040 measured, before anyone builds a new detector, where the gap between our real-time
+segmenter and a solve told the true manoeuvre times lies. The deck shows the three experiments
+on the fresh seed and what the review panel made of them. The critical account is the
+<a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom">write-up</a>; this post is its illustrated companion.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/68/slides/2026-11-29-steady-leg-headroom/index.html" title="Slides: 2026-11-29-steady-leg-headroom" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/68/slides/2026-11-29-steady-leg-headroom/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Miss by cost</strong> (E1): the share of true target changes each system misses, grouped by how
+much leaving the change out raises the solve's cost at the scored moment.</li>
+<li class=""><strong>Scan null</strong> (E2): the 95th percentile of a split test's statistic on targets that hold
+their course, by bearing-error condition and window length, with wild bearings edited out.
+The dashed line is the threshold of 25.</li>
+<li class=""><strong>Variants</strong> (E3): the solve told the true structure, altered, against the same solve
+unaltered. The two "limits" bars carry the sign error described in the write-up.</li>
+<li class=""><strong>Gap</strong> (after the panel, on the spent seed): the told-truth solve without the changes C″
+missed, the corrected limits, the cut control and C″.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/sl_charts.py --out-dir site/static/img/2026-11-29-steady-leg-headroom</span><br></div></code></pre></div></div>
+<p>The charts are built from the committed <code>summary.json</code> files of
+<code>experiments/20261129-headroom-e1/</code>, <code>-e2/</code>, <code>-e3/</code> and <code>-summary/supplement-run/</code>; sidecars
+beside each SVG name the inputs' digests and the commit.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">A test of limits on speed and range in the quoted run (a sign error; corrected afterwards).</li>
+<li class="">A decided answer on whether C″'s misses are mostly undetectable.</li>
+<li class="">Timing isolated from structure in C″'s own errors; the scan's power on short windows.</li>
+<li class="">Track plots: the study scores structure and has no single-engagement figure.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<p>The owner's choice: harden the cut control on held course (recommended), the joined-leg splitter
+as its own spec, or stop here.</p>]]></content>
+        <category label="slides" term="slides"/>
+        <category label="spec-040" term="spec-040"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[What a better steady-leg detector has to deliver: fewer false transitions under bearing errors, and the changes C″ could have found]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom"/>
+        <updated>2026-11-29T15:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 040 ran the owner's work order: three measurements on repository data to say where the gap]]></summary>
+        <content type="html"><![CDATA[<p>Spec 040 ran the owner's work order: three measurements on repository data to say where the gap
+between our real-time segmenter and a solve told the true manoeuvre times lies, before anyone
+builds a new detector. Nothing was trained and no detector was built. Of the five hypotheses
+from the stand-alone investigation, one holds, one is revised, one is undecided and two fail.
+One of the two failed in my first record for the wrong reason: a sign error of mine, which the
+review panel found.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-measured">What was measured<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom#what-was-measured" class="hash-link" aria-label="Direct link to What was measured" title="Direct link to What was measured" translate="no">​</a></h2>
+<p>All on fresh seed 374, scored once, with the estimands and rules fixed beforehand
+(<code>experiments/20261129-headroom-decision/</code>). A rule fires only when its 95% interval lies wholly
+beyond its line.</p>
+<ul>
+<li class=""><strong>E1, omission cost.</strong> For each of 1,185 true target changes in 500 engagements: how much the
+solve's cost rises when that change is left out of the true structure, using only the bearings
+up to the scored moment. A change is called detectable when the rise is at least 25 in units
+of the bearing variance (115 under the primary bearing-error condition). This is joined to
+whether C″, C with wild bearings edited out, and the cut control of spec 039 had declared it.</li>
+<li class=""><strong>E2, the null of a split test.</strong> A scan for one split on targets that hold their course, 300
+engagements under each of six bearing-error conditions, over the whole history and over the
+last 40, 20 and 12 minutes. It turns a threshold into a false-alarm rate. Beside it, how often
+the scored systems declare a transition on the same quiet targets.</li>
+<li class=""><strong>E3, what the solve needs.</strong> The solve told the true structure (T0, an oracle), and the same
+solve with that structure shifted in time, given other transition lengths, jittered, stripped
+of its undetectable changes, or given limits on speed and initial range.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-rules-returned">What the rules returned<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom#what-the-rules-returned" class="hash-link" aria-label="Direct link to What the rules returned" title="Direct link to What the rules returned" translate="no">​</a></h2>
+<table><thead><tr><th></th><th>Hypothesis</th><th>Outcome</th><th>Figure</th></tr></thead><tbody><tr><td>H1</td><td>Most of C″'s missed changes are undetectable</td><td>Undecided</td><td>0.627 [0.581, 0.670] of its misses are under the threshold; the line is two thirds</td></tr><tr><td>H2</td><td>25 is safe on white noise and far too low under bearing errors; a short window removes bias</td><td>Holds</td><td>95th percentile of the null: 10 clean, 57 correlated, 113 primary; bias 60 on the whole history, 8 on 12 minutes</td></tr><tr><td>H3</td><td>The estimate is very sensitive to transition timing and length</td><td>Revised</td><td>a minute costs 8%, two minutes 35 to 50%, four minutes late 2.3 times; length is free up to two minutes</td></tr><tr><td>H4</td><td>Limits on speed and initial range improve the told-truth solve</td><td>Not tested by the quoted run; corrected afterwards: no gain</td><td>1.03 clean, 0.97 primary</td></tr><tr><td>H5</td><td>Undetectable changes can be left out at little cost</td><td>Rejected on this seed</td><td>1.206 [1.151, 1.266]</td></tr></tbody></table>
+<p>"Holds" and "revised" are my judgements. "Undecided" and "rejected" are the rules' outputs.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reading-them">Reading them<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom#reading-them" class="hash-link" aria-label="Direct link to Reading them" title="Direct link to Reading them" translate="no">​</a></h2>
+<p><strong>H1 is undecided, and softer than the headline number.</strong> C″ misses 36% of changes on clean
+data. By the registered reading 63% of those misses are under the threshold at the scored row.
+But that reading mixes "not yet" with "never": 98 of the 432 misses were still in progress or
+under five minutes old. Setting those aside the share is 54%, and on the whole window 46%. It
+also runs from 43% to 71% as the threshold goes from 10 to 50. What is firm is the other side:
+C″ misses 18% of the changes that are detectable at the row, where the cut control misses 7%.</p>
+<p><strong>H2 holds.</strong> On white noise no held-course engagement exceeds 25. Under the primary condition
+68% do, even with wild bearings edited out. Editing removes the outliers' part almost entirely
+(53 to 12), and a 12-minute window removes the bias part (60 to 8) and about two thirds of the
+correlated part (57 to 21). The scored systems show the same thing from the other side: on
+held-course targets C″ declares a false transition on 1% of engagements with clean bearings and
+94% under the primary condition. The cut control declares on 15% and 62%.</p>
+<p><strong>H3 is milder than the stand-alone note said.</strong> The note had the true structure declared two
+minutes late at 3.5 times the error. Here it is 1.35 (1.14 under the primary condition). Within
+a minute the cost is 8%, and jitter of a minute costs 9%. Transition length does not matter up
+to two minutes. A uniform shift is not what a real detector does, and the solve fits a chord
+across each transition, which absorbs some timing error; so this is a property of this solve.</p>
+<p><strong>H4 was not tested by the quoted run.</strong> I had added the limits as penalty rows, and the
+derivative on the lower limit had the wrong sign. Once an iterate fell under a floor the solver
+pushed it further under. The symptoms looked like a stiff penalty trapping the solve, and I
+recorded that diagnosis in the decision record. A reviewer checked the derivative against
+automatic differentiation and found the error. With the sign corrected and both floors tested,
+the limits change nothing that matters: 1.03 [1.01, 1.06] on clean data, 0.97 [0.94, 1.01] under
+the primary condition. That re-run is on the spent seed, after the fact.</p>
+<p><strong>H5 fails, as a tail.</strong> Leaving out every change under the threshold costs 21% on average,
+nothing in the typical engagement, and doubles the error in 13%. Development on another seed
+gave 1.135, straddling the line. And the cut control omits most weak changes yet is no worse, so
+this is no floor for a detector.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-cs-gap-sits">Where C″'s gap sits<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom#where-cs-gap-sits" class="hash-link" aria-label="Direct link to Where C″'s gap sits" title="Direct link to Where C″'s gap sits" translate="no">​</a></h2>
+<p>C″ with the robust solve is 1.71 times T0 on clean data and 1.98 under the primary condition. My
+first summary said the detectable misses were where that gap "mostly sits". No table showed it.
+Two checks made after the panel, both post hoc:</p>
+<table><thead><tr><th></th><th>clean</th><th>primary</th></tr></thead><tbody><tr><td>T0 without the detectable changes C″ missed</td><td>1.34</td><td>1.24</td></tr><tr><td>T0 without every change C″ missed</td><td>1.53</td><td>1.34</td></tr><tr><td>Share of the log gap C″'s misses reproduce (detectable; all)</td><td>0.54; 0.79</td><td>0.31; 0.43</td></tr><tr><td>C″ ÷ T0 where C″ found every change begun</td><td>1.29</td><td>1.90</td></tr></tbody></table>
+<p>On clean data misses are about four fifths of the gap and the detectable ones more than half.
+Under bearing errors misses are under half: C″ is at 1.9 even where it found everything, because
+it is also declaring transitions that are not there.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-panel-changed">What the panel changed<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom#what-the-panel-changed" class="hash-link" aria-label="Direct link to What the panel changed" title="Direct link to What the panel changed" translate="no">​</a></h2>
+<p>Three reviewers approved with findings. Every number reproduced and the rule outputs stand. What
+they changed:</p>
+<ul>
+<li class="">H4's outcome withdrawn, as above.</li>
+<li class="">"Leaning yes" on H1 removed: the point estimate is below the line.</li>
+<li class="">Two of my conclusions withdrawn. "A detector that declares only what it can prove sits at 1.2
+at best" is contradicted by the cut control. "A stated false-alarm rate needs an error model"
+is contradicted by E2's own rule: a threshold of 180 on edited bearings gives a 1% first-split
+rate. That costs about half the changes, and whether an error model does better was not tested.</li>
+<li class="">The primary-condition figures in E1 are weaker than the clean ones: the threshold comes from
+the edited scan while the costs are on unedited bearings, and with three false transitions a
+row, C″ "finds" some changes by chance.</li>
+<li class="">The recommendation. I had proposed going straight to the joined-leg splitter. The evidence
+does not single it out.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-not-done">What was not done<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom#what-was-not-done" class="hash-link" aria-label="Direct link to What was not done" title="Direct link to What was not done" translate="no">​</a></h2>
+<p>One-at-a-time omission of weak changes; the scan's power on short windows and its null when run
+at every row; one-to-one matching of declared and true transitions; C″'s transitions with the
+true times substituted, which would isolate timing. Every reference is an oracle told the true
+times, not a bound. One generator, one family of bearing errors.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-next">What next<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom#what-next" class="hash-link" aria-label="Direct link to What next" title="Direct link to What next" translate="no">​</a></h2>
+<p>Recommended, for the owner to decide: harden the cut control on held course. It is the best
+real-time segmenter we have measured (1.17 times T0 on clean data, 1.33 under the primary
+condition), and its faults are now specific: false declarations on quiet targets and 13 seconds
+an estimate. The alternatives are the joined-leg splitter as its own spec, or stopping here.</p>
+<p>Records: <code>experiments/20261129-headroom-e1/</code>, <code>-e2/</code>, <code>-e3/</code>, <code>-summary/</code> (the one page for the
+owner and the panel's reviews). The illustrated companion is the
+<a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom-slides">slides post</a>.</p>]]></content>
+        <category label="write-up" term="write-up"/>
+        <category label="spec-040" term="spec-040"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Kickoff: what a better steady-leg detector has to deliver]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom-kickoff</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom-kickoff"/>
+        <updated>2026-11-29T14:00:00.000Z</updated>
+        <summary type="html"><![CDATA[A stand-alone investigation of the steady-leg problem produced five hypotheses about why our]]></summary>
+        <content type="html"><![CDATA[<p>A stand-alone investigation of the steady-leg problem produced five hypotheses about why our
+real-time system falls short of a solve told the true manoeuvre times. They came from a cruder
+simulator and a cruder solve than ours. This task measures them here, with oracles only, before
+any new detector is built. Spec: <code>specs/040-steady-leg-headroom/</code>, from the owner's work order.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
+<ul>
+<li class=""><a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control">Spec 039</a>: a classical system that searches over
+manoeuvre histories is 1.2 to 1.4 times better than C″-robust in range, by repairing C″'s
+failures. Whether the learned regressor's edge is prior knowledge is still open. Three
+reviewers approved with findings.</li>
+<li class="">The gap that matters: C″-robust is 1.65 times the solve told the true manoeuvre times on clean
+bearings and 1.89 times under the primary mismatch.</li>
+<li class="">Research notes 14 and 15 hold the brief and the stand-alone findings. One question is already
+answered from the code: the told-truth solve does not bound speed or range, and it fits a
+chord across each change.</li>
+<li class="">Standing: C″ for real-time estimates, C frozen.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
+<ul>
+<li class="">SRD §5 and §7, Annexes A and B. Measurement experiments with decision rules written first; not
+a gate. No detector is built.</li>
+<li class="">Plan:<!-- -->
+<ol>
+<li class=""><strong>E1</strong>: for every true change, the cost of leaving it out of the solve, against whether C″
+found it. Are C″'s misses detectable at all?</li>
+<li class=""><strong>E2</strong>: the null distribution of a split statistic on held-course targets, by bearing-error
+condition and window length. What threshold means a false-alarm rate?</li>
+<li class=""><strong>E3</strong>: the true structure, altered: transitions shifted, lengths fixed, undetectable
+changes left out, hard limits on speed and range added. What does the solve need?</li>
+<li class="">Develop on spent seed 321; quote one run on fresh seed 374; three reviewers.</li>
+</ol>
+</li>
+<li class="">Decision rules, read on intervals:<!-- -->
+<ul>
+<li class="">over two thirds of C″'s misses undetectable closes "fewer misses" as having no headroom;</li>
+<li class="">a shift of a minute costing over 1.3 makes timing the main requirement;</li>
+<li class="">bounds worth under 0.85 go into every system;</li>
+<li class="">a detectable-only reference within 1.1 replaces told-truth as the ceiling.</li>
+</ul>
+</li>
+<li class="">Risks: the stand-alone solve's sensitivities may not carry over to a chord fit; omission cost
+is not additive; held-course targets need their own ranges file.</li>
+<li class="">Stop rule: none; every outcome, including "undecided", is a result.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/steady-leg-headroom-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
+<ul>
+<li class="">Omission cost against C″'s outcome, as a cross-tabulation and a chart by kind of change.</li>
+<li class="">The threshold table by condition and window.</li>
+<li class="">Each oracle variant against the told-truth solve, with intervals and by how tight the bound is.</li>
+<li class="">One page: which of the five hypotheses held.</li>
+</ul>]]></content>
+        <category label="kickoff" term="kickoff"/>
+        <category label="spec-040" term="spec-040"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Slides: a classical system told how targets manoeuvre]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control-slides</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control-slides"/>
+        <updated>2026-11-29T11:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 039 built two classical controls told what the learned regressor is told and scored them on]]></summary>
+        <content type="html"><![CDATA[<p>Spec 039 built two classical controls told what the learned regressor is told and scored them on
+a fresh seed. The deck shows the test record and what the review panel made of it. The critical
+account is the <a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control">write-up</a>; this post is its illustrated
+companion.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/68/slides/2026-11-29-prior-informed-control/index.html" title="Slides: 2026-11-29-prior-informed-control" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/68/slides/2026-11-29-prior-informed-control/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Systems</strong>: C″-robust ÷ each system in range, in distribution, with clean bearings and under
+the primary mismatch, over 500 test engagements.</li>
+<li class=""><strong>By split</strong>: the cut control, the regressor and the solve told the true manoeuvre times, each
+against C″-robust, on the six split and condition pairs.</li>
+<li class=""><strong>By bound</strong>: on the left, the cut control ÷ the regressor by thirds of the range bound; it
+wins where the bound is tight and loses where it is loose. On the right, the told-truth solve
+÷ the same solve with the range and speed read-out; below 1 the read-out costs.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/pic_charts.py --out-dir site/static/img/2026-11-29-prior-informed-control</span><br></div></code></pre></div></div>
+<p>The charts are built from the committed <code>decomp.json</code> files of <code>experiments/20261129-pic/</code>;
+sidecars beside each SVG name the inputs' digests and the commit.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">An answer to whether the regressor's gain is prior knowledge.</li>
+<li class="">A sound read-out for a range and speed prior.</li>
+<li class="">Separation of the cut control's segmenter, motion model and prior.</li>
+<li class="">Held-course targets; track plots; a range-profile figure.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<ul>
+<li class="">The owner's choice: three separating controls on a spent seed, then spec 040 with the cut
+control as a reference.</li>
+</ul>]]></content>
+        <category label="slides" term="slides"/>
+        <category label="spec-039" term="spec-039"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[A classical system told how targets manoeuvre: better than C″ in range, and the regressor question still open]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control"/>
+        <updated>2026-11-29T10:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 039 set out to build the control two earlier studies lacked: a classical estimator told]]></summary>
+        <content type="html"><![CDATA[<p>Spec 039 set out to build the control two earlier studies lacked: a classical estimator told
+what the learned regressor is told. It built two. One, a read-out weighted by the simulator's
+range and speed distributions, turned out to be a poor instrument and decides nothing. The
+other, our time-late control cut off at the present moment, is clearly better than the standing
+real-time system in range. The review panel accepted every number and narrowed most of what I
+first wrote about them. This post reports both.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-done">What was done<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control#what-was-done" class="hash-link" aria-label="Direct link to What was done" title="Direct link to What was done" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>A range and speed read-out.</strong> For a given leg structure it profiles the robust solve's cost
+over the target's range, weights the profile by the generator's own distribution of range and
+its limits on speed, and reports the posterior median. It was run on the true manoeuvre times
+and on C″'s segmentation.</li>
+<li class=""><strong>The cut control.</strong> The time-late control of specs 013 to 018 edits wild bearings, searches
+over manoeuvre histories under a prior on how targets manoeuvre, and fits arcs. Here it is run
+on the bearings up to the scored moment and read at its last instant, which makes it a causal
+estimator. It takes about 13 seconds an estimate.</li>
+<li class=""><strong>The test</strong>: fresh seed 373, 500 engagements on each of six split and condition pairs
+(in distribution, busier targets, far initial ranges; clean bearings and the primary
+mismatch), scored once after the readings were registered. Nothing trained; no GPU.</li>
+</ul>
+<p>"C″-robust" is the standing system with the robust final solve. Ratios are paired per
+engagement, first ÷ second, so above 1 the second is better.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-registered-readings">The registered readings<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control#the-registered-readings" class="hash-link" aria-label="Direct link to The registered readings" title="Direct link to The registered readings" translate="no">​</a></h2>
+<table><thead><tr><th></th><th>Reading</th><th>Test</th><th>Outcome</th></tr></thead><tbody><tr><td>K1</td><td>cut control ÷ regressor, range, clean</td><td>1.08 [0.99, 1.18]</td><td>not separated</td></tr><tr><td>K1</td><td>the same, primary mismatch</td><td>1.49 [1.37, 1.62]</td><td>regressor better</td></tr><tr><td>K2</td><td>share of the gap from C″-robust to the regressor that the cut control closes, clean</td><td>0.82 [0.64, 1.03]</td><td>most</td></tr><tr><td>K2</td><td>the same, primary mismatch</td><td>0.47 [0.36, 0.57]</td><td>between</td></tr><tr><td>K3</td><td>C″-robust ÷ cut control, six pairs</td><td>1.19 to 1.42 in range</td><td>better than C″-robust on all six</td></tr><tr><td>Q1</td><td>share of the regressor's loose-bound advantage removed by the range and speed read-out</td><td>0.10 and 0.30, intervals spanning zero</td><td>between</td></tr><tr><td>Q2</td><td>share of the gap closed by that read-out behind C″'s segmentation</td><td>0.15 clean, −0.03 mismatch</td><td>between, little</td></tr></tbody></table>
+<p><img decoding="async" loading="lazy" alt="Each system against C″-robust in range" src="https://debrief.github.io/gitma2/pr/68/assets/images/systems-b3d7a07df0d471fe29813b0eded5c7eb.svg" width="960" height="346" class="img_ev3q"></p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-panel-made-of-it">What the panel made of it<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control#what-the-panel-made-of-it" class="hash-link" aria-label="Direct link to What the panel made of it" title="Direct link to What the panel made of it" translate="no">​</a></h2>
+<p>Three reviewers recomputed everything from the per-row errors and all three approved with
+findings (<code>experiments/20261129-pic/review.md</code>).</p>
+<p><strong>"Level with the regressor" is a cancellation.</strong> On clean bearings the cut control wins where
+the bearings determine range tightly (0.80) and loses where they do not (1.39). Against a solve
+told the true manoeuvre times it is about 10% worse in every third. So it behaves as a slightly
+worse told-truth solve. It does not reproduce the regressor's advantage where the bound is
+loose, and that advantage is the part that looks like prior knowledge.</p>
+<p><img decoding="async" loading="lazy" alt="The cut control against the regressor, and the read-out against the plain solve, by how tight the bound is" src="https://debrief.github.io/gitma2/pr/68/assets/images/by-bound-28cd0f36b219c63edb56682dd9d28c8d.svg" width="960" height="326" class="img_ev3q"></p>
+<p><strong>The question the spec asked is not answered.</strong> Closing most of the gap from C″ to the
+regressor shows that the cut control repairs C″'s leg structure. Spec 037's panel already knew
+the structure was the factor. Whether the regressor's remaining edge is prior knowledge is
+still open.</p>
+<p><strong>The gain over C″ is real in range, and it is C″'s failures being repaired.</strong> It is broad, not
+a tail: the median engagement is 1.1 to 1.3 times better. But where C″-robust is already close
+to the told-truth solve, the cut control is level or worse. In course and speed it is level on
+busier targets under mismatch.</p>
+<p><strong>Under mismatch, about half of the gain is wild-bearing editing.</strong> C with wild bearings edited
+out, which spec 038 found to be free, was scored in the same runs and I left it out of the first
+record. Against it the cut control is 1.18 better in distribution and not separated on busier
+targets.</p>
+<p><strong>The cut control is not a neutral test of "classical methods told the priors".</strong> It was built
+and tuned on this simulator over six specs. Its editing rule was designed for this error family.
+The busier-target split lies inside the broadened prior it was given, which was added in spec
+016 because of that very split.</p>
+<p><strong>The range and speed read-out tests itself, not the hypothesis.</strong> Its intervals contain zero
+and both registered lines. It costs accuracy where the bearings are most informative, and on
+development data it did so with no prior at all. A sound posterior read-out cannot do that.
+One reviewer found a likely cause: the profile omits two terms that the solve itself minimises.
+A stand-alone investigation's claim that hard limits on speed and initial range help a
+told-truth solve is neither contradicted nor tested here.</p>
+<p><img decoding="async" loading="lazy" alt="Each system against C″-robust on the six pairs" src="https://debrief.github.io/gitma2/pr/68/assets/images/by-split-82a18006bfebedd6dbcc4bea87a74c75.svg" width="816" height="346" class="img_ev3q"></p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-may-be-said">What may be said<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control#what-may-be-said" class="hash-link" aria-label="Direct link to What may be said" title="Direct link to What may be said" translate="no">​</a></h2>
+<ul>
+<li class="">A classical causal system that searches over manoeuvre histories is 1.2 to 1.4 times better
+than C″-robust in range on these rows, by repairing C″'s failures.</li>
+<li class="">On clean in-distribution bearings its pooled range error equals the regressor's, as a win
+where the bound is tight and a loss where it is loose. It is better in speed.</li>
+<li class="">Under bearing errors the regressor is 1.5 ahead of it.</li>
+</ul>
+<p>What may not be said: that the regressor's gain is or is not prior knowledge; that a range and
+speed prior does not help; that the cut control should replace C″. There were no held-course
+targets in the test, and the time-late search is known to invent manoeuvres on them.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-not-done">What was not done<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control#what-was-not-done" class="hash-link" aria-label="Direct link to What was not done" title="Direct link to What was not done" translate="no">​</a></h2>
+<p>The three differences between the cut control and C″ (segmenter, arc model, prior) were not
+separated. Seconds per estimate were not re-measured. Declared manoeuvres were not compared
+with true ones. The read-out's promised tight-posterior test was not written. No track plots.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-follows">What follows<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control#what-follows" class="hash-link" aria-label="Direct link to What follows" title="Direct link to What follows" translate="no">​</a></h2>
+<p>The panel's order, for the owner to choose from:</p>
+<ol>
+<li class=""><strong>Three separating controls on spent seed 373, on CPU</strong>: the cut control's declared history
+handed to the chord solve; C″'s transitions refitted with the arc model; the cut search under
+a flat prior. With them, held-course prefixes and the false-declaration rate.</li>
+<li class=""><strong>Spec 040</strong>, which the owner has already commissioned, changed in four ways: the cut control
+and C with edited bearings carried as systems beside C″; hard limits on speed and initial
+range put inside the told-truth solve by constraint; held-course rows for the cut control;
+and the broadened prior named wherever "the same prior" is required.</li>
+<li class="">Only then, the cut control as a real-time candidate, registered on a fresh seed with a split
+outside its prior.</li>
+</ol>
+<p>The illustrated companion is the <a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/29/prior-informed-control-slides">slides post</a>.</p>]]></content>
+        <category label="write-up" term="write-up"/>
+        <category label="spec-039" term="spec-039"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Kickoff: a classical control that is told what the regressor is told]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/prior-informed-control-kickoff</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/prior-informed-control-kickoff"/>
+        <updated>2026-11-28T14:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Twice now the control meant to test whether the regressor's gain is prior knowledge could not]]></summary>
+        <content type="html"><![CDATA[<p>Twice now the control meant to test whether the regressor's gain is prior knowledge could not
+move the classical solve, so its null said nothing. This task builds the control that can: a
+classical estimator told the generator's own distribution of range and limits on speed, which
+reports the centre of its posterior and not the peak of a likelihood. Nothing is trained and no
+GPU time is used. Spec: <code>specs/039-prior-informed-control/</code>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/prior-informed-control-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
+<ul>
+<li class=""><a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition">Spec 038</a>: classical hardening closes part of the
+regressor's lead under bearing errors; the ownship-only prior explains nothing, and was too
+weak to test anything. Three reviewers approved with findings.</li>
+<li class="">The lead that points at a prior: against a robust solve told the true manoeuvre times, the
+regressor wins in range where the bound is loose (1.15 clean, 1.34 under mismatch) and loses
+where it is tight (0.77, 0.93).</li>
+<li class="">Standing: C″ for real-time estimates, C frozen. Nothing was carried from spec 038.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/prior-informed-control-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
+<ul>
+<li class="">SRD §5 and §7; a registered study, not a gate. Nothing is carried by it.</li>
+<li class="">Plan:<!-- -->
+<ol>
+<li class="">A read-out that profiles the robust solve's cost over the target's range at the scored row,
+weights it by the generator's distribution of range and its limits on speed, and reports
+the posterior median.</li>
+<li class="">Applied to the true manoeuvre times, it is a reference told everything but the bearings'
+errors. Applied to C″'s segmentation, it is a causal classical system told the priors.</li>
+<li class="">On spent seeds: show it moves the solve, choose its settings, read it by thirds of the
+bound.</li>
+<li class="">On development data, the time-late evidence search under the manoeuvre prior, cut at the
+scored row, with its cost.</li>
+<li class="">Register, then score fresh seed 373 once; three reviewers.</li>
+</ol>
+</li>
+<li class="">Judged by: the share of the regressor's loose-bound advantage over the told-truth solve that
+the priors remove, with no loss where the bound is tight; and the share of the gap from
+C″-robust to the regressor that the priors close in a causal system.</li>
+<li class="">Risks: under bearing errors the stated sd is wrong and the posterior too narrow; a profile
+costs tens of solves per row; the cut evidence search may be too slow to register.</li>
+<li class="">Stop rule: a control that does not move the solve on development data is not registered.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/prior-informed-control-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
+<ul>
+<li class="">Told-truth solve, prior-informed told-truth solve and regressor by thirds of the bound, clean
+and under mismatch.</li>
+<li class="">The gap from C″-robust to the regressor with and without the priors.</li>
+<li class="">A range profile of one engagement: the likelihood's valley, the prior, the posterior and where
+each estimator lands.</li>
+</ul>]]></content>
+        <category label="kickoff" term="kickoff"/>
+        <category label="spec-039" term="spec-039"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Slides: where the regressor's gain comes from]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition-slides</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition-slides"/>
+        <updated>2026-11-28T11:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 038 asked why a learned regressor beats our classical real-time system under bearing]]></summary>
+        <content type="html"><![CDATA[<p>Spec 038 asked why a learned regressor beats our classical real-time system under bearing
+errors, with nothing trained. The deck shows the test record and what the review panel made of
+it. The critical account is the <a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition">write-up</a>; this post is
+its illustrated companion.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/68/slides/2026-11-28-gain-decomposition/index.html" title="Slides: 2026-11-28-gain-decomposition" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/68/slides/2026-11-28-gain-decomposition/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Systems</strong>: C″-robust ÷ each system in range over 500 test engagements, in distribution, with
+clean bearings and under the primary mismatch. Above 1 the system is better than C″-robust.</li>
+<li class=""><strong>Gap closed</strong>: the share of the log gap to the regressor that each classical control closes,
+on four split and condition pairs. Dashed is the registered "most" line, dotted "little". The
+panel found these shares are carried by about a quarter of the engagements.</li>
+<li class=""><strong>Lead by split</strong>: C″-robust ÷ the fine-tuned regressor in distribution, on busier targets and
+on far ranges. The panel found the differences are mostly C″-robust moving.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/gd_charts.py --out-dir site/static/img/2026-11-28-gain-decomposition</span><br></div></code></pre></div></div>
+<p>The charts are built from the committed <code>decomp.json</code> files of <code>experiments/20261128-gd/</code>;
+sidecars beside each SVG name the inputs' digests and the commit.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">A prior control tight enough to move the classical solve, so "prior or bearings" stays open.</li>
+<li class="">A classical segmenter that closes the gap without a cost on clean data.</li>
+<li class="">Track plots of a test engagement: not made for this task.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<ul>
+<li class="">Recommended, the owner's choice: a causal classical estimator given the generator's own
+priors, on CPU. No GPU spending.</li>
+</ul>]]></content>
+        <category label="slides" term="slides"/>
+        <category label="spec-038" term="spec-038"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Where the regressor's gain comes from: classical hardening closes part of the gap, and the rest is still unexplained]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition"/>
+        <updated>2026-11-28T10:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 037 found a learned regressor twice as good as our classical real-time system under bearing]]></summary>
+        <content type="html"><![CDATA[<p>Spec 037 found a learned regressor twice as good as our classical real-time system under bearing
+errors, and could not say why. Spec 038 tried to say why with nothing trained: it hardened the
+classical segmenter by classical means, tested the simulator's prior on its own, and moved the
+simulator's statistics. On a fresh test seed the hardening closes part of the gap at a cost on
+clean data, the prior we could build explains nothing, and the review panel found that the
+question of prior or bearings is still open. This post reports the readings and what the panel
+made of them.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-done">What was done<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition#what-was-done" class="hash-link" aria-label="Direct link to What was done" title="Direct link to What was done" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Two classical controls around the frozen segmenter C.</strong> Wild bearings edited out of what C
+sees, and C's confirmation threshold multiplied by four; each followed by the robust final
+solve. Settings were chosen on two spent seeds. C itself was not touched.</li>
+<li class=""><strong>The prior on its own.</strong> Spec 012's ownship-only regressor reads the ownship's track and no
+bearing feature. It was scored alone, and as a prior inside C″'s solve.</li>
+<li class=""><strong>Splits where the simulator's statistics are moved.</strong> Busier targets (shorter legs, smaller
+and faster turns) and far initial ranges (20 to 30 km), each with clean bearings and under
+spec 037's primary mismatch condition.</li>
+<li class=""><strong>The test</strong>: seed 372, 500 engagements on each of seven split and condition pairs, scored
+once, after the readings and their lines were registered
+(<code>experiments/20261127-gd-decision/</code>). No GPU time and no money.</li>
+</ul>
+<p>"C″-robust" is C″ with Gate H's robust final solve. Ratios are paired per engagement, C″-robust
+÷ the system, so above 1 the system is better.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-registered-readings">The registered readings<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition#the-registered-readings" class="hash-link" aria-label="Direct link to The registered readings" title="Direct link to The registered readings" translate="no">​</a></h2>
+<table><thead><tr><th></th><th>Reading</th><th>Test</th><th>Outcome</th></tr></thead><tbody><tr><td>G</td><td>share of the gap to the regressor closed by the hardened control, primary mismatch</td><td>0.44 [0.35, 0.53]</td><td>between</td></tr><tr><td>P</td><td>share of the regressor's gain obtained by the ownship-only prior in C″'s solve, clean</td><td>0.01 [−0.02, 0.05]</td><td>little</td></tr><tr><td>P</td><td>the same, primary mismatch</td><td>0.03 [0.01, 0.05]</td><td>little</td></tr><tr><td>S</td><td>the regressor's lead on busier targets ÷ in distribution, clean</td><td>1.06 [0.94, 1.19]</td><td>not separated</td></tr><tr><td>S</td><td>the same, primary mismatch</td><td>0.86 [0.76, 0.97]</td><td>shrinks</td></tr><tr><td>S</td><td>lead on far ranges ÷ in distribution, clean</td><td>0.83 [0.75, 0.94]</td><td>shrinks</td></tr><tr><td>S</td><td>the same, primary mismatch</td><td>0.75 [0.67, 0.84]</td><td>shrinks</td></tr></tbody></table>
+<p>Beside them, in distribution:</p>
+<table><thead><tr><th>C″-robust ÷ system, range</th><th>clean</th><th>primary mismatch</th></tr></thead><tbody><tr><td>fine-tuned regressor</td><td>1.55 [1.43, 1.69]</td><td>2.27 [2.08, 2.46]</td></tr><tr><td>robust solve told the true manoeuvre times</td><td>1.63</td><td>2.03</td></tr><tr><td>C with edited bearings and threshold × 4</td><td>0.82 [0.76, 0.88]</td><td>1.43 [1.32, 1.56]</td></tr><tr><td>C with edited bearings</td><td>1.00</td><td>1.19</td></tr><tr><td>ownship-only prior inside C″'s solve</td><td>1.01</td><td>1.03</td></tr><tr><td>ownship-only regressor alone</td><td>0.32</td><td>0.72</td></tr></tbody></table>
+<p><img decoding="async" loading="lazy" alt="C″-robust against each system in range, clean and under the primary mismatch" src="https://debrief.github.io/gitma2/pr/68/assets/images/systems-e166b6b023889bd3e38c75a3af11ae7b.svg" width="960" height="403" class="img_ev3q"></p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-panel-made-of-it">What the panel made of it<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition#what-the-panel-made-of-it" class="hash-link" aria-label="Direct link to What the panel made of it" title="Direct link to What the panel made of it" translate="no">​</a></h2>
+<p>Three reviewers recomputed the readings from the per-row errors and all three approved with
+findings (<code>experiments/20261128-gd/review.md</code>). Every number reproduced. The first version of
+the record said more than the data do, and was corrected.</p>
+<p><strong>The 0.44 is a tail and a best case.</strong> It is a share of the mean log gap, carried by about a
+quarter of the engagements. The typical engagement closes about a quarter. The control gains a
+great deal where C″ fails badly and loses a little elsewhere. By split the share is 0.26 to 0.44.
+Pooled over clean and mismatched data it closes about 12%, and by the choice rule we registered
+editing alone is the better control: 0.21 under mismatch at no clean-data cost. The clean-data
+cost of the threshold is also a tail: no change for the median engagement, twice as bad in one
+in five.</p>
+<p><strong>The prior control was too weak to answer the question.</strong> The ownship-only model has a median
+range error of 0.33, and as a prior it barely moved C″'s solve at any weight. That is the same
+fault spec 037's static prior had, and the spec had promised a control tight enough to move the
+solve. So P says that the marginal prior given the ownship's track is worth nothing in a
+classical solve. It does not say the regressor's gain is not prior knowledge.</p>
+<p><strong>The data point the other way.</strong> Against a robust solve that is told the true manoeuvre times,
+the regressor wins in range where the bearings determine little (1.15 clean, 1.34 under
+mismatch, in the loosest third of the bound) and loses where they determine much (0.77 and 0.93
+in the tightest third; in course 0.51 and 0.71). Where it wins, its error is below the bound,
+which only prior knowledge or the ceiling on a relative error can produce. That is what a prior
+used together with the bearings would look like. It was not tested.</p>
+<p><strong>Knowing the manoeuvre times is sufficient, which is not the same as the cause.</strong> The solve
+told the true times matches the regressor in range in distribution and beats it in course and
+speed there and on every clean split. That does not show the regressor gets its gain by
+segmenting.</p>
+<p><strong>The split readings are mostly the yardstick moving.</strong> Under mismatch the regressor holds its
+ground against the solve told the true times on busier targets and far ranges (1.00, 0.94); what
+shrinks is C″-robust's handicap. On clean data the regressor does lose ground to that solve
+(0.84 on far ranges, 0.89 on busier targets). Its own range error rises 23 to 43% on busier
+targets. We also wrote that the models had met the far ranges in training; they had not.</p>
+<p><strong>The structure slice tests nothing.</strong> Where C″'s declared manoeuvres match the truth at the
+first scored row, C″-robust is still 1.5 times the solve told the true times on the later rows.
+Spec 037's finding that the lead goes where C″'s segmentation holds is neither reproduced nor
+refuted.</p>
+<p><img decoding="async" loading="lazy" alt="The share of the gap each classical control closes" src="https://debrief.github.io/gitma2/pr/68/assets/images/gap-closed-87052dc47bb204208777bcabdde63451.svg" width="768" height="346" class="img_ev3q"></p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-may-be-said">What may be said<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition#what-may-be-said" class="hash-link" aria-label="Direct link to What may be said" title="Direct link to What may be said" translate="no">​</a></h2>
+<ul>
+<li class="">Classical hardening of this small kind closes part of the gap under bearing errors: 0.44 of
+the mean log gap in distribution, about a quarter for the typical engagement, at a clean-data
+cost when the threshold is raised. Editing wild bearings alone is free and closes about a
+fifth.</li>
+<li class="">The marginal prior given the ownship's track is worth nothing inside C″'s solve.</li>
+<li class="">A solve told the true manoeuvre times is sufficient to match the regressor in range in
+distribution and to beat it in course and speed.</li>
+</ul>
+<p>What may not be said: that the gain is not the prior, that the gain is segmentation, or that
+classical methods cannot close the gap.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-not-done">What was not done<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition#what-was-not-done" class="hash-link" aria-label="Direct link to What was not done" title="Direct link to What was not done" translate="no">​</a></h2>
+<p>A prior control tight enough to move the solve; the ownship-only model by range; the slices on
+the shifted and far splits in the record's own tables; the hybrid with the fine-tuned prior for
+training seeds 2 and 3; thresholds above four with the edit; track plots.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-follows">What follows<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition#what-follows" class="hash-link" aria-label="Direct link to What follows" title="Direct link to What follows" translate="no">​</a></h2>
+<p>The panel's order, for the owner to choose from:</p>
+<ol>
+<li class=""><strong>Recommended: a causal classical estimator given the generator's own manoeuvre, speed and
+range priors</strong>, on CPU and spent seeds first, read by how tight the bound is. This is the
+test the prior control was meant to be.</li>
+<li class="">A better real-time segmenter, registered against the solve told the true times, which is 1.4
+to 2.0 ahead of the hardened control.</li>
+<li class="">Only after the first: any further use of the regressor. Nothing is carried and no GPU run is
+made.</li>
+</ol>
+<p>Wild-bearing editing in front of C is a candidate for a small follow-up on its own: it cost
+nothing on clean data here. It is not adopted by this study.</p>
+<p>The illustrated companion is the <a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/28/gain-decomposition-slides">slides post</a>.</p>]]></content>
+        <category label="write-up" term="write-up"/>
+        <category label="spec-038" term="spec-038"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Kickoff: where the regressor's gain comes from]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/27/gain-decomposition-kickoff</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/27/gain-decomposition-kickoff"/>
+        <updated>2026-11-27T10:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 037 found a learned regressor twice as good as the classical real-time system under]]></summary>
+        <content type="html"><![CDATA[<p>Spec 037 found a learned regressor twice as good as the classical real-time system under
+bearing errors, and its review panel found the comparison could not say why. This task measures
+the two explanations left standing: that the classical segmenter was never hardened against
+those errors, and that the regressor knows the simulator's manoeuvre statistics while the
+classical system is told nothing. Nothing is trained and no GPU time is used. Spec:
+<code>specs/038-gain-decomposition/</code>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/27/gain-decomposition-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
+<ul>
+<li class=""><a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch">Spec 037</a>: under the primary mismatch condition C″ with
+the robust final solve is 1.95 times the fine-tuned regressor's range error, and 2.29 times
+on error kinds outside its training mix. Three reviewers approved with findings.</li>
+<li class="">The panel's narrowing: a classical robust solve told the true manoeuvre times equals the
+regressor in range and beats it in course and speed, so the factor of two is C's segmenter
+failing; and whether the regressor's gain is prior knowledge or reading the bearings is open.
+The comparator meant to test that was too loose to move the solve.</li>
+<li class="">Standing: C″ for real-time estimates, C frozen since Gate 2. Nothing was carried from spec
+037. About $46.75 of the owner's $50 GPU budget is spent; none is needed here.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/27/gain-decomposition-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
+<ul>
+<li class="">SRD §5 and §7; a registered study, not a gate. Nothing is carried by it.</li>
+<li class="">Plan:<!-- -->
+<ol>
+<li class="">Two classical controls around the frozen C: a raised confirmation threshold; and wild
+bearings edited out with an effective bearing sd. Each with the robust final solve,
+settings chosen on spent seeds.</li>
+<li class="">The pure prior: spec 012's ownship-only regressor, which reads no bearings, scored alone
+and as the prior inside C″'s solve.</li>
+<li class="">The existing weights and the controls where the simulator's prior is wrong: busier
+targets, and geometry outside the training ranges.</li>
+<li class="">The readings spec 037 owed: by time since the last target change, by a wild first
+bearing, by whether C″'s segmentation was right, efficiency by how tight the bound is.</li>
+<li class="">Register estimands and forecasts, then score fresh seed 372 once; three reviewers.</li>
+</ol>
+</li>
+<li class="">Judged by: the share of the gap to the regressor that a hardened classical control closes;
+the share of the regressor's gain that the prior inside a classical solve obtains; whether
+the lead holds, shrinks or reverses where the prior is wrong.</li>
+<li class="">Risks: the ownship-only regressor was trained on clean data only, which is harmless because
+bearing errors cannot reach it, and is tested; the shifted and held-out ranges may leave no
+rows at the scored prefixes; each classical segmenter run costs most of an hour per hundred
+engagements, which caps the test at about 500 engagements a split.</li>
+<li class="">Stop rule: if a hardened control closes at least half the gap on development data, it
+becomes the headline comparator before the test, and the record says the earlier headline
+was a property of an unhardened segmenter.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/27/gain-decomposition-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
+<ul>
+<li class="">A stacked chart of the regressor's gain over C″: prior alone, prior inside C″'s solve, what
+is left for the bearings; clean and under mismatch, on test seed 372.</li>
+<li class="">Range error by condition for C″, each hardened control, the regressors and the solve told
+the true manoeuvre times.</li>
+<li class="">The regressor's lead on the in-distribution, shifted-prior and held-out-geometry splits.</li>
+<li class="">Track plots of one test engagement under the primary condition: C″, the best hardened
+control, the regressor.</li>
+</ul>]]></content>
+        <category label="kickoff" term="kickoff"/>
+        <category label="spec-038" term="spec-038"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Slides: the regressor under bearing-error mismatch]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch-slides</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch-slides"/>
+        <updated>2026-11-26T21:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 037 fine-tuned spec 012's regressor under simulated bearing errors, asked it for]]></summary>
+        <content type="html"><![CDATA[<p>Spec 037 fine-tuned spec 012's regressor under simulated bearing errors, asked it for
+intervals, and passed its estimate through the physics layer as a prior. The deck shows the
+test record and what the review panel made of it. The critical account is the
+<a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch">write-up</a>; this post is its illustrated companion.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/68/slides/2026-11-26-regressor-mismatch/index.html" title="Slides: 2026-11-26-regressor-mismatch" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/68/slides/2026-11-26-regressor-mismatch/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Range error by condition</strong>: the median over 1,000 test engagements, for C″ with the robust
+final solve, the unchanged and fine-tuned regressors, and the robust solve told the true
+manoeuvre times. The fine-tuned regressor sits beside that last solve; C″ sits well above it.</li>
+<li class=""><strong>The registered readings</strong>: each paired ratio with its 95% interval. Green is wholly above
+1, orange wholly below.</li>
+<li class=""><strong>Coverage</strong>: the average coverage of the stated 95% intervals on clean data, the primary
+condition and the kinds outside the training mix. The panel found it does not hold slice by
+slice.</li>
+<li class=""><strong>Track plots</strong>: engagement 20 of the test seed (scenario 51), clean and under the primary
+condition, with marks at 3,670 s and 4,270 s. Ownship blue, target red. It was chosen because
+C″ is right on clean data (4.5% range error) and fooled under mismatch (28%), while the
+regressor and the hybrid stay within 5%. It is one engagement picked to show the mechanism,
+not a typical one. Ellipses are off: the hybrid's covariance must not be shown.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain"># charts, from the committed record</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/rmis_charts.py --out-dir site/static/img/2026-11-26-regressor-mismatch</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain"># track plots: the test split regenerated at the test's commit (b5aeaf9, a git worktree),</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain"># predictions from results/headroom-rm-test-371-&lt;condition&gt;-plan-45819634327 (predictions/1, ft-s1, 4)</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run tma2-generate --seed 371 --count 5600 --ranges configs/man2-ranges.json \</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">  --heldout-ranges configs/man2-heldout.json --format f32pack --out &lt;dir&gt; \</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">  --mismatch configs/rmis/all-conditions.json#all-central</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run tma2-plot track --truth &lt;dir&gt;/train.f32pack \</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">  --predictions c2-robust.ndjson ft-s1.ndjson hyb-s1.ndjson \</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">  --labels "C″ robust,regressor (fine-tuned),hybrid" --scenario 51 --at 3670,4270 --no-ellipses \</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">  --out site/static/img/2026-11-26-regressor-mismatch/track-20-all-central.svg</span><br></div></code></pre></div></div>
+<p>Sidecars next to each SVG name the digests, the scenario, the command and the commit.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">A classical control that is told what the regressor is told. The gain over C″ is mostly C's
+segmenter breaking.</li>
+<li class="">A test on errors outside what training covered in their statistics.</li>
+<li class="">Intervals that hold slice by slice.</li>
+<li class="">The readings by time since the last target change, and the hybrid on the kinds outside the
+mix.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<ul>
+<li class="">Recommended, the owner's choice: a prior-informed classical control and a decomposition of
+the gain into prior and bearings, on CPU, nothing trained. No further GPU spending.</li>
+</ul>]]></content>
+        <category label="slides" term="slides"/>
+        <category label="spec-037" term="spec-037"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[A learned regressor under bearing errors: twice as good as our classical system, mostly because the classical segmenter breaks]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch"/>
+        <updated>2026-11-26T20:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 037 took the one learned model that had beaten the classical real-time system (spec 012's]]></summary>
+        <content type="html"><![CDATA[<p>Spec 037 took the one learned model that had beaten the classical real-time system (spec 012's
+regressor, a control with no physics layer) and asked three things under bearing errors that
+break the simulator's assumptions: does it hold up, can a short fine-tune make it, and can its
+estimate be passed through the physics layer. On a fresh test seed the fine-tuned model halves
+the classical system's range error, states intervals that cover as stated on average, and a
+hybrid keeps the gain while reporting from the physics layer. The review panel accepted every
+number and narrowed most of what those numbers mean. This post reports both.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-done">What was done<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch#what-was-done" class="hash-link" aria-label="Direct link to What was done" title="Direct link to What was done" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Step 1, no training.</strong> The three spec 012 regressors, as trained on clean bearings, were
+scored under Gate H's sixteen error conditions on a spent seed
+(<code>experiments/20261122-rmis-dev/</code>). Their range error rose 3.1 times under the primary
+condition (0.062 to 0.192). By a rule written beforehand that is "does not hold up". They were
+still ahead of C″ with the robust final solve in 14 of 16 conditions.</li>
+<li class=""><strong>Step 2, a fine-tune.</strong> Each checkpoint was trained for 26,000 further updates on scenarios
+whose bearing errors were drawn per scenario: correlated error, bias, an untold error level,
+outliers, a quarter clean. The readings, thresholds and forecasts were registered first
+(<code>experiments/20261123-rmis-decision/</code>). The model's existing variance head supplies its
+stated intervals; no new head was trained.</li>
+<li class=""><strong>Step 3, a hybrid.</strong> C″'s segmentation and robust final solve, with the regressor's range
+and velocity as a prior on the state at the reported row.</li>
+<li class=""><strong>The test</strong>: seed 371, 1,000 engagements under each of seven conditions, scored once
+(<code>experiments/20261126-rmis/</code>).</li>
+</ul>
+<p>The GPU work cost about $5.85, and the project's total is about $46.75 of the owner's $50. The
+runs were interrupted once: the workflow's spending guard had been raised from $45 to $49 on
+this agent's recommendation, and $45 was where the provider's own limit sat. The owner raised
+that limit and the runs resumed from their saved state.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-registered-readings">The registered readings<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch#the-registered-readings" class="hash-link" aria-label="Direct link to The registered readings" title="Direct link to The registered readings" translate="no">​</a></h2>
+<p>Paired per engagement, three training seeds pooled, with a bootstrap over engagements. "C″-robust"
+is C″ with Gate H's robust final solve.</p>
+<table><thead><tr><th></th><th>Reading</th><th>Outcome</th></tr></thead><tbody><tr><td>M1</td><td>C″-robust ÷ fine-tuned, primary condition</td><td>better: 1.95 [1.84, 2.07]; course 1.58, speed 1.39</td></tr><tr><td>M2</td><td>the same, kinds not in the training mix</td><td>better: 2.29 [2.13, 2.44]; course 1.72, speed 1.48</td></tr><tr><td>M3</td><td>unchanged ÷ fine-tuned</td><td>better: 1.68 primary, 1.46 on the kinds not in the mix</td></tr><tr><td>M4</td><td>unchanged ÷ fine-tuned, clean data</td><td>a cost of about 3%: 0.967 [0.949, 0.985]</td></tr><tr><td>M5</td><td>coverage of the stated 95% intervals</td><td>within the registered band on all nine checks; better than a constant-width control</td></tr><tr><td>Y1</td><td>C″-robust ÷ hybrid</td><td>better: 1.53 clean, 1.96 primary</td></tr><tr><td>Y2</td><td>fine-tuned ÷ hybrid</td><td>range not separated (1.02, 1.00); the hybrid better in course and speed</td></tr></tbody></table>
+<p>Two forecasts were wrong: that the intervals would fail on the kinds outside the mix, and that
+the hybrid would be worse than the regressor in range.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-panel-made-of-it">What the panel made of it<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch#what-the-panel-made-of-it" class="hash-link" aria-label="Direct link to What the panel made of it" title="Direct link to What the panel made of it" translate="no">​</a></h2>
+<p>Three reviewers recomputed the readings from the per-row errors and all three approved with
+findings (<code>experiments/20261126-rmis/review.md</code>). Every number reproduced. Six findings change
+what may be said.</p>
+<p><strong>The gain sits where the classical segmenter has failed.</strong> A classical robust solve that is
+told the true manoeuvre times equals the regressor in range on every condition and beats it in
+course and speed. The factor of two is the distance between C″ and that solve, which specs 010
+and 011 had already measured: under these errors C declares manoeuvres that did not happen.
+Where C″'s segmentation holds, the regressor is 1.15 to 1.43 better in range and no better in
+course or speed. Where it fails, about three times. On clean data, where C″ is right, the
+regressor is worse than C″ in course and speed. C has been frozen since Gate 2, and no
+classical segmenter hardened against these errors, or told the simulator's manoeuvre
+statistics, was registered as a control.</p>
+<p><strong>"Held out" was a weak form.</strong> The spec's default held-out errors hurt no system, so they were
+replaced before registration by a sinusoidal error and bursts with a common offset, after the
+unchanged model was seen to be hurt by them and a pilot model to recover. In their statistics
+these lie inside what training covered. M2 is a result on kinds that were not in the training
+mix and were chosen because they hurt. It is not evidence of robustness to errors the model
+has never met.</p>
+<p><strong>Prior or bearings is still open.</strong> The regressor knows the simulator's manoeuvre statistics,
+its geometry and its error family. Where the bound is loose its error is below the bound, which
+only prior knowledge can do; where the bound is tight on clean data it is worse than C″ in
+course and speed. The comparator meant to test this, C″ with a static range prior, was too
+loose to move the solve.</p>
+<p><strong>The clean-data cost is real and small.</strong> About 3%, as a tail and at shorter ranges. Whether
+it clears the registered "no cost" line cannot be told: the interval's lower limit is 0.9496
+against 0.95.</p>
+<p><strong>The intervals cover on average, not conditionally.</strong> Course covers 0.79 on rows shortly after
+a target change and 0.98 elsewhere. The narrowest speed intervals under-cover. The rows where
+the model states no course at all, a fifth to a third of them, are the hard ones. A variance
+head trained on the generating distribution covers there by construction. These intervals are
+not ready to be shown to an operator.</p>
+<p><strong>The hybrid is the regressor's range with a classical velocity refit.</strong> Its prior is tight
+enough to carry nearly all of the range information, and it is made from the same bearings as
+the likelihood. "Reports from the physics layer" holds in letter. Its covariance must not be
+shown.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-may-be-said">What may be said<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch#what-may-be-said" class="hash-link" aria-label="Direct link to What may be said" title="Direct link to What may be said" translate="no">​</a></h2>
+<ul>
+<li class="">On this simulator, a regressor fine-tuned on the simulator's bearing-error family halves the
+range error of the frozen classical real-time system under those errors and structured
+relatives of them, at a cost of about 3% on clean data.</li>
+<li class="">A classical robust solve told the manoeuvre times matches it in range and beats it in course
+and speed, so the gap is the segmentation.</li>
+<li class="">Its stated intervals cover about 95% on average on this simulator at a bearing sd of 1°.</li>
+</ul>
+<p>What may not be said: that the regressor is robust to unseen bearing errors, that it beats
+classical TMA, that its gain comes from reading the bearings and not from the prior, or that
+the hybrid is a physics-layer estimate with a usable uncertainty.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-not-done">What was not done<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch#what-was-not-done" class="hash-link" aria-label="Direct link to What was not done" title="Direct link to What was not done" translate="no">​</a></h2>
+<p>The readings by time since the last target change and by whether the first bearing is an
+outlier; the hybrid on the kinds outside the mix; the spec's default held-out family on the
+test; a prior-informed classical control; a workflow refusal for a second test scoring; the
+full unit-test suite on the final tree.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-follows">What follows<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch#what-follows" class="hash-link" aria-label="Direct link to What follows" title="Direct link to What follows" translate="no">​</a></h2>
+<p>The panel's order, for the owner to choose from:</p>
+<ol>
+<li class=""><strong>Recommended: a prior-informed classical control and a decomposition of the gain, on CPU,
+nothing trained.</strong> C with a raised threshold and with wild-bearing editing in front of it;
+spec 012's ownship-only regressor as the pure prior; the readings still owed; the existing
+weights on a shifted manoeuvre prior and other geometry.</li>
+<li class="">A conditional coverage study on spent seeds.</li>
+<li class="">Only then: the hybrid as a provisional real-time candidate, described as "regressor range,
+layer velocity", with C″ standing and no covariance shown.</li>
+<li class="">No further GPU spending. Real or differently simulated data is what would change the
+conclusion.</li>
+</ol>
+<p>The illustrated companion is the <a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch-slides">slides post</a>.</p>]]></content>
+        <category label="write-up" term="write-up"/>
+        <category label="spec-037" term="spec-037"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Kickoff: the scaled regressor under bearing-error mismatch]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/22/regressor-mismatch-kickoff</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/22/regressor-mismatch-kickoff"/>
+        <updated>2026-11-22T10:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Bearing errors that break the simulator's assumptions cost the classical real-time system a]]></summary>
+        <content type="html"><![CDATA[<p>Bearing errors that break the simulator's assumptions cost the classical real-time system a
+factor of 2.7, and the classical remedy did not close it. The one learned model that beat that
+system after manoeuvres has no segmenter to break, and has never been scored under those errors.
+This task scores it there, fine-tunes it with what is left of the GPU budget (about $9), asks it
+for an uncertainty, and tries a hybrid that reports from the physics layer. Spec:
+<code>specs/037-regressor-mismatch/</code>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/22/regressor-mismatch-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
+<ul>
+<li class=""><a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/10/gate-h">Gate H</a>: on the true segmentation there is nothing material to learn
+about the bearing-error model. The cost is in the segmentation: C″ goes from 0.102 to 0.280
+in median range error under the primary condition (0.230 with the robust final solve).</li>
+<li class="">Spec 011 (a robust classical segmenter) closed at tuning without a gain.</li>
+<li class=""><a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/12/scaled-regressor">Spec 012</a>: a direct regressor, a control with no physics
+layer, beat C″ after manoeuvres on clean data (0.066 against 0.105). It was worse in course
+efficiency (3.40 against 3.19), and where its margin comes from is open.</li>
+<li class="">Gates 3 and 4 stopped at validation: there is no uncertainty that can be shown.</li>
+<li class="">Standing: C″ for real-time estimates, with the robust solve as its control under mismatch.
+About $41 of the owner's $50 GPU budget is spent.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/22/regressor-mismatch-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
+<ul>
+<li class="">SRD §5 and §7; a registered study, not a gate. Nothing is carried by it.</li>
+<li class="">Plan:<!-- -->
+<ol>
+<li class="">Score the three existing regressors unchanged under Gate H's sixteen conditions, on a spent
+seed, beside C″, its robust variants, the IMM, the EKF and one leg. Free, on CPU. A rule
+written beforehand says whether step 2 goes ahead.</li>
+<li class="">Extend the error overlay with a family training will never see (heavy tails, an error level
+that changes within the engagement).</li>
+<li class="">Register the readings, then fine-tune the three regressors under mismatch with interval
+heads for range, course and speed: a pilot and three seeds, about 13 T4-hours in all.</li>
+<li class="">Score once on a fresh test seed: robustness inside and outside the training ranges, the
+fine-tune's own effect, its cost on clean data, and coverage against a temperature control.</li>
+<li class="">The hybrid: C″'s final solve started from the regressor and holding it as a prior.</li>
+</ol>
+</li>
+<li class="">Judged by paired per-scenario ratios with intervals (C″-robust ÷ regressor and the rest),
+with course and speed efficiency, the shares twice as good and twice as bad, and coverage with
+a bootstrap interval.</li>
+<li class="">Risks: conditions inside the training ranges are not a mismatch for the model, hence the
+held-out family; the regressor knows the simulator's manoeuvre prior and C″ does not; the
+simple range-prior control already failed in spec 012, so the hybrid may add nothing; $9 may
+be too little to move a model trained on 10 million scenarios.</li>
+<li class="">Stop: if the unchanged regressor already holds up, or the pilot's first hour moves nothing,
+no further money is spent before the owner is asked. The ledger refuses anything past $50.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/22/regressor-mismatch-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
+<ul>
+<li class="">Median range error by condition for every system, on spent seed 321 (step 1) and test seed
+371 (step 4).</li>
+<li class="">The distribution of per-scenario ratios, C″-robust against the fine-tuned regressor, clean,
+primary and held out.</li>
+<li class="">Coverage of the stated intervals by range band and by time since the last target change.</li>
+<li class="">Track plots of one test engagement, clean and under the primary condition: C″, the regressor
+and the hybrid.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="updates">Updates<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/22/regressor-mismatch-kickoff#updates" class="hash-link" aria-label="Direct link to Updates" title="Direct link to Updates" translate="no">​</a></h2>
+<ul>
+<li class="">2026-11-23: step 1 is done on spent seed 321 (<code>experiments/20261122-rmis-dev/</code>; development
+data, not a result). By the rule written beforehand the unchanged regressors do not hold up:
+their range error is 3.1 times higher under the primary condition (0.192 against 0.062), so
+the fine-tune goes ahead. They are still ahead of C″ with the robust solve in 14 of 16
+conditions (1.18 [1.07, 1.31] under the primary one) and not separated under the harshest
+outliers. Outliers and correlated error do the damage; an untold error level does none. The
+model's own 95% range interval covers 0.95 on clean data and 0.77 under the primary
+condition. The owner raised the GPU guard to $49 on 2026-11-22: a 40-minute pilot and about
+three hours a seed.</li>
+<li class="">2026-11-23 (later): the pilot fine-tune moved the model (outlier scenarios 0.152 to 0.106 on
+its monitor, clean data 7% worse), the readings were registered
+(<code>experiments/20261123-rmis-decision/</code>) and the three seeds were launched. All three were cut
+off after 1 h 53 min of 3 h when Modal disabled the workspace at about $45 of spend
+(<code>experiments/20261123-ft-runs/</code>). The $45 guard this task raised to $49 had been the distance
+to a limit on Modal's side, not a margin. No fine-tuned seed exists; validation and test seeds
+are untouched. What happens next is the owner's decision.</li>
+<li class="">2026-11-26: the owner raised the provider's limit, the three fine-tunes resumed and completed,
+and the test on seed 371 was scored once. The panel approved with findings. The account is
+the <a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch">write-up</a>, with
+<a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/26/regressor-mismatch-slides">slides</a>.</li>
+</ul>]]></content>
+        <category label="kickoff" term="kickoff"/>
+        <category label="spec-037" term="spec-037"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Slides: leg splitters in the demonstrator]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/leg-splitters-slides</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/leg-splitters-slides"/>
+        <updated>2026-11-21T22:00:00.000Z</updated>
+        <summary type="html"><![CDATA[The demonstrator now asks two questions separately: a leg splitter says where the]]></summary>
+        <content type="html"><![CDATA[<p>The <a class="" href="https://debrief.github.io/gitma2/pr/68/demo">demonstrator</a> now asks two questions separately: a <strong>leg splitter</strong> says where the
+target manoeuvred, and a <strong>TMA solver</strong> fits the window. The physics layer joins its legs across
+the splitter's spans. On the page's presets, the joined-legs arctan search came close to the
+layer told the truth on two turns between ownship turns. Debrief's 2015 slicing cannot see a
+turn made during ownship's turn, and independent slices split between two real turns.
+Spec: <code>specs/036-leg-splitters/</code>. Not a result: three presets, a few noise draws.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/68/slides/2026-11-21-leg-splitters-slides/index.html" title="Slides: 2026-11-21-leg-splitters-slides" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/68/slides/2026-11-21-leg-splitters-slides/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-built">What was built<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/leg-splitters-slides#what-was-built" class="hash-link" aria-label="Direct link to What was built" title="Direct link to What was built" translate="no">​</a></h2>
+<ul>
+<li class="">
+<p><strong>Two drop-downs.</strong> "Leg splitter → TMA solver". The splitter is disabled for a solver that
+takes no legs. Spec 035's <code>layer-cv</code> and <code>layer-oracle</code> links still load, as the layer with
+the splitters <code>none</code> and <code>truth</code>.</p>
+</li>
+<li class="">
+<p><strong>Six splitters</strong> (<code>site/static/demo-data/js/splitters.js</code>, <code>arctan.js</code>):</p>
+<ul>
+<li class=""><strong>none:</strong> one leg.</li>
+<li class=""><strong>truth:</strong> told the true spans and their kinds (the oracle).</li>
+<li class=""><strong>Debrief 2015 arctan slicing:</strong> the three-parameter arctan law on each steady ownship
+leg, one split, a 2-minute buffer, ZigRatio 0.6 (our choice: the 2015 default is not on
+file).</li>
+<li class=""><strong>Independent slices:</strong> ownship subtracted, recursive.</li>
+<li class=""><strong>Joined legs:</strong> position continuous, velocity steps at knots, forward selection with
+every parameter refitted, then re-placement.</li>
+<li class=""><strong>C:</strong> spec 005's classical segmenter, spec 021's JavaScript port, its segmentation at the
+window's last bearing.</li>
+</ul>
+<p>Only the truth splitter sees the true spans; a test checks it.</p>
+</li>
+<li class="">
+<p><strong>Panels:</strong></p>
+<ul>
+<li class="">A legs panel: found within 120 s, missed, false, timing.</li>
+<li class="">Orange spans on the charts and diamonds on the track.</li>
+<li class="">"Run all splitters", which runs every splitter through the layer on the same window and
+noise draw.</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Schema and checks:</strong></p>
+<ul>
+<li class="">Schema 0.38.0: <code>DemoScenario.splitter</code>, <code>DemoSpan.stat</code>, <code>DemoSplitterInfo</code>.</li>
+<li class="">23 Node tests and the Chromium run of the built page.</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="readings-presets-σ-1-seeds-15-record-experiments20261121-demo-splitters">Readings (presets, σ 1°, seeds 1–5; record <code>experiments/20261121-demo-splitters/</code>)<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/leg-splitters-slides#readings-presets-%CF%83-1-seeds-15-record-experiments20261121-demo-splitters" class="hash-link" aria-label="Direct link to readings-presets-σ-1-seeds-15-record-experiments20261121-demo-splitters" title="Direct link to readings-presets-σ-1-seeds-15-record-experiments20261121-demo-splitters" translate="no">​</a></h2>
+<table><thead><tr><th>Preset</th><th>Splitter</th><th>Found / true</th><th>False</th><th>Median range RMS</th></tr></thead><tbody><tr><td>Two turns between ownship turns</td><td>none</td><td>0 / 10</td><td>0</td><td>27.0%</td></tr><tr><td></td><td>Debrief 2015</td><td>5 / 10</td><td>0</td><td>14.5%</td></tr><tr><td></td><td>independent slices</td><td>3 / 10</td><td>7</td><td>37.8%</td></tr><tr><td></td><td>joined legs</td><td>9 / 10</td><td>1</td><td>2.6%</td></tr><tr><td></td><td>C (3 draws)</td><td>3 / 6</td><td>4</td><td>8.2%</td></tr><tr><td></td><td>truth</td><td>10 / 10</td><td>0</td><td>2.0%</td></tr><tr><td>Turn during ownship's turn</td><td>Debrief 2015</td><td>0 / 5</td><td>0</td><td>31.9%</td></tr><tr><td></td><td>independent slices</td><td>5 / 5</td><td>0</td><td>1.4%</td></tr><tr><td></td><td>joined legs</td><td>3 / 5</td><td>2</td><td>3.1%</td></tr><tr><td></td><td>truth</td><td>5 / 5</td><td>0</td><td>1.5%</td></tr><tr><td>Held course</td><td>every splitter</td><td>0 / 0</td><td>0</td><td>0.7%</td></tr></tbody></table>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="critical-reading">Critical reading<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/leg-splitters-slides#critical-reading" class="hash-link" aria-label="Direct link to Critical reading" title="Direct link to Critical reading" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>These are anecdotes, not a ranking.</strong> Three hand-drawn presets and five draws. The
+thresholds (independent slices τ = 40, joined legs τ = 25, in units of σ²) were set on the
+same kind of presets. No false-alarm rate, no interval.</li>
+<li class=""><strong>No splitter wins everywhere.</strong>
+<ul>
+<li class="">Joined legs are best on two turns inside ownship legs.</li>
+<li class="">Independent slices are best where the target turns during ownship's turn. There an
+instant knot is placed 2–4 minutes late, which the 120-s rule counts as a miss plus a
+false span.</li>
+</ul>
+</li>
+<li class=""><strong>Debrief's limits are structural</strong> (Annex B):<!-- -->
+<ul>
+<li class="">It cannot see a turn made during ownship's turn, by design.</li>
+<li class="">Its ratio is not tied to the noise.</li>
+</ul>
+</li>
+<li class=""><strong>C does poorly here.</strong> It has no zig veto, so ownship's turns become false transitions (C″
+adds the veto). It was tuned for Annex B's targets, not these presets. It also takes about
+3½ minutes per two-hour window in JavaScript.</li>
+<li class=""><strong>The truth row is told the kinds of change; the splitters are not.</strong> Every splitter span gets
+the layer's speed-continuity prior, C's convention. On the two-turn preset (a speed change
+at the second turn) this handicaps the splitters slightly against the truth.</li>
+<li class="">The comparison table's figures were computed at commit <code>69e98c2</code>. Review fixes since then
+touch only C's cut to four spans, which never fired here, and how knot strengths are shown.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next-owners-choice">Next (owner's choice)<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/leg-splitters-slides#next-owners-choice" class="hash-link" aria-label="Direct link to Next (owner's choice)" title="Direct link to Next (owner's choice)" translate="no">​</a></h2>
+<ol>
+<li class="">Score joined legs against C″ and <code>ctl</code> on Annex B data on spent seeds (development), and
+register it only if it holds.</li>
+<li class="">A finite-length turn (the arc model's) where a knot meets ownship's turn.</li>
+<li class="">Or keep this as a teaching tool: the page now shows that finding the legs, not the solve,
+is the hard part.</li>
+</ol>]]></content>
+        <category label="slides" term="slides"/>
+        <category label="spec-036" term="spec-036"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Kickoff: leg splitters in the demonstrator]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/leg-splitters-kickoff</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/leg-splitters-kickoff"/>
+        <updated>2026-11-21T20:00:00.000Z</updated>
+        <summary type="html"><![CDATA[In the demonstrator, the physics layer told the target's true manoeuvre times is]]></summary>
+        <content type="html"><![CDATA[<p>In the <a class="" href="https://debrief.github.io/gitma2/pr/68/demo">demonstrator</a>, the physics layer told the target's true manoeuvre times is
+excellent: about 1% range error where one leg gives 25–35%. Real systems are not told the times.
+The owner asked for effort on target leg identification, remembering Debrief's arctan slicing,
+and for a demo where leg splitters and TMA solvers are chosen separately so they can be compared.
+This is spec 036.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/leg-splitters-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
+<ul>
+<li class="">The demonstrator (spec 035) offers JavaScript least squares, the physics layer with one leg or
+with the true manoeuvre times, and spec 016's learned whole-period model.</li>
+<li class="">The project's own leg identification:<!-- -->
+<ul>
+<li class="">C, the classical segmenter: Gate S, then Gate 2's segmenter, frozen.</li>
+<li class="">The time-late evidence search <code>ctl</code>, the standing time-late system.</li>
+<li class="">The finding of specs 013–019: much of the remaining gap is ambiguity in the bearings, not
+a weak search.</li>
+</ul>
+</li>
+<li class="">Research note 07 tried the arctan law as a sliding-window detector. Alarms used directly as
+knots failed. A window nominating a change and the whole history confirming it worked, and
+that became C.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/leg-splitters-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
+<ul>
+<li class="">Spec <code>specs/036-leg-splitters/</code>: SRD §1, Annex A, and Annex B's background table.</li>
+<li class="">Acceptance:<!-- -->
+<ul>
+<li class="">Splitters other than the truth never see the true times.</li>
+<li class="">No false split on held-course presets.</li>
+<li class="">On a two-turn preset the best splitter's layer solve comes close to the oracle's.</li>
+<li class="">All of it runs in the built page.</li>
+</ul>
+</li>
+<li class="">Plan:<!-- -->
+<ol>
+<li class="">Two drop-downs: leg splitter → TMA solver.</li>
+<li class="">Splitters:<!-- -->
+<ul>
+<li class="">Debrief's 2015 arctan slicing, as published.</li>
+<li class="">A multi-leg slicing.</li>
+<li class="">The arctan law with joined legs, searched over the whole window.</li>
+<li class="">C, in the browser.</li>
+</ul>
+</li>
+<li class="">A legs panel and a "run all splitters" comparison.</li>
+</ol>
+</li>
+<li class="">Risks:<!-- -->
+<ul>
+<li class="">C is slow in a browser (minutes).</li>
+<li class="">Thresholds set on a few presets are not false-alarm rates.</li>
+<li class="">Nothing here is a result.</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/leg-splitters-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
+<ul>
+<li class="">A dot chart of range error per splitter on three presets over five noise draws.</li>
+<li class="">A track plot of the two-turn preset with each splitter's track and knots.</li>
+<li class="">Data: <code>scripts/research/demo_splitters.mjs</code> on the page's own presets, recorded in
+<code>experiments/20261121-demo-splitters/</code>.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="updates">Updates<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/leg-splitters-kickoff#updates" class="hash-link" aria-label="Direct link to Updates" title="Direct link to Updates" translate="no">​</a></h2>
+<ul>
+<li class="">2026-11-22: from the owner's review of the merged demo:<!-- -->
+<ul>
+<li class="">An arrowhead at the end of each track shows which way it is heading.</li>
+<li class="">A fourth optional chart, "course &amp; speed", shows both vessels' course or speed (a drop-down:
+course, speed or both) with the estimate dashed. True turns are shaded (blue ownship, red
+target); turns a splitter detected are solid strips: orange target turns on the right edge,
+teal ownship turns on the left. Only Debrief's slicing detects ownship turns, so only it
+draws the teal strips.</li>
+<li class="">The error chart's quantity is a drop-down, so the chart is as tall as its neighbours and
+their time axes line up.</li>
+<li class="">The Preset drop-down shows the preset the scenario matches, or "custom" once edited.</li>
+<li class="">Dragging a waypoint (circle) now keeps the adjacent legs' speeds, so their durations change.
+Dragging a leg's square keeps its duration, so its speed changes.</li>
+<li class="">Ctrl-click (⌘-click) deletes a waypoint.</li>
+<li class="">Each leg's speed label sits on the leg's north side (west for a north–south leg), clear of
+the square handle and the cursor that drags it. The read-out during a drag sits above and
+to the left of the cursor. It says what is kept and what changes: "Keeping time: speed
+changes" for a square (the leg's minutes, its old and new speed and course), "Keeping speed:
+leg times change" for a circle (each adjacent leg's speed, its old and new minutes). The
+hover tooltips on squares and circles say the same.</li>
+<li class="">Schema 0.39.0: <code>TmaSolution.splitter_ownship_spans</code>, and the <code>DemoSplitterInfo</code> flags
+<code>detects_target</code> and <code>detects_ownship</code>.</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="2026-11-22-bearings-lost-in-ownships-turns">2026-11-22: bearings lost in ownship's turns<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/leg-splitters-kickoff#2026-11-22-bearings-lost-in-ownships-turns" class="hash-link" aria-label="Direct link to 2026-11-22: bearings lost in ownship's turns" title="Direct link to 2026-11-22: bearings lost in ownship's turns" translate="no">​</a></h2>
+<p>The owner noted that bearings are lost while ownship turns and for two minutes after each turn
+ends. The demonstrator now drops them by default. A scenario's <code>turn_loss_s</code> sets the tail
+(120 s); null keeps every bearing, and a checkbox under the noise controls turns the loss off.
+Lost bearings keep their rows, flagged in the problem's <code>bearing_valid</code> (schema 0.40.0), so every
+solver and splitter keeps its regular time grid and skips them, as Python's <code>valid</code> column does.
+Least squares, the physics layer, C, the arctan splitters and the learned model's inputs all
+ignore them, and the plot, bearings chart and residuals hide them. The noise is still drawn for
+every row, so the bearings that are kept do not change. On the good-geometry preset, 120 of
+1,429 bearings are lost (three turns of 1 to 1.5 minutes, each plus two minutes).</p>
+<p>Spec 035's golden problems and spec 036's readings and figures kept every bearing, so their
+scripts and tests pin <code>turn_loss_s: null</code>. With the loss on, joined legs on the two-turn preset
+places the first turn at 50 min instead of 46.5 on seed 1, outside the 120 s match. Seeds 2, 3
+and 5 still find both turns. This is one draw, not a result.</p>]]></content>
+        <category label="kickoff" term="kickoff"/>
+        <category label="spec-036" term="spec-036"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Slides: an interactive TMA demonstrator]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/demonstrator-slides</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/demonstrator-slides"/>
+        <updated>2026-11-21T18:00:00.000Z</updated>
+        <summary type="html"><![CDATA[The demonstrator is live on the site. Drag the blue ownship and the red target, add]]></summary>
+        <content type="html"><![CDATA[<p>The <a class="" href="https://debrief.github.io/gitma2/pr/68/demo">demonstrator</a> is live on the site. Drag the blue ownship and the red target, add
+turns, narrow the window, and the target's track is solved from bearings over that window.</p>
+<ul>
+<li class=""><strong>Solvers:</strong> JavaScript least squares, the physics layer in ONNX (one leg, or told the true
+manoeuvre times) and spec 016's time-late whole-period learned model (three seeds).</li>
+<li class=""><strong>Dashboard:</strong> errors across the window beside the Cramér–Rao bound, observability, a
+model-mismatch flag, and bearing and residual charts.</li>
+</ul>
+<p>Spec: <code>specs/035-interactive-demonstrator/</code>. Not a result: one noise draw at a time, in a toy
+world.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/68/slides/2026-11-21-demonstrator-slides/index.html" title="Slides: 2026-11-21-demonstrator-slides" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/68/slides/2026-11-21-demonstrator-slides/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-built">What was built<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/demonstrator-slides#what-was-built" class="hash-link" aria-label="Direct link to What was built" title="Direct link to What was built" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>The page:</strong> <code>site/src/pages/demo.js</code>. It runs on plain ES modules in
+<code>site/static/demo-data/js/</code>, the same files the Node tests import. Solvers run in a module
+worker.</li>
+<li class=""><strong>Types:</strong> <code>DemoScenario</code>, <code>TmaProblem</code>, <code>TmaSolution</code> and <code>DemoSolverInfo</code> in LinkML (schema
+0.37.0). Imports are validated against the generated JSON Schema.</li>
+<li class=""><strong>The ONNX graph:</strong> <code>tl-layer.onnx</code> is <code>PhysicsLayer()</code> with a reported-row input and its
+parameters as outputs, so the page can draw the whole fitted track. onnxruntime agrees with
+torch within 1.7e-6, and the export reproduces byte for byte.</li>
+<li class=""><strong>Checks:</strong>
+<ul>
+<li class="">Golden least-squares vectors from Python's <code>solve_batch</code>. On 11 problems the page builds,
+the JavaScript port agrees within 1e-6 with the same iteration counts.</li>
+<li class="">14 Node tests.</li>
+<li class="">A Chromium run of the built page (CI job <code>demo</code>).</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="demonstration-preset-numbers-seed-1-σ-1">Demonstration (preset numbers, seed 1, σ 1°)<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/demonstrator-slides#demonstration-preset-numbers-seed-1-%CF%83-1" class="hash-link" aria-label="Direct link to Demonstration (preset numbers, seed 1, σ 1°)" title="Direct link to Demonstration (preset numbers, seed 1, σ 1°)" translate="no">​</a></h2>
+<p>Range error, RMS over the window:</p>
+<table><thead><tr><th>Preset</th><th>Least squares</th><th>Learned, whole period (seed 1)</th><th>Other</th></tr></thead><tbody><tr><td>Good geometry</td><td>0.30% (residuals 1.01 σ)</td><td>9.9%</td><td></td></tr><tr><td>Target turn</td><td>33% (one leg)</td><td>12%</td><td>told the turn 1.0%; one leg on the first target leg 1.8%</td></tr><tr><td>No zig</td><td>130% (residuals 1.01 σ; indicator red)</td><td>5.8%</td><td></td></tr></tbody></table>
+<p>Where the geometry is good, the fit wins. Where the bearings cannot fix range, the learned
+model's prior wins.</p>
+<p>Figures: <code>scripts/research/demo_charts.mjs</code>, sidecars beside each SVG.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-not-achieved">What was not achieved<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/demonstrator-slides#what-was-not-achieved" class="hash-link" aria-label="Direct link to What was not achieved" title="Direct link to What was not achieved" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>The learned model is easily out of its training range</strong> (initial range 2–20 km, 5-second
+bearings, at most two hours). It did not state the target-turn preset's turn. Study L stopped
+it against the classical control.</li>
+<li class=""><strong>Size:</strong> 26 MB per seed.</li>
+<li class=""><strong>The ONNX layer thins</strong> a two-hour window to every second bearing, so with noise it differs
+from the JavaScript solve.</li>
+<li class=""><strong>Not built:</strong> Monte Carlo clouds, continuous recompute and the time-late <code>ctl</code> system.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/demonstrator-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<p>These are the owner's choice:</p>
+<ul>
+<li class="">show a spread over several noise draws;</li>
+<li class="">run <code>ctl</code> in the browser (a JavaScript port of the search);</li>
+<li class="">show the joint solve across gaps.</li>
+</ul>]]></content>
+        <category label="slides" term="slides"/>
+        <category label="spec-035" term="spec-035"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Kickoff: an interactive TMA demonstrator]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/demonstrator-kickoff</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/demonstrator-kickoff"/>
+        <updated>2026-11-21T16:00:00.000Z</updated>
+        <summary type="html"><![CDATA[The owner asked for a page where stakeholders drag an ownship and a target, narrow an analysis]]></summary>
+        <content type="html"><![CDATA[<p>The owner asked for a page where stakeholders drag an ownship and a target, narrow an analysis
+window and watch a time-late solution respond. The aim is a feel for where the solvers do well,
+and where the geometry or a target manoeuvre breaks them, without reading gate reports. Spec:
+<code>specs/035-interactive-demonstrator/</code> (the owner's draft is kept beside it).</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/demonstrator-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Both research tracks are closed.</strong> The time-late track stopped with <code>ctl</code> standing (spec 019).
+The long-engagement track stopped with <code>ctl-prior</code> adopted (spec 034).</li>
+<li class=""><strong>The browser work exists already.</strong> Specs 020 and 021 run Gate 2's E end to end in ONNX
+Runtime Web. Spec 021 ported batch least squares and C's host code to JavaScript and checked
+them decision for decision.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/demonstrator-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>SRD:</strong> §1 (a demonstrator on mock data) and §7 step 5 (the browser artefact).</li>
+<li class=""><strong>Owner's decisions (interview):</strong>
+<ul>
+<li class=""><strong>Solvers:</strong> JavaScript least squares and ONNX solvers, both now. The ONNX ones are the
+physics layer (one leg, or told the true manoeuvre times) and E.</li>
+<li class=""><strong>Settings:</strong> bearings every 5 s at 1°.</li>
+<li class=""><strong>Errors:</strong> read across the whole window (RMS and worst) beside the Cramér–Rao bound, not at
+one reference time.</li>
+<li class=""><strong>Ellipses:</strong> off by default.</li>
+</ul>
+</li>
+<li class=""><strong>Acceptance:</strong> the draft's six criteria. Every preset solves with every panel. Noise-free good
+geometry is under 0.1% in range. No zig shows red. A target turn raises the mismatch flag, and
+one target leg clears it. The URL and JSON round trips agree. The build and PR preview work.</li>
+<li class=""><strong>Plan:</strong>
+<ol>
+<li class="">LinkML types.</li>
+<li class="">Track, bearing and metric modules, tested in Node.</li>
+<li class="">A time-late export of the physics layer.</li>
+<li class="">The page.</li>
+<li class="">Golden least-squares vectors from Python, and a Chromium check in CI.</li>
+</ol>
+</li>
+<li class=""><strong>Risks:</strong>
+<ul>
+<li class="">Two least-squares implementations drifting apart (answered by the golden vectors).</li>
+<li class="">One noise draw misread (answered by the bound beside the error).</li>
+<li class="">E's run time in a browser.</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/demonstrator-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
+<p>The slides post will carry track plots made by the page's own code from its presets:</p>
+<ul>
+<li class="">good geometry with least squares;</li>
+<li class="">no zig;</li>
+<li class="">a target turn, with one leg against the oracle told the turn.</li>
+</ul>
+<p>It will also carry the turn's range error against time (time down the left, as on the page).</p>]]></content>
+        <category label="kickoff" term="kickoff"/>
+        <category label="spec-035" term="spec-035"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Slides: the long-engagement track as a whole]]></title>
+        <id>https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/long-synthesis-slides</id>
+        <link href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/long-synthesis-slides"/>
+        <updated>2026-11-21T15:30:00.000Z</updated>
+        <summary type="html"><![CDATA[These slides are the illustrated companion to the write-up.]]></summary>
+        <content type="html"><![CDATA[<p>These slides are the illustrated companion to <a class="" href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/long-synthesis">the write-up</a>.</p>
+<ul>
+<li class="">Stitched 2-hour <code>ctl</code> held up on the tended contact (registered to 12 h; 24 and 48 h one engagement each).</li>
+<li class="">A carried start is not shown to help accuracy; it saves about 31% of the search where it runs.</li>
+<li class="">A carried prior beats the same window alone where that window is blind to range (1.7–2.4 on
+1-hour windows, 1.37 pooled on 2-hour windows at far range), and is not shown to beat keeping the bearings.</li>
+<li class="">The owner adopted 2-hour <code>ctl-prior</code>, and the track closes here.</li>
+</ul>
+<p>Spec: <code>specs/034-long-synthesis/</code>.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/68/slides/2026-11-21-long-synthesis-slides/index.html" title="Slides: 2026-11-21-long-synthesis-slides" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/68/slides/2026-11-21-long-synthesis-slides/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-built">What was built<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/long-synthesis-slides#what-was-built" class="hash-link" aria-label="Direct link to What was built" title="Direct link to What was built" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>The figures script:</strong> <code>scripts/research/long_synthesis.py</code>. It reads every figure of record
+from the test records of specs 026, 028, 029, 031 and 032, and writes
+<code>experiments/20261121-long-synthesis/tables.md</code>, <code>summary.json</code> and the two charts.</li>
+<li class=""><strong>Records:</strong> no new runs, and no new seed.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-not-achieved">What was not achieved<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/long-synthesis-slides#what-was-not-achieved" class="hash-link" aria-label="Direct link to What was not achieved" title="Direct link to What was not achieved" translate="no">​</a></h2>
+<p>These were never tested: real bearings, association, an ownship steered by its own track, a
+calibrated carried covariance, hand-overs inside a manoeuvre, and registered comparisons beyond
+12 hours.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-comes-next-the-owners-choice">What comes next (the owner's choice)<a href="https://debrief.github.io/gitma2/pr/68/blog/2026/11/21/long-synthesis-slides#what-comes-next-the-owners-choice" class="hash-link" aria-label="Direct link to What comes next (the owner's choice)" title="Direct link to What comes next (the owner's choice)" translate="no">​</a></h2>
+<p>The track is closed unless the owner reopens it. It would be worth reopening with measured
+realism, with association, or for a case where only a hand-over can travel.</p>
+<p>Figures: <code>scripts/research/long_synthesis.py</code>, with a sidecar beside each SVG.</p>]]></content>
+        <category label="slides" term="slides"/>
+        <category label="spec-034" term="spec-034"/>
+    </entry>
+</feed>
