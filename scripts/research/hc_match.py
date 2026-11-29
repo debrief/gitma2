@@ -94,9 +94,15 @@ def main() -> int:
                     ]
                     found, left = match([ms[j] for j in begun], spans)
                     extra.append(left)
-                    osp = tab.get((other["ordinal"], k))
-                    if osp is not None and begun:
-                        chance += match([ms[j] for j in begun], [x for x in osp if x[1] <= k])[0]
+                    if k == scored[-1] and other["cutoffs"]["scored"]:
+                        # chance: this engagement's changes over the next engagement's
+                        # declarations at its own last scored row, both cut at the earlier row
+                        ko = other["cutoffs"]["scored"][-1]
+                        osp = tab.get((other["ordinal"], ko))
+                        kk = min(k, ko)
+                        mine = [m for m in ms if m["start_index"] <= kk]
+                        if osp is not None and mine:
+                            chance += match(mine, [x for x in osp if x[1] <= kk])[0]
                     for j, f in zip(begun, found, strict=True):
                         last = max(q for q in scored if e["costs"][str(q)]["plain"][j] is not None)
                         if k != last:

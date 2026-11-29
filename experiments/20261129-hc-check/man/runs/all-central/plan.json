@@ -1,0 +1,144 @@
+{
+  "description": "Spec 041 (check, man): the hardened cut control {\"margin\": 5, \"quiet\": 0.5, \"gate\": null} beside the unhardened one, seed 374. Written by scripts/research/hc_plan.py from configs/hc/protocol.json.",
+  "stage": "check",
+  "plan": "configs/gateh/gh-a.json",
+  "conditions_file": "configs/rmis/all-conditions.json",
+  "split": "tuning",
+  "data_split": "train",
+  "start": 0,
+  "segments_cache": true,
+  "imm": "imm-cv0.03-ct1-w0.01-s0.0003-p4-r2",
+  "ekf": "ekf-sa0.00003-p4-r0.5",
+  "ranges": "configs/man2-ranges.json",
+  "seed": 374,
+  "count": 900,
+  "ordinals": 300,
+  "shards": 15,
+  "shard_size": 20,
+  "conditions": [
+    "off",
+    "all-central"
+  ],
+  "runs": [
+    {
+      "kind": "nominal",
+      "segmentation": "c2",
+      "name": "c2",
+      "dump": true
+    },
+    {
+      "kind": "robust",
+      "segmentation": "c2",
+      "name": "c2-robust"
+    },
+    {
+      "kind": "robust",
+      "segmentation": "c2",
+      "name": "c2-edit",
+      "edit": {
+        "wild": true
+      },
+      "dump": true
+    },
+    {
+      "kind": "robust",
+      "name": "T0"
+    },
+    {
+      "kind": "cut",
+      "name": "cut-ctl"
+    },
+    {
+      "kind": "cut",
+      "name": "cut-hard",
+      "cut": {
+        "margin": 5,
+        "quiet": 0.5,
+        "gate": null
+      }
+    },
+    {
+      "kind": "cut",
+      "name": "cut-hard-warm",
+      "cut": {
+        "margin": 5,
+        "quiet": 0.5,
+        "gate": null,
+        "search": {
+          "warm": true
+        }
+      }
+    }
+  ],
+  "checkpoints": [
+    {
+      "name": "ft-s1",
+      "branch": "results/gputrain-ft-s1-45108906382",
+      "dir": "experiments/gputrain-runs/ft-s1-45108906382",
+      "sha256": "5ecb77e93b52b08def521c4fdce4c8574cc0228ab279d12a11b039be2639f6f5"
+    },
+    {
+      "name": "ft-s2",
+      "branch": "results/gputrain-ft-s2-45109019065",
+      "dir": "experiments/gputrain-runs/ft-s2-45109019065",
+      "sha256": "9695333fb1a3a265487d8f813fb247e81ef51ea02537648cd705d330ec71c8ab"
+    },
+    {
+      "name": "ft-s3",
+      "branch": "results/gputrain-ft-s3-45109133362",
+      "dir": "experiments/gputrain-runs/ft-s3-45109133362",
+      "sha256": "e151ac91bfc86903ff61c296d43eb70024ff94f437f7b809fcba49163e96de86"
+    }
+  ],
+  "interval_scale": "experiments/20261126-rmis-val/interval-fit.json",
+  "decomp": {
+    "comparator": "c2-robust",
+    "regressors": [
+      "ft-s1",
+      "ft-s2",
+      "ft-s3"
+    ],
+    "hardened": [
+      "c2-edit",
+      "cut-ctl",
+      "cut-hard",
+      "cut-hard-warm"
+    ],
+    "true": "T0",
+    "segments": "c2",
+    "pairs": [
+      [
+        "c2-robust",
+        "T0"
+      ],
+      [
+        "c2-edit",
+        "T0"
+      ],
+      [
+        "cut-ctl",
+        "T0"
+      ],
+      [
+        "cut-hard",
+        "T0"
+      ],
+      [
+        "cut-hard-warm",
+        "T0"
+      ],
+      [
+        "cut-hard",
+        "cut-ctl"
+      ],
+      [
+        "cut-hard-warm",
+        "cut-hard"
+      ],
+      [
+        "c2-robust",
+        "cut-hard"
+      ]
+    ]
+  }
+}
