@@ -22,4 +22,5 @@ Each change is read at the last scored row by which it had begun, on the bearing
 
 **Fault in this run**: `range_at_start_m` was computed from the wrong columns (time and x), so
 the range strata in `summary.json` are not usable. Fixed after the run; nothing else reads it.
-C with edited bearings is not cross-tabulated here: its segmentation was not dumped in this run.
+C with edited bearings (segmentation from the second E3 development run, 46201767280) equals C″ on
+clean data and misses 38% under the primary condition, 30% of those misses over 115.

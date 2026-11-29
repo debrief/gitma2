@@ -14,3 +14,10 @@ Spent seed 321, 300 engagements per condition, run `headroom/sl-e3-dev` (4619084
   satisfies every limit, and a soft penalty (tolerance 0.5) changes nothing, so the stiff
   one-sided penalty traps the damped solve: a fault of the implementation, under investigation.
   The figure says nothing about what limits are worth.
+
+## Second run (46201767280, commit e0db584c): [second/tables.md](second/tables.md)
+
+- T-det (only changes whose omission cost reaches the threshold at the scored row; 25 clean, 115
+  primary): 1.135 [1.075, 1.204] × T0 clean, 1.26 primary; median 1.00, twice as bad in 10% and 19%.
+- T-bounds-soft (tolerance 0.2): 1.02 [0.995, 1.047] clean, 1.03 primary: no gain.
+- T-det-bounds ÷ T-det 1.02 clean, 1.00 primary.

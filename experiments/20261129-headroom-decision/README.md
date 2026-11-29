@@ -1,7 +1,5 @@
 # Spec 040 (steady-leg headroom): what is fixed before fresh seed 374 is generated
 
-**Draft: not in force until `bound.json` is committed beside it.**
-
 Written 2026-11-28 after development on spent seed 321 (`experiments/20261128-headroom-e{1,2,3}-dev/`)
 and before any data of seed 374 exist. Nothing is trained; no detector is built; C is unchanged.
 The files in [bound.json](bound.json) are bound by digest and are not edited afterwards.
@@ -71,8 +69,8 @@ shares twice as bad and twice as good, and thirds of the range bound are reporte
 | T-shift ±60 ÷ T0 | (+120 s gave 3.5) | 1.10, 1.13 | wholly below 1.3: timing is not the main requirement |
 | T-shift +120 ÷ T0 | 3.5 | 1.45 | about 1.4 |
 | T-len120 ÷ T0 | 1.04 | 1.00 | about 1.0 |
-| T-bounds ÷ T0 | 0.66 clean, 0.55 primary | 1.39 stiff, about 1.0 soft (60 engagements) | rule does not fire; no gain |
-| T-det ÷ T0, clean | 1.0 | not yet run when this was written | within 1.1 |
+| T-bounds ÷ T0 | 0.66 clean, 0.55 primary | 1.39 stiff, 1.02 soft | rule does not fire; no gain |
+| T-det ÷ T0, clean | 1.0 clean, 0.8 primary | 1.135 [1.075, 1.204]; 1.26 primary | undecided: the interval straddles 1.1 |
 
 ## Known limits, stated beforehand
 
