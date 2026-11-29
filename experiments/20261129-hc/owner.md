@@ -39,6 +39,14 @@ to 1.29 on the last), and behind the fine-tuned regressor in range (1.13 clean, 
 Also: the setting assumes half of targets never manoeuvre, which is true of this evaluation and
 not of Annex B; and only two of the five measures the spec named were really tested.
 
+## A pointer for what next (post hoc, this seed only)
+
+Re-read over every setting on this now spent seed: a gate on the whole history at a threshold of
+115 leaves 3% of quiet targets with a false manoeuvre under bearing errors for a 3% cost there,
+but costs 13% on clean data, where that threshold is far too high. The margin, not the quiet
+probability, does most of the registered setting's work. And on this seed the registered
+setting sits just outside its own 5% line (1.06).
+
 ## Where my first record was wrong
 
 - "Accuracy kept": the rule only showed that a cost above 5% is not proven. The cost is real.

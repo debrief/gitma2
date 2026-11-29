@@ -125,6 +125,35 @@ twice as bad.
 primary condition about half of the hardened control's log lead over C″-robust is wild-bearing
 editing, as in spec 039.
 
+## The whole grid on this seed (post hoc; [posthoc-grid/tables.md](posthoc-grid/tables.md))
+
+After the panel: the whole development grid on seed 375, now spent, from one stored path
+per estimate (`sl/hc-post-man` 46297902461, `sl/hc-post-held` 46297896885, commit 23da6a23; `hc_eval.py`). These are new searches on other
+machines, so the registered pair re-reads as 0.333 false and 1.061 clean, 1.058 primary, against
+0.320, 1.049 and 1.064 in the quoted run. Nothing here is a decided figure.
+
+| margin | quiet | gate | false, primary | false, clean | range cost, clean | range cost, primary |
+|---|---|---|---|---|---|---|
+| 1 | 0.01 | none (unhardened) | 0.620 | 0.172 | 1.000 | 1.000 |
+| 5 | 0.01 | none | 0.384 | 0.000 | 1.037 | 1.022 |
+| 5 | 0.1 | none | 0.347 | 0.000 | 1.045 | 1.048 |
+| 5 | 0.5 | none (registered) | 0.333 | 0.000 | 1.061 | 1.058 |
+| 8 | 0.01 | none | 0.286 | 0.000 | 1.085 | 1.052 |
+| 1 | 0.01 | whole history, 60 | 0.192 | 0.000 | 1.066 | 1.011 |
+| 1 | 0.01 | whole history, 115 | 0.027 | 0.000 | 1.126 | 1.031 |
+
+- On this seed the registered pair is outside its own 5% line, and the rule would have chosen
+  margin 5 with a quiet probability of 0.1. That is the selection effect the panel described.
+- The margin does the work. Raising the quiet probability from 0.01 to 0.5 at margin 5 buys
+  five points of false rate (0.38 to 0.33) for two to four points of range cost.
+- The whole-history scan gate at 115 removes nearly all false manoeuvres under the primary
+  condition (0.03) for 3% in range there, and costs 13% on clean data, where 115 is far above
+  what the null needs (spec 040: 95th percentile 10 on clean data, 113 primary). A gate whose
+  threshold follows the error condition is the obvious next thing to try, and this table is one
+  spent seed's reason to expect something from it, not a result.
+- The short-window gates are not usable as built (range error three to seven times worse): they
+  veto every manoeuvre older than the window.
+
 ## What this supports
 
 By the registered rule the hardened control is preferred to the unhardened one. Within this
@@ -141,7 +170,7 @@ clean data; about 10% in range where the bound is tight under the primary condit
   condition (C″ 0.95). The hardened control is the least bad, not a candidate.
 - **That margin 5 with quiet 0.5 is the right setting.** On seed 321 margin 5 alone (quiet 0.01)
   gave 0.31 false at a 1% cost; quiet 0.5 bought 0.27 for 4 to 5%. Only the registered pair was
-  scored here. A quiet probability of 0.5 is a prior that half of targets never manoeuvre:
+  scored in the quoted run (the post-hoc grid above has the rest: 0.38 at 2 to 4%). A quiet probability of 0.5 is a prior that half of targets never manoeuvre:
   knowledge of this evaluation's design, not of Annex B.
 - **The other measures the spec named.** The scan gate was tried only at fixed thresholds taken
   from the primary-condition null (so it cost 9% on clean data while giving the lowest false

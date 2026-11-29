@@ -102,11 +102,34 @@ that the unhardened control was finding undetectable changes at the chance rate 
 (26% found, 29% by chance), so there was nothing to give up. The matching does not say what the
 5% consists of.
 
-## Other settings on this seed
+## Other settings on this seed (post hoc)
 
-Only the registered pair was scored on seed 375. A grid of every other setting on the same,
-now spent, seed is running as a post-hoc reading and will be added to the record
-(`experiments/20261129-hc/posthoc-grid/`); it changes no decided figure.
+After the panel I ran the whole development grid on seed 375, now spent, from one stored path
+per estimate (`experiments/20261129-hc/posthoc-grid/`). These are new searches on other
+machines, so the registered pair re-reads as 0.333 false and 1.061 clean, 1.058 primary, against
+0.320, 1.049 and 1.064 in the quoted run. Nothing here is a decided figure.
+
+| margin | quiet | gate | false, primary | false, clean | range cost, clean | range cost, primary |
+|---|---|---|---|---|---|---|
+| 1 | 0.01 | none (unhardened) | 0.620 | 0.172 | 1.000 | 1.000 |
+| 5 | 0.01 | none | 0.384 | 0.000 | 1.037 | 1.022 |
+| 5 | 0.1 | none | 0.347 | 0.000 | 1.045 | 1.048 |
+| 5 | 0.5 | none (registered) | 0.333 | 0.000 | 1.061 | 1.058 |
+| 8 | 0.01 | none | 0.286 | 0.000 | 1.085 | 1.052 |
+| 1 | 0.01 | whole history, 60 | 0.192 | 0.000 | 1.066 | 1.011 |
+| 1 | 0.01 | whole history, 115 | 0.027 | 0.000 | 1.126 | 1.031 |
+
+- On this seed the registered pair is outside its own 5% line, and the rule would have chosen
+  margin 5 with a quiet probability of 0.1. That is the selection effect the panel described.
+- The margin does the work. Raising the quiet probability from 0.01 to 0.5 at margin 5 buys
+  five points of false rate (0.38 to 0.33) for two to four points of range cost.
+- The whole-history scan gate at 115 removes nearly all false manoeuvres under the primary
+  condition (0.03) for 3% in range there, and costs 13% on clean data, where 115 is far above
+  what the null needs (spec 040: 95th percentile 10 on clean data, 113 primary). A gate whose
+  threshold follows the error condition is the obvious next thing to try, and this table is one
+  spent seed's reason to expect something from it, not a result.
+- The short-window gates are not usable as built (range error three to seven times worse): they
+  veto every manoeuvre older than the window.
 
 ## What the panel changed
 

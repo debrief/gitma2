@@ -1169,6 +1169,11 @@ option A after spec 040; a registered study, not a gate; nothing trained, CPU on
   at the declared manoeuvre, editing and the effective sd as switches, the cost of an estimate;
   the warm start changed sign between seeds (1.077 on 374, 0.981 on 375). A quiet probability of
   0.5 is knowledge of the evaluation's design.
+- Post-hoc grid on the spent seed (`experiments/20261129-hc/posthoc-grid/`; new searches, so
+  the registered pair re-reads 0.333 false, 1.061 clean, 1.058 primary): the rule would have
+  chosen margin 5, quiet 0.1 here; margin 5 with quiet 0.01 gives 0.384 at 1.037 / 1.022; a
+  whole-history scan gate at 115 gives 0.027 false under the primary condition at 1.031 there
+  and 1.126 clean; short-window gates veto older manoeuvres (3 to 7 times worse).
 - Write-up `site/blog/2026-11-29-harden-cut-control.md`, slides
   `2026-11-29-harden-cut-control-slides.md` (figures `scripts/research/hc_charts.py`); owner page
   `experiments/20261129-hc/owner.md`. Nothing is carried; C″ stands. Panel's order (owner's
