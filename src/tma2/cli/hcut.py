@@ -40,6 +40,7 @@ def _task(args: tuple[str, int, int, dict[str, dict[str, Any]]]) -> list[dict[st
             "zig_index": int(m["zig_index"]),
             "manoeuvres": m.get("manoeuvres") or [],
             "rows": ks,
+            "own": [[float(own[k, 1]), float(own[k, 2])] for k in ks],
             # truth, for scoring only: range (m), course (rad), speed (m/s) at each scored row
             "truth": [
                 [float(np.hypot(tgt[k, 1] - own[k, 1], tgt[k, 2] - own[k, 2])),
