@@ -1,0 +1,31 @@
+{
+  "description": "Spec 041's registration retrofitted to show what the linter would have said; tuning figures are illustrative, not from the record.",
+  "spec": "041",
+  "plan": "configs/hc/protocol.json",
+  "seeds": {"development": 321, "test": 375},
+  "unit": "engagement",
+  "chained": false,
+  "systems": ["cut-ctl", "cut-hard", "c2", "c2-robust"],
+  "estimands": [
+    {
+      "name": "false-rate",
+      "statistic": "share",
+      "of": ["cut-ctl", "cut-hard"],
+      "reports": [],
+      "rule": {"kind": "gain", "line": 1.0, "require": "lower_above"},
+      "higher_is": "better",
+      "tuning": {"point": 1.9, "sd_log_unit": 1.0, "n_units": 150, "fires": true},
+      "planned_units": 297
+    },
+    {
+      "name": "cost-clean",
+      "statistic": "ratio",
+      "of": ["cut-hard", "cut-ctl"],
+      "higher_is": "worse",
+      "reports": ["unit_count"],
+      "rule": {"kind": "cost", "line": 1.05, "require": "lower_above"},
+      "tuning": {"point": 1.04, "sd_log_unit": 0.3, "n_units": 300},
+      "planned_units": 500
+    }
+  ]
+}

@@ -18,7 +18,7 @@ Spec Kit is installed (`.specify/`, skills in `.claude/skills/speckit-*`). Featu
 `/speckit-constitution` → `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` →
 `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` → `/speckit-report-slides` → PR.
 `/speckit-specify` ends with `/speckit-report-kickoff` (hooks in `.specify/extensions.yml`; see
-Reporting below). Specs live under `specs/<NNN-feature>/` and cite the SRD section(s) they implement. Done: 001 (types and
+Reporting below). Specs live under `specs/<NNN-feature>/` and cite the SRD section(s) they implement. Seeds are claimed in `configs/seeds.json` (`tma2-seeds claim`, checked in CI) before anything is generated; a registered study writes `registration.json` beside its decision record and passes `tma2-reglint` (rules L1–L13, `site/docs/process/registration.md`) before it binds. Done: 001 (types and
 generator), 002 (references, physics layer, ONNX harness, P0; **P0 passed**, panel round 3,
 `experiments/20261101-p0-r4/`). 003 (Gate 1, constant velocity): **Gate 1 passed** (panel round 2,
 `experiments/20261101-g1-a-g1/`), but only because the model reduces to batch least squares: the
@@ -1227,6 +1227,8 @@ uv run pytest -q                          # unit, golden, conformance, perf (~15
 uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv run python scripts/gen_types.py        # after editing schema/tma.yaml; --check is what CI runs
 uv run python scripts/data_dictionary.py  # site/docs/data-dictionary.md
+uv run tma2-seeds next|check|claim --spec NNN --simulator man2 <roles>   # seed registry (configs/seeds.json)
+uv run tma2-reglint [experiments/<decision>/]  # registration linter; CI runs it on every registration.json
 uv run tma2-generate --seed <uint64> --count <n> --out <dir> [--ranges f --heldout-ranges f] [--noise-free] [--allow-dirty] [--format both|ndjson|f32pack]
 uv run tma2-solve --in <split> --out <pred.ndjson> [--per-timestep]
 uv run tma2-track --in <split> --out <pred.ndjson> --filter imm --sigma-cv 0.01 --sigma-ct 0.03 --sigma-omega 0.01 --switch 0.001 --p0-scale 4 --r-scale 8
