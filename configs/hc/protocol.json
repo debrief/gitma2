@@ -50,10 +50,61 @@
    "seed": 321
   },
   "check": {
-   "seed": 374
+   "seed": 374,
+   "man": {
+    "ranges": "configs/man2-ranges.json",
+    "count": 900,
+    "ordinals": 300,
+    "shard_size": 20,
+    "conditions": [
+     "off",
+     "all-central"
+    ]
+   },
+   "held": {
+    "ranges": "configs/regress/held-course-ranges.json",
+    "count": 900,
+    "ordinals": 150,
+    "shard_size": 25,
+    "conditions": [
+     "off",
+     "all-central",
+     "corr-central",
+     "out-central"
+    ]
+   }
   },
   "test": {
-   "seed": 375
+   "seed": 375,
+   "man": {
+    "ranges": "configs/man2-ranges.json",
+    "count": 1500,
+    "ordinals": 500,
+    "shard_size": 20,
+    "conditions": [
+     "off",
+     "all-central"
+    ]
+   },
+   "held": {
+    "ranges": "configs/regress/held-course-ranges.json",
+    "count": 900,
+    "ordinals": 300,
+    "shard_size": 25,
+    "conditions": [
+     "off",
+     "all-central",
+     "corr-central",
+     "out-central"
+    ]
+   }
   }
+ },
+ "registered": {
+  "margin": 5,
+  "quiet": 0.5,
+  "gate": null,
+  "chosen_on": "seed 321 by the selection rule (experiments/20261129-hc-dev)",
+  "secondary": "the same declaration with a warm-started search (cut-hard-warm)"
  }
 }
