@@ -1136,6 +1136,47 @@ gate; nothing trained, no detector built; done).
   short windows, one-to-one matching, C″'s transitions with true times substituted.
 - Seed 374 used; the next fresh seed is 375.
 
+041 (hardening the cut control on held course, `specs/041-harden-cut-control/`; owner 2026-11-29
+option A after spec 040; a registered study, not a gate; nothing trained, CPU only; done).
+- **Code:** `headroom/hard.py` (`cut_path`: the cut control's whole elimination path, scan
+  statistics and editing state for one estimate; `declare(rec, margin, quiet, gate)`; equals
+  `cut_state` at margin 1, quiet 0.01); `tma2-hcut` (paths for a grid, `sl.yml` tool `hcut`);
+  `tma2-hpredict --kind cut --cut '{margin, quiet, gate, search}'` (`headroom.yml` `runs[].cut`).
+- **Scripts:** `scripts/research/hc_{eval,plan,held,match,rules,digests,supplement,charts}.py`;
+  protocol `configs/hc/protocol.json`; plans `configs/headroom/hc-{check,test}-{man,held}.json`.
+- **Records:** development `experiments/20261129-hc-dev/` (seed 321: the rule chose margin 5,
+  quiet probability 0.5, no gate: `cut-hard`), check `20261129-hc-check/` (seed 374), decision
+  `20261129-hc-decision/`.
+- **Test record `experiments/20261129-hc/` (seed 375, scored once; 297 held-course engagements ×
+  4 conditions, 500 manoeuvring × 2):** share of held-course engagements with a false manoeuvre,
+  `cut-ctl` → `cut-hard`: clean 0.178 → 0.003, outliers 0.212 → 0.020, correlated 0.310 → 0.027,
+  primary 0.623 → 0.320 [0.269, 0.374] (paired −0.303 [−0.350, −0.249]); C″ 0.003 / 0.805 /
+  0.778 / 0.949. Manoeuvring, `cut-hard` ÷ `cut-ctl` in range 1.049 [1.023, 1.079] clean, 1.064
+  [1.031, 1.099] primary; ÷ T0: `cut-ctl` 1.125 / 1.309, `cut-hard` 1.181 / 1.392, C″-robust
+  1.724 / 2.067. By the registered rule: **hardened preferred**.
+- **Panel round 1** (`review.md`, three approve with findings; every number reproduced).
+  Narrowed: clause (b) passing means "a cost above 5% is not shown"; the cost is real (about 5%
+  in range on three seeds, 8% in course clean, a tail: one engagement in 25 twice as bad) and
+  the setting was selected at the edge of the line. One quiet target in three still gets a false
+  manoeuvre under the primary condition: least bad, not a real-time candidate. Post hoc: on
+  held-course targets `cut-hard` ÷ `cut-ctl` in error is 0.87 range, 0.69 course under the
+  primary condition; two thirds of the remaining false moments carry two or more manoeuvres
+  (the greedy walk can stop before "no manoeuvre"); the regressor is ahead of `cut-hard` in
+  range on clean data (1.13) and by 1.48 primary; C with edited bearings ÷ `cut-hard` 1.22
+  primary. Withdrawn: "gives up weak changes" (the unhardened control found undetectable changes
+  at the matching's chance rate). Not tested: a scan gate whose threshold follows the error
+  condition (fixed gates gave 0.04 false at a 9% clean cost on seed 321), a short-window check
+  at the declared manoeuvre, editing and the effective sd as switches, the cost of an estimate;
+  the warm start changed sign between seeds (1.077 on 374, 0.981 on 375). A quiet probability of
+  0.5 is knowledge of the evaluation's design.
+- Write-up `site/blog/2026-11-29-harden-cut-control.md`, slides
+  `2026-11-29-harden-cut-control-slides.md` (figures `scripts/research/hc_charts.py`); owner page
+  `experiments/20261129-hc/owner.md`. Nothing is carried; C″ stands. Panel's order (owner's
+  choice): a gate following the estimated error condition and a declaration that always
+  considers "no manoeuvre", registered with a clean-cost line harm must stay under; or the
+  joined-leg splitter; or stop.
+- Seed 375 used; the next fresh seed is 376.
+
 ## Stack (owner decisions, 2026-10-31)
 
 Python 3.12 throughout: PyTorch models (from spec 003), NumPy/numba generator and reference
@@ -1681,3 +1722,11 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   the two; the join (classes of engagement, or an oracle without the misses) is cheap. A rule
   forecast as easy to pass licenses little when it passes. Two workflows that generate the same
   bearings through different `--mismatch` arguments write different headers and digests.
+- Spec 041 panel: a rule clause "not wholly above the line" puts the burden of proof on harm
+  and passes any cost up to the line plus the interval's half-width: register "wholly below" for
+  a cost you mean to bound. Selecting the best setting *within* a line picks the one whose cost
+  estimate was most luckily low. Score both halves of a trade in one currency (the error on the
+  quiet targets, not only the false rate). Give a matching's chance rate at each engagement's
+  own rows before reading a "found" share. Store ownship positions in a path record that will be
+  re-read. Put every scored system in the first record. Name measures in a spec only if each
+  gets its own switch and its own row.
