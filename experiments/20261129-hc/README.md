@@ -24,10 +24,13 @@ are left out, four conditions (`headroom/hc-test-held`, 46270084971); omission c
   1.064 [1.031, 1.099] primary: neither interval wholly above 1.05. **Holds.**
 - **Outcome: hardened preferred.** Forecast: the same.
 
-What (b) passing means and does not: the hardening costs accuracy, and the cost is separated
-from zero on both conditions (about 5% clean, 6% primary; the forecast for primary was 2 to 5%).
-The rule asked only that the cost not be shown to exceed 5%, and it is not shown to. The median
-engagement is unchanged (1.00); 4 to 5% of engagements are twice as bad and 1 to 2% twice as good.
+What (b) passing means: **a cost above 5% is not shown.** It does not mean accuracy is kept. The
+hardening costs accuracy, separated from zero on both conditions (4.9% clean, 6.4% primary; the
+forecast for primary was 2 to 5%), and a test of "under 5%" would fail on both. The rule put the
+burden of proof on harm and, at these interval widths, would pass any cost up to about 8%; and
+the setting was chosen as the lowest false rate *within* the 5% line on seed 321, which picks the
+setting whose cost estimate was most favourably wrong (1.042 and 1.049 there). The panel's
+wording: by the registered rule, hardened preferred; the cost is about 5% on three seeds.
 
 ## Held course: share of engagements with a false manoeuvre
 
@@ -70,25 +73,96 @@ engagement is unchanged (1.00); 4 to 5% of engagements are twice as bad and 1 to
 | primary: declared spans matched to no change, a row | 1.92 | 0.46 | 0.32 |
 | chance of "finding" a change (clean; primary) | 0.32; 0.51 | 0.29; 0.31 | 0.28; 0.28 |
 
-The hardening gives up weak changes (clean: 74% → 86% of undetectable changes missed) and, on
-clean data, no detectable ones (4.9% → 5.1%); under the primary condition a few (9.7% → 12.4%).
+Read with care (panel): the unhardened control "found" 26% of undetectable changes on clean
+data against a chance rate of 29%, so it was finding none of them, and the rise to 86% missed
+is fewer declarations making fewer chance matches. Detectable misses are compared unpaired
+(4.9% and 5.1% clean, 9.7% and 12.4% primary, overlapping intervals): no change is shown. So the
+matching does not say what the 5% consists of. Between the two cut controls the chance rates are
+equal and the comparison stands; against C″ under the primary condition (chance 0.51) it does not.
+
+## The fine-tuned regressors (scored beside; left out of the first record)
+
+| Range, system ÷ regressor | clean | primary |
+|---|---|---|
+| cut-ctl | 1.080 [0.998, 1.172] | 1.384 [1.281, 1.502] |
+| cut-hard | 1.130 [1.042, 1.227] | 1.475 [1.362, 1.594] |
+| T0 | 0.963 | 1.063 |
+
+The hardening turns "not separated from the regressor on clean data" into "regressor better" in
+range. In course and speed on clean data `cut-hard` is ahead (0.82 and 0.67); under the primary
+condition the regressor is ahead in all three (1.50, 1.15, 1.07).
+
+## After the panel (post hoc; [supplement.md](supplement.md), `scripts/research/hc_supplement.py`)
+
+**What a false manoeuvre costs.** On the held-course engagements, `cut-hard` ÷ `cut-ctl` in
+error against the truth:
+
+| | range | course | speed |
+|---|---|---|---|
+| clean | 0.969 [0.947, 0.989] | 0.936 | 0.935 |
+| outliers | 0.959 | 0.897 | 0.924 |
+| correlated | 0.925 | 0.832 | 0.870 |
+| primary | 0.870 [0.817, 0.921] | 0.691 [0.626, 0.753] | 0.814 [0.755, 0.869] |
+
+Where the unhardened control declared a manoeuvre on a quiet target under the primary
+condition, its median error was 2.4 times (range) and 6.2 times (course) what it was where it
+did not. So, in one currency: on quiet targets under the primary condition the hardening gains
+13% in range and 31% in course; on manoeuvring targets it costs 6% in range. The two populations
+share a geometry (their ranges files differ only in the target's leg length).
+
+**Share of scored moments with a false manoeuvre** (FR-010): primary 0.448 → 0.217; clean
+0.067 → 0.001. Under the primary condition two thirds of the hardened control's false moments
+carry two or more manoeuvres (0.143 of 0.217), and the rate rises with the length of history
+(0.17 under 40 minutes, 0.30 from 60 to 90): the declaration walks the path greedily and a
+history with several manoeuvres can stop it before "no manoeuvre" is ever considered.
+
+**Who pays on manoeuvring targets.** 76% of engagements are unchanged by the hardening on clean
+data and 56% under the primary condition; among those that change the ratio is 1.23 and 1.16;
+trimmed 5% at both ends it is 1.02 and 1.04. The cost is a tail: about one engagement in 25 is
+twice as bad.
+
+**C with edited bearings ÷ `cut-hard`**: 1.47 clean, 1.22 [1.12, 1.33] primary. Under the
+primary condition about half of the hardened control's log lead over C″-robust is wild-bearing
+editing, as in spec 039.
 
 ## What this supports
 
-Within this simulator, a declaration margin of 5 with a quiet probability of 0.5 halves the cut
-control's false manoeuvres on quiet targets under the primary error condition and all but
-removes them under the other three, at a cost of about 5 to 6% in range on manoeuvring targets.
-The hardened control is 1.46 to 1.50 times better than C″-robust in range.
+By the registered rule the hardened control is preferred to the unhardened one. Within this
+simulator, the stricter declaration halves the cut control's false manoeuvres on quiet targets
+under the primary error condition (0.62 → 0.32 of engagements; 0.45 → 0.22 of scored moments)
+and brings them to 3% or under in the other three conditions, improves its estimates on those
+targets, and costs about 5% in range on manoeuvring targets on three seeds (8% in course on
+clean data; about 10% in range where the bound is tight under the primary condition).
 
 ## What it does not
 
-- A third of quiet targets still get a false manoeuvre under the primary condition.
-- The cost is real, not "none": the rule's line was 5% and the points are at 4.9% and 6.4%.
-- Every miss rate is flattered by chance matches (about three in ten for every system; one in
-  two for C″ under the primary condition). "Detectable" is spec 040's single-omission cost, read
-  at the last scored row, with its known limits; the primary-condition threshold (115) is from
-  the edited scan while costs are on unedited bearings.
-- T0 is an oracle told true times, not a bound. The cut control was built on this generator
-  and no split lies outside its prior. Bearings lost in ownship's turns are not simulated.
-- An estimate takes about 20 s on a CI runner. Seconds were not measured in this run.
+- **A usable false-manoeuvre rate under bearing errors.** One quiet target in three still gets
+  one; C″ on clean data gives 0.3%. No system scored has a usable rate under the primary
+  condition (C″ 0.95). The hardened control is the least bad, not a candidate.
+- **That margin 5 with quiet 0.5 is the right setting.** On seed 321 margin 5 alone (quiet 0.01)
+  gave 0.31 false at a 1% cost; quiet 0.5 bought 0.27 for 4 to 5%. Only the registered pair was
+  scored here. A quiet probability of 0.5 is a prior that half of targets never manoeuvre:
+  knowledge of this evaluation's design, not of Annex B.
+- **The other measures the spec named.** The scan gate was tried only at fixed thresholds taken
+  from the primary-condition null (so it cost 9% on clean data while giving the lowest false
+  rate of all, 0.04); the "short-window check" was a global veto, not a check at the declared
+  manoeuvre; editing and the effective sd were never switched. Only the margin and the quiet
+  probability were tested.
+- **The cost of an estimate** (FR-020, FR-021, SC-003): not measured in this run; "about 20 s"
+  is development's figure from shared runners. The warm start is a different estimator whose
+  mean difference from the full search changes sign between seeds (1.077 [1.013, 1.145] on seed
+  374; 0.981 [0.937, 1.028] here; it declares more a row on held course, 0.54 against 0.42) and
+  is not characterised. Its pairs rest on 499 of 500 engagements.
+- **"1.46 to 1.50 times better than C″-robust"** is a geometric mean on this seed (1.27 and
+  1.29 on seed 374; the forecast of 1.2 to 1.35 was wrong here). The systems differ in motion
+  model, prior, search and editing; against C with edited bearings it is 1.22 under the primary
+  condition; where C″-robust is within 1.25 of T0 (classified on earlier rows) it is 1.1 to 1.2.
+- `cut-ctl` and `cut-hard` ran as separate jobs, so each paired figure compares two searches
+  (noise, not bias). Conditions ran on different CPU families; no cross-condition difference is
+  a result. The four held-course conditions are the same 297 engagements.
+- Miss rates are flattered by chance matches. "Detectable" is spec 040's single-omission cost;
+  the 115 threshold is from the edited scan while costs are on unedited bearings.
+- T0 is an oracle told true times, not a bound. The cut control was built on this generator.
+  Bearings lost in ownship's turns are not simulated. In `decomp.json` the `share_twice_as_*`
+  fields read the other way round from this page.
 - Nothing is carried: C″ stands unless the owner says otherwise.

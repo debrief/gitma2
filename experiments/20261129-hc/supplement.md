@@ -17,6 +17,19 @@
 | out-central | course | 0.6804 | 0.6057 | 0.897 [0.850, 0.942] | 2.93 (n 63) | 1.629 |
 | out-central | speed | 0.3005 | 0.287 | 0.924 [0.890, 0.955] | 2.79 (n 63) | 1.631 |
 
+## False manoeuvres by length of history (share of scored moments with one)
+
+| condition | system | under 40 min | 40 to 60 | 60 to 90 | over 90 | all moments | moments with two or more |
+|---|---|---|---|---|---|---|---|
+| all-central | cut-ctl | 0.353 (n 221) | 0.474 (n 578) | 0.463 (n 367) | nan (n 0) | 0.448 | 0.222 |
+| all-central | cut-hard | 0.172 (n 221) | 0.182 (n 578) | 0.300 (n 367) | nan (n 0) | 0.217 | 0.143 |
+| corr-central | cut-ctl | 0.109 (n 221) | 0.166 (n 578) | 0.106 (n 367) | nan (n 0) | 0.136 | 0.032 |
+| corr-central | cut-hard | 0.000 (n 221) | 0.002 (n 578) | 0.022 (n 367) | nan (n 0) | 0.008 | 0.007 |
+| off | cut-ctl | 0.086 (n 221) | 0.083 (n 578) | 0.030 (n 367) | nan (n 0) | 0.067 | 0.014 |
+| off | cut-hard | 0.000 (n 221) | 0.002 (n 578) | 0.000 (n 367) | nan (n 0) | 0.001 | 0.001 |
+| out-central | cut-ctl | 0.095 (n 221) | 0.092 (n 578) | 0.052 (n 367) | nan (n 0) | 0.080 | 0.016 |
+| out-central | cut-hard | 0.005 (n 221) | 0.010 (n 578) | 0.003 (n 367) | nan (n 0) | 0.007 | 0.003 |
+
 ## Who pays on manoeuvring targets (range)
 
 | condition | unchanged | ratio among changed | trimmed 5% both ends | cut-hard ÷ regressor (range, course, speed) | C edited ÷ cut-hard |

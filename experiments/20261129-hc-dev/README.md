@@ -19,8 +19,8 @@ the 5% accuracy line; none with a gate.
 | primary | 0.596 [0.542, 0.650] | 0.269 [0.222, 0.323] |
 
 On manoeuvring engagements the chosen setting ÷ unhardened in range is 1.042 [1.010, 1.080]
-clean and 1.049 [0.993, 1.108] primary; the median engagement is unchanged (1.00) and about 6%
-are twice as bad. Course and speed: 0.98 and 1.01 under the primary condition, 1.05 [1.02, 1.09]
+clean and 1.049 [0.993, 1.108] primary; the median engagement is unchanged (1.00) and 3% (clean)
+and 6% (primary) are twice as bad. Course and speed: 0.98 and 1.01 under the primary condition, 1.05 [1.02, 1.09]
 and 1.07 [1.04, 1.12] on clean data (the rule reads range only).
 
 Each measure alone:
@@ -45,7 +45,7 @@ Cheaper searches against the full search (same declaration):
 | warm start, one prior, primary | 1.08 [1.00, 1.16] | 0.37 | 8.5 (22.2) |
 
 A warm start is level in accuracy and a quarter to two fifths cheaper, though it declares the
-same history as the full search only about half the time. One prior is three times cheaper and
+same history as the full search only about half the time. One prior is 2.6 to 3.1 times cheaper and
 about 7% worse. Timings are from shared CI runners with four engagements in parallel.
 
 Limits: the setting was chosen at the edge of the accuracy line on this seed, so it may cross it

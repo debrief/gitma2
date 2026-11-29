@@ -83,6 +83,31 @@ def main() -> int:
             lines.append(f"| {cdir.name} | {q} | {mc:.4g} | {mh:.4g} | {r['ratio']:.3f} "
                          f"[{r['ci'][0]:.3f}, {r['ci'][1]:.3f}] | {split:.2f} (n {yes.size}) | "
                          f"{ol['ratio']:.3f} |")  # fmt: skip
+    lines += ["", "## False manoeuvres by length of history (share of scored moments with one)", "",
+              "| condition | system | under 40 min | 40 to 60 | 60 to 90 | over 90 | all moments | "
+              "moments with two or more |", "|---|---|---|---|---|---|---|---|"]  # fmt: skip
+    bands = ((0, 240), (240, 360), (360, 540), (540, 10**9))
+    for cdir in sorted(p for p in held.iterdir() if (p / "predictions").exists()):
+        res["held"].setdefault(cdir.name, {})["by_prefix"] = {}
+        for name in ("cut-ctl", "cut-hard"):
+            dec = {
+                k: v
+                for k, v in _declared(cdir / "predictions", name).items()
+                if k[0] not in changed
+            }
+            cells = []
+            for lo, hi in bands:
+                x = [len(v) > 0 for (_o, k), v in dec.items() if lo <= k < hi]
+                cells.append((float(np.mean(x)) if x else float("nan"), len(x)))
+            allm = float(np.mean([len(v) > 0 for v in dec.values()]))
+            two = float(np.mean([len(v) > 1 for v in dec.values()]))
+            res["held"][cdir.name]["by_prefix"][name] = {
+                "bands": cells,
+                "all": allm,
+                "two_or_more": two,
+            }
+            lines.append(f"| {cdir.name} | {name} | " + " | ".join(f"{a:.3f} (n {n})" for a, n in cells)
+                         + f" | {allm:.3f} | {two:.3f} |")  # fmt: skip
     lines += ["", "## Who pays on manoeuvring targets (range)", "",
               "| condition | unchanged | ratio among changed | trimmed 5% both ends | "
               "cut-hard ÷ regressor (range, course, speed) | C edited ÷ cut-hard |",
