@@ -1,0 +1,312 @@
+"""Spec 042: every declaration setting read from tma2-hcut's stored paths.
+
+    uv run python scripts/research/gc_eval.py --man <dir>... --held <dir>... --out <record> \
+        [--man-pack seed=<pack> ...] [--held-pack seed=<pack> ...] [--setting '<Follow JSON>']
+
+Each directory holds one run's ``hcut-<condition>-*.json``; several runs (seeds, conditions) are
+pooled by condition. For every setting of configs/gc/protocol.json's grid: the held-course
+false-manoeuvre rate by condition and the gated control ÷ the cut control on manoeuvring
+engagements (geometric mean over engagements of the per-engagement median error over the scored
+rows). The protocol's selection rule picks a setting; ``--setting`` reads a given one instead.
+For the chosen setting, with engagement-bootstrap intervals: the rates and their paired
+differences from the hardened control, the ratios in range, course and speed against the cut
+control and the hardened one, the error ratio on held-course engagements, how often each flag
+fires, and each part alone. Every system is read from the same stored search.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+import hc_eval as hc
+import numpy as np
+
+from tma2.headroom.follow import Follow, declare, flagged
+
+ROOT = Path(__file__).resolve().parents[2]
+BOOT = 2000
+NAMES = {"off": "clean", "out-central": "outliers", "corr-central": "correlated",
+         "bias-central": "slow bias", "all-central": "primary",
+         "cbs-central": "primary without outliers"}  # fmt: skip
+
+
+def grid(proto: dict[str, Any]) -> list[Follow]:
+    w = proto["walk"]
+    out = []
+    for nm in proto["none_margins"]:
+        base = {"margin": w["margin"], "quiet": w["quiet"], "none_margin": nm}
+        out.append(Follow(**base))
+        out += [Follow(**base, t_lo=t) for t in proto["one_level"]]
+        out += [Follow(**base, t_lo=lo, t_hi=hi, **fl)
+                for lo in proto["t_lo"] for hi in proto["t_hi"] for fl in proto["flags"]]  # fmt: skip
+    return out
+
+
+def label(s: Follow) -> str:
+    parts = []
+    if (s.margin, s.quiet) != (1.0, 0.01):
+        parts.append(f"margin {s.margin:g}, quiet {s.quiet:g}")
+    if s.none_margin is not None:
+        parts.append(f"last look {s.none_margin:g}")
+    if s.t_lo is not None:
+        if s.t_hi is None:
+            parts.append(f"gate {s.t_lo:g}")
+        else:
+            fl = " or ".join(x for x in (f"edits ≥ {s.edits}" if s.edits is not None else "",
+                                          f"share ≥ {s.share:g}" if s.share is not None else "") if x)  # fmt: skip
+            parts.append(f"gate {s.t_lo:g} / {s.t_hi:g} where {fl}")
+    return "; ".join(parts) or "cut control"
+
+
+def read(e: dict[str, Any], s: Follow) -> tuple[np.ndarray, np.ndarray] | None:
+    """([rows, 3] absolute errors: log range, course rad, speed m/s; [rows] declared counts)."""
+    err, cnt = [], []
+    for j, (row, tr) in enumerate(zip(e["variants"]["full"], e["truth"], strict=True)):
+        if row["path"] is None:
+            return None
+        h = row["path"][declare(row, s)]
+        x, y, vx, vy = h["state"]
+        ox, oy = e["own"][j]
+        course = math.atan2(vx, vy)
+        dc = abs(math.atan2(math.sin(course - tr[1]), math.cos(course - tr[1])))
+        err.append([abs(math.log(math.hypot(x - ox, y - oy) / tr[0])), dc,
+                    abs(math.hypot(vx, vy) - tr[2])])  # fmt: skip
+        cnt.append(len(h["spans"]))
+    return np.asarray(err), np.asarray(cnt)
+
+
+class Data:
+    def __init__(self, man: dict[str, list[Any]], held: dict[str, list[Any]]) -> None:
+        self.man, self.held = man, held
+        self.cache: dict[tuple[str, str, Follow], list[Any]] = {}
+
+    def get(self, kind: str, c: str, s: Follow) -> list[Any]:
+        key = (kind, c, s)
+        if key not in self.cache:
+            self.cache[key] = [read(e, s) for e in getattr(self, kind)[c]]
+        return self.cache[key]
+
+    def false_rate(self, c: str, s: Follow) -> float:
+        got = [r for r in self.get("held", c, s) if r is not None]
+        return float(np.mean([r[1].max() > 0 for r in got]))
+
+    def cost(self, c: str, s: Follow, base: Follow, kind: str = "man",
+             rng: np.random.Generator | None = None) -> list[dict[str, Any]]:  # fmt: skip
+        pairs = [(a, b) for a, b in zip(self.get(kind, c, s), self.get(kind, c, base), strict=True)
+                 if a is not None and b is not None]  # fmt: skip
+        return hc.ratio([a[0] for a, _ in pairs], [b[0] for _, b in pairs], rng)
+
+
+def load(dirs: list[str], packs: list[str] | None) -> dict[str, list[Any]]:
+    by_seed = dict(p.split("=", 1) for p in packs or [])
+    out: dict[str, list[Any]] = {}
+    for d in dirs:
+        seed = json.loads((Path(d) / "run.json").read_text()).get("seed")
+        for c, es in hc.load(d, by_seed.get(str(seed))).items():
+            out.setdefault(c, []).extend(es)
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--man", nargs="+", required=True)
+    ap.add_argument("--held", nargs="+", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--man-pack", nargs="*")
+    ap.add_argument("--held-pack", nargs="*")
+    ap.add_argument("--setting", help="a Follow block as JSON; read instead of selecting")
+    a = ap.parse_args()
+    proto = json.loads((ROOT / "configs/gc/protocol.json").read_text())
+    man = load(a.man, a.man_pack)
+    held = {c: [e for e in es if not e["manoeuvres"]]
+            for c, es in load(a.held, a.held_pack).items()}  # fmt: skip
+    d = Data(man, held)
+    ctl = Follow(**proto["controls"]["cut-ctl"])
+    hard = Follow(**proto["controls"]["cut-hard"])
+    prim = proto["primary"]
+    order = [c for c in proto["conditions"] if c in man or c in held]
+    mc, hcs = [c for c in order if c in man], [c for c in order if c in held]
+    mixes = [c for c in (prim, "cbs-central") if c in held]
+
+    table = []
+    for s in grid(proto):
+        table.append({"setting": s, "label": label(s),
+                      "held": {c: d.false_rate(c, s) for c in hcs},
+                      "man": {c: d.cost(c, s, ctl)[0]["ratio"] for c in mc}})  # fmt: skip
+    line = float(proto["selection"]["cost_line"])
+    ok = [t for t in table if max(t["man"].values()) <= line]
+
+    def key(t: dict[str, Any]) -> tuple[Any, ...]:
+        s: Follow = t["setting"]
+        return (max(t["held"][c] for c in mixes), max(t["man"].values()),
+                s.none_margin is not None, s.t_lo or 0.0, s.t_hi or 0.0)  # fmt: skip
+
+    hard_prim = d.false_rate(prim, hard)
+    chosen = min(ok, key=key)["setting"] if ok else ctl
+    stop = (not ok) or key(min(ok, key=key))[0] >= 0.5 * hard_prim
+    if a.setting:
+        chosen = Follow.of(json.loads(a.setting))
+    rng = np.random.default_rng(42)
+
+    def rate_ci(flags: np.ndarray) -> dict[str, Any]:
+        bt = flags[rng.integers(0, flags.size, (BOOT, flags.size))].mean(1)
+        return {"n": int(flags.size), "rate": float(flags.mean()),
+                "ci": [float(np.quantile(bt, 0.025)), float(np.quantile(bt, 0.975))]}  # fmt: skip
+
+    def any_false(c: str, s: Follow) -> np.ndarray:
+        return np.array([float(r[1].max() > 0) for r in d.get("held", c, s) if r is not None])
+
+    systems = {"cut-ctl": ctl, "cut-hard": hard, "cut-gate": chosen}
+    full: dict[str, Any] = {"held": {}, "man": {}, "held_error": {}, "flags": {}}
+    for c in hcs:
+        fl = {n: any_false(c, s) for n, s in systems.items()}
+        mom = {n: float(np.mean(np.concatenate([r[1] > 0 for r in d.get("held", c, s)
+                                                if r is not None])))
+               for n, s in systems.items()}  # fmt: skip
+        full["held"][c] = {n: rate_ci(v) for n, v in fl.items()}
+        full["held"][c]["moments"] = mom
+        for other in ("cut-hard", "cut-ctl"):
+            diff = fl["cut-gate"] - fl[other]
+            bt = diff[rng.integers(0, diff.size, (BOOT, diff.size))].mean(1)
+            full["held"][c][f"gate_minus_{other}"] = {
+                "diff": float(diff.mean()),
+                "ci": [float(np.quantile(bt, 0.025)), float(np.quantile(bt, 0.975))]}  # fmt: skip
+        full["held_error"][c] = {"gate_over_ctl": d.cost(c, chosen, ctl, "held", rng),
+                                 "hard_over_ctl": d.cost(c, hard, ctl, "held", rng)}  # fmt: skip
+    for c in mc:
+        full["man"][c] = {"gate_over_ctl": d.cost(c, chosen, ctl, "man", rng),
+                          "gate_over_hard": d.cost(c, chosen, hard, "man", rng),
+                          "hard_over_ctl": d.cost(c, hard, ctl, "man", rng)}  # fmt: skip
+    for kind, cs in (("held", hcs), ("man", mc)):
+        for c in cs:
+            rows = [r for e in getattr(d, kind)[c] for r in e["variants"]["full"]
+                    if r["path"] is not None]  # fmt: skip
+            scan = [r["scan"].get("whole") for r in rows]
+            full["flags"].setdefault(kind, {})[c] = {
+                "rows": len(rows),
+                "flagged": float(np.mean([flagged(r, chosen) for r in rows])),
+                "edits": float(np.mean([chosen.edits is not None and r["edited"] >= chosen.edits
+                                        for r in rows])),
+                "share": float(np.mean([chosen.share is not None and r["share"] >= chosen.share
+                                        for r in rows])),
+                "not_scanned": float(np.mean([x is None for x in scan])),
+                "path_without_quiet_end": float(np.mean([bool(r["path"][-1]["spans"])
+                                                         for r in rows])),
+            }  # fmt: skip
+    w = {"margin": chosen.margin, "quiet": chosen.quiet}
+    parts = {"last look only": Follow(**w, none_margin=chosen.none_margin),
+             "gate at the low level only": Follow(**w, t_lo=chosen.t_lo),
+             "gate at the high level everywhere": Follow(**w, t_lo=chosen.t_hi),
+             "two-level gate, edits flag only": Follow(**w, t_lo=chosen.t_lo, t_hi=chosen.t_hi,
+                                                       edits=chosen.edits),
+             "two-level gate, share flag only": Follow(**w, t_lo=chosen.t_lo, t_hi=chosen.t_hi,
+                                                       share=chosen.share),
+             "two-level gate, both flags": Follow(**w, t_lo=chosen.t_lo, t_hi=chosen.t_hi,
+                                                  edits=chosen.edits, share=chosen.share),
+             "registered": chosen}  # fmt: skip
+    alone = {n: {"held": {c: d.false_rate(c, s) for c in hcs},
+                 "man": {c: d.cost(c, s, ctl)[0]["ratio"] for c in mc}}
+             for n, s in parts.items() if s.t_lo is not None or s.none_margin is not None}  # fmt: skip
+
+    def js(s: Follow) -> dict[str, Any]:
+        return {k: v for k, v in s.__dict__.items() if v is not None}
+
+    summary = {
+        "protocol": proto, "runs": {"man": a.man, "held": a.held},
+        "counts": {"man": {c: len(man[c]) for c in mc}, "held": {c: len(held[c]) for c in hcs}},
+        "grid": [{"setting": js(t["setting"]), "label": t["label"], "held": t["held"],
+                  "man": t["man"]} for t in table],
+        "within_line": len(ok), "selected": js(min(ok, key=key)["setting"]) if ok else None,
+        "stop_rule_fires": bool(stop), "chosen": js(chosen), "chosen_label": label(chosen),
+        "hard_false_primary": hard_prim, "systems": full, "alone": alone,
+    }  # fmt: skip
+
+    def nm(c: str) -> str:
+        return NAMES.get(c, c)
+
+    L = ["# Spec 042: declarations read from stored searches", "",
+         f"Manoeuvring engagements: {summary['counts']['man']}; held course: "
+         f"{summary['counts']['held']}. {len(ok)} of {len(table)} settings within the selection "
+         f"cost line ({line}). Setting read: **{label(chosen)}**"
+         + (" (given)." if a.setting else " (selected).")
+         + (" The stop rule fires." if stop and not a.setting else ""), ""]  # fmt: skip
+    L += ["## Held course: share of engagements with a false manoeuvre", "",
+          "| condition | cut-ctl | cut-hard | cut-gate | gate − hard (paired) | moments: ctl / hard / gate |",
+          "|---|---|---|---|---|---|"]  # fmt: skip
+    for c in hcs:
+        h = full["held"][c]
+
+        def f(n: str, h: dict[str, Any] = h) -> str:
+            return f"{h[n]['rate']:.3f} [{h[n]['ci'][0]:.3f}, {h[n]['ci'][1]:.3f}]"
+
+        g = h["gate_minus_cut-hard"]
+        m = h["moments"]
+        L.append(f"| {nm(c)} | {f('cut-ctl')} | {f('cut-hard')} | {f('cut-gate')} | "
+                 f"{g['diff']:+.3f} [{g['ci'][0]:+.3f}, {g['ci'][1]:+.3f}] | "
+                 f"{m['cut-ctl']:.3f} / {m['cut-hard']:.3f} / {m['cut-gate']:.3f} |")  # fmt: skip
+
+    def cell(q: dict[str, Any]) -> str:
+        return f"{q['ratio']:.3f} [{q['ci'][0]:.3f}, {q['ci'][1]:.3f}]"
+
+    L += ["", "## Manoeuvring: error ratios per engagement (range; course; speed)", "",
+          "| condition | gate ÷ ctl | hard ÷ ctl | gate ÷ hard | gate ÷ ctl, range: median, twice as bad, twice as good |",
+          "|---|---|---|---|---|"]  # fmt: skip
+    for c in mc:
+        m = full["man"][c]
+        q = m["gate_over_ctl"][0]
+        L.append(f"| {nm(c)} | " + " | ".join("; ".join(cell(x) for x in m[k])
+                                              for k in ("gate_over_ctl", "hard_over_ctl",
+                                                        "gate_over_hard"))
+                 + f" | {q['median']:.2f}, {q['twice_as_bad']:.3f}, {q['twice_as_good']:.3f} |")  # fmt: skip
+    L += [
+        "",
+        "## Held course: error ratios per engagement (range; course; speed)",
+        "",
+        "| condition | gate ÷ ctl | hard ÷ ctl |",
+        "|---|---|---|",
+    ]
+    for c in hcs:
+        m = full["held_error"][c]
+        L.append(f"| {nm(c)} | " + " | ".join("; ".join(cell(x) for x in m[k])
+                                              for k in ("gate_over_ctl", "hard_over_ctl")) + " |")  # fmt: skip
+    L += ["", "## How often the flags fire (share of scored moments)", "",
+          "| targets | condition | flagged | by edits | by share | not scanned | path without a quiet end |",
+          "|---|---|---|---|---|---|---|"]  # fmt: skip
+    for kind, by in full["flags"].items():
+        for c, v in by.items():
+            L.append(f"| {'quiet' if kind == 'held' else 'manoeuvring'} | {nm(c)} | "
+                     f"{v['flagged']:.3f} | {v['edits']:.3f} | {v['share']:.3f} | "
+                     f"{v['not_scanned']:.3f} | {v['path_without_quiet_end']:.3f} |")  # fmt: skip
+    head = ("| | " + " | ".join(f"false, {nm(c)}" for c in hcs) + " | "
+            + " | ".join(f"cost, {nm(c)}" for c in mc) + " |")  # fmt: skip
+    sep = "|---|" + "---|" * (len(hcs) + len(mc))
+
+    def trow(name: str, hd: dict[str, float], mn: dict[str, float]) -> str:
+        return (f"| {name} | " + " | ".join(f"{hd[c]:.3f}" for c in hcs) + " | "
+                + " | ".join(f"{mn[c]:.3f}" for c in mc) + " |")  # fmt: skip
+
+    L += ["", "## Each part alone (false rate on held course; range cost ÷ cut-ctl)", "", head, sep]
+    L += [trow(n, v["held"], v["man"]) for n, v in alone.items()]
+    L += ["", "## Settings within the selection line, best first", "", head, sep]
+    L += [trow(t["label"], t["held"], t["man"]) for t in sorted(ok, key=key)[:20]]
+    L += ["", "## The grid's frontier without the line (lowest worse-mix false rate per cost band)",
+          "", head, sep]  # fmt: skip
+    for lo, hi in ((0, 1.01), (1.01, 1.02), (1.02, 1.03), (1.03, 1.05), (1.05, 1.10), (1.10, 9)):
+        band = [t for t in table if lo < max(t["man"].values()) <= hi]
+        if band:
+            t = min(band, key=key)
+            L.append(trow(f"worst cost in ({lo}, {hi}]: {t['label']}", t["held"], t["man"]))
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    (out / "tables.md").write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
