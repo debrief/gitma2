@@ -7,6 +7,8 @@
 * ``scan-null.svg`` (E2): the 95th percentile of the scan maximum on held-course targets, by
   condition and window, wild bearings edited out.
 * ``variants.svg`` (E3): each altered structure ÷ the told-truth solve in range, clean and primary.
+* ``gap.svg`` (post hoc, after the panel): the told-truth solve without the changes C″ missed,
+  the corrected limits, the cut control and C″-robust, each ÷ the told-truth solve.
 
 Inputs: ``experiments/20261129-headroom-e{1,2,3}/summary.json``. Writes ``<fig>.svg.json`` beside
 each figure naming the inputs' digests and the commit.
@@ -21,6 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 INPUTS = [Path(f"experiments/20261129-headroom-e{i}/summary.json") for i in (1, 2, 3)]
+INPUTS.append(Path("experiments/20261129-headroom-summary/supplement-run/summary.json"))
 CONDS = (("off", "clean bearings"), ("all-central", "primary mismatch"))
 
 
@@ -41,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     g = read_git_provenance()  # before writing anything
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    e1, e2, e3 = (json.loads((ROOT / p).read_text()) for p in INPUTS)
+    e1, e2, e3, sup = (json.loads((ROOT / p).read_text()) for p in INPUTS)
     green, orange, purple, grey = ESTIMATORS[0], ESTIMATORS[1], ESTIMATORS[2], ESTIMATORS[3]
 
     def side(name: str, note: str) -> None:
@@ -130,6 +133,28 @@ def main(argv: list[str] | None = None) -> int:
         fig.savefig(out / "variants.svg")
         plt.close(fig)
         side("variants", "Paired per engagement, 500 engagements of seed 374, 95% intervals.")
+
+        fig, axes = plt.subplots(1, 2, figsize=(10, 3.2), sharey=True)
+        grows = ((sup, "T-bounds-fixed", "limits on speed and range\n(corrected)", grey),
+                 (sup, "T-minus-detmiss", "without the detectable\nchanges C″ missed", orange),
+                 (sup, "T-minus-allmiss", "without every change\nC″ missed", orange),
+                 (e3, "cut-ctl", "cut control", green),
+                 (e3, "c2-robust", "C″-robust", "black"))  # fmt: skip
+        for ax, (cond, title) in zip(axes, CONDS, strict=True):
+            y = np.arange(len(grows))[::-1]
+            for yi, (src, key, _label, colour) in zip(y, grows, strict=True):
+                r = src[cond][key]["all"]["range"]
+                ax.barh(yi, r["ratio"], color=colour, height=0.65)
+                ax.plot([r["lo"], r["hi"]], [yi, yi], color="white", lw=2.2)
+                ax.plot([r["lo"], r["hi"]], [yi, yi], color="black", lw=1.0)
+            ax.set_yticks(y, [lb for _, _, lb, _ in grows])
+            ax.axvline(1.0, color="black", lw=0.8)
+            ax.set_title(title)
+            ax.set_xlabel("system ÷ told-truth solve, range error")
+        fig.tight_layout()
+        fig.savefig(out / "gap.svg")
+        plt.close(fig)
+        side("gap", "Post hoc on spent seed 374; the oracle rows are the told-truth solve altered.")
     return 0
 
 

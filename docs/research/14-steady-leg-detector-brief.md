@@ -430,3 +430,37 @@ First experiments proposed for this repository, in order:
 3. Timing sensitivity of the physics solve: true structure with times shifted by 60, 120 and
    240 s, and a "told detectable" reference given only manoeuvres above the threshold.
 4. Then the joined-leg model at scale (5.5), scored on detectable manoeuvres separately.
+
+## 12. What the repository says about section 11 (spec 040, 29 November 2026)
+
+Fresh seed 374, generator 0.6.0, the physics solve, C″; scored once, rules fixed beforehand,
+three reviewers. Records: `experiments/20261129-headroom-{e1,e2,e3,summary}/`. Rows marked
+"post hoc" were run after the review panel on the then-spent seed.
+
+| Section 11 finding | Here | Mark |
+|---|---|---|
+| Manoeuvres under 25 σ² to omit: 28% (whole window) | 26% at the last scored row and 19% on the whole window, clean | revised: fewer on the whole window |
+| C's misses may be mostly undetectable | 0.63 [0.58, 0.67] of C″'s misses are under 25 at the scored row; 0.54 once changes under 5 minutes old are set aside; 0.46 on the whole window | **undecided**: between two fifths and seven tenths by convention |
+| Scan null, 95th percentile: 10.6 / 58 / 171 | 10.2 / 57 / 129 (113 with wild bearings edited) | **confirmed** (primary a quarter lower) |
+| Held-course windows split at 25 under the primary condition: 90% (84% edited) | 79% (68% edited) | confirmed |
+| Wild-bearing editing, wild bearings only: 21% to 2% | 21% to 1% | confirmed |
+| Bias inflation of the null: ×4.8 / ×1.2 / ×1.0 at whole / 20 / 12 min | ×5.8 / ×1.2 / ×1.2 | confirmed |
+| Told-truth with limits on speed and initial range: 0.66 clean, 0.55 primary | 1.03 clean, 0.97 primary (post hoc; the quoted run's limits carried a sign error) | **rejected** for a penalty inside this solve |
+| Solve given only manoeuvres over 25: 0.92 clean, 0.80 primary of told-truth | 1.21 clean, 1.21 primary (a tail; median 1.00) | **rejected** |
+| True structure 120 s late: 3.5 times the error | 1.35 clean, 1.14 primary; +240 s 2.3 and 1.55; ±60 s 1.08 | **revised**: timing matters beyond a minute |
+| Fixed two-minute transition: about 1.04 | 0.97 clean, 0.98 primary | confirmed |
+| Online noise correction; detection delay; Jacobian rank; arc against knot | not run | open |
+
+Added here, not in section 11:
+
+- On clean data the told-truth solve without the changes C″ missed is at 1.53 × told-truth
+  (1.34 without the detectable ones only) where C″-robust is at 1.71: misses reproduce about
+  four fifths of the gap. Under the primary condition 1.34 against 1.98: under half (post hoc).
+- On held course under the primary condition C″ declares a false transition on 94% of
+  engagements (clean: 1%); the cut control 62% (15%).
+- The cut control (spec 039) is at 1.17 × told-truth clean and 1.33 primary.
+
+What this changes in section 7's priorities: under bearing errors, false transitions come before
+misses; transition length need not be estimated; hard limits on speed and range are not a lever;
+"report missed counts on detectable changes only" is not adopted, because leaving the weak
+changes out costs the solve.
