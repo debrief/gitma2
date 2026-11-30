@@ -163,6 +163,7 @@ def _task(args: tuple[Any, ...]) -> Task:
                         if cut_cfg.get("follow"):  # spec 042 (headroom/follow.py)
                             from tma2.headroom import follow
 
+                            rec.update(follow.error_state(d, k))
                             ix = follow.declare(rec, follow.Follow.of(cut_cfg["follow"]))
                         else:
                             gate = tuple(cut_cfg["gate"]) if cut_cfg.get("gate") else None
