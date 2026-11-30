@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- Spec 043 slides deck (site/docs/process/reporting.md). Figures: site/static/img/2026-11-30-realtime-synthesis/. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The real-time segmenter track</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 28px; }
+      .reveal h2 { font-size: 1.4em; text-transform: none; }
+      .reveal img { max-height: 56vh; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal ul { font-size: 0.9em; }
+      .reveal table { font-size: 0.7em; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.7em">The real-time segmenter track</h1>
+          <p>Specs 039 to 042 as a whole</p>
+          <p class="small">2026-11-30 · spec 043 · gitma2 · a synthesis: no gate, nothing run, no seed</p>
+        </section>
+
+        <section>
+          <h2>The question</h2>
+          <ul>
+            <li>C″, the standing real-time segmenter, is 1.7 times a solve told the true manoeuvre times on clean data and about 2 under the primary bearing errors.</li>
+            <li>Could a classical system that searches for the manoeuvre history replace it?</li>
+            <li>Four studies: the cut control (039), where C″'s gap lies (040), hardening (041), a following gate (042).</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Better than C″ in range on every seed</h2>
+          <img src="../../img/2026-11-30-realtime-synthesis/vs-t0.svg" alt="Each system over the solve told the true times, by seed" />
+          <p class="small">Registered test figures, 500 engagements a seed. Seed 373's are derived and have no interval.</p>
+        </section>
+
+        <section>
+          <h2>What keeps it from being a candidate</h2>
+          <img src="../../img/2026-11-30-realtime-synthesis/quiet.svg" alt="False manoeuvres on quiet targets" />
+          <p class="small">Under the primary errors the hardened control still invents a manoeuvre on 32% of quiet targets (test). Spec 042's gate: 17% (development). C″: 95%.</p>
+        </section>
+
+        <section>
+          <h2>Why: the error is larger than stated</h2>
+          <table>
+            <thead><tr><th>true ÷ stated sd</th><th>cut control</th><th>hardened</th><th>042 gate</th></tr></thead>
+            <tbody>
+              <tr><td>under 0.9</td><td>0.30</td><td>0.02</td><td>0.01</td></tr>
+              <tr><td>0.9 to 1.1</td><td>0.47</td><td>0.07</td><td>0.01</td></tr>
+              <tr><td>1.1 to 1.3</td><td>0.94</td><td>0.57</td><td>0.38</td></tr>
+              <tr><td>over 1.3</td><td>0.99</td><td>0.91</td><td>0.47</td></tr>
+            </tbody>
+          </table>
+          <p class="small">Quiet targets under the primary errors, spent seeds 321 and 375 (development). Found by a reviewer after my first explanation was wrong.</p>
+        </section>
+
+        <section>
+          <h2>What stands</h2>
+          <ul>
+            <li><b>C″</b> for real-time estimates.</li>
+            <li><b>The hardened cut control</b> as the preferred cut control: 1.18 / 1.39 times the told-truth solve; 0.3% / 32% false on quiet targets (clean / primary). A control, not a candidate.</li>
+            <li><b>C</b> frozen. Behind the fine-tuned regressor in range under the primary errors (about 1.5).</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Not achieved, and withdrawn</h2>
+          <ul>
+            <li>No setting below about one quiet target in six under the primary errors without a clean-data cost or a loss under slow bias.</li>
+            <li>Withdrawn by panels and reviewers: "level with the regressor", H4's first outcome (a sign error), "accuracy kept", "gives up weak changes", and three of my untested explanations or forecasts in spec 042.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Never tested; what would reopen it</h2>
+          <ul>
+            <li>Never tested: a search told the true sd (the oracle that would size the prize); an error estimate on residuals; slow drift; the joined-leg splitter; a learned part inside the cut control.</li>
+            <li>Reopen with: a measured error budget or real data; a required false-manoeuvre rate; a latency budget for 15 to 20 s an estimate.</li>
+            <li>The track is closed unless the owner reopens it. C″ stands.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>

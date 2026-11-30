@@ -4,10 +4,218 @@
         <title>TMA via ML, second attempt Blog</title>
         <link>https://debrief.github.io/gitma2/pr/67/blog</link>
         <description>TMA via ML, second attempt Blog</description>
-        <lastBuildDate>Mon, 30 Nov 2026 12:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Mon, 30 Nov 2026 19:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
+        <item>
+            <title><![CDATA[Slides: the real-time segmenter track]]></title>
+            <link>https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis-slides</link>
+            <guid>https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis-slides</guid>
+            <pubDate>Mon, 30 Nov 2026 19:00:00 GMT</pubDate>
+            <description><![CDATA[Specs 039 to 042 in one deck: what the cut controls achieved against C″, what keeps them from]]></description>
+            <content:encoded><![CDATA[<p>Specs 039 to 042 in one deck: what the cut controls achieved against C″, what keeps them from
+being candidates, and what was withdrawn on the way. The critical account is the
+<a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis">write-up</a>; this post is its illustrated companion.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/67/slides/2026-11-30-realtime-synthesis/index.html" title="Slides: 2026-11-30-realtime-synthesis" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/67/slides/2026-11-30-realtime-synthesis/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>vs T0</strong>: range error on manoeuvring targets of C″-robust, C with edited bearings, the cut
+control and the hardened cut control, each over the robust solve told the true manoeuvre times,
+for the three registered seeds, clean and under the primary bearing errors.</li>
+<li class=""><strong>Quiet</strong>: the share of quiet targets given a false manoeuvre. The left panel holds registered
+figures on seed 375. The right panel holds spec 042's development figures on spent seeds, which
+are not test results.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/rt_synthesis.py</span><br></div></code></pre></div></div>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/rt_charts.py --out-dir site/static/img/2026-11-30-realtime-synthesis</span><br></div></code></pre></div></div>
+<p>The first command reads the committed records of specs 039 to 042 into
+<code>experiments/20261130-rt-synthesis/</code>. The second draws the figures from that summary; sidecars
+beside each SVG name its digest and the commit.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">A real-time candidate: under the primary errors the best registered system still invents a
+manoeuvre on a third of quiet targets.</li>
+<li class="">Track plots: the studies scored declarations and pooled errors.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<p>The track is closed unless the owner reopens it. C″ stands.</p>]]></content:encoded>
+            <category>slides</category>
+            <category>spec-043</category>
+        </item>
+        <item>
+            <title><![CDATA[The real-time segmenter track as a whole: a better control than C″, and what keeps it from being a candidate]]></title>
+            <link>https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis</link>
+            <guid>https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis</guid>
+            <pubDate>Mon, 30 Nov 2026 18:00:00 GMT</pubDate>
+            <description><![CDATA[Specs 039 to 042 asked whether a classical system could replace C″, our standing real-time]]></description>
+            <content:encoded><![CDATA[<p>Specs 039 to 042 asked whether a classical system could replace C″, our standing real-time
+segmenter, by estimating the target's manoeuvre history from the bearings so far. The answer the
+four studies support: the cut control, and its hardened form, are better than C″ in range on every
+seed scored and close much of the gap to a solve told the true manoeuvre times. None of them is a
+candidate, because under the primary bearing errors they still declare manoeuvres on quiet
+targets, mostly where the true bearing error is larger than the stated one. C″ stands. This post
+is the account; every figure in it comes from
+<code>experiments/20261130-rt-synthesis/tables.md</code>, generated from the committed records.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-to-read-the-figures">How to read the figures<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#how-to-read-the-figures" class="hash-link" aria-label="Direct link to How to read the figures" title="Direct link to How to read the figures" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Test</strong>: registered on a fresh seed and scored once: seed 373 (spec 039), 374 (spec 040), 375
+(spec 041). 500 manoeuvring engagements a seed; on quiet (held-course) targets, 149 a condition
+on seed 374 and 297 on seed 375.</li>
+<li class=""><strong>Post hoc</strong>: computed after a panel on a seed already spent.</li>
+<li class=""><strong>Development</strong>: spec 042, both seeds spent and the settings chosen on them. Not a result.</li>
+<li class=""><strong>T0</strong> is the robust solve told the true manoeuvre times: an oracle, not a bound. Ratios are
+geometric means over engagements of the per-engagement median error; above 1 is worse than T0.</li>
+<li class=""><strong>Primary</strong> is the mixed bearing-error condition: correlated error, a slow bias, an untold
+sd up to 1.5 times the stated one, and 2% outliers.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-stands">What stands<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-stands" class="hash-link" aria-label="Direct link to What stands" title="Direct link to What stands" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>C″</strong> for real-time estimates. On clean bearings it rarely invents a manoeuvre (0.3% of quiet
+targets on seed 375), but it is 1.65 to 1.72 times T0 in range on manoeuvring targets, and under
+the primary errors it invents a manoeuvre on 94 to 95% of quiet targets.</li>
+<li class=""><strong>The hardened cut control</strong> (<code>cut-hard</code>, spec 041) as the preferred cut control: a control,
+not a candidate. It is 1.18 times T0 in range on clean data and 1.39 under the primary errors
+(seed 375). It invents a manoeuvre on 0.3% of quiet targets with clean bearings and 32% under
+the primary errors. An estimate costs about 13 to 22 seconds on shared runners.</li>
+<li class=""><strong>C</strong> stays frozen.</li>
+</ul>
+<p><img decoding="async" loading="lazy" alt="Each system&amp;#39;s range error over the solve told the true manoeuvre times, by seed" src="https://debrief.github.io/gitma2/pr/67/assets/images/vs-t0-ca3d50660753d451e3151c38118882e8.svg" width="960" height="346" class="img_ev3q"></p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-each-study-decided">What each study decided<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-each-study-decided" class="hash-link" aria-label="Direct link to What each study decided" title="Direct link to What each study decided" translate="no">​</a></h2>
+<p><strong>Spec 039 (seed 373): the cut control.</strong> The time-late search run on the bearings so far and read
+at the last moment. C″-robust ÷ cut control in range: 1.19 to 1.42 on all six split and
+condition pairs. Against the fine-tuned regressors it is not separated on clean data (1.083
+[0.987, 1.180]), and the regressor is better under the primary errors (1.487 [1.371, 1.616]). Its
+panel narrowed this: "level with the regressor" is a win where the bound is tight against a loss
+where it is loose; the gain over C″ is C″'s failures being repaired; under the primary errors
+about half of it is wild-bearing editing.</p>
+<p><strong>Spec 040 (seed 374): where C″'s gap lies.</strong> C″-robust is 1.71 times T0 clean and 1.98 under the
+primary errors.</p>
+<ul>
+<li class="">On clean data most of the gap is misses: T0 without the changes C″ missed is 1.53 (post hoc).</li>
+<li class="">Under the primary errors much of it is false transitions: C″ invents a manoeuvre on 94% of quiet
+targets, the cut control on 62%.</li>
+<li class="">The five hypotheses, by the rules' own outputs:<!-- -->
+<ul>
+<li class="">H1, that C″'s misses are mostly undetectable: undecided (0.627 [0.581, 0.670]).</li>
+<li class="">H2, on split-scan thresholds: holds. The scan's null is 10 clean and 113 primary, at the 95th
+percentile on edited bearings.</li>
+<li class="">H3, that the solve is very sensitive to timing: revised. A minute costs 8%, two minutes 35 to
+50%.</li>
+<li class="">H4, that limits on speed and range help: not tested by the quoted run, because of my sign
+error. Corrected, post hoc: 1.02 and 0.98.</li>
+<li class="">H5, that weak changes can be left out: rejected on this seed (1.206 [1.151, 1.266]).</li>
+</ul>
+</li>
+</ul>
+<p><strong>Spec 041 (seed 375): the hardened cut control.</strong> A stricter declaration. By the registered
+rule, hardened preferred:</p>
+<ul>
+<li class="">False manoeuvres on quiet targets under the primary errors fell from 0.623 to 0.320, paired
+−0.303 [−0.350, −0.249].</li>
+<li class="">Its range cost on manoeuvring targets was 1.049 [1.023, 1.079] clean and 1.064 [1.031, 1.099]
+primary.</li>
+</ul>
+<p>The panel narrowed "accuracy kept" to "a cost above 5% is not shown": the cost is real and about
+5%, though most engagements are unchanged (76% clean, 56% primary). On quiet targets the hardened
+control's estimates are also better (0.87 in range, 0.69 in course under the primary errors).</p>
+<p><strong>Spec 042 (development only): a gate that follows the estimated errors.</strong> Two steps on spent seeds
+both stopped short of the line set for spending a fresh seed: half the hardened control's false
+rate under the mixes, 0.151, within a 3% cost. Step 1 reached 0.247 and step 2 reached 0.168.
+Seed 376 was not generated. The reviews moved the account:</p>
+<ul>
+<li class="">Under the primary errors the remaining false manoeuvres sit where the true bearing sd is larger
+than the stated one. The hardened control gives a false manoeuvre on 0.07 of quiet targets where
+the true sd is 0.9 to 1.1 times the stated one, and on 0.91 where it is over 1.3 times.</li>
+<li class="">An estimate of the error's size helped, but not enough. Its own flaw is removable and was not
+removed.</li>
+</ul>
+<p><img decoding="async" loading="lazy" alt="False manoeuvres on quiet targets: registered figures and development figures apart" src="https://debrief.github.io/gitma2/pr/67/assets/images/quiet-defd1e90cb652d154db660fdadd56027.svg" width="1152" height="374" class="img_ev3q"></p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-track-supports-in-one-paragraph">What the track supports, in one paragraph<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-the-track-supports-in-one-paragraph" class="hash-link" aria-label="Direct link to What the track supports, in one paragraph" title="Direct link to What the track supports, in one paragraph" translate="no">​</a></h2>
+<p>Within this simulator and its error family, a classical system that searches for the manoeuvre
+history and declares it strictly is better than C″ in range on manoeuvring targets by 1.4 to 1.5
+on seed 375. Under the primary errors it is behind the fine-tuned regressor in range, by 1.48 to
+1.50 for the hardened control. On quiet targets its false-manoeuvre rate is driven by how far the
+true bearing error exceeds the stated one. No setting tried brought that rate under the primary
+errors below about one in six without either a cost on clean data or a loss under slow bias.
+Learning was not tested on this track.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-withdrawn-or-narrowed">What was withdrawn or narrowed<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-was-withdrawn-or-narrowed" class="hash-link" aria-label="Direct link to What was withdrawn or narrowed" title="Direct link to What was withdrawn or narrowed" translate="no">​</a></h2>
+<p>Each withdrawal is the panel's or reviewer's, not mine.</p>
+<ul>
+<li class=""><strong>Spec 039:</strong>
+<ul>
+<li class="">"Level with the regressor": a win where the bound is tight cancelling a loss where it is loose.</li>
+<li class="">"Prior or bearings" was left open: the cut control behaves as a told-truth solve about 10%
+worse.</li>
+</ul>
+</li>
+<li class=""><strong>Spec 040:</strong>
+<ul>
+<li class="">H4's first outcome came from a Jacobian sign error, which I had recorded as "a stiff penalty
+traps the solve".</li>
+<li class="">"The gap mostly sits in detectable misses", "a detector that declares only what it can prove
+sits at 1.2" and "false alarms need an error model" were all withdrawn.</li>
+</ul>
+</li>
+<li class=""><strong>Spec 041:</strong>
+<ul>
+<li class="">"Accuracy kept" became "a cost above 5% is not shown".</li>
+<li class="">"Gives up weak changes" was withdrawn: the unhardened control found them only at the
+matching's chance rate.</li>
+</ul>
+</li>
+<li class=""><strong>Spec 042, three of my explanations or forecasts that I had not computed:</strong>
+<ul>
+<li class="">"Nothing sees the slow bias": the cause was the untold sd.</li>
+<li class="">"Would probably pass on a fresh seed": the cost clause passes about one time in four at the
+planned size.</li>
+<li class="">"The search runs at the stated sd, so give it the estimate": untested. Where the stated sd is
+right, the search alone still gives 0.47 false.</li>
+</ul>
+</li>
+<li class=""><strong>Two figures in my project notes that the records do not match:</strong>
+<ul>
+<li class="">The hardened control ÷ regressor under the primary errors is 1.482 in the test run's
+decomposition and 1.496 in the supplement. My notes said 1.48 without saying which.</li>
+<li class="">Spec 040's quiet-target rates are on 149 engagements a condition, not the 299 I wrote; 299 is
+the scan null's count.</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-never-tested">What was never tested<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-was-never-tested" class="hash-link" aria-label="Direct link to What was never tested" title="Direct link to What was never tested" translate="no">​</a></h2>
+<ul>
+<li class="">A search given the estimated bearing sd, or told the true sd and correlated share (the oracle
+that would size this).</li>
+<li class="">An error-size estimate taken on residuals, free of the bearing's own curvature.</li>
+<li class="">An estimate of slow drift.</li>
+<li class="">The joined-leg splitter (spec 040's E4).</li>
+<li class="">The cost of an estimate on one machine, with its cheaper variants characterised: the warm start
+changed sign between seeds.</li>
+<li class="">Bearings lost in ownship's turns, a bearing sd that changes within an engagement, other error
+families and severities.</li>
+<li class="">A learned component inside the cut control.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-would-justify-reopening">What would justify reopening<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-would-justify-reopening" class="hash-link" aria-label="Direct link to What would justify reopening" title="Direct link to What would justify reopening" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Real data or a measured error budget.</strong> On a real sensor the bearing sd is a calibration
+fact, and this track's main failure is an untold sd.</li>
+<li class=""><strong>A requirement that puts a number on false manoeuvres</strong> (for example, at most 5% of quiet
+targets under stated conditions), so a candidate can be judged against it.</li>
+<li class=""><strong>The cheap oracle above:</strong> if a search told the true sd and correlated share falls far below
+0.47 false on quiet targets, giving the search an estimate is worth a spec.</li>
+<li class=""><strong>A latency budget</strong> that allows about 15 to 20 seconds an estimate, or a cheaper search that
+is characterised.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-next">What next<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-next" class="hash-link" aria-label="Direct link to What next" title="Direct link to What next" translate="no">​</a></h2>
+<p>The real-time segmenter track is closed unless the owner reopens it. C″ stands, <code>cut-hard</code> is the
+preferred cut control, and C stays frozen. Two reviewers will read this account against the
+records before it is merged; their findings will be added in
+<code>experiments/20261130-rt-synthesis/review.md</code>. The illustrated companion is the
+<a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis-slides">slides post</a>.</p>]]></content:encoded>
+            <category>write-up</category>
+            <category>spec-043</category>
+        </item>
         <item>
             <title><![CDATA[Kickoff: the real-time segmenter track as a whole]]></title>
             <link>https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis-kickoff</link>
@@ -1317,188 +1525,6 @@ conclusion.</li>
 <p>The illustrated companion is the <a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/26/regressor-mismatch-slides">slides post</a>.</p>]]></content:encoded>
             <category>write-up</category>
             <category>spec-037</category>
-        </item>
-        <item>
-            <title><![CDATA[Kickoff: the scaled regressor under bearing-error mismatch]]></title>
-            <link>https://debrief.github.io/gitma2/pr/67/blog/2026/11/22/regressor-mismatch-kickoff</link>
-            <guid>https://debrief.github.io/gitma2/pr/67/blog/2026/11/22/regressor-mismatch-kickoff</guid>
-            <pubDate>Sun, 22 Nov 2026 10:00:00 GMT</pubDate>
-            <description><![CDATA[Bearing errors that break the simulator's assumptions cost the classical real-time system a]]></description>
-            <content:encoded><![CDATA[<p>Bearing errors that break the simulator's assumptions cost the classical real-time system a
-factor of 2.7, and the classical remedy did not close it. The one learned model that beat that
-system after manoeuvres has no segmenter to break, and has never been scored under those errors.
-This task scores it there, fine-tunes it with what is left of the GPU budget (about $9), asks it
-for an uncertainty, and tries a hybrid that reports from the physics layer. Spec:
-<code>specs/037-regressor-mismatch/</code>.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/22/regressor-mismatch-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
-<ul>
-<li class=""><a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/10/gate-h">Gate H</a>: on the true segmentation there is nothing material to learn
-about the bearing-error model. The cost is in the segmentation: C″ goes from 0.102 to 0.280
-in median range error under the primary condition (0.230 with the robust final solve).</li>
-<li class="">Spec 011 (a robust classical segmenter) closed at tuning without a gain.</li>
-<li class=""><a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/12/scaled-regressor">Spec 012</a>: a direct regressor, a control with no physics
-layer, beat C″ after manoeuvres on clean data (0.066 against 0.105). It was worse in course
-efficiency (3.40 against 3.19), and where its margin comes from is open.</li>
-<li class="">Gates 3 and 4 stopped at validation: there is no uncertainty that can be shown.</li>
-<li class="">Standing: C″ for real-time estimates, with the robust solve as its control under mismatch.
-About $41 of the owner's $50 GPU budget is spent.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/22/regressor-mismatch-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
-<ul>
-<li class="">SRD §5 and §7; a registered study, not a gate. Nothing is carried by it.</li>
-<li class="">Plan:<!-- -->
-<ol>
-<li class="">Score the three existing regressors unchanged under Gate H's sixteen conditions, on a spent
-seed, beside C″, its robust variants, the IMM, the EKF and one leg. Free, on CPU. A rule
-written beforehand says whether step 2 goes ahead.</li>
-<li class="">Extend the error overlay with a family training will never see (heavy tails, an error level
-that changes within the engagement).</li>
-<li class="">Register the readings, then fine-tune the three regressors under mismatch with interval
-heads for range, course and speed: a pilot and three seeds, about 13 T4-hours in all.</li>
-<li class="">Score once on a fresh test seed: robustness inside and outside the training ranges, the
-fine-tune's own effect, its cost on clean data, and coverage against a temperature control.</li>
-<li class="">The hybrid: C″'s final solve started from the regressor and holding it as a prior.</li>
-</ol>
-</li>
-<li class="">Judged by paired per-scenario ratios with intervals (C″-robust ÷ regressor and the rest),
-with course and speed efficiency, the shares twice as good and twice as bad, and coverage with
-a bootstrap interval.</li>
-<li class="">Risks: conditions inside the training ranges are not a mismatch for the model, hence the
-held-out family; the regressor knows the simulator's manoeuvre prior and C″ does not; the
-simple range-prior control already failed in spec 012, so the hybrid may add nothing; $9 may
-be too little to move a model trained on 10 million scenarios.</li>
-<li class="">Stop: if the unchanged regressor already holds up, or the pilot's first hour moves nothing,
-no further money is spent before the owner is asked. The ledger refuses anything past $50.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/22/regressor-mismatch-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
-<ul>
-<li class="">Median range error by condition for every system, on spent seed 321 (step 1) and test seed
-371 (step 4).</li>
-<li class="">The distribution of per-scenario ratios, C″-robust against the fine-tuned regressor, clean,
-primary and held out.</li>
-<li class="">Coverage of the stated intervals by range band and by time since the last target change.</li>
-<li class="">Track plots of one test engagement, clean and under the primary condition: C″, the regressor
-and the hybrid.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="updates">Updates<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/22/regressor-mismatch-kickoff#updates" class="hash-link" aria-label="Direct link to Updates" title="Direct link to Updates" translate="no">​</a></h2>
-<ul>
-<li class="">2026-11-23: step 1 is done on spent seed 321 (<code>experiments/20261122-rmis-dev/</code>; development
-data, not a result). By the rule written beforehand the unchanged regressors do not hold up:
-their range error is 3.1 times higher under the primary condition (0.192 against 0.062), so
-the fine-tune goes ahead. They are still ahead of C″ with the robust solve in 14 of 16
-conditions (1.18 [1.07, 1.31] under the primary one) and not separated under the harshest
-outliers. Outliers and correlated error do the damage; an untold error level does none. The
-model's own 95% range interval covers 0.95 on clean data and 0.77 under the primary
-condition. The owner raised the GPU guard to $49 on 2026-11-22: a 40-minute pilot and about
-three hours a seed.</li>
-<li class="">2026-11-23 (later): the pilot fine-tune moved the model (outlier scenarios 0.152 to 0.106 on
-its monitor, clean data 7% worse), the readings were registered
-(<code>experiments/20261123-rmis-decision/</code>) and the three seeds were launched. All three were cut
-off after 1 h 53 min of 3 h when Modal disabled the workspace at about $45 of spend
-(<code>experiments/20261123-ft-runs/</code>). The $45 guard this task raised to $49 had been the distance
-to a limit on Modal's side, not a margin. No fine-tuned seed exists; validation and test seeds
-are untouched. What happens next is the owner's decision.</li>
-<li class="">2026-11-26: the owner raised the provider's limit, the three fine-tunes resumed and completed,
-and the test on seed 371 was scored once. The panel approved with findings. The account is
-the <a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/26/regressor-mismatch">write-up</a>, with
-<a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/26/regressor-mismatch-slides">slides</a>.</li>
-</ul>]]></content:encoded>
-            <category>kickoff</category>
-            <category>spec-037</category>
-        </item>
-        <item>
-            <title><![CDATA[Slides: leg splitters in the demonstrator]]></title>
-            <link>https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/leg-splitters-slides</link>
-            <guid>https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/leg-splitters-slides</guid>
-            <pubDate>Sat, 21 Nov 2026 22:00:00 GMT</pubDate>
-            <description><![CDATA[The demonstrator now asks two questions separately: a leg splitter says where the]]></description>
-            <content:encoded><![CDATA[<p>The <a class="" href="https://debrief.github.io/gitma2/pr/67/demo">demonstrator</a> now asks two questions separately: a <strong>leg splitter</strong> says where the
-target manoeuvred, and a <strong>TMA solver</strong> fits the window. The physics layer joins its legs across
-the splitter's spans. On the page's presets, the joined-legs arctan search came close to the
-layer told the truth on two turns between ownship turns. Debrief's 2015 slicing cannot see a
-turn made during ownship's turn, and independent slices split between two real turns.
-Spec: <code>specs/036-leg-splitters/</code>. Not a result: three presets, a few noise draws.</p>
-<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/67/slides/2026-11-21-leg-splitters-slides/index.html" title="Slides: 2026-11-21-leg-splitters-slides" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/67/slides/2026-11-21-leg-splitters-slides/index.html">open it full screen</a>.</figcaption></figure>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-built">What was built<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/leg-splitters-slides#what-was-built" class="hash-link" aria-label="Direct link to What was built" title="Direct link to What was built" translate="no">​</a></h2>
-<ul>
-<li class="">
-<p><strong>Two drop-downs.</strong> "Leg splitter → TMA solver". The splitter is disabled for a solver that
-takes no legs. Spec 035's <code>layer-cv</code> and <code>layer-oracle</code> links still load, as the layer with
-the splitters <code>none</code> and <code>truth</code>.</p>
-</li>
-<li class="">
-<p><strong>Six splitters</strong> (<code>site/static/demo-data/js/splitters.js</code>, <code>arctan.js</code>):</p>
-<ul>
-<li class=""><strong>none:</strong> one leg.</li>
-<li class=""><strong>truth:</strong> told the true spans and their kinds (the oracle).</li>
-<li class=""><strong>Debrief 2015 arctan slicing:</strong> the three-parameter arctan law on each steady ownship
-leg, one split, a 2-minute buffer, ZigRatio 0.6 (our choice: the 2015 default is not on
-file).</li>
-<li class=""><strong>Independent slices:</strong> ownship subtracted, recursive.</li>
-<li class=""><strong>Joined legs:</strong> position continuous, velocity steps at knots, forward selection with
-every parameter refitted, then re-placement.</li>
-<li class=""><strong>C:</strong> spec 005's classical segmenter, spec 021's JavaScript port, its segmentation at the
-window's last bearing.</li>
-</ul>
-<p>Only the truth splitter sees the true spans; a test checks it.</p>
-</li>
-<li class="">
-<p><strong>Panels:</strong></p>
-<ul>
-<li class="">A legs panel: found within 120 s, missed, false, timing.</li>
-<li class="">Orange spans on the charts and diamonds on the track.</li>
-<li class="">"Run all splitters", which runs every splitter through the layer on the same window and
-noise draw.</li>
-</ul>
-</li>
-<li class="">
-<p><strong>Schema and checks:</strong></p>
-<ul>
-<li class="">Schema 0.38.0: <code>DemoScenario.splitter</code>, <code>DemoSpan.stat</code>, <code>DemoSplitterInfo</code>.</li>
-<li class="">23 Node tests and the Chromium run of the built page.</li>
-</ul>
-</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="readings-presets-σ-1-seeds-15-record-experiments20261121-demo-splitters">Readings (presets, σ 1°, seeds 1–5; record <code>experiments/20261121-demo-splitters/</code>)<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/leg-splitters-slides#readings-presets-%CF%83-1-seeds-15-record-experiments20261121-demo-splitters" class="hash-link" aria-label="Direct link to readings-presets-σ-1-seeds-15-record-experiments20261121-demo-splitters" title="Direct link to readings-presets-σ-1-seeds-15-record-experiments20261121-demo-splitters" translate="no">​</a></h2>
-<table><thead><tr><th>Preset</th><th>Splitter</th><th>Found / true</th><th>False</th><th>Median range RMS</th></tr></thead><tbody><tr><td>Two turns between ownship turns</td><td>none</td><td>0 / 10</td><td>0</td><td>27.0%</td></tr><tr><td></td><td>Debrief 2015</td><td>5 / 10</td><td>0</td><td>14.5%</td></tr><tr><td></td><td>independent slices</td><td>3 / 10</td><td>7</td><td>37.8%</td></tr><tr><td></td><td>joined legs</td><td>9 / 10</td><td>1</td><td>2.6%</td></tr><tr><td></td><td>C (3 draws)</td><td>3 / 6</td><td>4</td><td>8.2%</td></tr><tr><td></td><td>truth</td><td>10 / 10</td><td>0</td><td>2.0%</td></tr><tr><td>Turn during ownship's turn</td><td>Debrief 2015</td><td>0 / 5</td><td>0</td><td>31.9%</td></tr><tr><td></td><td>independent slices</td><td>5 / 5</td><td>0</td><td>1.4%</td></tr><tr><td></td><td>joined legs</td><td>3 / 5</td><td>2</td><td>3.1%</td></tr><tr><td></td><td>truth</td><td>5 / 5</td><td>0</td><td>1.5%</td></tr><tr><td>Held course</td><td>every splitter</td><td>0 / 0</td><td>0</td><td>0.7%</td></tr></tbody></table>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="critical-reading">Critical reading<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/leg-splitters-slides#critical-reading" class="hash-link" aria-label="Direct link to Critical reading" title="Direct link to Critical reading" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>These are anecdotes, not a ranking.</strong> Three hand-drawn presets and five draws. The
-thresholds (independent slices τ = 40, joined legs τ = 25, in units of σ²) were set on the
-same kind of presets. No false-alarm rate, no interval.</li>
-<li class=""><strong>No splitter wins everywhere.</strong>
-<ul>
-<li class="">Joined legs are best on two turns inside ownship legs.</li>
-<li class="">Independent slices are best where the target turns during ownship's turn. There an
-instant knot is placed 2–4 minutes late, which the 120-s rule counts as a miss plus a
-false span.</li>
-</ul>
-</li>
-<li class=""><strong>Debrief's limits are structural</strong> (Annex B):<!-- -->
-<ul>
-<li class="">It cannot see a turn made during ownship's turn, by design.</li>
-<li class="">Its ratio is not tied to the noise.</li>
-</ul>
-</li>
-<li class=""><strong>C does poorly here.</strong> It has no zig veto, so ownship's turns become false transitions (C″
-adds the veto). It was tuned for Annex B's targets, not these presets. It also takes about
-3½ minutes per two-hour window in JavaScript.</li>
-<li class=""><strong>The truth row is told the kinds of change; the splitters are not.</strong> Every splitter span gets
-the layer's speed-continuity prior, C's convention. On the two-turn preset (a speed change
-at the second turn) this handicaps the splitters slightly against the truth.</li>
-<li class="">The comparison table's figures were computed at commit <code>69e98c2</code>. Review fixes since then
-touch only C's cut to four spans, which never fired here, and how knot strengths are shown.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next-owners-choice">Next (owner's choice)<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/leg-splitters-slides#next-owners-choice" class="hash-link" aria-label="Direct link to Next (owner's choice)" title="Direct link to Next (owner's choice)" translate="no">​</a></h2>
-<ol>
-<li class="">Score joined legs against C″ and <code>ctl</code> on Annex B data on spent seeds (development), and
-register it only if it holds.</li>
-<li class="">A finite-length turn (the arc model's) where a knot meets ownship's turn.</li>
-<li class="">Or keep this as a teaching tool: the page now shows that finding the legs, not the solve,
-is the hard part.</li>
-</ol>]]></content:encoded>
-            <category>slides</category>
-            <category>spec-036</category>
         </item>
     </channel>
 </rss>
