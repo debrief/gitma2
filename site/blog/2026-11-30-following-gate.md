@@ -13,6 +13,16 @@ condition it is in would work; the estimates the control has do not tell it.
 
 <!-- truncate -->
 
+:::caution Under correction (2026-11-30)
+
+Two reviewers have checked this draft. Its numbers reproduce. Its explanation of why the gate
+fails under the two mixes is wrong: it is the untold bearing sd in those mixes, not their slow
+bias. A second development step with an estimate of the error's size is in progress, and this
+post will be rewritten when it is read. The corrected record is
+`experiments/20261129-gc-dev/README.md`.
+
+:::
+
 ## What was built
 
 The cut control searches for the target's manoeuvre history on the bearings up to now and
