@@ -60,3 +60,9 @@ trained.
 - How often each flag fires by condition: what the gate can and cannot see.
 - Each part alone: the gate, the last look, each flag.
 - No track plots: the study scores declarations and pooled errors.
+
+## 2026-11-30: how it went
+
+The stop rule fired in two development steps and no fresh seed was used. The risk list above
+missed one component of the primary condition, the untold bearing sd, and that turned out to be
+the main one. The account is in the [write-up](/blog/2026/11/30/following-gate).
