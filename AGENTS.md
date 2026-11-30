@@ -1182,6 +1182,52 @@ option A after spec 040; a registered study, not a gate; nothing trained, CPU on
   joined-leg splitter; or stop.
 - Seed 375 used; the next fresh seed is 376.
 
+042 (a gate that follows the estimated errors, and a last look at "no manoeuvre",
+`specs/042-following-gate/`; owner 2026-11-29 option A after spec 041; **stopped at development
+twice; no fresh seed, no registered result**; nothing trained, CPU only).
+- **Code:** `headroom/follow.py` (`Follow`, `declare`: the cut control's walk, then a two-level
+  scan gate where the row's estimates flag, then a last comparison with "no manoeuvre";
+  `error_state`: `scale`, the second-difference variance at lags of 8 to 12 rows over the stated
+  variance, and `rise`; equals `hard.declare` at defaults; `Follow.of` refuses unknown keys);
+  `tma2-hcut` stores `scale`/`rise`; `tma2-hpredict --cut '{"follow": {...}}'`.
+  `headroom/hard.py` unchanged.
+- **Scripts:** `scripts/research/gc_{eval,scale,match,rules,plan,digests,charts}.py`; protocols
+  `configs/gc/protocol.json` and `protocol-2.json`; conditions `configs/gc/conditions.json`
+  (adds `cbs-central`, the primary mix without outliers).
+- **Data:** stored paths on spent seeds 321 and 375 (`sl/hc-dev-*`, `hc-post-*`, `gc-dev-*`):
+  seven conditions (clean, outliers, correlated, slow bias, untold sd, primary, primary without
+  outliers), held course and manoeuvring; every system read from one search an estimate.
+- **Step 1** (`experiments/20261129-gc-dev/`; flags: a wild bearing edited, stored correlated
+  share): best within a 3% cost on every condition leaves 0.247 false under the primary
+  condition (hardened 0.301; the stop line was half that). The edits flag was a false lead: 0.061
+  primary, 0.522 without outliers, 13% cost with outliers alone.
+- **Review of step 1** (two reviewers; numbers reproduce): my cause ("nothing sees the slow
+  bias") was untested and wrong. Under the mixes the failures are the **untold bearing sd**
+  (`sigma_factor_max` 1.5): under the primary condition the hardened control is at 0.02 to 0.07
+  where the stated sd is right or pessimistic and 0.91 where the true sd is over 1.3 times it.
+  Spec 016's share estimate fixes the total variance, so a larger sd reads "no correlation".
+  The spec's decision rule read one mix and would have passed the edits flag.
+- **Step 2** (`experiments/20261130-gc-dev2/`, protocol committed first; the estimate's first
+  definition, a joint fit, failed a synthetic check and was replaced before evaluation):
+  selected last look 3, gate 15 / 90 where share ≥ 0.2 or scale ≥ 1.7: false 0.002 clean, 0.027
+  outliers, 0.000 correlated, 0.209 slow bias (hardened 0.111), 0.007 untold sd, **0.168
+  primary, 0.155 without outliers** against a line of 0.151; cost 1.00 to 1.03. Stop, by 0.017.
+- **Review of step 2** (one reviewer; numbers reproduce): the stop is the 3% line's (at 5%, 18
+  settings pass, best 0.079); "would probably pass on a fresh seed" withdrawn (the cost clause
+  passes about 1 time in 4 at 300 engagements); "the search runs at the stated sd" was a second
+  untested explanation (the cut control is also worse where the stated sd is too large; above
+  1.3 in the mix the larger loss is the correlation correction switching off; where the stated
+  sd is right the search alone still gives 0.47 and the gate 0.01); the scale picks up the
+  bearing's curvature (errors alone read 1.01; as used 7 to 12% of clean moments read ≥ 1.7,
+  40% under 5 km): removable, not removed.
+- Write-up `site/blog/2026-11-30-following-gate.md`, slides
+  `2026-11-30-following-gate-slides.md` (figures `scripts/research/gc_charts.py`); owner page
+  `experiments/20261130-gc-dev2/owner.md`. Nothing is carried; C″ stands; `cut-hard` remains
+  the preferred cut control. Recommended (owner's choice): two cheap checks on spent seeds (the
+  estimate on residuals; one search told the true sd and share), or stop and write specs 039 to
+  042 up, or overrule the stop and score on a fresh seed.
+- Seed 376 not generated; the next fresh seed is 376.
+
 ## Stack (owner decisions, 2026-10-31)
 
 Python 3.12 throughout: PyTorch models (from spec 003), NumPy/numba generator and reference
@@ -1735,3 +1781,14 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   own rows before reading a "found" share. Store ownship positions in a path record that will be
   re-read. Put every scored system in the first record. Name measures in a spec only if each
   gets its own switch and its own row.
+- Spec 042 reviews: before naming a cause inside a mix, list every component of the mix (the
+  primary condition also has `sigma_factor_max`) and tabulate the result by each one's realised
+  value from the truth side file. Compute the check before writing the sentence, forecasts
+  included: "would pass on a fresh seed" for an interval that must lie wholly below a line needs
+  a power calculation. A flag that works under a mix must be scored with each of the mix's parts
+  removed, and its cost under each part alone. A decision rule must read every condition in
+  which the system can lose. A stop rule's verdict must be given at neighbouring lines (3%, 4%,
+  5%) and by seed. An estimate from raw second differences picks up the bearing's own curvature
+  at long lags and close range: take it on residuals, and test it on curved geometry. Spec 016's
+  share estimate assumes the stated sd. Exploration on two conditions is not a design:
+  a flag keyed to a marker of the condition will look like the answer.

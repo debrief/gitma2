@@ -107,57 +107,90 @@ least 0.2 or the scale is at least 1.7.
 
 Its range cost on manoeuvring targets is 1.00 to 1.03 in every condition, where the hardened
 control's is 1.02 to 1.07. On both seeds separately it is under the hardened control under the
-primary condition (0.17 against 0.27; 0.17 against 0.33).
+primary condition (0.17 against 0.27; 0.17 against 0.33). The comparison is not on equal terms:
+the hardened control's setting was chosen on one seed, this gate is the best of 111 on both.
 
 **The stop rule fires again: 0.168 against a line of 0.151.** That is the rule's output and I
-report it as that. It is a miss by a hair, on a line that is itself half of an estimate, and
-this is the second design tuned on the same two seeds, so its figures have no forecast value
-either way.
+report it as that. By seed it is 0.172 against a line of 0.135, and 0.165 against 0.167. This is
+the second design tuned on the same two seeds, so its figures have no forecast value.
+
+The stop is the 3% cost line's. That line was mine. With it at 4%, five settings pass; at 5%,
+eighteen do, the best at 0.08:
+
+![Every setting of the second step: false rate against worst cost](/img/2026-11-30-following-gate/frontier.svg)
 
 What is left sits where the review said it would: 96 of the gate's 100 false engagements under
 the primary condition have a true sd more than 1.1 times the stated one. A lower flag level
 reaches them (0.08 under both mixes with the scale flagged at 1.2) and costs 3 to 5% on clean
-data, outliers and an untold sd, outside the selection line.
+data, outliers and an untold sd.
+
+That cost is the estimate's fault more than the gate's. The reviewer of this step measured it:
+the errors alone read a scale of 1.01, with none at 1.7. As used, the estimate also picks up the
+bearing's own curvature, so on clean data it flags 7 to 12% of moments at 1.7, mostly at close
+range (40% of moments under 5 km), where the solution is best determined and a blocked manoeuvre
+costs most. That contamination is removable by taking the estimate on residuals. I did not try
+it: it would be a third design on the same seeds.
 
 ## What stands
 
-- Under this mixed error condition the cut controls' false manoeuvres are mostly an untold-sd
-  problem. That holds for spec 041's hardened control too.
+- Under this mixed error condition the cut controls' false manoeuvres on quiet targets sit where
+  the true sd is more than about 1.1 times the stated one. That holds for spec 041's hardened
+  control too (164 of its 179 false engagements).
 - An estimate of the error's size, read from the bearings, takes the gate from 0.25 to 0.17
   under the mixes at no extra cost and nearly removes false manoeuvres under an untold sd alone.
 - Slow bias alone is not helped: 0.21 against the hardened control's 0.11. I forecast that
-  before the second step.
-- The gate treats a symptom. The search itself runs at the stated sd; giving it the estimated sd
-  was not tried and needs new searches.
+  before the second step. The spec's decision rule does not read that condition, which is a
+  defect of the rule.
+- The stop is conditional on my 3% line and on an estimate with a removable fault. This does
+  not show that following fails.
 - Not a real-time candidate: about one quiet target in six under the primary condition.
 
-## Review of the second step
+## What the second review withdrew
 
-A reviewer is checking the second record now; findings will be added here and in
-`experiments/20261130-gc-dev2/review.md`.
+One reviewer checked the second record. Every number reproduced; three of my sentences did not.
+
+- I wrote that the spec's decision rule "would probably pass" the second gate on a fresh seed.
+  The cost clause needs an interval wholly below 5%. With 300 engagements a condition the
+  reviewer puts the chance at about one in four. The likely outcome would be "gain, cost not
+  bounded".
+- I wrote that the gate treats a symptom because "the search runs at the stated sd", and
+  recommended giving the search the estimated sd. That was a second untested explanation in one
+  spec. The cut control is also worse where the stated sd is too large. In the mix, the larger
+  loss at high sd is the search's correlation correction switching off, which this estimate
+  does not repair. And where the stated sd is right, the search alone still gives a false
+  manoeuvre on 0.47 of quiet targets under the primary condition; it is the gate and the last
+  look that bring that to 0.01.
+- I quoted the narrow miss from its favourable side (the seed where it would have passed).
+
+The lesson is the first step's, extended to forecasts: compute the check before writing the
+sentence.
 
 ## What was not done
 
 - No fresh seed. Seed 376 was not generated.
 - The systems beside (the solve told the true manoeuvre times, C″, the regressors), the reading
   by thirds of the range bound and the one-to-one matching: they belonged to the quoted run.
-- A search given the estimated sd; an estimate of slow drift; an sd that changes within an
-  engagement.
+- An estimate taken on residuals; a search given the estimated sd; an estimate of slow drift; an
+  sd that changes within an engagement.
 - One error family at central severities, one generator, and a control developed on it.
 
 ## What next
 
 For the owner to decide. Nothing is carried and C″ stands.
 
-1. **Give the search the estimated sd** (recommended). The gate works downstream of a search
-   that believes the stated sd. The same estimate, fed to the search's likelihood, addresses the
-   cause, and may help accuracy on manoeuvring targets under the primary condition as well as
-   false manoeuvres. Classical, CPU, new searches; registered with both mixes in the rule.
-2. Overrule my stop rule and take the second step's gate to a fresh seed against the hardened
-   control. It would probably be preferred; it would still not be a candidate.
-3. Stop the real-time segmenter track here and write specs 039 to 042 up as a whole.
+1. **Two cheap checks on the spent seeds, then decide** (recommended; the reviewer's order).
+   Take the estimate on residuals so that geometry does not reach it, and re-read the grid from
+   the stored searches. And run one search told the true sd and correlated share on the spent
+   held-course engagements, to measure what "tell the search its errors" could be worth before
+   building it. Neither needs a fresh seed.
+2. Stop the real-time segmenter track here and write specs 039 to 042 up as a whole. Supported
+   by the record, provided it is read as "this estimate at this cost line", not "following
+   fails".
+3. Overrule my stop rule and take the second gate to a fresh seed against the hardened control.
+   Weakly supported: the forecast is "gain, cost not bounded", for a setting that still leaves
+   one quiet target in six with a false manoeuvre.
 
 Records: `experiments/20261129-gc-dev/` (first step, with the two reviews) and
-`experiments/20261130-gc-dev2/`. The illustrated companion is the
+`experiments/20261130-gc-dev2/` (second step, with its review). The illustrated companion is the
 [slides post](/blog/2026/11/30/following-gate-slides); the plan was in the
 [kickoff](/blog/2026/11/29/following-gate-kickoff).

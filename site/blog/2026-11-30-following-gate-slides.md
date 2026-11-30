@@ -43,12 +43,14 @@ SVG name its digest and the commit.
 
 - A setting that met the line for a fresh seed, in either step.
 - Any help under slow bias alone.
-- My first explanation of the result, which a reviewer corrected.
+- My first explanation of the result, and two sentences of the second record, which reviewers
+  corrected.
+- An estimate of the error's size free of the bearing's own curvature.
 - Track plots: the study scores declarations and pooled errors and has no single-engagement
   figure.
 
 ## Next
 
-The owner's choice: give the search itself the estimated sd (recommended); or overrule the stop
-rule and score the second gate on a fresh seed; or stop the real-time segmenter track and write
-it up as a whole.
+The owner's choice: two cheap checks on the spent seeds (recommended: the estimate taken on
+residuals, and one search told the true sd and share); or stop the real-time segmenter track and
+write it up as a whole; or overrule the stop rule and score the second gate on a fresh seed.
