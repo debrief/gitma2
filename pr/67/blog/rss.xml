@@ -18,6 +18,11 @@
 bearing errors, and stopped at development: no setting met the line for a fresh seed. The deck
 shows why. The critical account is the <a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate">write-up</a>; this post is
 its illustrated companion.</p>
+<div class="theme-admonition theme-admonition-caution admonition_xJq3 alert alert--warning"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"></path></svg></span>Under correction (2026-11-30)</div><div class="admonitionContent_BuS1"><p>Two reviewers have checked this draft. Its numbers reproduce. Its explanation of why the gate
+fails under the two mixes is wrong: it is the untold bearing sd in those mixes, not their slow
+bias. A second development step with an estimate of the error's size is in progress, and this
+post will be rewritten when it is read. The corrected record is
+<code>experiments/20261129-gc-dev/README.md</code>.</p></div></div>
 <figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/67/slides/2026-11-30-following-gate/index.html" title="Slides: 2026-11-30-following-gate" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/67/slides/2026-11-30-following-gate/index.html">open it full screen</a>.</figcaption></figure>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
 <ul>
@@ -62,6 +67,11 @@ comparison with "no manoeuvre". On two spent seeds no setting met the line I had
 to a fresh seed, so the study stops at development and no fresh seed was used. The reason is
 specific and, I think, more useful than a pass would have been: a gate told which error
 condition it is in would work; the estimates the control has do not tell it.</p>
+<div class="theme-admonition theme-admonition-caution admonition_xJq3 alert alert--warning"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"></path></svg></span>Under correction (2026-11-30)</div><div class="admonitionContent_BuS1"><p>Two reviewers have checked this draft. Its numbers reproduce. Its explanation of why the gate
+fails under the two mixes is wrong: it is the untold bearing sd in those mixes, not their slow
+bias. A second development step with an estimate of the error's size is in progress, and this
+post will be rewritten when it is read. The corrected record is
+<code>experiments/20261129-gc-dev/README.md</code>.</p></div></div>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-built">What was built<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate#what-was-built" class="hash-link" aria-label="Direct link to What was built" title="Direct link to What was built" translate="no">​</a></h2>
 <p>The cut control searches for the target's manoeuvre history on the bearings up to now and
 declares one. Spec 041 made that declaration stricter and halved the false manoeuvres on quiet
