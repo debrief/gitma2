@@ -21,52 +21,31 @@
       <div class="slides">
         <section>
           <h1 style="font-size: 1.8em">A gate that follows the errors</h1>
-          <p>Stopped at development: the control cannot tell which errors it has</p>
-          <p class="small">2026-11-30 · spec 042 · gitma2 · a development study on spent seeds · nothing trained · no fresh seed used</p>
+          <p>Two development steps, no fresh seed, and a cause first got wrong</p>
+          <p class="small">2026-11-30 · spec 042 · gitma2 · development on spent seeds 321 and 375 · nothing trained</p>
         </section>
 
         <section>
           <h2>Overview: where spec 041 left it</h2>
           <ul>
-            <li>The hardened cut control: false manoeuvres on quiet targets down from 62% to 32% under the primary errors, for about 5% in range.</li>
-            <li>One fixed scan gate did far better there (3%) and cost 13% on clean data.</li>
+            <li>The hardened cut control: false manoeuvres on quiet targets down from 61% to 30% under the primary errors, for about 5% in range.</li>
+            <li>One fixed scan gate did far better there (3%) and cost 11% on clean data.</li>
             <li>So: let the gate's threshold follow the errors the row can estimate.</li>
           </ul>
         </section>
 
         <section>
-          <h2>Overview: the two parts</h2>
+          <h2>Overview: the parts</h2>
           <ul>
-            <li><b>A two-level gate.</b> No manoeuvre is declared unless a split scan reaches a threshold: 15 normally, 115 where the row's own estimates say the errors are not white.</li>
-            <li><b>The flags.</b> A wild bearing was edited out; or the estimated correlated share is high.</li>
+            <li><b>A two-level gate.</b> No manoeuvre is declared unless a split scan reaches a threshold: low normally, high where the row's own estimates say the errors are not white at the stated sd.</li>
             <li><b>A last look.</b> The declared history must also beat "no manoeuvre".</li>
+            <li>Every setting and both earlier controls are read from one stored search per estimate.</li>
           </ul>
-          <p class="small">All 216 settings and both earlier controls are read from one stored search per estimate.</p>
+          <p class="small">Line for a fresh seed: under half the hardened control's false rate under the mixes, within 3% cost on every manoeuvring condition.</p>
         </section>
 
         <section>
-          <h2>The risk named before the runs</h2>
-          <ul>
-            <li>On clean and primary data a gate raised on the wild-bearing flag left 4% false for 1 to 4%.</li>
-            <li>But the primary mix holds a slow bias that neither flag can see. Was the gate keying on the mix's outliers?</li>
-            <li>Added: each error kind alone, and the primary mix without outliers. A cost line of 3% on every one.</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2>Result: nothing reaches the line</h2>
-          <img src="../../img/2026-11-30-following-gate/frontier.svg" alt="Every setting: false rate against worst cost" />
-          <p class="small">Seeds 321 and 375. Left of the dashed line: within 3% everywhere. Below the dotted line: half the hardened control's rate. No setting is in both.</p>
-        </section>
-
-        <section>
-          <h2>What the estimates see</h2>
-          <img src="../../img/2026-11-30-following-gate/sees.svg" alt="How often each flag fires by condition" />
-          <p class="small">The wild-bearing flag marks outliers, which leave the null alone once edited. The correlation flag fires on 22% of clean moments. Slow bias lifts the null to 34 and trips neither.</p>
-        </section>
-
-        <section>
-          <h2>The outlier flag was the whole effect</h2>
+          <h2>Step 1: the flag that looked right was not</h2>
           <table>
             <thead><tr><th>Gate 15 / 115 where</th><th>false, primary</th><th>false, primary without outliers</th><th>cost, outliers alone</th></tr></thead>
             <tbody>
@@ -74,38 +53,56 @@
               <tr><td>correlated share ≥ 0.2</td><td>0.25</td><td>0.23</td><td>+3%</td></tr>
             </tbody>
           </table>
-          <p class="small">Take the outliers out of the mix and the flag stops firing while the errors that matter remain.</p>
+          <p class="small">The risk was named before the runs: the flag fired on the mix's outliers. Best within the cost line: 0.25 against a line of 0.15. Stop.</p>
         </section>
 
         <section>
-          <h2>What following would be worth</h2>
-          <img src="../../img/2026-11-30-following-gate/told.svg" alt="False rate by condition: hardened, selected gate, gate told the condition" />
-          <p class="small">A one-level gate told the condition (its best threshold within 3%). With 4% allowed, slow bias falls to 0.01 too. Thresholds picked in-sample: an upper reference.</p>
+          <h2>Not achieved: my explanation</h2>
+          <ul>
+            <li>I wrote that the gate fails under the mixes because nothing sees their slow bias. Untested, and wrong.</li>
+            <li>A reviewer tabulated the result by the true bearing sd over the stated one. The mixes draw it between 0.67 and 1.5.</li>
+            <li>The correlation estimate assumes the stated sd, so a larger one reads as "no correlation".</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Where the false manoeuvres are</h2>
+          <img src="../../img/2026-11-30-following-gate/bysd.svg" alt="False manoeuvres by true sd over stated sd, primary condition" />
+          <p class="small">Quiet targets under the primary condition. Where the stated sd is right, the hardened control is at 2 to 7%; where the true sd is over 1.3 times it, 91%.</p>
+        </section>
+
+        <section>
+          <h2>What the estimates read</h2>
+          <img src="../../img/2026-11-30-following-gate/sees.svg" alt="How often each flag fires by condition" />
+          <p class="small">Step 2 adds the scale: second-difference variance at lags of 80 to 120 s over the stated variance. It tracks the true sd (median 0.7, 1.0, 1.4, 1.9 across the four bands) and is noisy on clean data.</p>
+        </section>
+
+        <section>
+          <h2>Step 2: better, and short by 0.02</h2>
+          <img src="../../img/2026-11-30-following-gate/held.svg" alt="False manoeuvres by condition: hardened, first gate, second gate" />
+          <p class="small">Last look 3; gate 15, raised to 90 where share ≥ 0.2 or scale ≥ 1.7. Cost 0 to 3% everywhere. Primary: 0.168 against the line of 0.151 (dotted).</p>
+        </section>
+
+        <section>
+          <h2>The trade behind the line</h2>
+          <img src="../../img/2026-11-30-following-gate/frontier.svg" alt="Every setting of the second step: false rate against worst cost" />
+          <p class="small">Between 3% and 5% cost many settings are at 0.08 to 0.12. The cost is paid on clean data, where the scale estimate is noisy.</p>
         </section>
 
         <section>
           <h2>Not achieved</h2>
           <ul>
-            <li>No setting for a fresh seed: the stop rule fired, seed 376 was not generated.</li>
-            <li>The selected gate: 2 to 3% cost, 0.25 false under the primary errors (hardened 0.30), 0.29 under slow bias alone (hardened 0.11).</li>
-            <li>No estimate of slow drift; no correlation estimate with fewer false flags.</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2>What the grid offers (descriptions, not results)</h2>
-          <ul>
-            <li>The last look alone: near the hardened control's false rates on clean data, outliers and correlation for 1% instead of 3 to 6%.</li>
-            <li>Last look with a gate on the correlation flag: no worse than the hardened control anywhere, 0.22 against 0.30 under the mixes.</li>
-            <li>A gate at 115 everywhere: 3% false under the primary errors, 11% cost on clean data.</li>
+            <li>No setting for a fresh seed, twice. Seed 376 was not generated; nothing here is a test result.</li>
+            <li>Slow bias alone: 0.21 against the hardened control's 0.11 (forecast before step 2).</li>
+            <li>The systems beside, the thirds of the bound, the matching: they belonged to the quoted run.</li>
           </ul>
         </section>
 
         <section>
           <h2>What comes next</h2>
           <ul>
-            <li>Recommended: stop the real-time segmenter track and write specs 039 to 042 up as a whole.</li>
-            <li>Or give the gate its error budget from outside, as a sensor calibration would, and test it with a wrong one.</li>
+            <li>Recommended: give the search itself the estimated sd. The gate works downstream of a search that believes the stated one.</li>
+            <li>Or overrule the stop rule and score the second gate on a fresh seed; or stop and write specs 039 to 042 up as a whole.</li>
             <li>The owner decides. Nothing is carried; C″ stands.</li>
           </ul>
         </section>
