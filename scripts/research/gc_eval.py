@@ -30,7 +30,7 @@ from tma2.headroom.follow import Follow, declare, flagged
 ROOT = Path(__file__).resolve().parents[2]
 BOOT = 2000
 NAMES = {"off": "clean", "out-central": "outliers", "corr-central": "correlated",
-         "bias-central": "slow bias", "all-central": "primary",
+         "bias-central": "slow bias", "sigma-central": "untold sd", "all-central": "primary",
          "cbs-central": "primary without outliers"}  # fmt: skip
 
 
@@ -40,10 +40,23 @@ def grid(proto: dict[str, Any]) -> list[Follow]:
     for nm in proto["none_margins"]:
         base = {"margin": w["margin"], "quiet": w["quiet"], "none_margin": nm}
         out.append(Follow(**base))
-        out += [Follow(**base, t_lo=t) for t in proto["one_level"]]
-        out += [Follow(**base, t_lo=lo, t_hi=hi, **fl)
-                for lo in proto["t_lo"] for hi in proto["t_hi"] for fl in proto["flags"]]  # fmt: skip
+        if "families" not in proto:  # the first step
+            out += [Follow(**base, t_lo=t) for t in proto["one_level"]]
+            out += [Follow(**base, t_lo=lo, t_hi=hi, **fl)
+                    for lo in proto["t_lo"] for hi in proto["t_hi"] for fl in proto["flags"]]  # fmt: skip
+            continue
+        fam = proto["families"]
+        for lo in proto["t_lo"]:
+            for hi in proto["t_hi"]:
+                lv = {"t_lo": lo, "t_hi": hi}
+                out += [Follow(**base, **lv, share=0.2, scale=v) for v in fam["A"]["scale"]]
+                out.append(Follow(**base, **lv, share=0.2, norm=True))
+                out += [Follow(**base, **lv, rise=r, norm=True) for r in fam["C"]["rise"]]
     return out
+
+
+FIRST = Follow(t_lo=15, t_hi=115, share=0.2)  # the first step's selected setting
+ONE_LEVEL = (15, 25, 60, 90, 115)
 
 
 def label(s: Follow) -> str:
@@ -56,9 +69,15 @@ def label(s: Follow) -> str:
         if s.t_hi is None:
             parts.append(f"gate {s.t_lo:g}")
         else:
-            fl = " or ".join(x for x in (f"edits ≥ {s.edits}" if s.edits is not None else "",
-                                          f"share ≥ {s.share:g}" if s.share is not None else "") if x)  # fmt: skip
+            fl = " or ".join(
+                x for x in (f"edits ≥ {s.edits}" if s.edits is not None else "",
+                            f"share ≥ {s.share:g}" if s.share is not None else "",
+                            f"scale ≥ {s.scale:g}" if s.scale is not None else "",
+                            f"rise ≥ {s.rise:g}" if s.rise is not None else "") if x
+            )  # fmt: skip
             parts.append(f"gate {s.t_lo:g} / {s.t_hi:g} where {fl}")
+        if s.norm:
+            parts[-1] += ", scan ÷ scale"
     return "; ".join(parts) or "cut control"
 
 
@@ -106,7 +125,13 @@ def load(dirs: list[str], packs: list[str] | None) -> dict[str, list[Any]]:
     out: dict[str, list[Any]] = {}
     for d in dirs:
         seed = json.loads((Path(d) / "run.json").read_text()).get("seed")
+        side = Path(d) / "scale.json"
+        scale = json.loads(side.read_text()) if side.exists() else {}
         for c, es in hc.load(d, by_seed.get(str(seed))).items():
+            for e in es if c in scale else []:
+                e["sigma_ratio"] = scale[c]["_sigma_ratio"][str(e["ordinal"])]
+                for row in e["variants"]["full"]:
+                    row["scale"], row["rise"] = scale[c][str(e["ordinal"])][str(row["k"])]
             out.setdefault(c, []).extend(es)
     return out
 
@@ -119,8 +144,9 @@ def main() -> int:
     ap.add_argument("--man-pack", nargs="*")
     ap.add_argument("--held-pack", nargs="*")
     ap.add_argument("--setting", help="a Follow block as JSON; read instead of selecting")
+    ap.add_argument("--protocol", default="configs/gc/protocol.json")
     a = ap.parse_args()
-    proto = json.loads((ROOT / "configs/gc/protocol.json").read_text())
+    proto = json.loads((ROOT / a.protocol).read_text())
     man = load(a.man, a.man_pack)
     held = {c: [e for e in es if not e["manoeuvres"]]
             for c, es in load(a.held, a.held_pack).items()}  # fmt: skip
@@ -193,6 +219,18 @@ def main() -> int:
                 "edits_2": float(np.mean([r["edited"] >= 2 for r in rows])),
                 "share_0.2": float(np.mean([r["share"] >= 0.2 for r in rows])),
                 "share_0.4": float(np.mean([r["share"] >= 0.4 for r in rows])),
+                **(
+                    {}
+                    if "scale" not in rows[0]
+                    else {
+                        "scale_p50": float(np.median([r["scale"] for r in rows])),
+                        "scale_1.2": float(np.mean([r["scale"] >= 1.2 for r in rows])),
+                        "scale_1.4": float(np.mean([r["scale"] >= 1.4 for r in rows])),
+                        "scale_1.7": float(np.mean([r["scale"] >= 1.7 for r in rows])),
+                        "rise_1.3": float(np.mean([r["rise"] >= 1.3 for r in rows])),
+                        "rise_1.6": float(np.mean([r["rise"] >= 1.6 for r in rows])),
+                    }
+                ),
                 "scan_p50": float(np.median([x for x in scan if x is not None])),
                 "scan_p95": float(np.percentile([x for x in scan if x is not None], 95)),
                 "not_scanned": float(np.mean([x is None for x in scan])),
@@ -201,20 +239,33 @@ def main() -> int:
                 ),
             }
     w = {"margin": chosen.margin, "quiet": chosen.quiet}
+    second = "families" in proto
     lo = chosen.t_lo if chosen.t_lo is not None else 15.0
     hi = chosen.t_hi if chosen.t_hi is not None else 115.0
     ed = chosen.edits if chosen.edits is not None else 1
     sh = chosen.share if chosen.share is not None else 0.2
     nmg = chosen.none_margin if chosen.none_margin is not None else 5.0
+    two = {"t_lo": lo, "t_hi": hi}
     parts = {
         f"last look {nmg:g} only": Follow(**w, none_margin=nmg),
         f"gate {lo:g} everywhere": Follow(**w, t_lo=lo),
         f"gate {hi:g} everywhere": Follow(**w, t_lo=hi),
-        f"gate {lo:g} / {hi:g} where edits ≥ {ed}": Follow(**w, t_lo=lo, t_hi=hi, edits=ed),
-        f"gate {lo:g} / {hi:g} where share ≥ {sh:g}": Follow(**w, t_lo=lo, t_hi=hi, share=sh),
-        f"gate {lo:g} / {hi:g} where either": Follow(**w, t_lo=lo, t_hi=hi, edits=ed, share=sh),
-        "the setting read": chosen,
+        f"gate {lo:g} / {hi:g} where edits ≥ {ed}": Follow(**w, **two, edits=ed),
+        f"gate {lo:g} / {hi:g} where share ≥ {sh:g}": Follow(**w, **two, share=sh),
     }
+    if second:
+        sc = chosen.scale if chosen.scale is not None else 1.4
+        parts |= {
+            f"gate {lo:g} / {hi:g} where scale ≥ {sc:g}": Follow(**w, **two, scale=sc),
+            f"gate {lo:g} / {hi:g} where share ≥ {sh:g} or scale ≥ {sc:g}": Follow(
+                **w, **two, share=sh, scale=sc),
+            f"gate {lo:g} / {hi:g} where share ≥ {sh:g}, scan ÷ scale": Follow(
+                **w, **two, share=sh, norm=True),
+            "the first step's selected gate": FIRST,
+        }  # fmt: skip
+    else:
+        parts[f"gate {lo:g} / {hi:g} where either"] = Follow(**w, **two, edits=ed, share=sh)
+    parts["the setting read"] = chosen
     alone = {
         n: {"held": {c: d.false_rate(c, s) for c in hcs},
             "man": {c: d.cost(c, s, ctl)[0]["ratio"] for c in mc}}
@@ -224,8 +275,25 @@ def main() -> int:
     told = {
         str(t): {"held": {c: d.false_rate(c, Follow(**w, t_lo=t)) for c in hcs},
                  "man": {c: d.cost(c, Follow(**w, t_lo=t), ctl)[0]["ratio"] for c in mc}}
-        for t in proto["one_level"]
+        for t in proto.get("one_level", ONE_LEVEL)
     }  # fmt: skip
+    by_sd: dict[str, Any] = {}
+    bands = ((0.0, 0.9), (0.9, 1.1), (1.1, 1.3), (1.3, 9.0))
+    for c in hcs:
+        es = held[c]
+        if not all("sigma_ratio" in e for e in es) or max(e["sigma_ratio"] for e in es) < 1.05:
+            continue
+        for a0, b0 in bands:
+            ix = [i for i, e in enumerate(es) if a0 <= e["sigma_ratio"] < b0]
+            if not ix:
+                continue
+            scan = [r["scan"]["whole"] for i in ix for r in es[i]["variants"]["full"]
+                    if r["path"] is not None and r["scan"].get("whole") is not None]  # fmt: skip
+            row = {"n": len(ix), "scan_p95": float(np.percentile(scan, 95))}
+            for n, sy in systems.items():
+                got = [d.get("held", c, sy)[i] for i in ix]
+                row[n] = float(np.mean([g[1].max() > 0 for g in got if g is not None]))
+            by_sd.setdefault(c, {})[f"{a0:g} to {b0:g}"] = row
 
     def js(s: Follow) -> dict[str, Any]:
         return {k: v for k, v in s.__dict__.items() if v is not None}
@@ -237,7 +305,7 @@ def main() -> int:
                   "man": t["man"]} for t in table],
         "within_line": len(ok), "selected": js(min(ok, key=key)["setting"]) if ok else None,
         "stop_rule_fires": bool(stop), "chosen": js(chosen), "chosen_label": label(chosen),
-        "hard_false_primary": hard_prim, "systems": full, "alone": alone, "one_level": told,
+        "hard_false_primary": hard_prim, "systems": full, "alone": alone, "one_level": told, "by_true_sd": by_sd,
     }  # fmt: skip
 
     def nm(c: str) -> str:
@@ -290,14 +358,27 @@ def main() -> int:
                                               for k in ("gate_over_ctl", "hard_over_ctl")) + " |")  # fmt: skip
     L += ["", "## What the row's own estimates read (share of scored moments; the scan statistic)",
           "",
-          "| targets | condition | edits ≥ 1 | edits ≥ 2 | share ≥ 0.2 | share ≥ 0.4 | flagged by the setting read | scan, median | scan, 95th percentile |",
-          "|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
+          "| targets | condition | edits ≥ 1 | share ≥ 0.2 | share ≥ 0.4 | scale, median | scale ≥ 1.2 | scale ≥ 1.4 | scale ≥ 1.7 | rise ≥ 1.3 | rise ≥ 1.6 | flagged by the setting read | scan, median | scan, 95th percentile |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]  # fmt: skip
     for kind, by in full["flags"].items():
         for c, v in by.items():
+            sc = (" | ".join(f"{v[k]:.2f}" for k in ("scale_p50", "scale_1.2", "scale_1.4",
+                                                     "scale_1.7", "rise_1.3", "rise_1.6"))
+                  if "scale_p50" in v else " | ".join(["n/a"] * 6))  # fmt: skip
             L.append(f"| {'quiet' if kind == 'held' else 'manoeuvring'} | {nm(c)} | "
-                     f"{v['edits_1']:.3f} | {v['edits_2']:.3f} | {v['share_0.2']:.3f} | "
-                     f"{v['share_0.4']:.3f} | {v['flagged']:.3f} | {v['scan_p50']:.0f} | "
-                     f"{v['scan_p95']:.0f} |")  # fmt: skip
+                     f"{v['edits_1']:.3f} | {v['share_0.2']:.3f} | {v['share_0.4']:.3f} | {sc} | "
+                     f"{v['flagged']:.3f} | {v['scan_p50']:.0f} | {v['scan_p95']:.0f} |")  # fmt: skip
+    if by_sd:
+        L += ["", "## Held course by the true bearing sd over the stated one (the truth; a "
+              "reading, not an input)", "",
+              "| condition | true ÷ stated sd | engagements | scan, 95th percentile | false: cut-ctl | cut-hard | cut-gate |",
+              "|---|---|---|---|---|---|---|"]  # fmt: skip
+        for c, by in by_sd.items():
+            for band, v in by.items():
+                L.append(
+                    f"| {nm(c)} | {band} | {v['n']} | {v['scan_p95']:.0f} | "
+                    f"{v['cut-ctl']:.3f} | {v['cut-hard']:.3f} | {v['cut-gate']:.3f} |"
+                )
     head = ("| | " + " | ".join(f"false, {nm(c)}" for c in hcs) + " | "
             + " | ".join(f"cost, {nm(c)}" for c in mc) + " |")  # fmt: skip
     sep = "|---|" + "---|" * (len(hcs) + len(mc))
