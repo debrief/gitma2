@@ -1182,6 +1182,15 @@ option A after spec 040; a registered study, not a gate; nothing trained, CPU on
   joined-leg splitter; or stop.
 - Seed 375 used; the next fresh seed is 376.
 
+042 (ctl v2, `specs/042-ctl-v2/`; owner 2026-11-30: the time-late mode is favoured; programme
+(a) repair `ctl`, (b) mismatch robustness, (c) a showable uncertainty, (d) an ambiguity report
+and ownship advice; this is (a); nothing trained, CPU only; specified): prior version 4 behind a
+switch repairs the evidence defects spec 015's and 018's panels recorded (edge and duration-box
+pairing by 1-D quadrature against a brute-force integral, combined manoeuvres' duration, speed
+after a change, closed-form leg tail, best-start no-manoeuvre history, short interior legs);
+`ctl v2` = `ctl` with version 4. Development on spent seeds 335 to 347; validation 376, test 377
+(claimed in `configs/seeds.json`); the next fresh seed is 378.
+
 ## Stack (owner decisions, 2026-10-31)
 
 Python 3.12 throughout: PyTorch models (from spec 003), NumPy/numba generator and reference
