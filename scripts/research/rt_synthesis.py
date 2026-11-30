@@ -41,6 +41,8 @@ REC = {
     "041-post": "experiments/20261129-hc/posthoc-grid/summary.json",
     "042-dev1": "experiments/20261129-gc-dev/summary.json",
     "042-dev2": "experiments/20261130-gc-dev2/summary.json",
+    "041-dec-off": "experiments/20261129-hc/man/runs/off/decomp.json",
+    "041-dec-all": "experiments/20261129-hc/man/runs/all-central/decomp.json",
 }
 COND = {"off": "clean", "out-central": "outliers", "corr-central": "correlated",
         "bias-central": "slow bias", "sigma-central": "untold sd", "all-central": "primary",
@@ -78,7 +80,7 @@ def main() -> int:
 
     # 1. against the solve told the true manoeuvre times
     L += ["## 1. Manoeuvring targets: system ÷ the solve told the true manoeuvre times (T0)", "",
-          "Geometric mean over engagements of the per-engagement median error ratio; 95% "
+          "Geometric mean over engagements of the ratio of per-engagement median errors; 95% "
           "engagement-bootstrap interval where the record holds one. Spread: median ratio / share "
           "twice as bad / share twice as good.", "",
           "| spec | seed | standing | condition | system | range | course | speed | range spread |",
@@ -188,12 +190,17 @@ def main() -> int:
             f"| 039 | 373 | test | {split} | {COND[c]} | cut-ctl ÷ fine-tuned {iv(x)} | "
             f"{spread(x)} |"
         )
-    for c in ("off", "all-central"):
+    for c, k in (("off", "041-dec-off"), ("all-central", "041-dec-all")):
+        for sysname in ("cut-ctl", "cut-hard"):
+            x = d[k]["all"]["versus"]["range"][sysname]
+            t3.append({"spec": "041", "seed": 375, "condition": c, "system": sysname, **x})
+            L.append(f"| 041 | 375 | test (beside) | in | {COND[c]} | {sysname} ÷ fine-tuned "
+                     f"{iv(x)} | {spread(x)} |")  # fmt: skip
         hr = d["041-sup"]["man"][c]["hard_over_regressor"]
         t3.append({"spec": "041", "seed": 375, "condition": c, "hard_over_regressor": hr})
         L.append(
-            f"| 041 | 375 | post hoc | in | {COND[c]} | cut-hard ÷ fine-tuned: range "
-            f"{hr[0]:.3f}, course {hr[1]:.3f}, speed {hr[2]:.3f} | |"
+            f"| 041 | 375 | post hoc (supplement, its own rows) | in | {COND[c]} | cut-hard ÷ "
+            f"fine-tuned: range {hr[0]:.3f}, course {hr[1]:.3f}, speed {hr[2]:.3f} | |"
         )
     S["against_regressor"] = t3
     L += ["", "## 4. C″-robust and C with edited bearings against the cut controls (range; >1: "
@@ -206,13 +213,11 @@ def main() -> int:
         t4.append({"spec": "039", "split": split, "condition": c, "what": "c2-robust/cut-ctl", **x})
         L.append(f"| 039 | 373 | test | {split} | {COND[c]} | C″-robust ÷ cut-ctl {iv(x)} |")
     for c in ("off", "all-central"):
-        x = d["041-man"][c]
-        a, b = x["c2-robust"]["all"]["range"]["ratio"], x["cut-hard"]["all"]["range"]["ratio"]
+        k = "041-dec-off" if c == "off" else "041-dec-all"
+        x = d[k]["pairs"]["all"]["c2-robust/cut-hard"]["range"]
         e = d["041-sup"]["man"][c]["c2_edit_over_hard"]
-        t4.append({"spec": "041", "condition": c, "c2_robust_over_hard": a / b, "c2_edit": e})
-        L.append(
-            f"| 041 | 375 | test (derived) | in | {COND[c]} | C″-robust ÷ cut-hard {a / b:.3f} |"
-        )
+        t4.append({"spec": "041", "condition": c, "c2_robust_over_hard": x, "c2_edit": e})
+        L.append(f"| 041 | 375 | test (paired) | in | {COND[c]} | C″-robust ÷ cut-hard {iv(x)} |")
         L.append(f"| 041 | 375 | post hoc | in | {COND[c]} | C edited ÷ cut-hard {iv(e)} |")
     S["against_c2"] = t4
 
@@ -223,14 +228,18 @@ def main() -> int:
           f"| H1 C″'s misses mostly undetectable | {r['H1']['outcome']} | share of misses under "
           f"the threshold {r['H1']['U']:.3f} [{r['H1']['ci'][0]:.3f}, {r['H1']['ci'][1]:.3f}], "
           f"{r['H1']['misses']} misses |",
-          f"| H2 a threshold that keeps half the changes is safe on edited bearings | "
+          f"| H2 a threshold that keeps half the changes is safe on edited bearings (the README's judgement: holds) | "
           f"{r['H2']['outcome']} | T* {r['H2']['t_star']:.0f} |",
-          f"| H3 the solve is very sensitive to timing | {r['H3']['outcome']} | ±60 s: "
+          f"| H3 the solve is very sensitive to timing (the README's judgement: revised) | {r['H3']['outcome']} | ±60 s, clean: "
           f"{iv(r['H3']['T-shift-60'])}, {iv(r['H3']['T-shift+60'])} |",
           f"| H4 limits on speed and range help | {r['H4']['outcome']} (quoted run carried a sign "
-          f"error) | as run: {iv(r['H4']['T-bounds-soft'])}; corrected, post hoc: "
-          f"{d['040-suprun']['off']['T-bounds-soft-fixed']['all']['range']['ratio']:.3f} clean, "
-          f"{d['040-suprun']['all-central']['T-bounds-soft-fixed']['all']['range']['ratio']:.3f} "
+          f"error) | as run (soft limits, the variant the rule read): "
+          f"{iv(r['H4']['T-bounds-soft'])}; corrected, post hoc, hard limits: "
+          f"{iv(d['040-suprun']['off']['T-bounds-fixed']['all']['range'])} clean, "
+          f"{iv(d['040-suprun']['all-central']['T-bounds-fixed']['all']['range'])} primary; "
+          f"soft limits: "
+          f"{iv(d['040-suprun']['off']['T-bounds-soft-fixed']['all']['range'])} clean, "
+          f"{iv(d['040-suprun']['all-central']['T-bounds-soft-fixed']['all']['range'])} "
           f"primary |",
           f"| H5 undetectable changes can be left out | {r['H5']['outcome']} | "
           f"{iv(r['H5']['T-det'])} |", ""]  # fmt: skip
@@ -324,7 +333,7 @@ def main() -> int:
                  f"{rec['hard_false_primary']:.3f}); the gate's rate under the mixes "
                  + ", ".join(f"{COND[c]} {v:.3f}" for c, v in worst.items())
                  + f"; stop rule fires: {rec['stop_rule_fires']}; settings within the cost "
-                 f"line: {rec['within_line']}.")  # fmt: skip
+                 f"line: {rec['within_line']} (the cut control itself among them).")  # fmt: skip
     L += [
         "",
         "Step 2, range cost on manoeuvring targets (÷ cut-ctl):",
