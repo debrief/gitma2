@@ -41,6 +41,7 @@ LADDER_FILES = (*CONTROL_FILES, "adapt.py", "run7.py")  # spec 019
 JOIN_FILES = (*CONTROL_FILES, "layout.py", "run8.py")  # spec 025
 CARRY_FILES = (*JOIN_FILES, "carry.py", "run9.py")  # spec 026
 CPRIOR_FILES = (*CARRY_FILES, "cprior.py", "run10.py")  # spec 028
+REPAIR4_FILES = (*CONTROL_FILES, "carry.py", "ctl2.py", "evidence4.py", "run11.py")  # spec 042
 
 
 def search_code_digest(extra: tuple[str, ...] = ()) -> str:
@@ -120,6 +121,7 @@ def main(argv: list[str] | None = None) -> int:
     refs = plan.get("references") or {}
     imm = parse_imm_name(refs["imm"]) if refs.get("imm") else None
     ekf = parse_ekf_name(refs["ekf"]) if refs.get("ekf") else None
+    run11 = plan.get("runner") == "run11"
     run5 = plan.get("runner") == "run5"
     run6 = plan.get("runner") == "run6"
     run7 = plan.get("runner") == "run7"
@@ -136,7 +138,28 @@ def main(argv: list[str] | None = None) -> int:
     if a.systems:
         plan["settings"]["systems"] = a.systems.split(",")
     extra: dict[str, Any] = {}
-    if run4:
+    if run11:  # spec 042: ctl under each of prior version 4's repairs
+        from tma2.timelate.run11 import run_shard11, variant_priors
+
+        if a.learned:
+            raise SystemExit("runner run11 takes no --learned")
+        ranges = json.loads(Path(plan["prior"]).read_text())
+        broad = json.loads(Path(plan["prior_broad"]).read_text())
+        variants = {k: variant_priors(ranges, broad, list(r)) for k, r in plan["variants"].items()}
+        arrays, recs = run_shard11(periods, variants, c_params, c2, plan["settings"])
+        extra = {
+            "runner": "run11",
+            "prior_kinds": canonical_json(
+                {
+                    "variants": plan["variants"],
+                    "v3": sha256_file(plan["prior"]),
+                    "broad": sha256_file(plan["prior_broad"]),
+                }
+            ),
+            "thinning": "none",
+            "condition": str(plan["splits"][a.split].get("condition", "clean")),
+        }
+    elif run4:
         from tma2.timelate.run4 import run_shard4
 
         priors = {
@@ -266,7 +289,9 @@ def main(argv: list[str] | None = None) -> int:
         ordinal_count=len(periods),
         c_code_sha256=str(c2.get("code_sha256", "")),
         search_code_sha256=search_code_digest(
-            (
+            REPAIR4_FILES
+            if run11
+            else (
                 CPRIOR_FILES
                 if run10
                 else CARRY_FILES

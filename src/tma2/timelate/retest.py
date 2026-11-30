@@ -326,6 +326,10 @@ def log_evidence(
     manoeuvre's duration) and the prior is sharp (its rate)."""
     from .prior import LOG_2PI, log_prior, prior_precision, prior_residuals
 
+    if "quad" in getattr(prior, "repairs", ()):  # spec 042: factors integrated, not paired
+        from .evidence4 import log_evidence4
+
+        return log_evidence4(pb, s, kinds, prior)
     t, ox, oy, *_ = pb
     m = s.spans.shape[0]
     x = _pack(s.theta, s.spans)

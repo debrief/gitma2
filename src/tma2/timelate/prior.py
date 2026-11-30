@@ -32,6 +32,11 @@ every factor that has no Gaussian residual gets the volume its own density impli
 (``open_precision``: precision 2π·density², volume 1 / density), so a direction the bearings
 leave open contributes density × volume = 1. The leg's survival and tail use the renormalised
 leg density, and the flat prior no longer carries an m! it did not pair with a volume.
+
+Version 4 (spec 042) integrates each manoeuvre's factor and the first leg's by quadrature
+instead of pairing a density with a volume (``evidence4``); its fit residuals are version 3's
+with one addition: a combined manoeuvre's speed change may not be faster than the generator's
+largest acceleration (version 3 left it unconstrained).
 """
 
 from __future__ import annotations
@@ -44,6 +49,15 @@ import numpy as np
 
 LOG_2PI = math.log(2.0 * math.pi)
 QUIET = 0.5  # kind "mix": the prior probability that the target never manoeuvres
+# Version 4's repairs (spec 042), each behind its own switch so that each can be measured alone:
+# "quad" each manoeuvre's factor and the first leg integrated by quadrature (``evidence4``);
+# "both" a combined manoeuvre's duration is the longer of its turn's and speed change's, and
+# its acceleration is bounded; "speed" the speed change's sign follows the generator's rule and
+# the speed after it is part of its factor; "tail" the leg's tail in closed form; "short"
+# interior legs under the minimum keep their curvature; "start" the no-manoeuvre history is
+# fitted from the best of the nominal starts (``ctl2``). "both" and "speed" change the factor
+# that "quad" integrates and need it.
+REPAIRS = frozenset({"quad", "both", "speed", "tail", "short", "start"})
 
 
 @dataclass(frozen=True)
@@ -62,13 +76,27 @@ class ManoeuvrePrior:
     range0: tuple[float, float]
     version: int = 1
     kind: str = "annex-b"
+    repairs: frozenset[str] = frozenset()
 
     @classmethod
     def from_ranges(
-        cls, r: dict[str, Any], version: int = 1, kind: str = "annex-b"
+        cls,
+        r: dict[str, Any],
+        version: int = 1,
+        kind: str = "annex-b",
+        repairs: frozenset[str] | set[str] | list[str] | None = None,
     ) -> ManoeuvrePrior:
-        if version not in (1, 2, 3) or kind not in ("annex-b", "flat", "mix"):
+        if version not in (1, 2, 3, 4) or kind not in ("annex-b", "flat", "mix"):
             raise ValueError(f"unknown prior version {version!r} or kind {kind!r}")
+        if version == 4 and kind == "flat":
+            raise ValueError("prior version 4 has no flat kind")
+        fixes = frozenset(REPAIRS if repairs is None and version == 4 else (repairs or ()))
+        if fixes and version != 4:
+            raise ValueError("repairs belong to prior version 4")
+        if not fixes <= REPAIRS:
+            raise ValueError(f"unknown repairs {sorted(fixes - REPAIRS)}")
+        if fixes & {"both", "speed"} and "quad" not in fixes:
+            raise ValueError('repairs "both" and "speed" need "quad"')
 
         def pair(k: str) -> tuple[float, float]:
             return float(r[k]["min"]), float(r[k]["max"])
@@ -89,6 +117,7 @@ class ManoeuvrePrior:
             pair("target_range0_m"),
             version,
             kind,
+            fixes,
         )
 
 
@@ -143,8 +172,35 @@ def _leg_sf(p: ManoeuvrePrior, g: float) -> float:
     return sf
 
 
+def leg_tail_closed(p: ManoeuvrePrior, g: float) -> float:
+    """∫_g^∞ P(leg > u) du of the leg density renormalised above its minimum, in closed form
+    (spec 042): for a normal, ∫_g^∞ (1 − Φ((u − μ)/σ)) du = (μ − g)(1 − Φ(z)) + σ φ(z); below
+    the minimum P(leg > u) = 1."""
+    mu, sd, lo = p.leg_mean, p.leg_sd, p.leg_min
+    norm = 1.0 - _phi((lo - mu) / sd)
+    extra = 0.0
+    if g < lo:
+        extra, g = lo - g, lo
+    z = (g - mu) / sd
+    part = (mu - g) * (1.0 - _phi(z)) + sd * math.exp(-0.5 * z * z) / math.sqrt(2.0 * math.pi)
+    return extra + max(part, 0.0) / norm
+
+
+def log_leg_tail_closed(p: ManoeuvrePrior, g: float) -> float:
+    """log ``leg_tail_closed``, by the Mills ratio's asymptote where the closed form
+    underflows (σ φ(z) − (g − μ)(1 − Φ(z)) ≈ σ φ(z) / z²)."""
+    t = leg_tail_closed(p, g)
+    if t > 1e-280:
+        return math.log(t)
+    z = (g - p.leg_mean) / p.leg_sd
+    norm = 1.0 - _phi((p.leg_min - p.leg_mean) / p.leg_sd)
+    return math.log(p.leg_sd) - 0.5 * z * z - 0.5 * LOG_2PI - 2.0 * math.log(z) - math.log(norm)
+
+
 def _leg_tail(p: ManoeuvrePrior, g: float) -> float:
-    """∫_g^∞ P(leg > u) du (numerically)."""
+    """∫_g^∞ P(leg > u) du (numerically; in closed form under version 4's "tail" repair)."""
+    if "tail" in p.repairs:
+        return leg_tail_closed(p, g)
     u = np.linspace(g, max(g, p.leg_mean + 8 * p.leg_sd), 400)
     sf = np.array([_leg_sf(p, float(x)) for x in u])
     return float(np.sum(0.5 * (sf[1:] + sf[:-1]) * np.diff(u)))
@@ -165,7 +221,9 @@ def log_prior(
         return _log_prior_flat(p, theta, spans, kinds, t_end, range0)
     mean_leg = _leg_tail(p, 0.0)
     legs = 0.0
-    if m == 0:
+    if m == 0 and "tail" in p.repairs:
+        legs = log_leg_tail_closed(p, t_end) - math.log(mean_leg)
+    elif m == 0:
         legs = math.log(max(_leg_tail(p, t_end) / mean_leg, 1e-300))
     else:
         legs += math.log(max(_leg_sf(p, float(spans[0, 0])) / mean_leg, 1e-300))
@@ -357,7 +415,10 @@ def prior_residuals(
         out.append(_shoulder(a / dur, *p.turn_rate) if has_c and not flat else 0.0)
         b = abs(dv)
         out.append(_shoulder(b, *p.dv) if has_v and not flat else 0.0)
-        out.append(_shoulder(b / dur, *p.acc) if has_v and not has_c and not flat else 0.0)
+        if "both" in p.repairs and has_v and has_c:  # spec 042: the speed change's rate ≤ max
+            out.append(max(b / dur - p.acc[1], 0.0) / ((p.acc[1] - p.acc[0]) / 10.0))
+        else:
+            out.append(_shoulder(b / dur, *p.acc) if has_v and not has_c and not flat else 0.0)
         speed += dv if has_v else 0.0
         out.append(_shoulder(speed, *p.speed))
     zmin = (p.leg_min - p.leg_mean) / p.leg_sd
@@ -367,8 +428,22 @@ def prior_residuals(
             out.append(0.0)
         elif p.version == 1:
             out.append((max(g, 0.0) - p.leg_mean) / p.leg_sd)
+        elif "short" in p.repairs:  # spec 042: two residuals, each linear in g
+            out += short_leg_residuals(p, g)
         elif g >= p.leg_min:
             out.append((g - p.leg_mean) / p.leg_sd)
         else:  # −½ r² continues the density below the minimum
             out.append(-math.sqrt(zmin * zmin + ((p.leg_min - g) / _leg_shoulder(p)) ** 2))
     return np.array(out, dtype=np.float64)
+
+
+def short_leg_residuals(p: ManoeuvrePrior, g: float) -> list[float]:
+    """An interior leg as two residuals whose −½ Σ r² is version 2's log density (up to its
+    constant): the normal's z (held at the minimum's below it) and the shoulder's distance.
+    Version 3's single residual √(z_min² + d²) has zero slope at the minimum, so a
+    Gauss–Newton Hessian lost the shoulder's curvature 1 / s² there; each of these is linear
+    in g on its side, so the Hessian is exact."""
+    zmin = (p.leg_min - p.leg_mean) / p.leg_sd
+    if g >= p.leg_min:
+        return [(g - p.leg_mean) / p.leg_sd, 0.0]
+    return [zmin, (p.leg_min - g) / _leg_shoulder(p)]

@@ -40,6 +40,8 @@ def main(argv: list[str] | None = None) -> int:
     any_learned = False
     if plan.get("runner") in ("run8", "run9", "run10"):
         return _joined(a, plan, digest, g, out)
+    if plan.get("runner") == "run11":
+        return _repairs(a, plan, digest, g, out)
     shifted = plan.get("runner") == "run5"
     adaptive = plan.get("runner") == "run6"
     laddered = plan.get("runner") == "run7"
@@ -235,6 +237,74 @@ def main(argv: list[str] | None = None) -> int:
     for k, v in checks.items():
         print(k, json.dumps(v))
     return 3 if a.gate and failed else 0
+
+
+def _repairs(a: argparse.Namespace, plan: dict[str, Any], digest: str, g: Any, out: Path) -> int:
+    """Spec 042 (runner run11): per split, ``ctl`` against each of prior version 4's repairs
+    (``study11``); where the plan registers a rule, its output."""
+    import numpy as np
+
+    from tma2.timelate.study11 import study_split11
+
+    reading: dict[str, Any] = {}
+    for split in plan["splits"]:
+        files = sorted(
+            Path(a.shards).glob(f"{split}.*.json"), key=lambda p: int(p.name.split(".")[1])
+        )
+        if not files:
+            continue
+        recs: list[dict[str, Any]] = []
+        headers = []
+        arrays: dict[str, list[Any]] = {}
+        for f in files:
+            j = json.loads(f.read_text())
+            if j["header"]["plan_sha256"] != digest:
+                raise SystemExit(f"{f}: made with another plan ({j['header']['plan_sha256'][:8]})")
+            headers.append(j["header"])
+            recs += j["periods"]
+            z = np.load(f.with_suffix(".npz"))
+            for k in z.files:
+                arrays.setdefault(k, []).append(z[k])
+        if len({r["ordinal"] for r in recs}) != len(recs):
+            raise SystemExit(f"{split}: a period appears in two shards")
+        arr = {k: np.concatenate(v) for k, v in arrays.items()}
+        r = study_split11(arr, recs)
+        for key in ("dataset_digest", "seed", "search_code_sha256", "git_commit"):
+            r[key] = sorted({h[key] for h in headers})
+        r["git_dirty"] = any(h["git_dirty"] for h in headers)
+        r["condition"] = sorted({str(h.get("condition")) for h in headers})
+        reading[split] = r
+        np.savez_compressed(out / f"{split}.errors.npz", **dict(arr))
+        (out / f"{split}.periods.json").write_text(json.dumps(recs) + "\n")
+    rule = None
+    if plan.get("rule"):
+        from tma2.timelate.study11 import rule_output
+
+        rule = rule_output(reading, plan["rule"])
+    summary = {
+        "plan": a.plan,
+        "plan_sha256": digest,
+        "scorer_git_commit": g.commit,
+        "scorer_git_dirty": g.dirty,
+        "rule": rule,
+        "splits": reading,
+    }
+    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    nan = float("nan")
+    for split, r in reading.items():
+        print(f"{split}: {r['periods']} periods")
+        for s, row in r["systems"].items():
+            rr = (row.get("ctl_over_system") or {}).get("range", {})
+            print(
+                f"  {s}: ctl/system range {rr.get('geometric_mean', nan):.3f} "
+                f"[{rr.get('lo', nan):.3f}, {rr.get('hi', nan):.3f}] "
+                f"false {row['false_on_quiet']['rate']:.3f} "
+                f"one-quiet {row['one_called_quiet']['rate']:.3f} "
+                f"first-right {row['first_right']['rate']:.3f}"
+            )
+    if rule is not None:
+        print("rule:", json.dumps(rule))
+    return 0
 
 
 def _joined(a: argparse.Namespace, plan: dict[str, Any], digest: str, g: Any, out: Path) -> int:
