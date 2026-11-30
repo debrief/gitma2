@@ -236,7 +236,15 @@ per setting on development data, the registered setting marked.</li>
 <li class="">Each system against the told-truth solve in range, course and speed, clean and primary (500
 manoeuvring engagements of seed 375).</li>
 <li class="">Seconds per estimate against accuracy for the cheaper variants.</li>
-</ul>]]></content>
+</ul>
+<p><strong>Added 29 November 2026: process checks.</strong> Two checks now run in CI. The first is a seed
+registry (<code>configs/seeds.json</code>, <code>tma2-seeds</code>). It records who claimed each seed from 314 onward
+and refuses a second claim, after seeds 349–351 and 362–363 were each claimed twice by parallel
+sessions. The second is a registration linter (<code>tma2-reglint</code>). It checks a study's
+<code>registration.json</code> for the faults its review panels kept finding: tail statistics without
+shares, cost clauses that put the burden of proof on harm, rules that cannot fire, and lines
+inside the planned interval's noise. See
+<a class="" href="https://debrief.github.io/gitma2/process/registration">Registering a study</a>.</p>]]></content>
         <category label="kickoff" term="kickoff"/>
         <category label="spec-041" term="spec-041"/>
     </entry>
