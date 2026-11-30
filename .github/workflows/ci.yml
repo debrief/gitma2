@@ -75,6 +75,20 @@ jobs:
       - name: Generated types are not stale
         run: uv run python scripts/gen_types.py --check
 
+  # Process checks (stdlib only, no environment): the seed registry against configs and AGENTS.md,
+  # and every experiments/*/registration.json against the registration linter.
+  process:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Seed registry
+        run: PYTHONPATH=src python -m tma2.process.seeds check
+      - name: Registrations
+        run: PYTHONPATH=src python -m tma2.process.reglint
+
   test:
     runs-on: ubuntu-latest
     steps:

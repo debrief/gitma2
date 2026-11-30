@@ -1,0 +1,100 @@
+{
+  "spec": "042",
+  "plan": "configs/<area>/<plan>.json",
+  "seeds": {
+    "tuning": 376,
+    "validation": 377,
+    "test": 378
+  },
+  "unit": "engagement",
+  "chained": false,
+  "systems": [
+    "control",
+    "candidate",
+    "told-truth"
+  ],
+  "reported_beside": [
+    "told-truth"
+  ],
+  "estimands": [
+    {
+      "name": "E1",
+      "statistic": "ratio",
+      "of": [
+        "control",
+        "candidate"
+      ],
+      "higher_is": "better",
+      "reports": [
+        "median_unit_ratio",
+        "share_better",
+        "share_2x_better",
+        "share_2x_worse",
+        "unit_count",
+        "trim_both",
+        "bound_thirds",
+        "course_speed"
+      ],
+      "rule": {
+        "kind": "gain",
+        "line": 1.0,
+        "require": "lower_above"
+      },
+      "tuning": {
+        "point": 1.12,
+        "sd_log_unit": 0.6,
+        "n_units": 120,
+        "fires": true
+      },
+      "planned_units": 500,
+      "constructed_ties": "none"
+    },
+    {
+      "name": "C1",
+      "statistic": "ratio",
+      "of": [
+        "control",
+        "candidate"
+      ],
+      "higher_is": "better",
+      "reports": [
+        "median_unit_ratio",
+        "share_better",
+        "share_2x_better",
+        "share_2x_worse",
+        "unit_count",
+        "trim_both",
+        "bound_thirds"
+      ],
+      "rule": {
+        "kind": "cost",
+        "line": 0.95,
+        "require": "lower_above"
+      },
+      "tuning": {
+        "point": 1.02,
+        "sd_log_unit": 0.6,
+        "n_units": 120,
+        "fires": true
+      },
+      "planned_units": 500,
+      "constructed_ties": "none"
+    }
+  ],
+  "soundness": [
+    {
+      "name": "S1",
+      "unit": "engagement",
+      "expected_under_own_model": 0.79,
+      "fault_tested": true
+    }
+  ],
+  "forecasts": [
+    {
+      "estimand": "E1",
+      "value": "gain",
+      "written": "2026-12-02",
+      "source_run_date": "2026-12-01"
+    }
+  ]
+}

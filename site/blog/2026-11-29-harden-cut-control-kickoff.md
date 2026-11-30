@@ -54,3 +54,12 @@ giving back its accuracy, and what an estimate can be made to cost. Spec:
 - Each system against the told-truth solve in range, course and speed, clean and primary (500
   manoeuvring engagements of seed 375).
 - Seconds per estimate against accuracy for the cheaper variants.
+
+**Added 29 November 2026: process checks.** Two checks now run in CI. The first is a seed
+registry (`configs/seeds.json`, `tma2-seeds`). It records who claimed each seed from 314 onward
+and refuses a second claim, after seeds 349–351 and 362–363 were each claimed twice by parallel
+sessions. The second is a registration linter (`tma2-reglint`). It checks a study's
+`registration.json` for the faults its review panels kept finding: tail statistics without
+shares, cost clauses that put the burden of proof on harm, rules that cannot fire, and lines
+inside the planned interval's noise. See
+[Registering a study](/process/registration).
