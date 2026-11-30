@@ -49,113 +49,212 @@ manoeuvre on a third of quiet targets.</li>
             <link>https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis</link>
             <guid>https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis</guid>
             <pubDate>Mon, 30 Nov 2026 18:00:00 GMT</pubDate>
-            <description><![CDATA[Specs 039 to 042 asked whether a classical system could replace C″, our standing real-time]]></description>
-            <content:encoded><![CDATA[<p>Specs 039 to 042 asked whether a classical system could replace C″, our standing real-time
-segmenter, by estimating the target's manoeuvre history from the bearings so far. The answer the
-four studies support: the cut control, and its hardened form, are better than C″ in range on every
-seed scored and close much of the gap to a solve told the true manoeuvre times. None of them is a
-candidate, because under the primary bearing errors they still declare manoeuvres on quiet
-targets, mostly where the true bearing error is larger than the stated one. C″ stands. This post
-is the account; every figure in it comes from
-<code>experiments/20261130-rt-synthesis/tables.md</code>, generated from the committed records.</p>
+            <description><![CDATA[Specs 039 to 042 built a classical real-time system, the cut control, to stand beside C″, our]]></description>
+            <content:encoded><![CDATA[<p>Specs 039 to 042 built a classical real-time system, the cut control, to stand beside C″, our
+standing real-time segmenter, and tested it. The cut control searches for the target's manoeuvre
+history on the bearings so far and declares one. It and its hardened form are better than C″ with
+the robust solve in range on the three registered seeds. That lead is mostly C″'s failures
+repaired, and under the primary bearing errors about half of it is wild-bearing editing. The fine-tuned
+regressor is ahead of it in range on clean data and further ahead under the primary errors. It is
+not a candidate to replace C″. Under the primary errors it still declares a manoeuvre on a third
+of targets that never manoeuvred, and an estimate takes about 13 seconds or more. Development data
+on spent seeds place most of those false manoeuvres where the true bearing error is larger than
+the stated one. C″ stands.</p>
+<p>Every figure here comes from <code>experiments/20261130-rt-synthesis/tables.md</code>, generated from the
+committed records by <code>scripts/research/rt_synthesis.py</code>, unless the text names another record.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-to-read-the-figures">How to read the figures<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#how-to-read-the-figures" class="hash-link" aria-label="Direct link to How to read the figures" title="Direct link to How to read the figures" translate="no">​</a></h2>
 <ul>
-<li class=""><strong>Test</strong>: registered on a fresh seed and scored once: seed 373 (spec 039), 374 (spec 040), 375
-(spec 041). 500 manoeuvring engagements a seed; on quiet (held-course) targets, 149 a condition
-on seed 374 and 297 on seed 375.</li>
+<li class=""><strong>Test</strong>: registered on a fresh seed and scored once.<!-- -->
+<ul>
+<li class="">Seeds 373 (spec 039), 374 (spec 040) and 375 (spec 041).</li>
+<li class="">500 manoeuvring engagements a seed.</li>
+<li class="">On quiet (held-course) targets, 149 engagements a condition on seed 374 and 297 on seed 375.</li>
+</ul>
+</li>
 <li class=""><strong>Post hoc</strong>: computed after a panel on a seed already spent.</li>
-<li class=""><strong>Development</strong>: spec 042, both seeds spent and the settings chosen on them. Not a result.</li>
-<li class=""><strong>T0</strong> is the robust solve told the true manoeuvre times: an oracle, not a bound. Ratios are
-geometric means over engagements of the per-engagement median error; above 1 is worse than T0.</li>
-<li class=""><strong>Primary</strong> is the mixed bearing-error condition: correlated error, a slow bias, an untold
-sd up to 1.5 times the stated one, and 2% outliers.</li>
+<li class=""><strong>Development</strong>: spec 042, on spent seeds 321 and 375 (297 to 594 engagements a condition), with
+the settings chosen on them. Not results.</li>
+<li class=""><strong>T0</strong> is the robust solve told the true manoeuvre times. It is an oracle, not a bound.</li>
+<li class=""><strong>Ratios</strong> are geometric means over engagements of the ratio of per-engagement median errors;
+above 1 is worse than the comparator. Seed 373's ratios over T0 are a quotient of two such
+means, with no interval.</li>
+<li class=""><strong>C″</strong> on manoeuvring targets means C″ with the robust final solve (C″-robust). On quiet targets
+it means C″ as it stands.</li>
+<li class=""><strong>Primary</strong> is the mixed bearing-error condition: correlated error, a slow bias, a true sd drawn
+between 1/1.5 and 1.5 times the stated one, and 2% outliers.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-stands">What stands<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-stands" class="hash-link" aria-label="Direct link to What stands" title="Direct link to What stands" translate="no">​</a></h2>
+<p><strong>C″</strong> for real-time estimates.</p>
 <ul>
-<li class=""><strong>C″</strong> for real-time estimates. On clean bearings it rarely invents a manoeuvre (0.3% of quiet
-targets on seed 375), but it is 1.65 to 1.72 times T0 in range on manoeuvring targets, and under
-the primary errors it invents a manoeuvre on 94 to 95% of quiet targets.</li>
-<li class=""><strong>The hardened cut control</strong> (<code>cut-hard</code>, spec 041) as the preferred cut control: a control,
-not a candidate. It is 1.18 times T0 in range on clean data and 1.39 under the primary errors
-(seed 375). It invents a manoeuvre on 0.3% of quiet targets with clean bearings and 32% under
-the primary errors. An estimate costs about 13 to 22 seconds on shared runners.</li>
-<li class=""><strong>C</strong> stays frozen.</li>
+<li class="">On manoeuvring targets, C″-robust is 1.65 to 1.72 times T0 in range on clean data and 1.89 to
+2.07 under the primary errors (seeds 373 to 375).</li>
+<li class="">On quiet targets C″ invents a manoeuvre on 0.3 to 0.7% with clean bearings and on 94% (seed 374)
+and 95% (seed 375) under the primary errors.</li>
 </ul>
-<p><img decoding="async" loading="lazy" alt="Each system&amp;#39;s range error over the solve told the true manoeuvre times, by seed" src="https://debrief.github.io/gitma2/pr/67/assets/images/vs-t0-ca3d50660753d451e3151c38118882e8.svg" width="960" height="346" class="img_ev3q"></p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-each-study-decided">What each study decided<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-each-study-decided" class="hash-link" aria-label="Direct link to What each study decided" title="Direct link to What each study decided" translate="no">​</a></h2>
-<p><strong>Spec 039 (seed 373): the cut control.</strong> The time-late search run on the bearings so far and read
-at the last moment. C″-robust ÷ cut control in range: 1.19 to 1.42 on all six split and
-condition pairs. Against the fine-tuned regressors it is not separated on clean data (1.083
-[0.987, 1.180]), and the regressor is better under the primary errors (1.487 [1.371, 1.616]). Its
-panel narrowed this: "level with the regressor" is a win where the bound is tight against a loss
-where it is loose; the gain over C″ is C″'s failures being repaired; under the primary errors
-about half of it is wild-bearing editing.</p>
-<p><strong>Spec 040 (seed 374): where C″'s gap lies.</strong> C″-robust is 1.71 times T0 clean and 1.98 under the
-primary errors.</p>
+<p><strong>The hardened cut control</strong> (<code>cut-hard</code>, spec 041) as the preferred cut control: a control, not
+a candidate.</p>
 <ul>
-<li class="">On clean data most of the gap is misses: T0 without the changes C″ missed is 1.53 (post hoc).</li>
-<li class="">Under the primary errors much of it is false transitions: C″ invents a manoeuvre on 94% of quiet
-targets, the cut control on 62%.</li>
-<li class="">The five hypotheses, by the rules' own outputs:<!-- -->
+<li class="">Gains, seed 375, test:<!-- -->
 <ul>
-<li class="">H1, that C″'s misses are mostly undetectable: undecided (0.627 [0.581, 0.670]).</li>
-<li class="">H2, on split-scan thresholds: holds. The scan's null is 10 clean and 113 primary, at the 95th
-percentile on edited bearings.</li>
-<li class="">H3, that the solve is very sensitive to timing: revised. A minute costs 8%, two minutes 35 to
-50%.</li>
-<li class="">H4, that limits on speed and range help: not tested by the quoted run, because of my sign
-error. Corrected, post hoc: 1.02 and 0.98.</li>
-<li class="">H5, that weak changes can be left out: rejected on this seed (1.206 [1.151, 1.266]).</li>
+<li class="">1.18 times T0 in range on clean data and 1.39 under the primary errors.</li>
+<li class="">C″-robust ÷ <code>cut-hard</code>: 1.464 [1.354, 1.588] clean, 1.496 [1.372, 1.634] primary.</li>
+<li class="">On quiet targets it invents a manoeuvre on 0.3% with clean bearings, 2% with outliers, 3%
+with correlated errors and 32% under the primary errors.</li>
+</ul>
+</li>
+<li class="">Known faults:<!-- -->
+<ul>
+<li class=""><strong>Against the fine-tuned regressor</strong> (seed 375, scored beside): <code>cut-hard</code> ÷ regressor is
+1.142 [1.054, 1.240] in range on clean data and 1.482 [1.368, 1.605] under the primary errors.</li>
+<li class=""><strong>Against the unhardened cut control:</strong> about 5% in range (1.049 and 1.064) and 8% in course
+on clean data. The cost is a tail: about one engagement in 25 is twice as bad. Its setting was
+chosen at the edge of a 5% line, and the spent seed's post-hoc grid re-reads it at 1.061.</li>
+<li class=""><strong>Its quiet probability of 0.5</strong> says half of targets never manoeuvre: knowledge of this
+evaluation's design, not of Annex B.</li>
+<li class=""><strong>Two thirds of its remaining false moments</strong> under the primary errors carry two or more
+manoeuvres, from a greedy walk down the history.</li>
+<li class=""><strong>Under slow bias alone</strong> it gives a false manoeuvre on 11% of quiet targets (development).</li>
+<li class=""><strong>Its lead over C″-robust depends on the seed and the conditions:</strong>
+<ul>
+<li class="">1.27 and 1.29 in spec 041's check on spent seed 374, against 1.46 and 1.50 on test seed
+375.</li>
+<li class="">Under the primary errors about half of it is wild-bearing editing: C with edited bearings ÷
+<code>cut-hard</code> is 1.218 [1.115, 1.325], post hoc.</li>
+<li class="">It is 1.1 to 1.2 where C″'s own segmentation holds.</li>
+</ul>
+</li>
+<li class=""><strong>Cost of an estimate:</strong> about 13 seconds was measured for the unhardened cut control in spec
+039's development and 14 to 22 seconds in spec 042's. No test run measured it.</li>
+<li class=""><strong>It was built on this generator family,</strong> and no scored split lies outside its prior.</li>
 </ul>
 </li>
 </ul>
-<p><strong>Spec 041 (seed 375): the hardened cut control.</strong> A stricter declaration. By the registered
-rule, hardened preferred:</p>
+<p><strong>C</strong> stays frozen.</p>
+<p><img decoding="async" loading="lazy" alt="Each system&amp;#39;s range error over the solve told the true manoeuvre times, by seed" src="https://debrief.github.io/gitma2/pr/67/assets/images/vs-t0-ca3d50660753d451e3151c38118882e8.svg" width="960" height="346" class="img_ev3q"></p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-each-study-decided">What each study decided<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-each-study-decided" class="hash-link" aria-label="Direct link to What each study decided" title="Direct link to What each study decided" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="spec-039-seed-373-test-the-cut-control">Spec 039 (seed 373, test): the cut control<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#spec-039-seed-373-test-the-cut-control" class="hash-link" aria-label="Direct link to Spec 039 (seed 373, test): the cut control" title="Direct link to Spec 039 (seed 373, test): the cut control" translate="no">​</a></h3>
+<p>The time-late search run on the bearings so far and read at the last moment.</p>
+<ul>
+<li class="">C″-robust ÷ cut control in range is 1.19 to 1.42 on all six split and condition pairs.</li>
+<li class="">Against the fine-tuned regressors:<!-- -->
+<ul>
+<li class="">not separated on clean data, 1.083 [0.987, 1.180];</li>
+<li class="">the regressor better under the primary errors, 1.487 [1.371, 1.616].</li>
+</ul>
+</li>
+</ul>
+<p>The study's question was whether the regressor's gain is prior knowledge or reading the bearings.
+That question is still open: the panel found the cut control behaves like a told-truth solve about
+10% worse and does not reproduce the regressor's advantage where the bound is loose. Its panel
+also narrowed the result:</p>
+<ul>
+<li class="">"level with the regressor" is a win where the bound is tight cancelling a loss where it is
+loose;</li>
+<li class="">the gain over C″ is C″'s failures being repaired;</li>
+<li class="">under the primary errors about half of it is wild-bearing editing.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="spec-040-seed-374-test-where-cs-gap-lies">Spec 040 (seed 374, test): where C″'s gap lies<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#spec-040-seed-374-test-where-cs-gap-lies" class="hash-link" aria-label="Direct link to Spec 040 (seed 374, test): where C″'s gap lies" title="Direct link to Spec 040 (seed 374, test): where C″'s gap lies" translate="no">​</a></h3>
+<p>C″-robust is 1.71 times T0 in range on clean data and 1.98 under the primary errors.</p>
+<ul>
+<li class=""><strong>On clean data most of the gap is misses.</strong> T0 without the changes C″ missed is at 1.53 (post
+hoc).</li>
+<li class=""><strong>Under the primary errors misses explain under half of the gap</strong> (T0 without C″'s misses is at
+1.34; post hoc). The rest was not decomposed.<!-- -->
+<ul>
+<li class="">C″ is at 1.9 even where it found every change.</li>
+<li class="">On quiet targets, a separate population, it invents a manoeuvre on 94%.</li>
+</ul>
+</li>
+<li class=""><strong>The five hypotheses</strong> (rule outputs from <code>rules.json</code>; "holds" and "revised" are the README's
+judgements):<!-- -->
+<ul>
+<li class=""><strong>H1</strong>, that C″'s misses are mostly undetectable: undecided. The share of misses under the
+threshold is 0.627 [0.581, 0.670].</li>
+<li class=""><strong>H2</strong>, a threshold safe on edited bearings: achievable (judged "holds"). The split scan's
+95th percentile on quiet targets is 10 clean and 113 primary.</li>
+<li class=""><strong>H3</strong>, sensitivity to timing (judged "revised"):<!-- -->
+<ul>
+<li class="">a minute costs 8% on clean data and 4% under the primary errors;</li>
+<li class="">two minutes costs 35 to 50% on clean data and 14 to 20% primary;</li>
+<li class="">four minutes late costs 2.3 times and 1.55 times.</li>
+</ul>
+</li>
+<li class=""><strong>H4</strong>, that limits on speed and range help: not tested by the quoted run, because of a sign
+error of mine. Corrected, post hoc:<!-- -->
+<ul>
+<li class="">hard limits: 1.033 [1.006, 1.063] clean, 0.970 [0.939, 1.008] primary;</li>
+<li class="">soft limits, the variant the rule read: 1.017 and 0.981. No gain either way.</li>
+</ul>
+</li>
+<li class=""><strong>H5</strong>, that weak changes can be left out: rejected on this seed, 1.206 [1.151, 1.266].</li>
+</ul>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="spec-041-seed-375-test-the-hardened-cut-control">Spec 041 (seed 375, test): the hardened cut control<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#spec-041-seed-375-test-the-hardened-cut-control" class="hash-link" aria-label="Direct link to Spec 041 (seed 375, test): the hardened cut control" title="Direct link to Spec 041 (seed 375, test): the hardened cut control" translate="no">​</a></h3>
+<p>A stricter declaration. By the registered rule, hardened preferred.</p>
 <ul>
 <li class="">False manoeuvres on quiet targets under the primary errors fell from 0.623 to 0.320, paired
 −0.303 [−0.350, −0.249].</li>
-<li class="">Its range cost on manoeuvring targets was 1.049 [1.023, 1.079] clean and 1.064 [1.031, 1.099]
+<li class="">The range cost on manoeuvring targets was 1.049 [1.023, 1.079] clean and 1.064 [1.031, 1.099]
 primary.</li>
 </ul>
-<p>The panel narrowed "accuracy kept" to "a cost above 5% is not shown": the cost is real and about
-5%, though most engagements are unchanged (76% clean, 56% primary). On quiet targets the hardened
-control's estimates are also better (0.87 in range, 0.69 in course under the primary errors).</p>
-<p><strong>Spec 042 (development only): a gate that follows the estimated errors.</strong> Two steps on spent seeds
-both stopped short of the line set for spending a fresh seed: half the hardened control's false
-rate under the mixes, 0.151, within a 3% cost. Step 1 reached 0.247 and step 2 reached 0.168.
-Seed 376 was not generated. The reviews moved the account:</p>
+<p>The panel narrowed "accuracy kept" to "a cost above 5% is not shown". Post hoc:</p>
 <ul>
-<li class="">Under the primary errors the remaining false manoeuvres sit where the true bearing sd is larger
-than the stated one. The hardened control gives a false manoeuvre on 0.07 of quiet targets where
-the true sd is 0.9 to 1.1 times the stated one, and on 0.91 where it is over 1.3 times.</li>
-<li class="">An estimate of the error's size helped, but not enough. Its own flaw is removable and was not
-removed.</li>
+<li class="">76% of engagements are unchanged on clean data and 56% under the primary errors;</li>
+<li class="">on quiet targets the hardened control's own estimates are better: range 0.870 and course 0.691
+under the primary errors.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="spec-042-development-only-a-gate-that-follows-the-estimated-errors">Spec 042 (development only): a gate that follows the estimated errors<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#spec-042-development-only-a-gate-that-follows-the-estimated-errors" class="hash-link" aria-label="Direct link to Spec 042 (development only): a gate that follows the estimated errors" title="Direct link to Spec 042 (development only): a gate that follows the estimated errors" translate="no">​</a></h3>
+<p>Two development steps on spent seeds both stopped short of the line set for spending a fresh
+seed: half the hardened control's false rate under the mixes, 0.151, within a 3% range cost on
+every manoeuvring condition. Step 1 reached 0.247 and step 2 reached 0.168. Seed 376 was not
+generated.</p>
+<p>The stop depends on that 3% line and on the error-size estimate used. With a 4% line, 5 of 30
+settings pass the stop; with 5%, 18 of 61 pass, the best at 0.079. The estimate has a removable
+flaw that was not removed: it reads the bearing's own curvature. These figures come from the step
+2 review (<code>experiments/20261130-gc-dev2/review.md</code>). So the record does not show that following
+the errors fails. It shows that this estimate, at this cost line, was not enough. Step 2's gate
+is also worse than the hardened control under slow bias alone: 0.209 against 0.111.</p>
+<p>The reviews found where the remaining false manoeuvres sit (quiet targets, primary errors, seeds
+321 and 375 pooled, by the true sd over the stated one):</p>
+<table><thead><tr><th>true ÷ stated sd</th><th>engagements</th><th>cut control</th><th>hardened</th><th>step 2 gate</th></tr></thead><tbody><tr><td>under 0.9</td><td>194</td><td>0.304</td><td>0.021</td><td>0.010</td></tr><tr><td>0.9 to 1.1</td><td>167</td><td>0.467</td><td>0.066</td><td>0.012</td></tr><tr><td>1.1 to 1.3</td><td>143</td><td>0.944</td><td>0.573</td><td>0.378</td></tr><tr><td>over 1.3</td><td>90</td><td>0.989</td><td>0.911</td><td>0.467</td></tr></tbody></table>
+<p>This says where, not why. Its reviewer recorded three things against a simple "untold sd" story:</p>
+<ul>
+<li class="">above 1.3 times the stated sd the correlation estimate reads "uncorrelated" on 91% of moments,
+a larger loss than the untold factor;</li>
+<li class="">the cut control is also worse where the stated sd is too large;</li>
+<li class="">where the stated sd is right, the cut control alone still gives 0.467 and the hardened control
+0.066.</li>
 </ul>
 <p><img decoding="async" loading="lazy" alt="False manoeuvres on quiet targets: registered figures and development figures apart" src="https://debrief.github.io/gitma2/pr/67/assets/images/quiet-defd1e90cb652d154db660fdadd56027.svg" width="1152" height="374" class="img_ev3q"></p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-track-supports-in-one-paragraph">What the track supports, in one paragraph<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-the-track-supports-in-one-paragraph" class="hash-link" aria-label="Direct link to What the track supports, in one paragraph" title="Direct link to What the track supports, in one paragraph" translate="no">​</a></h2>
-<p>Within this simulator and its error family, a classical system that searches for the manoeuvre
-history and declares it strictly is better than C″ in range on manoeuvring targets by 1.4 to 1.5
-on seed 375. Under the primary errors it is behind the fine-tuned regressor in range, by 1.48 to
-1.50 for the hardened control. On quiet targets its false-manoeuvre rate is driven by how far the
-true bearing error exceeds the stated one. No setting tried brought that rate under the primary
-errors below about one in six without either a cost on clean data or a loss under slow bias.
-Learning was not tested on this track.</p>
+<p>Within this simulator and its error family, the hardened cut control beats C″-robust in range on
+manoeuvring targets: by 1.46 and 1.50 on test seed 375 (1.27 and 1.29 in the check on spent
+seed 374). That is mostly by repairing C″'s failures, and under the primary errors about half
+of it is wild-bearing editing. The fine-tuned regressor is ahead of it in range on clean data
+(1.14) and under the primary errors (1.48). On quiet targets under the primary errors its false
+manoeuvres sit mostly where the true bearing error exceeds the stated one (development data). No
+setting tried in development brought the rate under the mixes below 0.15 within a 3% cost on every
+condition; at a 5% cost several reached about 0.08. None of them helped under slow bias alone.
+Nothing was trained on this track. The question spec 039 asked of the regressor, whether its gain
+is prior knowledge or reading the bearings, is still open.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-withdrawn-or-narrowed">What was withdrawn or narrowed<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-was-withdrawn-or-narrowed" class="hash-link" aria-label="Direct link to What was withdrawn or narrowed" title="Direct link to What was withdrawn or narrowed" translate="no">​</a></h2>
-<p>Each withdrawal is the panel's or reviewer's, not mine.</p>
+<p>Panels' and reviewers' corrections:</p>
 <ul>
 <li class=""><strong>Spec 039:</strong>
 <ul>
-<li class="">"Level with the regressor": a win where the bound is tight cancelling a loss where it is loose.</li>
-<li class="">"Prior or bearings" was left open: the cut control behaves as a told-truth solve about 10%
-worse.</li>
+<li class="">"Level with the regressor" became a win where the bound is tight cancelling a loss where it
+is loose.</li>
+<li class="">"Prior or bearings" was left open.</li>
+<li class="">Forecasts written the same day from a development run were found to be restatements.</li>
 </ul>
 </li>
 <li class=""><strong>Spec 040:</strong>
 <ul>
-<li class="">H4's first outcome came from a Jacobian sign error, which I had recorded as "a stiff penalty
-traps the solve".</li>
-<li class="">"The gap mostly sits in detectable misses", "a detector that declares only what it can prove
-sits at 1.2" and "false alarms need an error model" were all withdrawn.</li>
+<li class="">H4's first outcome came from a Jacobian sign error of mine, which I had recorded as "a stiff
+penalty traps the solve".</li>
+<li class="">Withdrawn: "the gap mostly sits in detectable misses", "a detector that declares only what it
+can prove sits at 1.2", "false alarms need an error model", and "leaning yes" on H1.</li>
 </ul>
 </li>
 <li class=""><strong>Spec 041:</strong>
@@ -163,54 +262,81 @@ sits at 1.2" and "false alarms need an error model" were all withdrawn.</li>
 <li class="">"Accuracy kept" became "a cost above 5% is not shown".</li>
 <li class="">"Gives up weak changes" was withdrawn: the unhardened control found them only at the
 matching's chance rate.</li>
+<li class="">The forecast that the hardened control would beat C″-robust by 1.2 to 1.35 was wrong (1.46
+and 1.50).</li>
+<li class="">The warm start's lead changed sign between seeds.</li>
 </ul>
 </li>
-<li class=""><strong>Spec 042, three of my explanations or forecasts that I had not computed:</strong>
+<li class=""><strong>Spec 042:</strong>
 <ul>
-<li class="">"Nothing sees the slow bias": the cause was the untold sd.</li>
-<li class="">"Would probably pass on a fresh seed": the cost clause passes about one time in four at the
-planned size.</li>
-<li class="">"The search runs at the stated sd, so give it the estimate": untested. Where the stated sd is
-right, the search alone still gives 0.47 false.</li>
+<li class="">Step 1's wild-bearing flag looked like the answer in exploration. It was keyed to the mix's
+outliers.</li>
+<li class="">Three of my explanations or forecasts were not computed when written:<!-- -->
+<ul>
+<li class="">"nothing sees the slow bias": the result sits where the sd is untold;</li>
+<li class="">"would probably pass on a fresh seed": the cost clause passes about one time in four at the
+planned size;</li>
+<li class="">"the search runs at the stated sd, so give it the estimate": untested.</li>
 </ul>
 </li>
-<li class=""><strong>Two figures in my project notes that the records do not match:</strong>
+<li class="">The narrow miss was first quoted from its favourable seed.</li>
+</ul>
+</li>
+</ul>
+<p>My own notes, corrected while writing this:</p>
 <ul>
-<li class="">The hardened control ÷ regressor under the primary errors is 1.482 in the test run's
-decomposition and 1.496 in the supplement. My notes said 1.48 without saying which.</li>
+<li class="">The hardened control ÷ regressor under the primary errors is 1.482 on all rows, 1.475 on
+common rows (spec 041 README) and 1.496 in the supplement. My notes said 1.48 without saying
+which.</li>
 <li class="">Spec 040's quiet-target rates are on 149 engagements a condition, not the 299 I wrote; 299 is
 the scan null's count.</li>
 </ul>
-</li>
-</ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-never-tested">What was never tested<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-was-never-tested" class="hash-link" aria-label="Direct link to What was never tested" title="Direct link to What was never tested" translate="no">​</a></h2>
 <ul>
-<li class="">A search given the estimated bearing sd, or told the true sd and correlated share (the oracle
-that would size this).</li>
-<li class="">An error-size estimate taken on residuals, free of the bearing's own curvature.</li>
-<li class="">An estimate of slow drift.</li>
-<li class="">The joined-leg splitter (spec 040's E4).</li>
-<li class="">The cost of an estimate on one machine, with its cheaper variants characterised: the warm start
-changed sign between seeds.</li>
-<li class="">Bearings lost in ownship's turns, a bearing sd that changes within an engagement, other error
-families and severities.</li>
-<li class="">A learned component inside the cut control.</li>
+<li class=""><strong>The search and the error model:</strong>
+<ul>
+<li class="">a search given the estimated bearing sd, or told the true sd and correlated share (the oracle
+that would size this);</li>
+<li class="">an error-size estimate taken on residuals;</li>
+<li class="">an estimate of slow drift;</li>
+<li class="">a split scan whose power on short windows is measured;</li>
+<li class="">editing and the effective sd switched one at a time;</li>
+<li class="">slow bias inside spec 042's decision rule.</li>
+</ul>
+</li>
+<li class=""><strong>The comparisons:</strong>
+<ul>
+<li class="">spec 039's three separating controls: the cut control's history handed to the chord layer,
+C″'s transitions refitted with arcs, and a flat-prior cut search;</li>
+<li class="">C″'s transitions with the true times substituted;</li>
+<li class="">one-at-a-time omission of weak changes;</li>
+<li class="">a split outside the cut control's prior.</li>
+</ul>
+</li>
+<li class=""><strong>Other systems:</strong> the joined-leg splitter as a registered study (spec 036 has anecdotal
+readings in the demonstrator), and a learned component inside the cut control.</li>
+<li class=""><strong>What spec 042 did not reach:</strong> its readings by thirds of the bound, the systems beside, and
+the one-to-one matching.</li>
+<li class=""><strong>The operating picture:</strong> the cost of an estimate in a test run, with its cheaper variants
+characterised; bearings lost in ownship's turns; a bearing sd that changes within an engagement;
+other error families and severities.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-would-justify-reopening">What would justify reopening<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-would-justify-reopening" class="hash-link" aria-label="Direct link to What would justify reopening" title="Direct link to What would justify reopening" translate="no">​</a></h2>
 <ul>
-<li class=""><strong>Real data or a measured error budget.</strong> On a real sensor the bearing sd is a calibration
-fact, and this track's main failure is an untold sd.</li>
-<li class=""><strong>A requirement that puts a number on false manoeuvres</strong> (for example, at most 5% of quiet
-targets under stated conditions), so a candidate can be judged against it.</li>
-<li class=""><strong>The cheap oracle above:</strong> if a search told the true sd and correlated share falls far below
+<li class=""><strong>A measured error budget or real data.</strong> It would remove one unknown, though not all: where
+the stated sd is right, the hardened control still gives 7% false under the primary errors, and
+slow bias alone gives 11%.</li>
+<li class=""><strong>A requirement that puts a number on false manoeuvres and on latency</strong>, so a candidate can be
+judged against it.</li>
+<li class=""><strong>The cheap oracle above.</strong> If a search told the true sd and correlated share falls far below
 0.47 false on quiet targets, giving the search an estimate is worth a spec.</li>
-<li class=""><strong>A latency budget</strong> that allows about 15 to 20 seconds an estimate, or a cheaper search that
-is characterised.</li>
+<li class=""><strong>A cheaper search, characterised,</strong> if a latency budget rules out 13 seconds or more an
+estimate.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-next">What next<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis#what-next" class="hash-link" aria-label="Direct link to What next" title="Direct link to What next" translate="no">​</a></h2>
 <p>The real-time segmenter track is closed unless the owner reopens it. C″ stands, <code>cut-hard</code> is the
-preferred cut control, and C stays frozen. Two reviewers will read this account against the
-records before it is merged; their findings will be added in
+preferred cut control, and C stays frozen. Two reviewers read a first draft of this account
+against the records; their findings are taken in above and listed in
 <code>experiments/20261130-rt-synthesis/review.md</code>. The illustrated companion is the
 <a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis-slides">slides post</a>.</p>]]></content:encoded>
             <category>write-up</category>

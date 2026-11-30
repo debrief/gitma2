@@ -28,7 +28,7 @@
         <section>
           <h2>The question</h2>
           <ul>
-            <li>C″, the standing real-time segmenter, is 1.7 times a solve told the true manoeuvre times on clean data and about 2 under the primary bearing errors.</li>
+            <li>C″ with the robust solve, the standing real-time segmenter, is 1.65 to 1.72 times a solve told the true manoeuvre times on clean data and 1.89 to 2.07 under the primary bearing errors.</li>
             <li>Could a classical system that searches for the manoeuvre history replace it?</li>
             <li>Four studies: the cut control (039), where C″'s gap lies (040), hardening (041), a following gate (042).</li>
           </ul>
@@ -43,7 +43,7 @@
         <section>
           <h2>What keeps it from being a candidate</h2>
           <img src="../../img/2026-11-30-realtime-synthesis/quiet.svg" alt="False manoeuvres on quiet targets" />
-          <p class="small">Under the primary errors the hardened control still invents a manoeuvre on 32% of quiet targets (test). Spec 042's gate: 17% (development). C″: 95%.</p>
+          <p class="small">Left, test (seed 375): under the primary errors the hardened control still invents a manoeuvre on 32% of quiet targets; C″ on 95%. Right, development: spec 042's gate reaches 17%, and is worse than the hardened control under slow bias alone.</p>
         </section>
 
         <section>
@@ -57,7 +57,7 @@
               <tr><td>over 1.3</td><td>0.99</td><td>0.91</td><td>0.47</td></tr>
             </tbody>
           </table>
-          <p class="small">Quiet targets under the primary errors, spent seeds 321 and 375 (development). Found by a reviewer after my first explanation was wrong.</p>
+          <p class="small">Quiet targets under the primary errors, spent seeds 321 and 375 (development). Development data; where, not why: the correlation estimate also fails above 1.3, and where the stated sd is right the hardened control still gives 0.07.</p>
         </section>
 
         <section>
@@ -65,14 +65,15 @@
           <ul>
             <li><b>C″</b> for real-time estimates.</li>
             <li><b>The hardened cut control</b> as the preferred cut control: 1.18 / 1.39 times the told-truth solve; 0.3% / 32% false on quiet targets (clean / primary). A control, not a candidate.</li>
-            <li><b>C</b> frozen. Behind the fine-tuned regressor in range under the primary errors (about 1.5).</li>
+            <li>Its faults: behind the fine-tuned regressor in range (1.14 clean, 1.48 primary); about 5% dearer than the unhardened cut control; half its lead under errors is wild-bearing editing; 13 s or more an estimate, never measured in a test.</li>
+            <li><b>C</b> frozen.</li>
           </ul>
         </section>
 
         <section>
           <h2>Not achieved, and withdrawn</h2>
           <ul>
-            <li>No setting below about one quiet target in six under the primary errors without a clean-data cost or a loss under slow bias.</li>
+            <li>No development setting below 0.15 false under the mixes within a 3% cost; at 5%, several reach about 0.08. None helped under slow bias alone. The stop depends on that line and on an estimate with a removable flaw.</li>
             <li>Withdrawn by panels and reviewers: "level with the regressor", H4's first outcome (a sign error), "accuracy kept", "gives up weak changes", and three of my untested explanations or forecasts in spec 042.</li>
           </ul>
         </section>
@@ -80,8 +81,8 @@
         <section>
           <h2>Never tested; what would reopen it</h2>
           <ul>
-            <li>Never tested: a search told the true sd (the oracle that would size the prize); an error estimate on residuals; slow drift; the joined-leg splitter; a learned part inside the cut control.</li>
-            <li>Reopen with: a measured error budget or real data; a required false-manoeuvre rate; a latency budget for 15 to 20 s an estimate.</li>
+            <li>Never tested: a search told the true sd (the oracle that would size the prize); an error estimate on residuals; slow drift; spec 039's separating controls; the joined-leg splitter as a registered study; a learned part inside the cut control.</li>
+            <li>Reopen with: a measured error budget or real data; a required false-manoeuvre rate and latency; the oracle above.</li>
             <li>The track is closed unless the owner reopens it. C″ stands.</li>
           </ul>
         </section>
