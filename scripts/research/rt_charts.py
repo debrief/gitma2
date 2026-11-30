@@ -4,8 +4,8 @@
 
 * ``vs-t0.svg``: range error on manoeuvring targets, each system ÷ the solve told the true
   manoeuvre times, by seed (373, 374, 375), clean and under the primary bearing errors.
-* ``quiet.svg``: share of quiet targets given a false manoeuvre, by system and condition:
-  registered figures on seed 375 and spec 042's development figures beside, marked apart.
+* ``quiet.svg``: share of quiet targets given a false manoeuvre, by system and condition, with
+  the registered figures on seed 375 and spec 042's development figures in separate panels.
 
 Input: ``experiments/20261130-rt-synthesis/summary.json``. Writes ``<fig>.svg.json`` beside each.
 """
@@ -65,6 +65,7 @@ def main(argv: list[str] | None = None) -> int:
             axes, (("off", "clean bearings"), ("all-central", "primary errors")), strict=True
         ):
             for i, (key, label, colour) in enumerate(systems):
+                shown = False
                 for j, seed in enumerate((373, 374, 375)):
                     rows = [
                         r
@@ -75,7 +76,8 @@ def main(argv: list[str] | None = None) -> int:
                         continue
                     v, lo, hi = rng(rows[0])
                     x = j + (i - 1.5) * 0.18
-                    ax.bar(x, v, 0.18, color=colour, label=label if j == 0 else None)
+                    ax.bar(x, v, 0.18, color=colour, label=None if shown else label)
+                    shown = True
                     if lo is not None:
                         ax.vlines(x, lo, hi, color="black", lw=1.0)
             ax.axhline(1.0, color="black", lw=0.8)
@@ -92,14 +94,6 @@ def main(argv: list[str] | None = None) -> int:
         side("vs-t0", "Registered test figures, 500 engagements a seed. Seed 373's are derived "
              "as a quotient of geometric means and have no interval.")  # fmt: skip
 
-        conds = (
-            ("off", "clean"),
-            ("out-central", "outliers"),
-            ("corr-central", "correlated"),
-            ("bias-central", "slow bias"),
-            ("sigma-central", "untold sd"),
-            ("all-central", "primary"),
-        )
         q = s["quiet"]
 
         def val(spec: str, system: str, cond: str) -> float | None:
@@ -110,39 +104,38 @@ def main(argv: list[str] | None = None) -> int:
             ]
             return r[0] if r else None
 
-        series = (
-            ("041", "c2", "C″ (test, seed 375)", grey, None),
-            ("041", "cut-ctl", "cut control (test, seed 375)", orange, None),
-            ("041", "cut-hard", "hardened (test, seed 375)", green, None),
-            ("042", "cut-gate (step 2)", "spec 042 gate (development)", purple, "//"),
+        panels = (
+            ("registered test, seed 375 (spec 041)", "041",
+             (("off", "clean"), ("out-central", "outliers"), ("corr-central", "correlated"),
+              ("all-central", "primary")),
+             (("c2", "C″", grey), ("cut-ctl", "cut control", orange),
+              ("cut-hard", "hardened cut control", green))),
+            ("development, spent seeds 321 + 375 (spec 042)", "042",
+             (("off", "clean"), ("out-central", "outliers"), ("corr-central", "correlated"),
+              ("bias-central", "slow\nbias"), ("sigma-central", "untold\nsd"),
+              ("all-central", "primary"), ("cbs-central", "primary,\nno outliers")),
+             (("cut-ctl", "cut control", orange), ("cut-hard", "hardened cut control", green),
+              ("cut-gate (step 2)", "spec 042 gate, step 2", purple))),
+        )  # fmt: skip
+        fig, axes = plt.subplots(
+            1, 2, figsize=(12, 3.9), sharey=True, gridspec_kw={"width_ratios": [4, 7]}
         )
-        fig, ax = plt.subplots(figsize=(10, 3.8))
-        x = np.arange(len(conds))
-        for i, (spec, key, label, colour, hatch) in enumerate(series):
-            vs = [val(spec, key, c) for c, _ in conds]
-            xs = [xx + (i - 1.5) * 0.2 for xx, v in zip(x, vs, strict=True) if v is not None]
-            ax.bar(
-                xs,
-                [v for v in vs if v is not None],
-                0.2,
-                color=colour,
-                label=label,
-                hatch=hatch,
-                edgecolor="white" if hatch else None,
-            )
-        ax.set_xticks(x, [n for _, n in conds])
-        ax.set_ylabel("share of quiet targets given\na false manoeuvre")
-        ax.set_ylim(0, 1)
-        ax.legend(frameon=False, loc="upper left", fontsize=8)
+        for ax, (title, spec, conds, series) in zip(axes, panels, strict=True):
+            x = np.arange(len(conds))
+            for i, (key, label, colour) in enumerate(series):
+                vs = [val(spec, key, c) or 0.0 for c, _ in conds]
+                ax.bar(x + (i - 1) * 0.27, vs, 0.27, color=colour, label=label)
+            ax.set_xticks(x, [n for _, n in conds])
+            ax.set_title(title, fontsize=10)
+            ax.set_ylim(0, 1)
+            ax.legend(frameon=False, loc="upper left", fontsize=8)
+        axes[0].set_ylabel("share of quiet targets given\na false manoeuvre")
         fig.tight_layout()
         fig.savefig(out / "quiet.svg")
         plt.close(fig)
-        side(
-            "quiet",
-            "Seed 375 test figures for C″, the cut control and the hardened cut "
-            "control (four conditions; slow bias and untold sd were not scored there). The "
-            "spec 042 gate is development data on spent seeds 321 and 375, not a test result.",
-        )
+        side("quiet", "Left: registered test figures on seed 375 (297 engagements a condition). "
+             "Right: spec 042's development figures on spent seeds 321 and 375 (297 to 594), "
+             "not test results.")  # fmt: skip
     return 0
 
 
