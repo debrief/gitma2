@@ -28,16 +28,18 @@ the correlated-only null equal to the clean one (95th percentile 53 to 12) and l
 one at 77. Projecting out a bearing offset and drift (one to three polynomial columns) removes
 power faster than null (rows missed at the worst-condition threshold: 13 to 14% with none, 28 to 58%
 with them). Dividing by the scan's own median over candidate times flattens every null and
-removes all power (98% of manoeuvring rows under the threshold). What is left under the primary
-condition is the slow bias (0.5° sd, 30-minute correlation time), which a manoeuvre test cannot
-tell from a manoeuvre.
+removes all power (98% of manoeuvring rows under the threshold). ~~What is left under the primary
+condition is the slow bias.~~ **Withdrawn after review**: that sentence was never tested. What
+is left is mostly the untold sd (both mixes draw the true sd up to 1.5 times the stated one);
+see `experiments/20261129-gc-dev/review.md`.
 
 **Decision**: two threshold levels chosen by flags, not a normalised statistic. The normalised
 gate also cost more under the primary condition (1.14 to 1.24 at thresholds 40 to 115) than the
 plain one (1.03 at 115), because the estimate of the share is noisy.
 
 **Consequence, stated before any run**: the flags cannot see a slow bias. A gate that works under
-the primary condition may be keying on its outliers. Conditions `bias-central` and `cbs-central`
+the primary condition may be keying on its outliers. (Missed here: the flags cannot see an untold
+sd either, and that turned out to be the larger part.) Conditions `bias-central` and `cbs-central`
 (the primary mix without outliers) are in the study for that reason.
 
 ## R3. The last look
@@ -91,3 +93,22 @@ Spec 041's paired false-rate difference had a half-width of 0.05 on 297 engageme
 ratio's half-width was 0.03 on 500. With 300 manoeuvring engagements a condition the half-width
 is about 0.035, so a true cost of 1.5% bounds below 1.05 and one of 3% probably does not.
 Manoeuvring: 500 engagements for clean and primary (the decided pair), 300 for the other four.
+
+## R8. The second step (after review): the size of the errors
+
+The mixes draw the true bearing sd log-uniformly between 1/1.5 and 1.5 times the stated one.
+Spec 016's estimate of the correlated share fits second-difference variances in units of the
+stated variance with no free scale, so a larger true sd is read as "no correlation".
+
+**Decision**: `follow.error_state` measures two levels directly from the edited bearings: the
+second-difference variance at lags of 8 to 12 rows (about the total variance, `scale`) and its
+ratio to the level at lags of 1 and 2 rows (`rise`). A joint fit of scale, share and correlation
+time was specified first and dropped before any setting was evaluated: on synthetic errors the
+three trade off. Grid and rules: `configs/gc/protocol-2.json`, committed before evaluation. The
+decision rule now requires the gain under both mixes.
+
+**Named beforehand**: slow bias alone will not be fixed; long lags pick up the bearing's own
+curvature, so the scale reads high on fast geometry and will flag some clean rows.
+
+**Not in this step**: giving the estimated sd to the search itself. The gate reads stored
+searches; a search that used the estimated sd would need new searches for every setting.
