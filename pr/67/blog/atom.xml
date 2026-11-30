@@ -2,10 +2,55 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://debrief.github.io/gitma2/pr/67/blog</id>
     <title>TMA via ML, second attempt Blog</title>
-    <updated>2026-11-30T10:00:00.000Z</updated>
+    <updated>2026-11-30T12:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://debrief.github.io/gitma2/pr/67/blog"/>
     <subtitle>TMA via ML, second attempt Blog</subtitle>
+    <entry>
+        <title type="html"><![CDATA[Kickoff: the real-time segmenter track as a whole]]></title>
+        <id>https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis-kickoff</id>
+        <link href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis-kickoff"/>
+        <updated>2026-11-30T12:00:00.000Z</updated>
+        <summary type="html"><![CDATA[The owner closed the real-time segmenter track after spec 042 and asked for it to be written up]]></summary>
+        <content type="html"><![CDATA[<p>The owner closed the real-time segmenter track after spec 042 and asked for it to be written up
+as a whole. This task gathers specs 039 to 042 into one account. Spec:
+<code>specs/043-realtime-synthesis/</code>. Nothing is trained, nothing new is run, no seed is used.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
+<ul>
+<li class="">C″ is the standing real-time system; C is frozen.</li>
+<li class=""><a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/29/prior-informed-control">Spec 039</a> built the cut control: the time-late
+search run on the bearings so far and read at the last moment. It is better than C″ with the
+robust solve in range on every split scored, and not separated from the fine-tuned regressor on
+clean data.</li>
+<li class=""><a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/29/steady-leg-headroom">Spec 040</a> measured where C″'s gap to the solve told the
+true manoeuvre times lies: misses on clean data, false transitions under bearing errors.</li>
+<li class=""><a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/29/harden-cut-control">Spec 041</a> hardened the cut control's declaration: false
+manoeuvres on quiet targets halved under the primary errors, about 5% in range.</li>
+<li class=""><a class="" href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate">Spec 042</a> tried a gate that follows the estimated errors and
+stopped at development twice. Its reviews found that the remaining false manoeuvres sit where
+the true bearing sd is larger than the stated one.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
+<ul>
+<li class="">One account: what stands and its faults, what each study decided and under which convention,
+what was withdrawn, what was never tested, and what would justify reopening.</li>
+<li class="">Every figure read from the committed records by one script; registered test figures, post-hoc
+figures and development figures kept apart.</li>
+<li class="">Two reviewers read the account against the records before it is published.</li>
+<li class="">Risk: a synthesis that pools figures from different seeds, systems or conventions into a
+headline none of the studies supports. Each figure carries its seed and its standing.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/realtime-synthesis-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
+<ul>
+<li class="">The systems against the solve told the true manoeuvre times, by seed, clean and under bearing
+errors.</li>
+<li class="">False manoeuvres on quiet targets by system and condition, registered and development figures
+marked apart.</li>
+<li class="">The withdrawn claims beside what replaced them.</li>
+</ul>]]></content>
+        <category label="kickoff" term="kickoff"/>
+        <category label="spec-043" term="spec-043"/>
+    </entry>
     <entry>
         <title type="html"><![CDATA[Slides: a gate that follows the errors]]></title>
         <id>https://debrief.github.io/gitma2/pr/67/blog/2026/11/30/following-gate-slides</id>
@@ -1451,117 +1496,6 @@ register it only if it holds.</li>
 is the hard part.</li>
 </ol>]]></content>
         <category label="slides" term="slides"/>
-        <category label="spec-036" term="spec-036"/>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Kickoff: leg splitters in the demonstrator]]></title>
-        <id>https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/leg-splitters-kickoff</id>
-        <link href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/leg-splitters-kickoff"/>
-        <updated>2026-11-21T20:00:00.000Z</updated>
-        <summary type="html"><![CDATA[In the demonstrator, the physics layer told the target's true manoeuvre times is]]></summary>
-        <content type="html"><![CDATA[<p>In the <a class="" href="https://debrief.github.io/gitma2/pr/67/demo">demonstrator</a>, the physics layer told the target's true manoeuvre times is
-excellent: about 1% range error where one leg gives 25–35%. Real systems are not told the times.
-The owner asked for effort on target leg identification, remembering Debrief's arctan slicing,
-and for a demo where leg splitters and TMA solvers are chosen separately so they can be compared.
-This is spec 036.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/leg-splitters-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
-<ul>
-<li class="">The demonstrator (spec 035) offers JavaScript least squares, the physics layer with one leg or
-with the true manoeuvre times, and spec 016's learned whole-period model.</li>
-<li class="">The project's own leg identification:<!-- -->
-<ul>
-<li class="">C, the classical segmenter: Gate S, then Gate 2's segmenter, frozen.</li>
-<li class="">The time-late evidence search <code>ctl</code>, the standing time-late system.</li>
-<li class="">The finding of specs 013–019: much of the remaining gap is ambiguity in the bearings, not
-a weak search.</li>
-</ul>
-</li>
-<li class="">Research note 07 tried the arctan law as a sliding-window detector. Alarms used directly as
-knots failed. A window nominating a change and the whole history confirming it worked, and
-that became C.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/leg-splitters-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
-<ul>
-<li class="">Spec <code>specs/036-leg-splitters/</code>: SRD §1, Annex A, and Annex B's background table.</li>
-<li class="">Acceptance:<!-- -->
-<ul>
-<li class="">Splitters other than the truth never see the true times.</li>
-<li class="">No false split on held-course presets.</li>
-<li class="">On a two-turn preset the best splitter's layer solve comes close to the oracle's.</li>
-<li class="">All of it runs in the built page.</li>
-</ul>
-</li>
-<li class="">Plan:<!-- -->
-<ol>
-<li class="">Two drop-downs: leg splitter → TMA solver.</li>
-<li class="">Splitters:<!-- -->
-<ul>
-<li class="">Debrief's 2015 arctan slicing, as published.</li>
-<li class="">A multi-leg slicing.</li>
-<li class="">The arctan law with joined legs, searched over the whole window.</li>
-<li class="">C, in the browser.</li>
-</ul>
-</li>
-<li class="">A legs panel and a "run all splitters" comparison.</li>
-</ol>
-</li>
-<li class="">Risks:<!-- -->
-<ul>
-<li class="">C is slow in a browser (minutes).</li>
-<li class="">Thresholds set on a few presets are not false-alarm rates.</li>
-<li class="">Nothing here is a result.</li>
-</ul>
-</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/leg-splitters-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
-<ul>
-<li class="">A dot chart of range error per splitter on three presets over five noise draws.</li>
-<li class="">A track plot of the two-turn preset with each splitter's track and knots.</li>
-<li class="">Data: <code>scripts/research/demo_splitters.mjs</code> on the page's own presets, recorded in
-<code>experiments/20261121-demo-splitters/</code>.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="updates">Updates<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/leg-splitters-kickoff#updates" class="hash-link" aria-label="Direct link to Updates" title="Direct link to Updates" translate="no">​</a></h2>
-<ul>
-<li class="">2026-11-22: from the owner's review of the merged demo:<!-- -->
-<ul>
-<li class="">An arrowhead at the end of each track shows which way it is heading.</li>
-<li class="">A fourth optional chart, "course &amp; speed", shows both vessels' course or speed (a drop-down:
-course, speed or both) with the estimate dashed. True turns are shaded (blue ownship, red
-target); turns a splitter detected are solid strips: orange target turns on the right edge,
-teal ownship turns on the left. Only Debrief's slicing detects ownship turns, so only it
-draws the teal strips.</li>
-<li class="">The error chart's quantity is a drop-down, so the chart is as tall as its neighbours and
-their time axes line up.</li>
-<li class="">The Preset drop-down shows the preset the scenario matches, or "custom" once edited.</li>
-<li class="">Dragging a waypoint (circle) now keeps the adjacent legs' speeds, so their durations change.
-Dragging a leg's square keeps its duration, so its speed changes.</li>
-<li class="">Ctrl-click (⌘-click) deletes a waypoint.</li>
-<li class="">Each leg's speed label sits on the leg's north side (west for a north–south leg), clear of
-the square handle and the cursor that drags it. The read-out during a drag sits above and
-to the left of the cursor. It says what is kept and what changes: "Keeping time: speed
-changes" for a square (the leg's minutes, its old and new speed and course), "Keeping speed:
-leg times change" for a circle (each adjacent leg's speed, its old and new minutes). The
-hover tooltips on squares and circles say the same.</li>
-<li class="">Schema 0.39.0: <code>TmaSolution.splitter_ownship_spans</code>, and the <code>DemoSplitterInfo</code> flags
-<code>detects_target</code> and <code>detects_ownship</code>.</li>
-</ul>
-</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="2026-11-22-bearings-lost-in-ownships-turns">2026-11-22: bearings lost in ownship's turns<a href="https://debrief.github.io/gitma2/pr/67/blog/2026/11/21/leg-splitters-kickoff#2026-11-22-bearings-lost-in-ownships-turns" class="hash-link" aria-label="Direct link to 2026-11-22: bearings lost in ownship's turns" title="Direct link to 2026-11-22: bearings lost in ownship's turns" translate="no">​</a></h2>
-<p>The owner noted that bearings are lost while ownship turns and for two minutes after each turn
-ends. The demonstrator now drops them by default. A scenario's <code>turn_loss_s</code> sets the tail
-(120 s); null keeps every bearing, and a checkbox under the noise controls turns the loss off.
-Lost bearings keep their rows, flagged in the problem's <code>bearing_valid</code> (schema 0.40.0), so every
-solver and splitter keeps its regular time grid and skips them, as Python's <code>valid</code> column does.
-Least squares, the physics layer, C, the arctan splitters and the learned model's inputs all
-ignore them, and the plot, bearings chart and residuals hide them. The noise is still drawn for
-every row, so the bearings that are kept do not change. On the good-geometry preset, 120 of
-1,429 bearings are lost (three turns of 1 to 1.5 minutes, each plus two minutes).</p>
-<p>Spec 035's golden problems and spec 036's readings and figures kept every bearing, so their
-scripts and tests pin <code>turn_loss_s: null</code>. With the loss on, joined legs on the two-turn preset
-places the first turn at 50 min instead of 46.5 on seed 1, outside the 120 s match. Seeds 2, 3
-and 5 still find both turns. This is one draw, not a result.</p>]]></content>
-        <category label="kickoff" term="kickoff"/>
         <category label="spec-036" term="spec-036"/>
     </entry>
 </feed>
