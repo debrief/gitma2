@@ -83,6 +83,7 @@ def solve_ctl2(
         "kinds": h.kinds.copy(),
         "path_counts": [int(p.fit.spans.shape[0]) for p in path],
         "path_evidence": [float(p.evidence) for p in path],
+        "path_legs": [float(p.parts.get("legs", 0.0)) for p in path],  # re-declaration offline
         "declared": i,
         "first_spans": h0.fit.spans.copy(),
         "first_kinds": h0.kinds.copy(),

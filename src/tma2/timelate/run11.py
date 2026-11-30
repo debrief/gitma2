@@ -100,6 +100,7 @@ def run_shard11(
                 "prior": info["tag"],
                 "path_counts": info["path_counts"],
                 "path_evidence": info["path_evidence"],
+                "path_legs": info["path_legs"],
                 "declared": info["declared"],
                 "seconds": took,
             }
