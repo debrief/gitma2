@@ -1111,7 +1111,8 @@ gate; nothing trained, no detector built; done).
   `20261129-headroom-decision/` (`bound.json`); quoted runs on seed 374, scored once:
   `20261129-headroom-e1/`, `-e2/`, `-e3/`; `-summary/` (one page for the owner, `rules.json`,
   the panel's `review.md`, post-hoc `supplement.md` and `supplement-run/`).
-- **Results (500 engagements, 1,185 true changes; 299 held-course engagements a condition):**
+- **Results (500 engagements, 1,185 true changes; 299 held-course engagements a condition for
+  the scan null, 149 for the systems' false-transition rates):**
   H1 (C″'s misses mostly undetectable) undecided: 0.627 [0.581, 0.670] of its misses are under 25
   at the scored row (0.54 without changes under 5 min old; 0.43 to 0.71 by threshold); C″ misses
   18% of detectable changes, the cut control 7%. H2 holds: the scan's 95th percentile on held
@@ -1162,7 +1163,8 @@ option A after spec 040; a registered study, not a gate; nothing trained, CPU on
   held-course targets `cut-hard` ÷ `cut-ctl` in error is 0.87 range, 0.69 course under the
   primary condition; two thirds of the remaining false moments carry two or more manoeuvres
   (the greedy walk can stop before "no manoeuvre"); the regressor is ahead of `cut-hard` in
-  range on clean data (1.13) and by 1.48 primary; C with edited bearings ÷ `cut-hard` 1.22
+  range on clean data (1.13; 1.142 on all rows) and by 1.48 primary (1.482 on all rows, 1.475
+  on common rows, 1.496 in the supplement); C with edited bearings ÷ `cut-hard` 1.22
   primary. Withdrawn: "gives up weak changes" (the unhardened control found undetectable changes
   at the matching's chance rate). Not tested: a scan gate whose threshold follows the error
   condition (fixed gates gave 0.04 false at a 9% clean cost on seed 321), a short-window check
@@ -1227,6 +1229,25 @@ twice; no fresh seed, no registered result**; nothing trained, CPU only).
   estimate on residuals; one search told the true sd and share), or stop and write specs 039 to
   042 up, or overrule the stop and score on a fresh seed.
 - Seed 376 not generated; the next fresh seed is 376.
+
+043 (the real-time segmenter track as a whole, `specs/043-realtime-synthesis/`; owner 2026-11-30
+option B after spec 042; a synthesis: no gate, no registered result, nothing trained, no new seed).
+`scripts/research/rt_synthesis.py` reads every figure from the records of specs 039 to 042 (and
+spec 041's test-run `decomp.json` for paired figures) into
+`experiments/20261130-rt-synthesis/tables.md` and `summary.json`, each row with its seed and
+standing (test, post hoc, development); charts `scripts/research/rt_charts.py`. Write-up
+`site/blog/2026-11-30-realtime-synthesis.md`, slides `2026-11-30-realtime-synthesis-slides.md`;
+two reviewers (fidelity, critical) approved with findings, all taken in (`review.md`). The
+account: the cut control and `cut-hard` beat C″-robust in range on every registered seed (seed
+375: 1.464 [1.354, 1.588] clean, 1.496 [1.372, 1.634] primary), mostly by repairing C″'s
+failures and, under the primary errors, about half by wild-bearing editing; the fine-tuned
+regressor is ahead of `cut-hard` in range (1.142 clean, 1.482 primary, scored beside); under the
+primary errors `cut-hard` still declares a manoeuvre on 32% of quiet targets, and development
+data place most false manoeuvres where the true sd exceeds the stated one (where, not why). Spec
+039's question (prior or bearings) is open. **The real-time segmenter track is closed unless the
+owner reopens it** (with a measured error budget or real data, a required false-manoeuvre rate
+and latency, or the cheap oracle: a search told the true sd and correlated share). C″ stands;
+`cut-hard` is the preferred cut control; C frozen. Seeds: none new; the next fresh seed is 376.
 
 ## Stack (owner decisions, 2026-10-31)
 
@@ -1792,3 +1813,10 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   at long lags and close range: take it on residuals, and test it on curved geometry. Spec 016's
   share estimate assumes the stated sd. Exploration on two conditions is not a design:
   a flag keyed to a marker of the condition will look like the answer.
+- Spec 043 reviews: in a synthesis, list a standing system's faults beside its gains in the same
+  section, quote every head-to-head on both conditions with its interval and standing, and read
+  paired figures from the record rather than dividing two geometric means (the quotient differs
+  where each side's median is taken over different rows). A "where" table from development data
+  is not a "why"; carry its reviewer's caveats with it. When a stop rests on a line you chose,
+  say what neighbouring lines give. Check your own project notes against the records while
+  writing: two figures in them were wrong.
