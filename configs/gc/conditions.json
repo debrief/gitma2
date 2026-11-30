@@ -1,0 +1,46 @@
+{
+ "description": "Spec 042: the central severities of spec 010's kinds (copied unchanged from configs/gateh/conditions.json through configs/rmis/all-conditions.json) and one new mix, cbs-central: the primary condition (all-central) without its outliers. sigma-central (an untold bearing sd alone) added after the review of the first development step.",
+ "primary": "all-central",
+ "conditions": [
+  {
+   "id": "off"
+  },
+  {
+   "id": "out-central",
+   "outlier_rate": 0.02,
+   "outlier_spread": 10.0
+  },
+  {
+   "id": "corr-central",
+   "corr_tau_s": 60.0,
+   "corr_share": 0.5
+  },
+  {
+   "id": "bias-central",
+   "bias_sd_rad": 0.0087266463,
+   "bias_tau_s": 1800.0
+  },
+  {
+   "id": "sigma-central",
+   "sigma_factor_max": 1.5
+  },
+  {
+   "id": "all-central",
+   "corr_tau_s": 60.0,
+   "corr_share": 0.5,
+   "bias_sd_rad": 0.0087266463,
+   "bias_tau_s": 1800.0,
+   "sigma_factor_max": 1.5,
+   "outlier_rate": 0.02,
+   "outlier_spread": 10.0
+  },
+  {
+   "id": "cbs-central",
+   "corr_tau_s": 60.0,
+   "corr_share": 0.5,
+   "bias_sd_rad": 0.0087266463,
+   "bias_tau_s": 1800.0,
+   "sigma_factor_max": 1.5
+  }
+ ]
+}
