@@ -43,6 +43,7 @@ CARRY_FILES = (*JOIN_FILES, "carry.py", "run9.py")  # spec 026
 CPRIOR_FILES = (*CARRY_FILES, "cprior.py", "run10.py")  # spec 028
 REPAIR4_FILES = (*CONTROL_FILES, "carry.py", "ctl2.py", "evidence4.py", "run11.py")  # spec 042
 ROBUST_FILES = (*CONTROL_FILES, "carry.py", "ctlr.py", "robust.py", "run12.py")  # spec 045
+PROPOSER_FILES = (*CONTROL_FILES, "carry.py", "run13.py")  # learned proposer, development
 
 
 def search_code_digest(extra: tuple[str, ...] = ()) -> str:
@@ -124,6 +125,7 @@ def main(argv: list[str] | None = None) -> int:
     ekf = parse_ekf_name(refs["ekf"]) if refs.get("ekf") else None
     run11 = plan.get("runner") == "run11"
     run12 = plan.get("runner") == "run12"
+    run13 = plan.get("runner") == "run13"
     run5 = plan.get("runner") == "run5"
     run6 = plan.get("runner") == "run6"
     run7 = plan.get("runner") == "run7"
@@ -140,7 +142,33 @@ def main(argv: list[str] | None = None) -> int:
     if a.systems:
         plan["settings"]["systems"] = a.systems.split(",")
     extra: dict[str, Any] = {}
-    if run12:  # spec 045: ctl with each bearing-error model inside its search
+    if run13:  # a learned proposer as a third start of ctl's search (development)
+        from tma2.timelate.run13 import run_shard13
+
+        if not a.learned:
+            raise SystemExit("runner run13 needs --learned")
+        priors13 = {
+            "v3": ManoeuvrePrior.from_ranges(json.loads(Path(plan["prior"]).read_text()), 3),
+            "broad": ManoeuvrePrior.from_ranges(
+                json.loads(Path(plan["prior_broad"]).read_text()), 3
+            ),
+        }
+        shards13 = dict(x.split("=", 1) for x in a.learned)
+        learned13 = {k: dict(np.load(f"{v}.npz")) for k, v in shards13.items()}
+        arrays, recs = run_shard13(periods, priors13, c_params, c2, plan["settings"], learned13)
+        extra = {
+            "runner": "run13",
+            "prior_kinds": canonical_json(
+                {
+                    "learned": sorted(shards13),
+                    "v3": sha256_file(plan["prior"]),
+                    "broad": sha256_file(plan["prior_broad"]),
+                }
+            ),
+            "thinning": "none",
+            "condition": str(plan["splits"][a.split].get("condition", "clean")),
+        }
+    elif run12:  # spec 045: ctl with each bearing-error model inside its search
         from tma2.timelate.run12 import run_shard12
 
         if a.learned:
@@ -316,7 +344,9 @@ def main(argv: list[str] | None = None) -> int:
         ordinal_count=len(periods),
         c_code_sha256=str(c2.get("code_sha256", "")),
         search_code_sha256=search_code_digest(
-            ROBUST_FILES
+            PROPOSER_FILES
+            if run13
+            else ROBUST_FILES
             if run12
             else REPAIR4_FILES
             if run11

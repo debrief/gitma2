@@ -45,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     any_learned = False
     if plan.get("runner") in ("run8", "run9", "run10"):
         return _joined(a, plan, digest, g, out)
-    if plan.get("runner") == "run11":
+    if plan.get("runner") in ("run11", "run13"):
         return _repairs(a, plan, digest, g, out)
     if plan.get("runner") == "run12":
         return _robust(a, plan, digest, g, out)
