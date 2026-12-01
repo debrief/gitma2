@@ -15,6 +15,18 @@ Status: a literature review and critical synthesis, 1 December 2026. Nothing was
 > dominate and are not at ownship turns. By this note's own stop rule, ranks 1 and 2 of
 > the table below (the ghost-aware declaration and the λ-profile) are dropped. The
 > sections on the ghost family are left as written, as the record of what was proposed.
+>
+> **Second addendum, 1 December 2026 (option B).** The null-calibrated declaration (rank 3)
+> was developed the same day on spent seed 341 (`experiments/20261201-nullscan-dev/`). Its
+> level is honest where its simulated null is right (0.060 of clean quiet periods at the 5%
+> level; 0.033 where the bearing sd is not told, against 0.220 for the control at margin 1),
+> but it sits on the control's own trade-off between invented and missed manoeuvres, not
+> below it: at the owner's line of 5% of quiet periods the control at a margin of 2 to 4
+> nats misses as many (59 against 60 of 187 clean; 89 against 83 where the sd is not told,
+> not separated). Under all four errors neither rule gets under 0.19. By this note's stop
+> rule the idea stops at development. What the run does show is that the control's margin is
+> already the second threshold: a margin near 3 holds 5% under clean, untold-sd and
+> correlated errors for 3 to 5 more misses in 187.
 
 
 The literature offers no estimator that would beat `ctl` on track accuracy with the same bearings and the same manoeuvre prior. No open paper was found that treats after-the-fact reconstruction of a manoeuvring target from one passive observer as a problem with an unknown number of manoeuvres; the published batch estimators fit two or a few legs of fixed structure ([Ciuonzo, Willett and Bar-Shalom, arXiv 1304.2707](https://arxiv.org/pdf/1304.2707); [Lebon et al., Sensors 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8309878)). On structure selection `ctl` is ahead of what is published. What the literature does offer is an explanation and three kinds of repair. The explanation is the note's central finding: by the classical scaling argument, every bearing history from a manoeuvring ownship is reproduced exactly by a one-parameter family of ghost targets at λ times the true range, each carrying the truth's manoeuvres scaled by λ plus one extra manoeuvre at every ownship turn. With a free number of manoeuvres the bearings therefore do not identify range at all. Range is fixed by what the manoeuvre prior charges for manoeuvres that coincide with ownship turns, and by the arc model's constant-speed turns and rate limits. This is a derivation by the researchers, checked algebraically and on one toy case, not yet checked against the primary observability papers, which could not be opened. The three repairs are: separate the track from the declared manoeuvre list, because theory says one threshold cannot serve both; calibrate the declaration against the null distribution of the search statistic instead of against prior odds; and report what the bearings cannot separate (a range-scale profile, a set of tracks) with a guarantee that is stated for what it is. None of the ideas is expected to move median range error on Annex B targets by more than about 10 to 15%, and that figure is a guess bounded by the project's own oracle headroom of 1.17 [1.10, 1.25] (`experiments/20261113-tl3/`). The larger possible gains are in false manoeuvres on quiet targets, in honest uncertainty, and in new information (a frequency line, a speed cue, a range fix), whose value is whatever accuracy the owner is prepared to assume for them. No case exists today for GPU spending.
