@@ -1295,13 +1295,29 @@ alone level and 2 to 5 times faster, weaker under busier targets; **owner held t
 Slides `site/blog/2026-12-01-robust-likelihood-slides.md` (figures
 `scripts/research/tl12r_charts.py`). Next: step (c), a showable uncertainty.
 046 (an uncertainty the time-late control can show, `specs/046-showable-uncertainty/`; owner
-programme step (c), 2026-12-01; nothing trained, CPU only; specified): per row a 90% interval for
-range ratio, course and speed (within-candidate Laplace sd and between-candidate spread, two
-scale factors per quantity fitted on spent seeds; course "undetermined" past 90°), per period
-the declared history's probability and alternatives at one fitted temperature; `ctl` unchanged;
-read by thirds of the bound, agreeing or disputed candidates and split, with the median
-normalised squared error beside coverage and a constant-width control. Seeds 380 validation and
-381 test claimed.
+programme step (c), 2026-12-01; a registered study, not a gate; nothing trained, CPU only; done).
+Per row a stated sd = sqrt((a x Laplace sd)^2 + (b x candidate spread)^2) for log range ratio,
+course and speed, 90% intervals, course "undetermined" past 90 degrees; per period the declared
+history's probability, recalibrated by a logistic map (`timelate/unc.py`, `run14.py` with plan key
+`runner: run14`, `study14.py`; `tma2-tlscore` reads plan key `statement`; scripts
+`scripts/research/tlu_{fit,freeze,charts}.py`). Development on spent seeds 340 and 341
+(`experiments/20261201-tlu-dev/`), decision `20261201-tlu-decision/` (plan
+`configs/timelate/tl-u.json` `5eed3cbb...`, statement `tl-u-statement.json` `6e2772f9...`, code
+`1146b9a9...`), validation seed 380 (`20261201-tlu-val/`), **test record `experiments/20261201-tlu/`
+(seed 381, Annex B 400 periods, scored once): by the registered rule course (0.911 [0.891, 0.930])
+and the history probability (right / stated 1.097 [1.026, 1.160]) shown; range (0.935, upper
+limit 0.9529) and speed (0.937, 0.9534) not shown; interval score 1.75 to 1.92 x better than a
+constant width.** Panel round 1 (`review.md`): the registered history band (ratio in [0.8, 1.25])
+is looser than the spec's SC-003 (difference within 0.05), which fails (+0.061 [0.021, 0.102]);
+the stated probability is flat across manoeuvre counts (right 0.79 with one, 0.55 with three or
+more); median normalised squared error 0.20 / 0.10 / 0.19 against 0.45 (too wide where tight,
+loose-third course 0.845); a scaled Laplace sd alone does as well (1.03 / 0.99 / 0.915), so the
+candidate spread adds nothing shown; coverage 0.83 to 0.89 where the declared history is wrong.
+Nothing is shown to an operator; `ctl` unchanged and standing. Write-up slides
+`site/blog/2026-12-01-showable-uncertainty-slides.md` (figures `scripts/research/tlu_charts.py`).
+Panel's order (owner's choice): a bound-conditioned scale or quantile map with a scaled-Laplace
+and per-third constant control, per-third coverage and NSE as clauses, the probability against
+SC-003 with a manoeuvre-count term; or step (d). Seeds 380, 381 used.
 The next fresh seed is 382.
 
 ## Stack (owner decisions, 2026-10-31)
@@ -1892,3 +1908,7 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   (the learned proposer's union): measure accuracy, not evidence, before training a proposer.
   `run12` stores whole elimination paths so any declaration is read offline; tune on one seed,
   read on another with `tlr_rescore.py`.
+- Spec 046 panel: register the spec's own success criterion, not a looser stand-in (a ratio band
+  passed a probability the spec's difference criterion fails); coverage inside a band is not
+  calibration (the widths were the wrong shape, median NSE half its nominal); test a spread term
+  against a scaled-Laplace control before crediting it; read a probability by complexity.
