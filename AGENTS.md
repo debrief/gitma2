@@ -1273,14 +1273,28 @@ stands unchanged; seeds 376, 377 claimed and unused; the next fresh seed is 378.
 `site/blog/2026-12-01-ctl-v2-slides.md`. Next: step (b).
 
 045 (`ctl` under bearing errors its model does not hold, `specs/045-robust-likelihood/`; owner
-programme step (b), 2026-11-30, after step (a) closed 2026-12-01; nothing trained, CPU only;
-specified): three likelihood switches inside `ctl`'s fit and evidence, each reducing to `ctl`
+programme step (b), 2026-11-30; nothing trained, CPU only; **closed at development, owner
+2026-12-01**): three likelihood switches inside `ctl`'s fit and evidence (`timelate/robust.py`
+`Noise`, read by `retest._resid`/`log_evidence`; `ctlr.solve_robust`), each reducing to `ctl`
 where its model says nothing is wrong: whitened (first-order correlated error estimated from the
-bearings), Huber (a normalised density, with and without wild-bearing editing), and a slow bias
-fitted with each history. Each variant's declaration tuned on spent seed 340 by a rule fixed
-beforehand; development on spent seed 341 from ordinal 48; registered comparison `ctl-robust`
-against `ctl` on validation seed 378 and test seed 379 (claimed); harm bounded "wholly below" a
-line. Kickoff `site/blog/2026-12-01-robust-likelihood-kickoff.md`. The next fresh seed is 380.
+bearings, scalar Kalman filter), Huber (c 2.0, normalised density, with and without wild-bearing
+editing), a slow bias (Legendre P0 to P2, prior sd 1°, marginalised). Runner `run12` stores every
+system's elimination path so declarations are read offline (`study12`, `tma2-tlscore` with
+`--tuned`; `scripts/research/tlr_{tables,rescore}.py`). Tuning on spent seed 340
+(`experiments/20261201-tl12r-tune/`; own declarations whiten 3/0.01, huber 1/0.05, bias 1/0.01,
+all 3/0.05), development on spent seed 341 ordinals 48 to 95 (`experiments/20261201-tl12r-dev/`):
+by the plan's rule **no `ctl-robust`**: whitening is `ctl` wherever `ctl` widens (correlated
+0.943 [0.704, 1.222]; pooled mismatch 0.998 against a 1.05 line); Huber is no better than editing
+(1.159 [0.964, 1.423] with 2% outliers) and costs on clean data (0.861); the bias model harms
+(held course 0.558 [0.402, 0.757], more false manoeuvres; read as confounded with range,
+untested). Seeds 378, 379 claimed and unused. Beside it (owner 2026-12-01 "start Modal training
+now"), a free check first: spec 016's trained model as a third start of `ctl`'s search (`run13`,
+`experiments/20261201-tlp-dev/`, seed 341 ordinals 96 to 143): no accuracy gain (more evidence
+in 2 to 5 of 48 periods, not more accuracy; Annex B 0.957 [0.914, 0.991]), the model's start
+alone level and 2 to 5 times faster, weaker under busier targets; **owner held the GPU spend**.
+Slides `site/blog/2026-12-01-robust-likelihood-slides.md` (figures
+`scripts/research/tl12r_charts.py`). Next: step (c), a showable uncertainty. The next fresh seed
+is 380.
 
 ## Stack (owner decisions, 2026-10-31)
 
@@ -1862,3 +1876,11 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   manoeuvres. Re-tune the declaration with the evidence, or compare at the same false rate.
   Store fitted sizes (not only spans and kinds) when a diagnosis may need them. GitHub artifact
   downloads are refused by this session's proxy: read results from the results branch.
+- Spec 045: a principled model of a nuisance gains nothing over a classical patch that switches
+  on under the same condition (whitening and `ctl`'s widened sd both act above a correlated share
+  of 0.2): check where the two differ before running. A period-long bias term is nearly the same
+  signal as the geometry that carries range; it cost a factor of two on held course. A search
+  that finds histories of higher evidence is not more accurate when the evidence is the limit
+  (the learned proposer's union): measure accuracy, not evidence, before training a proposer.
+  `run12` stores whole elimination paths so any declaration is read offline; tune on one seed,
+  read on another with `tlr_rescore.py`.
