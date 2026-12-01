@@ -1293,8 +1293,16 @@ now"), a free check first: spec 016's trained model as a third start of `ctl`'s 
 in 2 to 5 of 48 periods, not more accuracy; Annex B 0.957 [0.914, 0.991]), the model's start
 alone level and 2 to 5 times faster, weaker under busier targets; **owner held the GPU spend**.
 Slides `site/blog/2026-12-01-robust-likelihood-slides.md` (figures
-`scripts/research/tl12r_charts.py`). Next: step (c), a showable uncertainty. The next fresh seed
-is 380.
+`scripts/research/tl12r_charts.py`). Next: step (c), a showable uncertainty.
+046 (an uncertainty the time-late control can show, `specs/046-showable-uncertainty/`; owner
+programme step (c), 2026-12-01; nothing trained, CPU only; specified): per row a 90% interval for
+range ratio, course and speed (within-candidate Laplace sd and between-candidate spread, two
+scale factors per quantity fitted on spent seeds; course "undetermined" past 90°), per period
+the declared history's probability and alternatives at one fitted temperature; `ctl` unchanged;
+read by thirds of the bound, agreeing or disputed candidates and split, with the median
+normalised squared error beside coverage and a constant-width control. Seeds 380 validation and
+381 test claimed.
+The next fresh seed is 382.
 
 ## Stack (owner decisions, 2026-10-31)
 
