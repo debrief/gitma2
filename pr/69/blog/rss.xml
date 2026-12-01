@@ -202,6 +202,52 @@ their bands (one agreed, one disputed period).</li>
             <category>spec-046</category>
         </item>
         <item>
+            <title><![CDATA[Slides: an uncertainty the time-late control can show, scored]]></title>
+            <link>https://debrief.github.io/gitma2/pr/69/blog/2026/12/01/showable-uncertainty-slides</link>
+            <guid>https://debrief.github.io/gitma2/pr/69/blog/2026/12/01/showable-uncertainty-slides</guid>
+            <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[Spec 046 put a statement of uncertainty beside ctl's declared track: a 90% interval for range,]]></description>
+            <content:encoded><![CDATA[<p>Spec 046 put a statement of uncertainty beside <code>ctl</code>'s declared track: a 90% interval for range,
+course and speed on every row, and the probability that the declared manoeuvre history is right.
+On test seed 381 (400 Annex B periods, scored once) the registered rule shows course and the
+history probability, and not range or speed, which over-cover by 0.003. The panel narrowed that:
+the probability fails the spec's own ±0.05 criterion, the intervals are the wrong shape, and the
+candidates' spread adds nothing over a scaled Laplace sd. Nothing is shown to an operator yet;
+<code>ctl</code> stands unchanged. <a class="" href="https://debrief.github.io/gitma2/pr/69/blog/2026/12/01/showable-uncertainty-kickoff">Kickoff</a>.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/69/slides/2026-12-01-showable-uncertainty/index.html" title="Slides: 2026-12-01-showable-uncertainty" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/69/slides/2026-12-01-showable-uncertainty/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/12/01/showable-uncertainty-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<p><strong>Coverage</strong> (test record <code>experiments/20261201-tlu/</code>): Annex B range 0.935 [0.916, 0.953],
+course 0.911 [0.891, 0.930] (15% of rows undetermined), speed 0.937 [0.919, 0.953]; by thirds
+of the bound from about 0.96 where it is tight to 0.85 to 0.90 where it is loose; 0.83 to 0.89
+where the declared history is wrong; quiet targets over-cover (0.97 to 0.98) and the shifted
+prior under-covers (0.85 to 0.87).</p>
+<p><strong>History probability</strong>: stated 0.631, right 0.693; every bin under-confident; by true
+manoeuvre count the stated value is flat while the rate right falls from 0.79 to 0.55.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="critical-reading">Critical reading<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/12/01/showable-uncertainty-slides#critical-reading" class="hash-link" aria-label="Direct link to Critical reading" title="Direct link to Critical reading" translate="no">​</a></h2>
+<ul>
+<li class="">The registered history band ([0.8, 1.25] on right ÷ stated) was looser than the spec's
+SC-003 (±0.05 on the difference); on SC-003 it fails, +0.061 [0.021, 0.102].</li>
+<li class="">A median normalised squared error of 0.10 to 0.20 (0.45 nominal) means the stated widths are
+too large on typical rows and too short in the tail: 90% is reached on average.</li>
+<li class="">Against a scaled Laplace sd the statement is level in range and course and worse in speed: the
+1.9× gain over a constant width is an sd beating a constant.</li>
+<li class="">Range and speed's "not shown" is the rule's output by 0.003 and nothing more.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/12/01/showable-uncertainty-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/tlu_freeze.py &lt;fit record&gt; &lt;check record&gt;   # the frozen statement</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/tlu_charts.py --out-dir site/static/img/2026-12-01-showable-uncertainty</span><br></div></code></pre></div></div>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/12/01/showable-uncertainty-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">No statement fit to show; the agreeing / disputed and settled / unsettled slices.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/12/01/showable-uncertainty-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<ul>
+<li class="">The owner's choice: a bound-conditioned statement on spent seeds, re-registered against
+stronger controls; or step (d), an ambiguity report and ownship advice.</li>
+</ul>]]></content:encoded>
+            <category>slides</category>
+            <category>spec-046</category>
+        </item>
+        <item>
             <title><![CDATA[Slides: the real-time segmenter track]]></title>
             <link>https://debrief.github.io/gitma2/pr/69/blog/2026/11/30/realtime-synthesis-slides</link>
             <guid>https://debrief.github.io/gitma2/pr/69/blog/2026/11/30/realtime-synthesis-slides</guid>
@@ -1488,62 +1534,6 @@ outside its prior.</li>
 </ol>
 <p>The illustrated companion is the <a class="" href="https://debrief.github.io/gitma2/pr/69/blog/2026/11/29/prior-informed-control-slides">slides post</a>.</p>]]></content:encoded>
             <category>write-up</category>
-            <category>spec-039</category>
-        </item>
-        <item>
-            <title><![CDATA[Kickoff: a classical control that is told what the regressor is told]]></title>
-            <link>https://debrief.github.io/gitma2/pr/69/blog/2026/11/28/prior-informed-control-kickoff</link>
-            <guid>https://debrief.github.io/gitma2/pr/69/blog/2026/11/28/prior-informed-control-kickoff</guid>
-            <pubDate>Sat, 28 Nov 2026 14:00:00 GMT</pubDate>
-            <description><![CDATA[Twice now the control meant to test whether the regressor's gain is prior knowledge could not]]></description>
-            <content:encoded><![CDATA[<p>Twice now the control meant to test whether the regressor's gain is prior knowledge could not
-move the classical solve, so its null said nothing. This task builds the control that can: a
-classical estimator told the generator's own distribution of range and limits on speed, which
-reports the centre of its posterior and not the peak of a likelihood. Nothing is trained and no
-GPU time is used. Spec: <code>specs/039-prior-informed-control/</code>.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/11/28/prior-informed-control-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
-<ul>
-<li class=""><a class="" href="https://debrief.github.io/gitma2/pr/69/blog/2026/11/28/gain-decomposition">Spec 038</a>: classical hardening closes part of the
-regressor's lead under bearing errors; the ownship-only prior explains nothing, and was too
-weak to test anything. Three reviewers approved with findings.</li>
-<li class="">The lead that points at a prior: against a robust solve told the true manoeuvre times, the
-regressor wins in range where the bound is loose (1.15 clean, 1.34 under mismatch) and loses
-where it is tight (0.77, 0.93).</li>
-<li class="">Standing: C″ for real-time estimates, C frozen. Nothing was carried from spec 038.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/11/28/prior-informed-control-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
-<ul>
-<li class="">SRD §5 and §7; a registered study, not a gate. Nothing is carried by it.</li>
-<li class="">Plan:<!-- -->
-<ol>
-<li class="">A read-out that profiles the robust solve's cost over the target's range at the scored row,
-weights it by the generator's distribution of range and its limits on speed, and reports
-the posterior median.</li>
-<li class="">Applied to the true manoeuvre times, it is a reference told everything but the bearings'
-errors. Applied to C″'s segmentation, it is a causal classical system told the priors.</li>
-<li class="">On spent seeds: show it moves the solve, choose its settings, read it by thirds of the
-bound.</li>
-<li class="">On development data, the time-late evidence search under the manoeuvre prior, cut at the
-scored row, with its cost.</li>
-<li class="">Register, then score fresh seed 373 once; three reviewers.</li>
-</ol>
-</li>
-<li class="">Judged by: the share of the regressor's loose-bound advantage over the told-truth solve that
-the priors remove, with no loss where the bound is tight; and the share of the gap from
-C″-robust to the regressor that the priors close in a causal system.</li>
-<li class="">Risks: under bearing errors the stated sd is wrong and the posterior too narrow; a profile
-costs tens of solves per row; the cut evidence search may be too slow to register.</li>
-<li class="">Stop rule: a control that does not move the solve on development data is not registered.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/11/28/prior-informed-control-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
-<ul>
-<li class="">Told-truth solve, prior-informed told-truth solve and regressor by thirds of the bound, clean
-and under mismatch.</li>
-<li class="">The gap from C″-robust to the regressor with and without the priors.</li>
-<li class="">A range profile of one engagement: the likelihood's valley, the prior, the posterior and where
-each estimator lands.</li>
-</ul>]]></content:encoded>
-            <category>kickoff</category>
             <category>spec-039</category>
         </item>
     </channel>
