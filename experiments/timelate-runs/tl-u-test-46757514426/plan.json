@@ -1,0 +1,63 @@
+{
+ "description": "Spec 046's registered study (owner 2026-12-01: register all, Annex B decides): ctl (carry.solve_ctl, unchanged) with the uncertainty statement frozen in configs/timelate/tl-u-statement.json (fitted on spent seeds 340 and 341). Per row a 90% interval for log range ratio, course and speed; per period the probability the declared history is right. Annex B decides; quiet, shifted prior, correlated, outliers and bias are reported.",
+ "data_split": "train",
+ "prior": "configs/timelate/tl-ranges.json",
+ "prior_broad": "configs/timelate/tl-broad.json",
+ "gh_plan": "configs/gateh/gh-a.json",
+ "runner": "run14",
+ "splits": {
+  "man2": {
+   "ranges": "configs/timelate/tl-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "Annex B's manoeuvre statistics, independent Gaussian errors"
+  },
+  "shift": {
+   "ranges": "configs/timelate/tl-shift-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "shorter legs, smaller turns, faster turn rates, more speed changes"
+  },
+  "quiet": {
+   "ranges": "configs/timelate/tl-quiet-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "the target holds course"
+  },
+  "man2-corr": {
+   "ranges": "configs/timelate/tl-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "correlated errors, 60 s, half the variance",
+   "condition": "corr-central"
+  },
+  "man2-out": {
+   "ranges": "configs/timelate/tl-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "2% outlying bearings (10 sd)",
+   "condition": "out-central"
+  },
+  "man2-bias": {
+   "ranges": "configs/timelate/tl-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "a slowly varying bias (0.5 degree, 30 min): addressed by no control and absent from the model's training",
+   "condition": "bias-central"
+  }
+ },
+ "settings": {
+  "steps": 12,
+  "max_manoeuvres": 10,
+  "candidates": 10,
+  "score_every": 6
+ },
+ "statement": "configs/timelate/tl-u-statement.json",
+ "statement_sha256": "6e2772f95b55e40adc1832c0e873af4315f49a312e6a67d425f757334ac2a702",
+ "rule": {
+  "split": "man2",
+  "coverage_band": [
+   0.85,
+   0.95
+  ],
+  "history_band": [
+   0.8,
+   1.25
+  ],
+  "reads": "per quantity: shown when the period-bootstrap 95% interval of the 90% interval's coverage lies wholly inside the band and the paired per-period interval-score ratio constant \u00f7 statement has its lower limit above 1; history shown when right \u00f7 stated (period means) has its 95% interval wholly inside the band"
+ }
+}
