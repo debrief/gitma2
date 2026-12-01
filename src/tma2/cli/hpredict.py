@@ -160,9 +160,15 @@ def _task(args: tuple[Any, ...]) -> Task:
                     got = None
                     warm = None
                     if rec is not None:
-                        gate = tuple(cut_cfg["gate"]) if cut_cfg.get("gate") else None
-                        ix = hard.declare(rec, float(cut_cfg.get("margin", 1.0)),
-                                          float(cut_cfg.get("quiet", 0.01)), gate)  # fmt: skip
+                        if cut_cfg.get("follow"):  # spec 042 (headroom/follow.py)
+                            from tma2.headroom import follow
+
+                            rec.update(follow.error_state(d, k))
+                            ix = follow.declare(rec, follow.Follow.of(cut_cfg["follow"]))
+                        else:
+                            gate = tuple(cut_cfg["gate"]) if cut_cfg.get("gate") else None
+                            ix = hard.declare(rec, float(cut_cfg.get("margin", 1.0)),
+                                              float(cut_cfg.get("quiet", 0.01)), gate)  # fmt: skip
                         # the next row's warm start is the history this setting declared
                         warm = rec["warm"][ix]
                         h = rec["path"][ix]

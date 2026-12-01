@@ -1,5 +1,7 @@
 # Spec 042 development record: each repair of `ctl`'s evidence, alone and together
 
+Spec 042 here is `specs/044-ctl-v2/` (renumbered at merge: another session's spec 042 merged first).
+
 Development, not a registered result. Spent seed 341 (spec 016's test seed); the first 48
 periods of five of spec 016's splits; eight systems on the same periods in one job. CI run
 46503891303 at commit `097bd217` (AMD EPYC 9V74); results branch

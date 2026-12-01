@@ -1,13 +1,13 @@
 ---
 title: "Kickoff: repairing the time-late control's evidence (ctl v2)"
 date: 2026-11-30T18:30
-tags: [kickoff, spec-042]
+tags: [kickoff, spec-044]
 ---
 
 The owner now favours the time-late mode. This task is the first of four time-late steps the
 owner chose: repair `ctl`, the standing time-late system, then make it robust to bearing errors
 the model does not hold, give it an uncertainty that can be shown, and report ambiguity with
-ownship advice. Every later step reads `ctl`'s evidence. Spec: `specs/042-ctl-v2/`. Nothing is
+ownship advice. Every later step reads `ctl`'s evidence. Spec: `specs/044-ctl-v2/ (developed as 042)`. Nothing is
 trained.
 
 <!-- truncate -->

@@ -23,7 +23,7 @@ def _task(args: tuple[str, int, int, dict[str, dict[str, Any]]]) -> list[dict[st
     import numpy as np
     import torch
 
-    from tma2.headroom import hard
+    from tma2.headroom import follow, hard
     from tma2.references.classical import bearing_data_from_arrays
     from tma2.segment.score import g5_rows, iter_selected
 
@@ -65,7 +65,8 @@ def _task(args: tuple[str, int, int, dict[str, dict[str, Any]]]) -> list[dict[st
                     continue
                 hs = r.pop("warm")
                 warm = hs[hard.declare(r)]
-                rows.append({"k": k, "seconds": sec, **r})
+                # spec 042: the row's estimate of the size of its errors, for the following gate
+                rows.append({"k": k, "seconds": sec, **r, **follow.error_state(d, k)})
             rec["variants"][name] = rows
         out.append(rec)
     return out

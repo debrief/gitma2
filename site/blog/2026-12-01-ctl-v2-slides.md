@@ -1,12 +1,12 @@
 ---
 title: "Slides: ctl v2, the evidence repaired and why it declares worse"
 date: 2026-12-01
-tags: [slides, spec-042]
+tags: [slides, spec-044]
 ---
 
 import Slides from "@site/src/components/Slides";
 
-Spec 042 repaired the Laplace evidence behind `ctl`, the standing time-late system: prior
+Spec 044 (developed as 042) repaired the Laplace evidence behind `ctl`, the standing time-late system: prior
 version 4 integrates each manoeuvre's prior factor instead of pairing it with a volume, and five
 smaller recorded errors are fixed beside it. The repair is right (within 0.5 nat of a brute-force
 integral where version 3 missed by 1 to 3.5), but with `ctl`'s declaration unchanged it makes

@@ -1,6 +1,6 @@
 # Feature Specification: ctl v2, the standing time-late control with its recorded defects repaired
 
-**Feature Branch**: `042-ctl-v2` (developed on `claude/project-thread-rc8fca`)
+**Feature Branch**: `044-ctl-v2` (developed and recorded as 042; renumbered because another session's 042 merged first) (developed on `claude/project-thread-rc8fca`)
 
 **Created**: 2026-11-30
 

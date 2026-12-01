@@ -1,0 +1,94 @@
+{
+ "description": "Spec 042: the grid and the selection rule (research R4), written before the single-kind and cbs-central development runs were read. The grid on clean and primary data of seeds 321 and 375 had been looked at in exploration.",
+ "walk": {
+  "margin": 1.0,
+  "quiet": 0.01
+ },
+ "none_margins": [
+  null,
+  3,
+  5,
+  8
+ ],
+ "one_level": [
+  15,
+  25,
+  60,
+  90,
+  115
+ ],
+ "t_lo": [
+  15,
+  25
+ ],
+ "t_hi": [
+  60,
+  90,
+  115
+ ],
+ "flags": [
+  {
+   "edits": 1
+  },
+  {
+   "edits": 2
+  },
+  {
+   "share": 0.2
+  },
+  {
+   "share": 0.4
+  },
+  {
+   "edits": 1,
+   "share": 0.2
+  },
+  {
+   "edits": 1,
+   "share": 0.4
+  },
+  {
+   "edits": 2,
+   "share": 0.2
+  },
+  {
+   "edits": 2,
+   "share": 0.4
+  }
+ ],
+ "controls": {
+  "cut-ctl": {
+   "margin": 1.0,
+   "quiet": 0.01
+  },
+  "cut-hard": {
+   "margin": 5.0,
+   "quiet": 0.5
+  }
+ },
+ "conditions_file": "configs/gc/conditions.json",
+ "conditions": [
+  "off",
+  "out-central",
+  "corr-central",
+  "bias-central",
+  "all-central",
+  "cbs-central"
+ ],
+ "primary": "all-central",
+ "selection": {
+  "cost_line": 1.03,
+  "rule": "among settings with gated/cut-ctl range (geometric mean over engagements, seeds pooled) <= cost_line on every manoeuvring condition measured: the lowest max(held false rate under all-central, under cbs-central); ties: the lower worst cost, then no last look, then the lower thresholds"
+ },
+ "stop": "if no setting within cost_line has max(false all-central, false cbs-central) under half of cut-hard's false rate under all-central, register that as the result",
+ "decision": {
+  "cost_line": 1.05,
+  "gain": "cut-gate's held-course false rate under all-central wholly below cut-hard's (paired, engagement bootstrap)",
+  "cost": "interval of cut-gate/cut-ctl in range wholly below cost_line on off and on all-central manoeuvring data"
+ },
+ "dev_seeds": [
+  321,
+  375
+ ],
+ "test_seed": 376
+}

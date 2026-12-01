@@ -1111,7 +1111,8 @@ gate; nothing trained, no detector built; done).
   `20261129-headroom-decision/` (`bound.json`); quoted runs on seed 374, scored once:
   `20261129-headroom-e1/`, `-e2/`, `-e3/`; `-summary/` (one page for the owner, `rules.json`,
   the panel's `review.md`, post-hoc `supplement.md` and `supplement-run/`).
-- **Results (500 engagements, 1,185 true changes; 299 held-course engagements a condition):**
+- **Results (500 engagements, 1,185 true changes; 299 held-course engagements a condition for
+  the scan null, 149 for the systems' false-transition rates):**
   H1 (C″'s misses mostly undetectable) undecided: 0.627 [0.581, 0.670] of its misses are under 25
   at the scored row (0.54 without changes under 5 min old; 0.43 to 0.71 by threshold); C″ misses
   18% of detectable changes, the cut control 7%. H2 holds: the scan's 95th percentile on held
@@ -1162,7 +1163,8 @@ option A after spec 040; a registered study, not a gate; nothing trained, CPU on
   held-course targets `cut-hard` ÷ `cut-ctl` in error is 0.87 range, 0.69 course under the
   primary condition; two thirds of the remaining false moments carry two or more manoeuvres
   (the greedy walk can stop before "no manoeuvre"); the regressor is ahead of `cut-hard` in
-  range on clean data (1.13) and by 1.48 primary; C with edited bearings ÷ `cut-hard` 1.22
+  range on clean data (1.13; 1.142 on all rows) and by 1.48 primary (1.482 on all rows, 1.475
+  on common rows, 1.496 in the supplement); C with edited bearings ÷ `cut-hard` 1.22
   primary. Withdrawn: "gives up weak changes" (the unhardened control found undetectable changes
   at the matching's chance rate). Not tested: a scan gate whose threshold follows the error
   condition (fixed gates gave 0.04 false at a 9% clean cost on seed 321), a short-window check
@@ -1182,7 +1184,73 @@ option A after spec 040; a registered study, not a gate; nothing trained, CPU on
   joined-leg splitter; or stop.
 - Seed 375 used; the next fresh seed is 376.
 
-042 (ctl v2, `specs/042-ctl-v2/`; owner 2026-11-30: the time-late mode is favoured; programme
+042 (a gate that follows the estimated errors, and a last look at "no manoeuvre",
+`specs/042-following-gate/`; owner 2026-11-29 option A after spec 041; **stopped at development
+twice; no fresh seed, no registered result**; nothing trained, CPU only).
+- **Code:** `headroom/follow.py` (`Follow`, `declare`: the cut control's walk, then a two-level
+  scan gate where the row's estimates flag, then a last comparison with "no manoeuvre";
+  `error_state`: `scale`, the second-difference variance at lags of 8 to 12 rows over the stated
+  variance, and `rise`; equals `hard.declare` at defaults; `Follow.of` refuses unknown keys);
+  `tma2-hcut` stores `scale`/`rise`; `tma2-hpredict --cut '{"follow": {...}}'`.
+  `headroom/hard.py` unchanged.
+- **Scripts:** `scripts/research/gc_{eval,scale,match,rules,plan,digests,charts}.py`; protocols
+  `configs/gc/protocol.json` and `protocol-2.json`; conditions `configs/gc/conditions.json`
+  (adds `cbs-central`, the primary mix without outliers).
+- **Data:** stored paths on spent seeds 321 and 375 (`sl/hc-dev-*`, `hc-post-*`, `gc-dev-*`):
+  seven conditions (clean, outliers, correlated, slow bias, untold sd, primary, primary without
+  outliers), held course and manoeuvring; every system read from one search an estimate.
+- **Step 1** (`experiments/20261129-gc-dev/`; flags: a wild bearing edited, stored correlated
+  share): best within a 3% cost on every condition leaves 0.247 false under the primary
+  condition (hardened 0.301; the stop line was half that). The edits flag was a false lead: 0.061
+  primary, 0.522 without outliers, 13% cost with outliers alone.
+- **Review of step 1** (two reviewers; numbers reproduce): my cause ("nothing sees the slow
+  bias") was untested and wrong. Under the mixes the failures are the **untold bearing sd**
+  (`sigma_factor_max` 1.5): under the primary condition the hardened control is at 0.02 to 0.07
+  where the stated sd is right or pessimistic and 0.91 where the true sd is over 1.3 times it.
+  Spec 016's share estimate fixes the total variance, so a larger sd reads "no correlation".
+  The spec's decision rule read one mix and would have passed the edits flag.
+- **Step 2** (`experiments/20261130-gc-dev2/`, protocol committed first; the estimate's first
+  definition, a joint fit, failed a synthetic check and was replaced before evaluation):
+  selected last look 3, gate 15 / 90 where share ≥ 0.2 or scale ≥ 1.7: false 0.002 clean, 0.027
+  outliers, 0.000 correlated, 0.209 slow bias (hardened 0.111), 0.007 untold sd, **0.168
+  primary, 0.155 without outliers** against a line of 0.151; cost 1.00 to 1.03. Stop, by 0.017.
+- **Review of step 2** (one reviewer; numbers reproduce): the stop is the 3% line's (at 5%, 18
+  settings pass, best 0.079); "would probably pass on a fresh seed" withdrawn (the cost clause
+  passes about 1 time in 4 at 300 engagements); "the search runs at the stated sd" was a second
+  untested explanation (the cut control is also worse where the stated sd is too large; above
+  1.3 in the mix the larger loss is the correlation correction switching off; where the stated
+  sd is right the search alone still gives 0.47 and the gate 0.01); the scale picks up the
+  bearing's curvature (errors alone read 1.01; as used 7 to 12% of clean moments read ≥ 1.7,
+  40% under 5 km): removable, not removed.
+- Write-up `site/blog/2026-11-30-following-gate.md`, slides
+  `2026-11-30-following-gate-slides.md` (figures `scripts/research/gc_charts.py`); owner page
+  `experiments/20261130-gc-dev2/owner.md`. Nothing is carried; C″ stands; `cut-hard` remains
+  the preferred cut control. Recommended (owner's choice): two cheap checks on spent seeds (the
+  estimate on residuals; one search told the true sd and share), or stop and write specs 039 to
+  042 up, or overrule the stop and score on a fresh seed.
+- Seed 376 not generated; the next fresh seed is 376.
+
+043 (the real-time segmenter track as a whole, `specs/043-realtime-synthesis/`; owner 2026-11-30
+option B after spec 042; a synthesis: no gate, no registered result, nothing trained, no new seed).
+`scripts/research/rt_synthesis.py` reads every figure from the records of specs 039 to 042 (and
+spec 041's test-run `decomp.json` for paired figures) into
+`experiments/20261130-rt-synthesis/tables.md` and `summary.json`, each row with its seed and
+standing (test, post hoc, development); charts `scripts/research/rt_charts.py`. Write-up
+`site/blog/2026-11-30-realtime-synthesis.md`, slides `2026-11-30-realtime-synthesis-slides.md`;
+two reviewers (fidelity, critical) approved with findings, all taken in (`review.md`). The
+account: the cut control and `cut-hard` beat C″-robust in range on every registered seed (seed
+375: 1.464 [1.354, 1.588] clean, 1.496 [1.372, 1.634] primary), mostly by repairing C″'s
+failures and, under the primary errors, about half by wild-bearing editing; the fine-tuned
+regressor is ahead of `cut-hard` in range (1.142 clean, 1.482 primary, scored beside); under the
+primary errors `cut-hard` still declares a manoeuvre on 32% of quiet targets, and development
+data place most false manoeuvres where the true sd exceeds the stated one (where, not why). Spec
+039's question (prior or bearings) is open. **The real-time segmenter track is closed unless the
+owner reopens it** (with a measured error budget or real data, a required false-manoeuvre rate
+and latency, or the cheap oracle: a search told the true sd and correlated share). C″ stands;
+`cut-hard` is the preferred cut control; C frozen. Seeds: none new; the next fresh seed is 376.
+
+044 (ctl v2, `specs/044-ctl-v2/`; developed as 042, renumbered because another session's 042 and
+043 merged first; code, plans and the record keep "spec 042"; owner 2026-11-30: the time-late mode is favoured; programme
 (a) repair `ctl`, (b) mismatch robustness, (c) a showable uncertainty, (d) an ambiguity report
 and ownship advice; this is (a); nothing trained, CPU only; **closed at development, owner
 2026-12-01**). Prior version 4 (`prior.REPAIRS`, `from_ranges(..., version=4, repairs=)`; each
@@ -1759,8 +1827,26 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   own rows before reading a "found" share. Store ownship positions in a path record that will be
   re-read. Put every scored system in the first record. Name measures in a spec only if each
   gets its own switch and its own row.
+- Spec 042 reviews: before naming a cause inside a mix, list every component of the mix (the
+  primary condition also has `sigma_factor_max`) and tabulate the result by each one's realised
+  value from the truth side file. Compute the check before writing the sentence, forecasts
+  included: "would pass on a fresh seed" for an interval that must lie wholly below a line needs
+  a power calculation. A flag that works under a mix must be scored with each of the mix's parts
+  removed, and its cost under each part alone. A decision rule must read every condition in
+  which the system can lose. A stop rule's verdict must be given at neighbouring lines (3%, 4%,
+  5%) and by seed. An estimate from raw second differences picks up the bearing's own curvature
+  at long lags and close range: take it on residuals, and test it on curved geometry. Spec 016's
+  share estimate assumes the stated sd. Exploration on two conditions is not a design:
+  a flag keyed to a marker of the condition will look like the answer.
+- Spec 043 reviews: in a synthesis, list a standing system's faults beside its gains in the same
+  section, quote every head-to-head on both conditions with its interval and standing, and read
+  paired figures from the record rather than dividing two geometric means (the quotient differs
+  where each side's median is taken over different rows). A "where" table from development data
+  is not a "why"; carry its reviewer's caveats with it. When a stop rests on a line you chose,
+  say what neighbouring lines give. Check your own project notes against the records while
+  writing: two figures in them were wrong.
 
-- Spec 042: a correction to an evidence error is not neutral for a declaration tuned on top of
+- Spec 044 (ctl v2): a correction to an evidence error is not neutral for a declaration tuned on top of
   it. Version 3's pairing erred both ways (over-credit at the duration floor, under-credit beyond
   a support edge, where invented manoeuvres sit); repairing it raised held-course false
   manoeuvres. Re-tune the declaration with the evidence, or compare at the same false rate.
