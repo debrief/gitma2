@@ -1,0 +1,53 @@
+range in-sample cov 0.9 q90 factor 1.0 check cov with q90 0.902
+    man2 0.88
+    man2-bias 0.936
+    man2-corr 0.936
+    man2-out 0.914
+    quiet 0.94
+    shift 0.807
+course in-sample cov 0.9 q90 factor 1.0 check cov with q90 0.842
+    man2 0.803
+    man2-bias 0.848
+    man2-corr 0.877
+    man2-out 0.835
+    quiet 0.931
+    shift 0.754
+speed in-sample cov 0.901 q90 factor 1.0 check cov with q90 0.901
+    man2 0.89
+    man2-bias 0.886
+    man2-corr 0.933
+    man2-out 0.915
+    quiet 0.968
+    shift 0.814
+--- factor by stated-sd tertile (fit seed), read on check
+range factors [1.2  1.   0.86] undetermined 0.0 cov 0.914 {np.str_('man2'): 0.919, np.str_('man2-bias'): 0.928, np.str_('man2-corr'): 0.93, np.str_('man2-out'): 0.939, np.str_('quiet'): 0.941, np.str_('shift'): 0.825}
+course factors [1.09 0.92 0.84] undetermined 0.166 cov 0.847 {np.str_('man2'): 0.817, np.str_('man2-bias'): 0.836, np.str_('man2-corr'): 0.888, np.str_('man2-out'): 0.854, np.str_('quiet'): 0.94, np.str_('shift'): 0.739}
+speed factors [0.93 1.08 0.97] undetermined 0.0 cov 0.898 {np.str_('man2'): 0.892, np.str_('man2-bias'): 0.894, np.str_('man2-corr'): 0.925, np.str_('man2-out'): 0.901, np.str_('quiet'): 0.968, np.str_('shift'): 0.805}
+--- by declared right/wrong, man2 + shift, q90 factor
+man2 range right 0.941 2905 wrong 0.759 1479
+man2 course right 0.84 2618 wrong 0.718 1209
+man2 speed right 0.928 2905 wrong 0.816 1479
+shift range right 0.975 885 wrong 0.765 3466
+shift course right 0.939 684 wrong 0.675 2732
+shift speed right 0.973 885 wrong 0.773 3466
+--- factor by history probability tertile (fit), read on check
+P cuts [0.39 0.58]
+range factors [0.86 0.89 1.17] undet 0.0 cov 0.906 {'man2': 0.903, 'man2-bias': 0.927, 'man2-corr': 0.917, 'man2-out': 0.926, 'quiet': 0.94, 'shift': 0.825} by P third [0.923, 0.878, 0.922]
+course factors [0.95 0.86 1.05] undet 0.182 cov 0.839 {'man2': 0.809, 'man2-bias': 0.841, 'man2-corr': 0.879, 'man2-out': 0.82, 'quiet': 0.939, 'shift': 0.74} by P third [0.879, 0.845, 0.819]
+speed factors [0.91 0.95 1.08] undet 0.0 cov 0.902 {'man2': 0.902, 'man2-bias': 0.885, 'man2-corr': 0.922, 'man2-out': 0.927, 'quiet': 0.972, 'shift': 0.805} by P third [0.907, 0.904, 0.898]
+--- course coverage by time to nearest declared manoeuvre (check, q90 pooled factor)
+man2 [0,1) 351 0.752
+man2 [1,120) 462 0.751
+man2 [120,300) 677 0.774
+man2 [300,900) 1451 0.818
+man2 [900,inf) 521 0.887
+shift [0,1) 320 0.644
+shift [1,120) 549 0.781
+shift [120,300) 790 0.756
+shift [300,900) 1371 0.724
+shift [900,inf) 303 0.587
+quiet [0,1) 4 1.0
+quiet [1,120) 12 0.667
+quiet [120,300) 18 0.667
+quiet [300,900) 60 0.667
+quiet [900,inf) 88 0.693

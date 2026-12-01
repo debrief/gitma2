@@ -117,6 +117,7 @@ def main() -> None:
             )
     print("temperature", temp)
     print("scales", json.dumps(scales))
+    (out / "tables.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     print("history check", json.dumps(hist["check"], indent=1))
 

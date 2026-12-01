@@ -128,9 +128,15 @@ def fit_scales(x: dict[str, np.ndarray]) -> dict[str, dict[str, float]]:
                 sc = float(np.mean(interval_score(e[ok], h)))
                 if sc < best[0]:
                     best = (sc, float(a), float(b))
+        # the interval score's (a, b) under-cover where errors are heavy-tailed: one factor
+        # brings the pooled fit-seed coverage to 90%
+        sw = stated(s0[ok], sb[ok], best[1], best[2])
+        det = Z90 * sw <= UNDETERMINED if name == "course" else np.ones(sw.size, dtype=bool)
+        fac = float(np.quantile(np.abs(e[ok][det] / sw[det]), 0.90) / Z90)
         out[name] = {
-            "a": best[1],
-            "b": best[2],
+            "a": round(best[1] * fac, 4),
+            "b": round(best[2] * fac, 4),
+            "factor": round(fac, 4),
             "score": best[0],
             "constant": float(np.quantile(np.abs(e[ok]), 0.90)),
             "rows": int(ok.sum()),
