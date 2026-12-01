@@ -22,6 +22,11 @@ def main(argv: list[str] | None = None) -> int:
         "required before any learned track is scored",
     )
     ap.add_argument("--gate", action="store_true", help="exit 3 if a pass/fail check fails")
+    ap.add_argument(
+        "--tuned",
+        help="spec 045 (runner run12): a tuning run's summary.json whose chosen declarations "
+        "are read as each system's own (default: tuned on this run's own periods, a label only)",
+    )
     a = ap.parse_args(argv)
     from tma2.data.provenance import read_git_provenance
 
@@ -42,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
         return _joined(a, plan, digest, g, out)
     if plan.get("runner") == "run11":
         return _repairs(a, plan, digest, g, out)
+    if plan.get("runner") == "run12":
+        return _robust(a, plan, digest, g, out)
     shifted = plan.get("runner") == "run5"
     adaptive = plan.get("runner") == "run6"
     laddered = plan.get("runner") == "run7"
@@ -274,7 +281,8 @@ def _repairs(a: argparse.Namespace, plan: dict[str, Any], digest: str, g: Any, o
         r["git_dirty"] = any(h["git_dirty"] for h in headers)
         r["condition"] = sorted({str(h.get("condition")) for h in headers})
         reading[split] = r
-        np.savez_compressed(out / f"{split}.errors.npz", **dict(arr))
+        kept: dict[str, Any] = dict(arr)
+        np.savez_compressed(out / f"{split}.errors.npz", **kept)
         (out / f"{split}.periods.json").write_text(json.dumps(recs) + "\n")
     rule = None
     if plan.get("rule"):
@@ -484,3 +492,98 @@ def _study_report(
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def _load_split(
+    shards: str, split: str, digest: str
+) -> tuple[Any, list[dict[str, Any]], list[Any]]:
+    import numpy as np
+
+    files = sorted(Path(shards).glob(f"{split}.*.json"), key=lambda p: int(p.name.split(".")[1]))
+    recs: list[dict[str, Any]] = []
+    headers = []
+    arrays: dict[str, list[Any]] = {}
+    for f in files:
+        j = json.loads(f.read_text())
+        if j["header"]["plan_sha256"] != digest:
+            raise SystemExit(f"{f}: made with another plan ({j['header']['plan_sha256'][:8]})")
+        headers.append(j["header"])
+        recs += j["periods"]
+        z = np.load(f.with_suffix(".npz"))
+        for k in z.files:
+            arrays.setdefault(k, []).append(z[k])
+    if len({r["ordinal"] for r in recs}) != len(recs):
+        raise SystemExit(f"{split}: a period appears in two shards")
+    arr = {k: np.concatenate(v) for k, v in arrays.items()}
+    return arr, recs, headers
+
+
+def _robust(a: argparse.Namespace, plan: dict[str, Any], digest: str, g: Any, out: Path) -> int:
+    """Spec 045 (runner run12): the tuning rule on this run's periods, then per split every
+    error model against ``ctl`` at the standing declaration and at each system's own (from
+    ``--tuned``, else this run's own tuning, labelled so), and the choice of ``ctl-robust``."""
+    import numpy as np
+
+    from tma2.timelate.study12 import choose, study_split12, tune
+
+    systems = list(plan["variants"])
+    data = {}
+    meta: dict[str, Any] = {}
+    for split in plan["splits"]:
+        arr, recs, headers = _load_split(a.shards, split, digest)
+        if not recs:
+            continue
+        data[split] = (arr, recs)
+        m: dict[str, Any] = {
+            k: sorted({h[k] for h in headers})
+            for k in ("dataset_digest", "seed", "search_code_sha256", "git_commit")
+        }
+        m["git_dirty"] = any(h["git_dirty"] for h in headers)
+        m["condition"] = sorted({str(h.get("condition")) for h in headers})
+        meta[split] = m
+        kept: dict[str, Any] = dict(arr)
+        np.savez_compressed(out / f"{split}.errors.npz", **kept)
+        (out / f"{split}.periods.json").write_text(json.dumps(recs) + "\n")
+    own_tuning = tune(data, systems)
+    tuned_from: Any
+    if a.tuned:
+        source = json.loads(Path(a.tuned).read_text())
+        tuned = source["tuning"]["chosen"]
+        tuned_from = {"file": a.tuned, "seed": source.get("seeds")}
+    else:
+        tuned, tuned_from = own_tuning["chosen"], "this run (label only)"
+    reading = {}
+    for split, (arr, recs) in data.items():
+        r = study_split12(arr, recs, systems, tuned)
+        r.update(meta[split])
+        reading[split] = r
+    summary = {
+        "plan": a.plan,
+        "plan_sha256": digest,
+        "scorer_git_commit": g.commit,
+        "scorer_git_dirty": g.dirty,
+        "seeds": sorted({s for m in meta.values() for s in m["seed"]}),
+        "tuning": own_tuning,
+        "tuned_from": tuned_from,
+        "choice": choose(reading, systems),
+        "splits": reading,
+    }
+    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    nan = float("nan")
+    print("tuning:", json.dumps(own_tuning["chosen"]))
+    for split, rd in reading.items():
+        print(f"{split}: {rd['periods']} periods")
+        for s, row in rd["systems"].items():
+            for which in ("standing", "own"):
+                r = row.get(which)
+                if r is None:
+                    continue
+                rr = (r.get("ctl_over_system") or {}).get("range", {})
+                print(
+                    f"  {s} {which}: ctl/system range {rr.get('geometric_mean', nan):.3f} "
+                    f"[{rr.get('lo', nan):.3f}, {rr.get('hi', nan):.3f}] "
+                    f"false {r['false_on_quiet']['rate']:.3f} "
+                    f"one-quiet {r['one_called_quiet']['rate']:.3f}"
+                )
+    print("choice:", json.dumps(summary["choice"]["chosen"]))
+    return 0
