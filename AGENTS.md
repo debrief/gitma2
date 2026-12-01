@@ -1272,6 +1272,16 @@ support edge penalised invented manoeuvres and the declaration was tuned on top 
 stands unchanged; seeds 376, 377 claimed and unused; the next fresh seed is 378. Slides
 `site/blog/2026-12-01-ctl-v2-slides.md`. Next: step (b).
 
+045 (`ctl` under bearing errors its model does not hold, `specs/045-robust-likelihood/`; owner
+programme step (b), 2026-11-30, after step (a) closed 2026-12-01; nothing trained, CPU only;
+specified): three likelihood switches inside `ctl`'s fit and evidence, each reducing to `ctl`
+where its model says nothing is wrong: whitened (first-order correlated error estimated from the
+bearings), Huber (a normalised density, with and without wild-bearing editing), and a slow bias
+fitted with each history. Each variant's declaration tuned on spent seed 340 by a rule fixed
+beforehand; development on spent seed 341 from ordinal 48; registered comparison `ctl-robust`
+against `ctl` on validation seed 378 and test seed 379 (claimed); harm bounded "wholly below" a
+line. Kickoff `site/blog/2026-12-01-robust-likelihood-kickoff.md`. The next fresh seed is 380.
+
 ## Stack (owner decisions, 2026-10-31)
 
 Python 3.12 throughout: PyTorch models (from spec 003), NumPy/numba generator and reference

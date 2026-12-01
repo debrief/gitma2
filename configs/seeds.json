@@ -1,7 +1,7 @@
 {
   "description": "Seed registry: every seed from 314 on, who claimed it and for what. Checked in CI by `tma2-seeds check`; claim a fresh one with `tma2-seeds claim`. Seeds below 314 are development and fixture seeds and are not registered. Roles: tuning, validation, test, stream (a training stream), noise-free, development (reuse of a spent seed, never a fresh claim), unused (claimed and never generated). Simulators: man2 (generator 0.6.x), layout (time-late periods, spec 025 onward), long (long-engagement simulator, spec 023 onward).",
   "first_registered": 314,
-  "next_fresh": 378,
+  "next_fresh": 380,
   "seeds": [
     {"seed": 314, "uses": [{"spec": "006", "role": "validation", "simulator": "man2"}, {"spec": "006", "role": "tuning", "simulator": "man2", "note": "IMM/EKF re-tune; retired from tuning by spec 010"}]},
     {"seed": 315, "uses": [{"spec": "005", "role": "test", "simulator": "man2"}]},
@@ -29,8 +29,8 @@
     {"seed": 337, "uses": [{"spec": "015", "role": "test", "simulator": "man2"}]},
     {"seed": 338, "uses": [{"spec": "016", "role": "tuning", "simulator": "man2"}]},
     {"seed": 339, "uses": [{"spec": "016", "role": "stream", "simulator": "man2"}]},
-    {"seed": 340, "uses": [{"spec": "016", "role": "validation", "simulator": "man2"}]},
-    {"seed": 341, "uses": [{"spec": "016", "role": "test", "simulator": "man2"}, {"spec": "044", "role": "development", "simulator": "man2"}]},
+    {"seed": 340, "uses": [{"spec": "016", "role": "validation", "simulator": "man2"}, {"spec": "045", "role": "development", "simulator": "man2"}]},
+    {"seed": 341, "uses": [{"spec": "016", "role": "test", "simulator": "man2"}, {"spec": "044", "role": "development", "simulator": "man2"}, {"spec": "045", "role": "development", "simulator": "man2"}]},
     {"seed": 342, "uses": [{"spec": "017", "role": "tuning", "simulator": "man2"}]},
     {"seed": 343, "uses": [{"spec": "017", "role": "validation", "simulator": "man2"}]},
     {"seed": 344, "uses": [{"spec": "017", "role": "test", "simulator": "man2"}]},
@@ -66,6 +66,8 @@
     {"seed": 374, "uses": [{"spec": "040", "role": "test", "simulator": "man2"}, {"spec": "041", "role": "development", "simulator": "man2", "note": "the check stage"}]},
     {"seed": 375, "uses": [{"spec": "041", "role": "test", "simulator": "man2"}]},
     {"seed": 376, "uses": [{"spec": "044", "role": "validation", "simulator": "man2"}]},
-    {"seed": 377, "uses": [{"spec": "044", "role": "test", "simulator": "man2"}]}
+    {"seed": 377, "uses": [{"spec": "044", "role": "test", "simulator": "man2"}]},
+    {"seed": 378, "uses": [{"spec": "045", "role": "validation", "simulator": "man2"}]},
+    {"seed": 379, "uses": [{"spec": "045", "role": "test", "simulator": "man2"}]}
   ]
 }
