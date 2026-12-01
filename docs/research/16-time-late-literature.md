@@ -4,6 +4,19 @@ Status: a literature review and critical synthesis, 1 December 2026. Nothing was
 
 ## Summary
 
+> **Addendum, 1 December 2026 (after the owner chose options A and B).** The ghost family
+> was tested the same day on spent seed 341 (`experiments/20261201-ghost-dev/`). The
+> derivation holds in the arc model (a ghost costs under 1 unit of χ² on noise-free
+> bearings), but it is **not** the explanation of the control's errors: Annex B's prior
+> charges about 22 nats per extra manoeuvre, so range is in practice fixed by the bearings
+> inside each history; invented manoeuvres sit at ownship turns barely more often than
+> chance (0.24 against 0.18 on Annex B; 0.27 against 0.18 on busier targets, where about 30
+> periods in 400 show the ghost's signature and carry a tenth of the error). Misses
+> dominate and are not at ownship turns. By this note's own stop rule, ranks 1 and 2 of
+> the table below (the ghost-aware declaration and the λ-profile) are dropped. The
+> sections on the ghost family are left as written, as the record of what was proposed.
+
+
 The literature offers no estimator that would beat `ctl` on track accuracy with the same bearings and the same manoeuvre prior. No open paper was found that treats after-the-fact reconstruction of a manoeuvring target from one passive observer as a problem with an unknown number of manoeuvres; the published batch estimators fit two or a few legs of fixed structure ([Ciuonzo, Willett and Bar-Shalom, arXiv 1304.2707](https://arxiv.org/pdf/1304.2707); [Lebon et al., Sensors 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8309878)). On structure selection `ctl` is ahead of what is published. What the literature does offer is an explanation and three kinds of repair. The explanation is the note's central finding: by the classical scaling argument, every bearing history from a manoeuvring ownship is reproduced exactly by a one-parameter family of ghost targets at λ times the true range, each carrying the truth's manoeuvres scaled by λ plus one extra manoeuvre at every ownship turn. With a free number of manoeuvres the bearings therefore do not identify range at all. Range is fixed by what the manoeuvre prior charges for manoeuvres that coincide with ownship turns, and by the arc model's constant-speed turns and rate limits. This is a derivation by the researchers, checked algebraically and on one toy case, not yet checked against the primary observability papers, which could not be opened. The three repairs are: separate the track from the declared manoeuvre list, because theory says one threshold cannot serve both; calibrate the declaration against the null distribution of the search statistic instead of against prior odds; and report what the bearings cannot separate (a range-scale profile, a set of tracks) with a guarantee that is stated for what it is. None of the ideas is expected to move median range error on Annex B targets by more than about 10 to 15%, and that figure is a guess bounded by the project's own oracle headroom of 1.17 [1.10, 1.25] (`experiments/20261113-tl3/`). The larger possible gains are in false manoeuvres on quiet targets, in honest uncertainty, and in new information (a frequency line, a speed cue, a range fix), whose value is whatever accuracy the owner is prepared to assume for them. No case exists today for GPU spending.
 
 Ranked list. "Limit" refers to the project's known limits: scoring of histories (S), real ambiguity (A), prior mismatch (P), false manoeuvres on quiet targets (F), bearing-error mismatch (E), uncertainty (U), cost (C). Sizes are guesses.
