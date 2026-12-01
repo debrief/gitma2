@@ -322,7 +322,15 @@ def _statement(a: argparse.Namespace, plan: dict[str, Any], digest: str, g: Any,
     offline by ``study14``) and a first look: the raw Laplace interval's coverage."""
     import numpy as np
 
-    from tma2.timelate.study14 import raw_look
+    from tma2.timelate.study14 import raw_look, rule14, study_split14
+
+    frozen = None
+    if plan.get("statement"):  # spec 046's registered statement, bound by digest
+        from tma2.segment.gate import sha256_file as _sha
+
+        if _sha(plan["statement"]) != plan["statement_sha256"]:
+            raise SystemExit(f"{plan['statement']}: digest differs from the plan's")
+        frozen = json.loads(Path(plan["statement"]).read_text())
 
     reading: dict[str, Any] = {}
     for split in plan["splits"]:
@@ -347,6 +355,8 @@ def _statement(a: argparse.Namespace, plan: dict[str, Any], digest: str, g: Any,
             raise SystemExit(f"{split}: a period appears in two shards")
         arr = {k: np.concatenate(v) for k, v in arrays.items()}
         r = raw_look(arr, recs)
+        if frozen is not None:
+            r["statement"] = study_split14(arr, recs, frozen)
         for key in ("dataset_digest", "seed", "search_code_sha256", "git_commit"):
             r[key] = sorted({h[key] for h in headers})
         r["git_dirty"] = any(h["git_dirty"] for h in headers)
@@ -362,9 +372,21 @@ def _statement(a: argparse.Namespace, plan: dict[str, Any], digest: str, g: Any,
         "scorer_git_dirty": g.dirty,
         "splits": reading,
     }
+    if frozen is not None and plan.get("rule") and plan["rule"]["split"] in reading:
+        summary["rule"] = rule14({k: v["statement"] for k, v in reading.items()}, plan["rule"])
     (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     for split, r in reading.items():
         print(f"{split}: {r['periods']} periods, raw 90% coverage", r["raw_coverage"])
+        st = r.get("statement")
+        if st:
+            for q, v in st["intervals"].items():
+                lo, hi = v["coverage_ci"]
+                print(f"  {q}: coverage {v['coverage']:.3f} [{lo:.3f}, {hi:.3f}]")
+            print(
+                f"  history: observed - stated {st['history'].get('difference', float('nan')):+.3f}"
+            )
+    if "rule" in summary:
+        print("rule:", json.dumps(summary["rule"]))
     return 0
 
 

@@ -297,3 +297,222 @@ def reliability(hs: list[dict[str, Any]], temp: float, bins: int = 5) -> dict[st
         "stated_mean": float(p.mean()) if p.size else nan,
         "right_mean": float(y.mean()) if y.size else nan,
     }
+
+
+# --- the registered statement (frozen fit) and its readings --------------------------------
+
+
+def logit(p: np.ndarray) -> np.ndarray:
+    q = np.clip(p, 1e-6, 1 - 1e-6)
+    out: np.ndarray = np.log(q / (1 - q))
+    return out
+
+
+def fit_recalibration(hs: list[dict[str, Any]], temp: float) -> dict[str, float]:
+    """Logistic recalibration of the declared history's probability: P = σ(c0 + c1·logit p)."""
+    r = reliability(hs, temp)
+    return {"c0": float(r["intercept"]), "c1": float(r["slope"])}
+
+
+def stated_p(h: dict[str, Any], frozen: dict[str, Any]) -> float:
+    """The stated probability that the declared history is right."""
+    p = p_declared(h, float(frozen["temperature"]))
+    z = frozen["recalibration"]["c0"] + frozen["recalibration"]["c1"] * float(logit(np.array(p)))
+    return float(1 / (1 + np.exp(-z)))
+
+
+def _boot(
+    values: np.ndarray, weights: np.ndarray, reps: int, rng: np.random.Generator
+) -> list[float]:
+    """Period-bootstrap 95% interval of Σ values / Σ weights over periods."""
+    if values.size == 0 or weights.sum() == 0:
+        return [nan, nan]
+    idx = rng.integers(0, values.size, (reps, values.size))
+    bs = values[idx].sum(1) / np.maximum(weights[idx].sum(1), 1e-12)
+    return [float(np.quantile(bs, 0.025)), float(np.quantile(bs, 0.975))]
+
+
+def _ratio_stats(r: np.ndarray, reps: int, rng: np.random.Generator) -> dict[str, Any]:
+    """Paired per-period ratios (higher is better for the statement): geometric mean with a
+    period-bootstrap interval, median per-period ratio, shares better, twice as good, twice as
+    bad, the period count, and the geometric mean trimmed 10% at both ends."""
+    r = r[np.isfinite(r) & (r > 0)]
+    if r.size == 0:
+        return {"periods": 0}
+    lr = np.log(r)
+    idx = rng.integers(0, lr.size, (reps, lr.size))
+    bs = lr[idx].mean(1)
+    lo, hi = np.quantile(lr, [0.1, 0.9])
+    mid = lr[(lr >= lo) & (lr <= hi)]
+    return {
+        "geometric_mean": float(np.exp(lr.mean())),
+        "lo": float(np.exp(np.quantile(bs, 0.025))),
+        "hi": float(np.exp(np.quantile(bs, 0.975))),
+        "median_period_ratio": float(np.median(r)),
+        "share_better": float(np.mean(r > 1)),
+        "share_2x_better": float(np.mean(r >= 2)),
+        "share_2x_worse": float(np.mean(r <= 0.5)),
+        "trim_both_10": float(np.exp(mid.mean())) if mid.size else nan,
+        "periods": int(r.size),
+    }
+
+
+def read_intervals(
+    x: dict[str, np.ndarray],
+    frozen: dict[str, Any],
+    mask: np.ndarray,
+    reps: int = 2000,
+    seed: int = 0,
+) -> dict[str, Any]:
+    """Per quantity on rows ``mask``: coverage of the stated 90% interval with a period
+    bootstrap, the median normalised squared error, the undetermined share (course), the mean
+    half-width and the paired per-period interval-score ratio constant ÷ statement."""
+    rng = np.random.default_rng(seed)
+    per = x["period"]
+    out: dict[str, Any] = {}
+    for k, name in enumerate(NAMES):
+        sc = frozen["scales"][name]
+        e, s0, sb = x["err"][:, k], x["sd0"][:, k], x["sb"][:, k]
+        sd = stated(s0, sb, sc["a"], sc["b"])
+        ok = mask & np.isfinite(e) & np.isfinite(sd)
+        h = Z90 * sd
+        und = (h > UNDETERMINED) if name == "course" else np.zeros(h.size, dtype=bool)
+        det = ok & ~und
+        cov = np.abs(e) <= h
+        z2 = (e / sd) ** 2
+        ords = np.unique(per[ok])
+        hits = np.array([np.sum(cov[det & (per == o)]) for o in ords], dtype=np.float64)
+        rows = np.array([np.sum(det & (per == o)) for o in ords], dtype=np.float64)
+        hs = np.where(und, np.pi, h)
+        isc = interval_score(np.where(ok, e, 0.0), np.where(ok, hs, 0.0))
+        icon = interval_score(np.where(ok, e, 0.0), np.full(e.size, sc["constant"]))
+        ratio = np.array([icon[ok & (per == o)].mean() / isc[ok & (per == o)].mean() for o in ords])
+        out[name] = {
+            "rows": int(ok.sum()),
+            "determined_rows": int(det.sum()),
+            "periods": int(ords.size),
+            "undetermined": float(und[ok].mean()) if ok.any() else nan,
+            "coverage": float(cov[det].mean()) if det.any() else nan,
+            "coverage_ci": _boot(hits, rows, reps, rng),
+            "median_nse": float(np.median(z2[det])) if det.any() else nan,
+            "half_width_median": float(np.median(h[det])) if det.any() else nan,
+            "constant_over_statement": _ratio_stats(ratio, reps, rng),
+        }
+    return out
+
+
+def read_history(
+    hs: list[dict[str, Any]], frozen: dict[str, Any], reps: int = 2000, seed: int = 0
+) -> dict[str, Any]:
+    """The stated probability of the declared history against how often it is right: means,
+    their difference (observed − stated) with a period bootstrap, bins, slope, unsure share."""
+    if not hs:
+        return {"periods": 0}
+    rng = np.random.default_rng(seed)
+    p = np.array([stated_p(h, frozen) for h in hs])
+    y = np.array([h["right"] for h in hs], dtype=np.float64)
+    idx = rng.integers(0, p.size, (reps, p.size))
+    d = (y[idx] - p[idx]).mean(1)
+    ratio = y[idx].mean(1) / np.maximum(p[idx].mean(1), 1e-12)
+    order = np.argsort(p)
+    bins = [
+        {"n": int(b.size), "stated": float(p[b].mean()), "hit": float(y[b].mean())}
+        for b in np.array_split(order, 5)
+        if b.size
+    ]
+    lp = logit(p)
+    a, s = 0.0, 1.0
+    for _ in range(50):
+        mu = 1 / (1 + np.exp(-(a + s * lp)))
+        g = np.array([np.sum(y - mu), np.sum((y - mu) * lp)])
+        w = mu * (1 - mu)
+        hm = np.array([[w.sum(), (w * lp).sum()], [(w * lp).sum(), (w * lp * lp).sum()]])
+        try:
+            st = np.linalg.solve(hm, g)
+        except np.linalg.LinAlgError:
+            break
+        a, s = a + float(st[0]), s + float(st[1])
+        if np.abs(st).max() < 1e-9:
+            break
+    return {
+        "periods": int(p.size),
+        "stated_mean": float(p.mean()),
+        "right_mean": float(y.mean()),
+        "difference": float((y - p).mean()),
+        "difference_ci": [float(np.quantile(d, 0.025)), float(np.quantile(d, 0.975))],
+        "right_over_stated": float(y.mean() / p.mean()),
+        "right_over_stated_ci": [
+            float(np.quantile(ratio, 0.025)),
+            float(np.quantile(ratio, 0.975)),
+        ],
+        "slope": s,
+        "intercept": a,
+        "unsure": float(np.mean(p < 0.5)),
+        "bins": bins,
+        "by_true_manoeuvres": {
+            str(m): {
+                "n": int(sum(1 for h in hs if min(h["manoeuvres"], 3) == m)),
+                "stated": float(
+                    np.mean(
+                        [pi for pi, h in zip(p, hs, strict=True) if min(h["manoeuvres"], 3) == m]
+                    )
+                ),
+                "right": float(np.mean([h["right"] for h in hs if min(h["manoeuvres"], 3) == m])),
+            }
+            for m in range(4)
+            if any(min(h["manoeuvres"], 3) == m for h in hs)
+        },
+    }
+
+
+def study_split14(
+    arr: dict[str, np.ndarray], recs: list[dict[str, Any]], frozen: dict[str, Any]
+) -> dict[str, Any]:
+    """Every reading of one split under the frozen statement: intervals overall, by thirds of
+    the range bound (frozen cut points), by declared history right or wrong; history
+    probability; failed periods counted beside (as uncovered in an all-periods reading)."""
+    x = period_inputs(arr, recs, float(frozen["temperature"]))
+    bound = arr["bound"][:, 0].astype(np.float64) if arr["bound"].ndim > 1 else arr["bound"]
+    third = np.digitize(bound, np.asarray(frozen["bound_cuts"], dtype=np.float64))
+    hs = history_rows(recs)
+    right = {h["ordinal"]: h["right"] for h in hs}
+    rr = np.array([right.get(int(o), False) for o in x["period"]])
+    allr = np.ones(rr.size, dtype=bool)
+    failed = [r["ordinal"] for r in recs if r["ctl"].get("failed")]
+    return {
+        "periods": len(recs),
+        "failed": len(failed),
+        "intervals": read_intervals(x, frozen, allr),
+        "by_bound": {
+            n: read_intervals(x, frozen, third == j)
+            for j, n in enumerate(("tight", "middle", "loose"))
+        },
+        "declared_right": read_intervals(x, frozen, rr),
+        "declared_wrong": read_intervals(x, frozen, ~rr),
+        "history": read_history(hs, frozen),
+    }
+
+
+def rule14(reading: dict[str, Any], rule: dict[str, Any]) -> dict[str, Any]:
+    """The registered rule on the deciding split: per quantity, coverage's interval wholly
+    inside the band and the interval score's ratio constant ÷ statement wholly above 1; the
+    history probability's right ÷ stated (means over periods) wholly inside ``history_band``."""
+    r = reading[rule["split"]]
+    lo_b, hi_b = rule["coverage_band"]
+    out: dict[str, Any] = {"split": rule["split"], "clauses": {}}
+    for name in NAMES:
+        iv = r["intervals"][name]
+        lo, hi = iv["coverage_ci"]
+        ratio = iv["constant_over_statement"]
+        out["clauses"][f"coverage_{name}"] = bool(lo >= lo_b and hi <= hi_b)
+        out["clauses"][f"score_{name}"] = bool(ratio.get("lo", nan) > 1.0)
+    d_lo, d_hi = r["history"]["right_over_stated_ci"]
+    h_lo, h_hi = rule["history_band"]
+    out["clauses"]["history"] = bool(d_lo >= h_lo and d_hi <= h_hi)
+    out["shown"] = {
+        "range": out["clauses"]["coverage_range"] and out["clauses"]["score_range"],
+        "speed": out["clauses"]["coverage_speed"] and out["clauses"]["score_speed"],
+        "course": out["clauses"]["coverage_course"] and out["clauses"]["score_course"],
+        "history": out["clauses"]["history"],
+    }
+    return out

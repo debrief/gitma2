@@ -88,3 +88,57 @@ def test_statement_parts_slot_zero_is_ctl() -> None:
     n = min(len(rec["cands"]), CAND_MAX)
     assert np.isfinite(q[:, : 1 + n]).all() and np.isnan(q[:, 1 + n :]).all()
     assert len(rec["path"]) > rec["declared"] >= 0
+
+
+def test_study14_reads_a_calibrated_statement_as_calibrated() -> None:
+    from tma2.timelate.study14 import NAMES, rule14, study_split14
+
+    rng = np.random.default_rng(1)
+    periods, rows, k = 200, 20, 11
+    sd = np.full((periods * rows, k, 3), 0.05)
+    truth = np.zeros((periods * rows, 3))
+    q = np.full((periods * rows, k, 3), np.nan)
+    q[:, 0] = rng.normal(0, 0.05, (periods * rows, 3))
+    q[:, 1] = q[:, 0]  # one candidate, the declared history itself: no spread
+    arr = {
+        "q_ctl": q,
+        "sd_ctl": sd,
+        "q_true": truth,
+        "period": np.repeat(np.arange(periods), rows),
+        "bound": np.tile(np.linspace(0.01, 0.1, rows), periods)[:, None].repeat(3, 1),
+    }
+    recs = []
+    for o in range(periods):
+        right = o % 2 == 0  # half the declared histories right
+        spans = [[100.0, 200.0]] if right else [[900.0, 1000.0]]
+        recs.append(
+            {
+                "ordinal": o,
+                "true": [[100.0, 200.0]],
+                "true_cut": [False],
+                "ctl": {
+                    "spans": spans,
+                    "declared": 0,
+                    "path": [{"spans": spans, "evidence": 0.0}],
+                    "cands": [
+                        {"spans": spans, "evidence": 0.0},
+                        {"spans": [[1500.0, 1600.0]], "evidence": 0.0},
+                    ],
+                },
+            }
+        )
+    frozen = {
+        "temperature": 1.0,
+        "recalibration": {"c0": 0.0, "c1": 1.0},
+        "bound_cuts": [0.04, 0.07],
+        "scales": {n: {"a": 1.0, "b": 0.0, "constant": 0.2} for n in NAMES},
+    }
+    r = study_split14(arr, recs, frozen)
+    for n in NAMES:
+        assert abs(r["intervals"][n]["coverage"] - 0.9) < 0.02
+        assert r["intervals"][n]["constant_over_statement"]["lo"] > 1.0
+    assert abs(r["history"]["stated_mean"] - 0.5) < 1e-9  # two equal evidences
+    assert abs(r["history"]["right_mean"] - 0.5) < 1e-9
+    rule = {"split": "man2", "coverage_band": [0.85, 0.95], "history_band": [0.8, 1.25]}
+    out = rule14({"man2": r}, rule)
+    assert all(out["shown"].values()), out
