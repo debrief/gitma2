@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ctl v2: the evidence repaired</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 28px; }
+      .reveal h2 { font-size: 1.4em; text-transform: none; }
+      .reveal img { max-height: 56vh; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal .two { display: flex; gap: 1.5em; align-items: center; text-align: left; }
+      .reveal .two > * { flex: 1; }
+      .reveal ul { font-size: 0.9em; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.8em">ctl v2: the evidence repaired</h1>
+          <p class="small">2026-12-01 · spec 042 · gitma2 · development only, closed before registration</p>
+        </section>
+
+        <section>
+          <h2>Overview: integrate the prior, do not pair it</h2>
+          <ul>
+            <li>Version 3 gave each non-Gaussian prior factor a volume of 1/density: wrong at support edges and at the 10 s and 900 s duration limits (1 to 3.5 nats)</li>
+            <li>Version 4 integrates each manoeuvre's factor and the first leg by quadrature against the posterior's Gaussian, inside the solver's box</li>
+            <li>Five small repairs beside it, each behind its own switch; every one tested</li>
+            <li>Within 0.5 nat of a brute-force integral on every test history; version 3 off by the panel's amounts</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>ctl ÷ ctl v2, by split</h2>
+          <img src="../../img/2026-12-01-ctl-v2/ratios.svg" alt="ctl over ctl v2 by split with intervals" />
+          <p class="small">Spent seed 341, 48 periods a split, one job. Above 1: v2 better. Every median per-period ratio is 1.00.</p>
+        </section>
+
+        <section>
+          <h2>The integrated evidence carries the effect</h2>
+          <img src="../../img/2026-12-01-ctl-v2/repairs.svg" alt="ctl over each repair in course" />
+          <p class="small">Course on held course and wild bearings. "quad" alone reproduces v2; the small repairs barely move.</p>
+        </section>
+
+        <section>
+          <h2>Why a more correct evidence declares worse</h2>
+          <ul>
+            <li>Version 3 under-credited manoeuvres sized beyond a support edge, where invented ones sit: a hidden penalty</li>
+            <li>The declaration (margin 1, quiet 0.01) was tuned on top of that error</li>
+            <li>Held-course false manoeuvres 0.15 → 0.21; course worse on held course and wild bearings</li>
+            <li>Reading, not tested here: fitted sizes are not in the records</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Not achieved</h2>
+          <ul>
+            <li>No registered comparison: owner closed step (a) on the development record</li>
+            <li>A declaration re-tuned for version 4 was not tried</li>
+            <li>The leg-tail repair was never exercised (no period long enough)</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Next</h2>
+          <ul>
+            <li>ctl stays standing, unchanged; seeds 376, 377 unused</li>
+            <li>Step (b): robustness to bearing errors the model does not hold</li>
+          </ul>
+          <p class="small">Record: experiments/20261130-tl11-dev · Figures: scripts/research/tl11_charts.py, sidecars beside each SVG</p>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>

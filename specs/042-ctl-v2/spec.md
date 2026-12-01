@@ -4,7 +4,8 @@
 
 **Created**: 2026-11-30
 
-**Status**: Draft
+**Status**: Closed at development (owner, 2026-12-01): `ctl` stands unchanged; see
+`experiments/20261130-tl11-dev/`. User Story 4 (the registered comparison) was not run.
 
 **Input**: Owner decision, 2026-11-30: the time-late mode is the one the owner favours; of a
 ranked time-late programme the owner chose, in order, (a) repair `ctl`, (b) robustness to

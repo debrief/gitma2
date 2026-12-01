@@ -1184,12 +1184,25 @@ option A after spec 040; a registered study, not a gate; nothing trained, CPU on
 
 042 (ctl v2, `specs/042-ctl-v2/`; owner 2026-11-30: the time-late mode is favoured; programme
 (a) repair `ctl`, (b) mismatch robustness, (c) a showable uncertainty, (d) an ambiguity report
-and ownship advice; this is (a); nothing trained, CPU only; specified): prior version 4 behind a
-switch repairs the evidence defects spec 015's and 018's panels recorded (edge and duration-box
-pairing by 1-D quadrature against a brute-force integral, combined manoeuvres' duration, speed
-after a change, closed-form leg tail, best-start no-manoeuvre history, short interior legs);
-`ctl v2` = `ctl` with version 4. Development on spent seeds 335 to 347; validation 376, test 377
-(claimed in `configs/seeds.json`); the next fresh seed is 378.
+and ownship advice; this is (a); nothing trained, CPU only; **closed at development, owner
+2026-12-01**). Prior version 4 (`prior.REPAIRS`, `from_ranges(..., version=4, repairs=)`; each
+repair its own switch): "quad" integrates each manoeuvre's factor and the first leg by quadrature
+against the posterior's Gaussian inside the solver's box (`timelate/evidence4.py`, with a joint
+oracle; within 0.5 nat of it on every test history, version 3 off by +1.1 at the floor and about
+−1 beyond the angle edge), "both" (combined duration = the longer, acceleration bounded), "speed"
+(sign by the generator's rule), "tail" (closed form), "short" (two residuals per interior leg),
+"start" (`timelate/ctl2.py`: best-start quiet history). `ctl v2` = `solve_ctl2` with version 4.
+Runner `run11`, `study11` (`tma2-tlscore` branch `_repairs`, `rule_output`), plan
+`configs/timelate/tl-r-dev.json`, tables `scripts/research/tl11_tables.py`, charts
+`tl11_charts.py`. **Development record `experiments/20261130-tl11-dev/`** (spent seed 341, 48
+periods a split, CI run 46503891303): with `ctl`'s declaration unchanged, `ctl` ÷ `ctl v2` is
+1.11 [0.84, 1.40] range Annex B and 1.18 [0.93, 1.53] busier (not separated), course 0.64
+[0.42, 0.90] held course and 0.58 [0.34, 0.85] wild bearings (worse); held-course false
+manoeuvres 0.146 → 0.208; "quad" carries almost all of it; tail never fires; every median
+per-period ratio 1.00. Reading (untested: sizes not stored): version 3's under-credit beyond a
+support edge penalised invented manoeuvres and the declaration was tuned on top of it. `ctl`
+stands unchanged; seeds 376, 377 claimed and unused; the next fresh seed is 378. Slides
+`site/blog/2026-12-01-ctl-v2-slides.md`. Next: step (b).
 
 ## Stack (owner decisions, 2026-10-31)
 
@@ -1746,3 +1759,10 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   own rows before reading a "found" share. Store ownship positions in a path record that will be
   re-read. Put every scored system in the first record. Name measures in a spec only if each
   gets its own switch and its own row.
+
+- Spec 042: a correction to an evidence error is not neutral for a declaration tuned on top of
+  it. Version 3's pairing erred both ways (over-credit at the duration floor, under-credit beyond
+  a support edge, where invented manoeuvres sit); repairing it raised held-course false
+  manoeuvres. Re-tune the declaration with the evidence, or compare at the same false rate.
+  Store fitted sizes (not only spans and kinds) when a diagnosis may need them. GitHub artifact
+  downloads are refused by this session's proxy: read results from the results branch.
