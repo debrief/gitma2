@@ -25,3 +25,24 @@ Readings on the check seed (period-bootstrap 95% intervals in `tables.md`):
 - Factors by stated sd or by history probability do not lift course on Annex B (0.81–0.82).
 - "Agreeing" (declared probability ≥ 0.9) holds 662 of 26,254 rows: the slice as defined is
   nearly empty.
+
+## Round 2 (owner 2026-12-01: work on course and probability first)
+
+Scripts `scripts/research/tlu_r2_{c2,c3,p2}.py` → `r2_*.txt`; in-sample reading of the fit
+seed in `insample/`.
+
+- **Course is a seed-to-seed spread, not a mechanism.** Read on the fit seed itself, Annex B
+  course covers 0.905 [0.844, 0.954]; on the check seed 0.803 [0.697, 0.893]. Neither
+  distance to a declared or true manoeuvre, the stated sd, nor the target's speed separates the
+  misses (0.78 to 0.91 across classes where the history is right). Factors by class (none /
+  near / mid / far from a declared manoeuvre) leave check-seed course at 0.837. Half the misses
+  on right histories are just outside the half-width (median error 4°, half-width 3.8°), a
+  quarter are 36° and more (turn size or direction wrong with the times right).
+- Consequence: 48 periods a split cannot fix a course factor; the fit should pool both spent
+  seeds, and a registered test needs far more Annex B periods.
+- **History probability is calibrated where the prior is right.** Recalibrated (logistic on
+  the log-odds), the check seed reads stated / right: Annex B 0.65 / 0.65, bias 0.61 / 0.65,
+  correlated 0.45 / 0.42, outliers 0.59 / 0.56. Where the prior is wrong it is not: quiet
+  targets 0.58 / 0.98, shifted prior 0.58 / 0.23. Adding what `ctl` declares (quiet, manoeuvre
+  count) moves quiet to 0.76 and shifted to 0.54: the declaration cannot tell a wrong prior.
+  Logloss 0.605 → 0.600.
