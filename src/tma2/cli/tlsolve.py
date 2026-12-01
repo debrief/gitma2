@@ -44,6 +44,7 @@ CPRIOR_FILES = (*CARRY_FILES, "cprior.py", "run10.py")  # spec 028
 REPAIR4_FILES = (*CONTROL_FILES, "carry.py", "ctl2.py", "evidence4.py", "run11.py")  # spec 042
 ROBUST_FILES = (*CONTROL_FILES, "carry.py", "ctlr.py", "robust.py", "run12.py")  # spec 045
 PROPOSER_FILES = (*CONTROL_FILES, "carry.py", "run13.py")  # learned proposer, development
+STATEMENT_FILES = (*CONTROL_FILES, "carry.py", "unc.py", "run14.py")  # spec 046
 
 
 def search_code_digest(extra: tuple[str, ...] = ()) -> str:
@@ -126,6 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     run11 = plan.get("runner") == "run11"
     run12 = plan.get("runner") == "run12"
     run13 = plan.get("runner") == "run13"
+    run14 = plan.get("runner") == "run14"
     run5 = plan.get("runner") == "run5"
     run6 = plan.get("runner") == "run6"
     run7 = plan.get("runner") == "run7"
@@ -142,7 +144,27 @@ def main(argv: list[str] | None = None) -> int:
     if a.systems:
         plan["settings"]["systems"] = a.systems.split(",")
     extra: dict[str, Any] = {}
-    if run13:  # a learned proposer as a third start of ctl's search (development)
+    if run14:  # spec 046: ctl with what a statement of its uncertainty reads
+        from tma2.timelate.run14 import run_shard14
+
+        if a.learned:
+            raise SystemExit("runner run14 takes no --learned")
+        priors14 = {
+            "v3": ManoeuvrePrior.from_ranges(json.loads(Path(plan["prior"]).read_text()), 3),
+            "broad": ManoeuvrePrior.from_ranges(
+                json.loads(Path(plan["prior_broad"]).read_text()), 3
+            ),
+        }
+        arrays, recs = run_shard14(periods, priors14, c_params, c2, plan["settings"])
+        extra = {
+            "runner": "run14",
+            "prior_kinds": canonical_json(
+                {"v3": sha256_file(plan["prior"]), "broad": sha256_file(plan["prior_broad"])}
+            ),
+            "thinning": "none",
+            "condition": str(plan["splits"][a.split].get("condition", "clean")),
+        }
+    elif run13:  # a learned proposer as a third start of ctl's search (development)
         from tma2.timelate.run13 import run_shard13
 
         if not a.learned:
@@ -344,7 +366,9 @@ def main(argv: list[str] | None = None) -> int:
         ordinal_count=len(periods),
         c_code_sha256=str(c2.get("code_sha256", "")),
         search_code_sha256=search_code_digest(
-            PROPOSER_FILES
+            STATEMENT_FILES
+            if run14
+            else PROPOSER_FILES
             if run13
             else ROBUST_FILES
             if run12

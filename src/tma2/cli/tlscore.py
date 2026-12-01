@@ -49,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
         return _repairs(a, plan, digest, g, out)
     if plan.get("runner") == "run12":
         return _robust(a, plan, digest, g, out)
+    if plan.get("runner") == "run14":
+        return _statement(a, plan, digest, g, out)
     shifted = plan.get("runner") == "run5"
     adaptive = plan.get("runner") == "run6"
     laddered = plan.get("runner") == "run7"
@@ -312,6 +314,57 @@ def _repairs(a: argparse.Namespace, plan: dict[str, Any], digest: str, g: Any, o
             )
     if rule is not None:
         print("rule:", json.dumps(rule))
+    return 0
+
+
+def _statement(a: argparse.Namespace, plan: dict[str, Any], digest: str, g: Any, out: Path) -> int:
+    """Spec 046 (runner run14): per split, the shards merged (arrays and period records, read
+    offline by ``study14``) and a first look: the raw Laplace interval's coverage."""
+    import numpy as np
+
+    from tma2.timelate.study14 import raw_look
+
+    reading: dict[str, Any] = {}
+    for split in plan["splits"]:
+        files = sorted(
+            Path(a.shards).glob(f"{split}.*.json"), key=lambda p: int(p.name.split(".")[1])
+        )
+        if not files:
+            continue
+        recs: list[dict[str, Any]] = []
+        headers = []
+        arrays: dict[str, list[Any]] = {}
+        for f in files:
+            j = json.loads(f.read_text())
+            if j["header"]["plan_sha256"] != digest:
+                raise SystemExit(f"{f}: made with another plan ({j['header']['plan_sha256'][:8]})")
+            headers.append(j["header"])
+            recs += j["periods"]
+            z = np.load(f.with_suffix(".npz"))
+            for k in z.files:
+                arrays.setdefault(k, []).append(z[k])
+        if len({r["ordinal"] for r in recs}) != len(recs):
+            raise SystemExit(f"{split}: a period appears in two shards")
+        arr = {k: np.concatenate(v) for k, v in arrays.items()}
+        r = raw_look(arr, recs)
+        for key in ("dataset_digest", "seed", "search_code_sha256", "git_commit"):
+            r[key] = sorted({h[key] for h in headers})
+        r["git_dirty"] = any(h["git_dirty"] for h in headers)
+        r["condition"] = sorted({str(h.get("condition")) for h in headers})
+        reading[split] = r
+        kept: dict[str, Any] = dict(arr)
+        np.savez_compressed(out / f"{split}.errors.npz", **kept)
+        (out / f"{split}.periods.json").write_text(json.dumps(recs) + "\n")
+    summary = {
+        "plan": a.plan,
+        "plan_sha256": digest,
+        "scorer_git_commit": g.commit,
+        "scorer_git_dirty": g.dirty,
+        "splits": reading,
+    }
+    (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    for split, r in reading.items():
+        print(f"{split}: {r['periods']} periods, raw 90% coverage", r["raw_coverage"])
     return 0
 
 
