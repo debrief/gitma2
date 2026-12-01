@@ -1,0 +1,71 @@
+{
+ "description": "Spec 045's tuning and development runs (not registered): ctl and ctl with each bearing-error model inside its search (whitened, Huber after and instead of editing, a slow bias, all together), on the same periods in one job; every system's whole elimination path is stored so any declaration can be read offline.",
+ "data_split": "train",
+ "prior": "configs/timelate/tl-ranges.json",
+ "prior_broad": "configs/timelate/tl-broad.json",
+ "gh_plan": "configs/gateh/gh-a.json",
+ "runner": "run12",
+ "variants": {
+  "ctl": [],
+  "whiten": [
+   "whiten"
+  ],
+  "huber": [
+   "huber"
+  ],
+  "huber-raw": [
+   "huber",
+   "noedit"
+  ],
+  "bias": [
+   "bias"
+  ],
+  "all": [
+   "whiten",
+   "bias",
+   "huber"
+  ]
+ },
+ "splits": {
+  "man2": {
+   "ranges": "configs/timelate/tl-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "Annex B's manoeuvre statistics, independent Gaussian errors"
+  },
+  "quiet": {
+   "ranges": "configs/timelate/tl-quiet-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "the target holds course"
+  },
+  "man2-corr": {
+   "ranges": "configs/timelate/tl-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "correlated errors, 60 s, half the variance",
+   "condition": "corr-central"
+  },
+  "man2-out": {
+   "ranges": "configs/timelate/tl-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "2% outlying bearings (10 sd)",
+   "condition": "out-central"
+  },
+  "man2-out-harsh": {
+   "ranges": "configs/timelate/tl-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "5% outlying bearings (10 sd)",
+   "condition": "out-harsh"
+  },
+  "man2-bias": {
+   "ranges": "configs/timelate/tl-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "a slowly varying bias (0.5 degree, 30 min): addressed by no control and absent from the model's training",
+   "condition": "bias-central"
+  }
+ },
+ "settings": {
+  "steps": 12,
+  "max_manoeuvres": 10,
+  "candidates": 10,
+  "score_every": 6
+ }
+}
