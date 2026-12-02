@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- Spec 048 slides deck (site/docs/process/reporting.md). Figures: site/static/img/2026-12-02-time-late-programme/. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The time-late programme</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 28px; }
+      .reveal h2 { font-size: 1.4em; text-transform: none; }
+      .reveal img { max-height: 56vh; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal ul { font-size: 0.85em; }
+      .reveal table { font-size: 0.65em; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.7em">The time-late programme</h1>
+          <p>Steps a to d (specs 044 to 047) as a whole</p>
+          <p class="small">2026-12-02 · spec 048 · gitma2 · a synthesis: no gate, nothing run, no seed</p>
+        </section>
+
+        <section>
+          <h2>The programme (owner, 2026-11-30)</h2>
+          <ul>
+            <li>(a) repair <code>ctl</code>'s evidence; (b) bearing errors its model does not hold; (c) an uncertainty an operator could be shown; (d) an ambiguity report and ownship advice.</li>
+            <li>Beside it, research note 16: ghosts (A) and a null-calibrated declaration (B).</li>
+            <li>Outcome: <code>ctl</code> stands unchanged; nothing new is fit to show an operator.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>No challenger is shown better in range</h2>
+          <img src="../../img/2026-12-02-time-late-programme/forest.svg" alt="Standing over challenger in range, steps a, b and d" />
+          <p class="small">Development, spent seed 341, 42 to 48 periods a split. Above 1: the challenger is better. Most median per-period ratios are 1.00.</p>
+        </section>
+
+        <section>
+          <h2>(a) and (b): what moved, and what did not</h2>
+          <ul>
+            <li>(a) The repaired evidence declares worse on held course: false manoeuvres 0.146 → 0.208; course 0.64 [0.42, 0.90]. The declaration was tuned on top of the old errors.</li>
+            <li>(b) Whitening is <code>ctl</code> wherever <code>ctl</code> widens its sd; Huber no better than editing; a slow bias term harms (held course 0.56).</li>
+            <li>The trained model as a start: higher evidence in 2 to 5 of 48 periods, not more accuracy; alone, 2 to 5 times faster.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>(c) The only test: an uncertainty statement</h2>
+          <img src="../../img/2026-12-02-time-late-programme/coverage.svg" alt="Coverage of the stated 90% intervals by split" />
+          <p class="small">Seed 381. Rule: course and history probability shown; range and speed over-cover (upper limits 0.953). Median NSE 0.20 / 0.10 / 0.19 against 0.45: wrong shape. The probability fails the spec's ±0.05 (+0.061).</p>
+        </section>
+
+        <section>
+          <h2>(d) Report and advice</h2>
+          <table>
+            <thead><tr><th>Annex B</th><th>figure</th></tr></thead>
+            <tbody>
+              <tr><td>declared right, flagged / unflagged (seed 381, 400)</td><td>0.46 / 0.80</td></tr>
+              <tr><td>same share flagged by the evidence gap alone</td><td>difference −0.31 (flag −0.34)</td></tr>
+              <tr><td>range error at the leg's end: advice / hold / lead-lag</td><td>0.083 / 0.034 / 0.037</td></tr>
+              <tr><td>lead-lag's side at the advice's size ÷ advice</td><td>0.69 [0.55, 0.84]</td></tr>
+              <tr><td>history declared right after the leg: advice / hold</td><td>0.64 / 0.81</td></tr>
+            </tbody>
+          </table>
+          <p class="small">The report adds nothing over the evidence gap. The advice always wants the largest turn, on the side opposite lead-lag in 95% of periods, and turning costs the declaration (cause untested).</p>
+        </section>
+
+        <section>
+          <h2>What it adds up to</h2>
+          <ul>
+            <li>Not the search, not the bearing likelihood, not the reporting: <code>ctl</code> is limited by what the bearings and the prior can separate, and by the ownship's turns (range error 0.55 / 0.17 / 0.035 with 0 / 1 / 2 turns, note 16 A).</li>
+            <li>Repairs and statements move the trade-off of invented against missed manoeuvres; none escaped it (note 16 B: a margin near 3 holds 5% false for 3 to 5 more misses in 187).</li>
+            <li>Small studies: "not shown at 42 to 48 periods", not "no effect".</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Never tested; what would reopen it</h2>
+          <ul>
+            <li>Never tested: the repaired evidence with a re-tuned declaration; margin 3 against 1; a bound-conditioned uncertainty map; advice by roll-out of <code>ctl</code> itself; real data.</li>
+            <li>Reopen with: real data or a measured error budget; a required false-manoeuvre rate; a need to show an uncertainty with a shape criterion.</li>
+            <li>Nothing argues for GPU spending. <code>ctl</code> stands.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>
