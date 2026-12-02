@@ -2,7 +2,7 @@
 
 **Feature Branch**: `claude/project-thread-rc8fca`
 **Created**: 2026-12-02
-**Status**: Specified
+**Status**: Closed at development (owner 2026-12-02); record `experiments/20261202-amb-dev/`
 **Input**: Owner's time-late programme, step (d) "an ambiguity report and ownship advice" (2026-11-30;
 chosen 2026-12-02 after step (c) was scored and reviewed). Research note 16 (PR 70: rank 10, Box and
 Hill's discrimination criterion; the ghost family G = O + λ(T − O) and its audit on spent seed 341).

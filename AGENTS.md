@@ -1324,8 +1324,16 @@ within an evidence margin of `ctl`'s declared history, their differing manoeuvre
 and running Box-Hill discrimination, and an "ambiguous" flag scored against the evidence gap, spec
 046's probability and the count of ownship turns; advice over a fixed menu of ownship legs at a
 decision time, scored by a continuation simulator (common bearing noise across policies) against
-hold, the scripted leg, lead-lag at matched turn count and a random leg. Development on spent seeds
-340 and 341; registration (seeds from 382) only if the owner chooses it.
+hold, the scripted leg, lead-lag at matched turn count and a random leg. **Closed at development,
+owner 2026-12-02** (`experiments/20261202-amb-dev/`; `scripts/research/amb_report.py`;
+`timelate/advice.py`, runner `run15`, `study15`, CI run 46859912529, spent seed 341 periods 192 to
+239): the flag (margin 2, range ratio 1.05, course 45°) is informative but no better than the
+evidence gap alone or spec 046's probability (right flagged / unflagged 0.46 / 0.80 on seed 381's
+400 periods); the alternatives do not bracket the truth (a third of flagged rows). The Box-Hill
+advice beats no control: on Annex B lead-lag ÷ advice 0.70 [0.43, 1.12], hold ÷ advice 0.80; it
+picks the largest turn on the side opposite lead-lag (95%), and lead-lag's side at its size is
+better (0.69 [0.55, 0.84]); after its turn `ctl` declares the right history in 0.64 of periods
+against 0.81 holding (cause untested). Nothing registered; no seed used.
 The next fresh seed is 382.
 
 ## Stack (owner decisions, 2026-10-31)
@@ -1920,3 +1928,8 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   passed a probability the spec's difference criterion fails); coverage inside a band is not
   calibration (the widths were the wrong shape, median NSE half its nominal); test a spread term
   against a scaled-Laplace control before crediting it; read a probability by complexity.
+- Spec 047: a manoeuvre score that rewards separating candidates in bearing (Box and Hill) and
+  charges nothing for what the move does to the declaration picks the largest turn every time
+  and lost to lead-lag. Score advice by the control's own outcome on simulated continuations with
+  common noise, and compare at the same turn size as well as the same count (side and size are
+  separate choices). An ambiguity flag must beat the evidence gap alone at the same share flagged.
