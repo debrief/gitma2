@@ -11,6 +11,7 @@ period and its errors at the decision row, over the leg and at its end.
 
 from __future__ import annotations
 
+import math
 import time
 from typing import Any
 
@@ -37,7 +38,15 @@ from .unc import ctl_parts, evidences
 
 LEG_ROWS = 240  # 20 min at 5 s
 MIN_ROWS = 240  # at least 20 min of history
-POLICIES = ("advice-turn", "advice-full", "hold", "scripted", "lead-lag", "random")
+POLICIES = (
+    "advice-turn",
+    "advice-full",
+    "hold",
+    "scripted",
+    "lead-lag",
+    "lead-lag-size",
+    "random",
+)
 TOL = 120.0
 
 
@@ -144,6 +153,10 @@ def run_shard15(
             "lead-lag": lead_lag(hist, d, h.fit.states),
             "random": random_leg(x),
         }
+        # lead-lag's side at the advice's turn size: separates the side from the size
+        size = abs(pick["advice-turn"].delta or 0.0)
+        side = math.copysign(1.0, pick["lead-lag"].delta or 1.0)
+        pick["lead-lag-size"] = Leg(f"turn{round(math.degrees(side * size)):+d}", side * size)
         tr = truth_rows(hist)
         rec.update(
             {

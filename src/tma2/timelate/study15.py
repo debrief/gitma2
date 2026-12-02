@@ -10,11 +10,21 @@ import numpy as np
 
 PAIRS = (
     ("lead-lag", "advice-turn"),
+    ("lead-lag-size", "advice-turn"),
     ("random", "advice-turn"),
     ("scripted", "advice-turn"),
     ("hold", "advice-turn"),
     ("hold", "advice-full"),
     ("lead-lag", "hold"),
+)
+POLICIES = (
+    "advice-turn",
+    "advice-full",
+    "hold",
+    "scripted",
+    "lead-lag",
+    "lead-lag-size",
+    "random",
 )
 QUANTITIES = ("range", "course", "speed")
 FLOOR = (1e-4, 0.01, 0.01)  # range fraction, degrees, knots: keeps a ratio finite
@@ -58,7 +68,7 @@ def read_split15(recs: list[dict[str, Any]], select: Any = None) -> dict[str, An
         "ratios": {},
         "medians": {},
     }
-    for pol in ("advice-turn", "advice-full", "lead-lag", "random"):
+    for pol in ("advice-turn", "advice-full", "lead-lag", "lead-lag-size", "random"):
         names = [r["policies"][pol] for r in done]
         out["choices"][pol] = {n: names.count(n) for n in sorted(set(names))}
     out["advice_is_lead_lag"] = (
@@ -68,7 +78,7 @@ def read_split15(recs: list[dict[str, Any]], select: Any = None) -> dict[str, An
     )
     for at in ("end", "leg_median", "decision"):
         for qi, q in enumerate(QUANTITIES):
-            for pol in ("advice-turn", "advice-full", "hold", "scripted", "lead-lag", "random"):
+            for pol in POLICIES:
                 e = np.array([_err(r, pol, at, qi) for r in done])
                 out["medians"][f"{pol}/{at}/{q}"] = (
                     float(np.nanmedian(e)) if np.isfinite(e).any() else None
