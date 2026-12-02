@@ -1,0 +1,40 @@
+{
+ "description": "Spec 047's development runs (not registered): ctl (carry.solve_ctl's pieces, unchanged) on a period's history; ownship advice over a fixed menu of legs (Box and Hill discrimination between the pooled candidates at spec 046's frozen temperature, plus the declared track's range ghosts); a continuation simulator (common bearing noise) runs ctl again after each policy's 20-minute leg: advice over turns, advice with hold, hold, the scripted leg, lead-lag, a random turn.",
+ "data_split": "train",
+ "prior": "configs/timelate/tl-ranges.json",
+ "prior_broad": "configs/timelate/tl-broad.json",
+ "gh_plan": "configs/gateh/gh-a.json",
+ "runner": "run15",
+ "splits": {
+  "man2": {
+   "ranges": "configs/timelate/tl-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "Annex B's manoeuvre statistics, independent Gaussian errors"
+  },
+  "shift": {
+   "ranges": "configs/timelate/tl-shift-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "shorter legs, smaller turns, faster turn rates, more speed changes"
+  },
+  "man2-corr": {
+   "ranges": "configs/timelate/tl-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "correlated errors, 60 s, half the variance",
+   "condition": "corr-central"
+  },
+  "man2-out": {
+   "ranges": "configs/timelate/tl-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "2% outlying bearings (10 sd)",
+   "condition": "out-central"
+  }
+ },
+ "settings": {
+  "steps": 12,
+  "max_manoeuvres": 10,
+  "candidates": 10,
+  "temperature": 2.3784,
+  "leg_rows": 240,
+  "min_rows": 240
+ }
+}
