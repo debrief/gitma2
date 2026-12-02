@@ -45,6 +45,7 @@ REPAIR4_FILES = (*CONTROL_FILES, "carry.py", "ctl2.py", "evidence4.py", "run11.p
 ROBUST_FILES = (*CONTROL_FILES, "carry.py", "ctlr.py", "robust.py", "run12.py")  # spec 045
 PROPOSER_FILES = (*CONTROL_FILES, "carry.py", "run13.py")  # learned proposer, development
 STATEMENT_FILES = (*CONTROL_FILES, "carry.py", "unc.py", "run14.py")  # spec 046
+ADVICE_FILES = (*CONTROL_FILES, "carry.py", "unc.py", "advice.py", "run15.py")  # spec 047
 
 
 def search_code_digest(extra: tuple[str, ...] = ()) -> str:
@@ -128,6 +129,7 @@ def main(argv: list[str] | None = None) -> int:
     run12 = plan.get("runner") == "run12"
     run13 = plan.get("runner") == "run13"
     run14 = plan.get("runner") == "run14"
+    run15 = plan.get("runner") == "run15"
     run5 = plan.get("runner") == "run5"
     run6 = plan.get("runner") == "run6"
     run7 = plan.get("runner") == "run7"
@@ -144,7 +146,27 @@ def main(argv: list[str] | None = None) -> int:
     if a.systems:
         plan["settings"]["systems"] = a.systems.split(",")
     extra: dict[str, Any] = {}
-    if run14:  # spec 046: ctl with what a statement of its uncertainty reads
+    if run15:  # spec 047: ctl's advice, scored by a continuation simulator (development)
+        from tma2.timelate.run15 import run_shard15
+
+        if a.learned:
+            raise SystemExit("runner run15 takes no --learned")
+        priors15 = {
+            "v3": ManoeuvrePrior.from_ranges(json.loads(Path(plan["prior"]).read_text()), 3),
+            "broad": ManoeuvrePrior.from_ranges(
+                json.loads(Path(plan["prior_broad"]).read_text()), 3
+            ),
+        }
+        arrays, recs = run_shard15(periods, priors15, c_params, c2, plan["settings"])
+        extra = {
+            "runner": "run15",
+            "prior_kinds": canonical_json(
+                {"v3": sha256_file(plan["prior"]), "broad": sha256_file(plan["prior_broad"])}
+            ),
+            "thinning": "none",
+            "condition": str(plan["splits"][a.split].get("condition", "clean")),
+        }
+    elif run14:  # spec 046: ctl with what a statement of its uncertainty reads
         from tma2.timelate.run14 import run_shard14
 
         if a.learned:
@@ -366,7 +388,9 @@ def main(argv: list[str] | None = None) -> int:
         ordinal_count=len(periods),
         c_code_sha256=str(c2.get("code_sha256", "")),
         search_code_sha256=search_code_digest(
-            STATEMENT_FILES
+            ADVICE_FILES
+            if run15
+            else STATEMENT_FILES
             if run14
             else PROPOSER_FILES
             if run13
