@@ -52,10 +52,16 @@ lead-lag 0.037, random 0.055. The per-period median ratios in the table lie betw
 
 - **The advice beats nothing.** SC-003 (advice ÷ lead-lag wholly above 1) and SC-004 (above
   hold) are not met on any split; on Annex B the point estimates favour every control.
-- **It turns the wrong way.** The advice picks lead-lag's side in 5% of periods (12% shifted);
-  at the advice's own turn size, lead-lag's side is better on Annex B (0.69 [0.55, 0.84]) and
-  with outliers (0.76).
-- **It always wants the biggest turn.** ±120 degrees in half the periods: the discrimination
+- **Where it turns the other way, it turns the wrong way (Annex B).** ~~The advice picks
+  lead-lag's side in 5% of periods (12% shifted).~~ [Corrected 2026-12-02 after review: the 5%
+  counted identical legs, same side and 60°. The advice is on lead-lag's side in 0.52 of periods
+  on Annex B (0.62 shifted, 0.67 correlated, 0.52 outliers), as chance would give.] At the
+  advice's own turn size, lead-lag's side is better on Annex B (0.69 [0.55, 0.84]); not separated
+  with outliers (0.76 [0.55, 1.00]), shifted (0.93) or correlated (1.06).
+- **Over the leg's rows** (each period's median range error over the 240 rows, not registered),
+  hold ÷ advice is 1.39 [1.002, 1.96] shifted and 1.41 [1.04, 2.02] correlated: there the advice
+  beats holding course. At the leg's end it does not.
+- **It prefers the biggest turn.** ±120 degrees in half the periods: the discrimination
   grows with the turn, and nothing in the score charges for what a turn does to `ctl`.
 - **Turning costs the declaration.** On Annex B the continued history is declared right in 0.64
   of periods after the advice's turn, 0.69 to 0.71 after lead-lag or a random turn, 0.81 after
@@ -71,3 +77,14 @@ Limits: 42 periods a split, one seed; the scripted leg is the generator's own ow
 bearings are lost in the turn (the demonstrator's owner rule is not applied here); the advice
 scores candidates carried on at constant velocity, so it cannot see that the target may
 manoeuvre during the leg.
+
+## After review (spec 048's reviewers, 2026-12-02)
+
+- A candidate mechanism for the declaration's drop after a turn: C″, which seeds `ctl`'s search,
+  vetoes a target transition only at the first ownship turn in the period
+  (`points.fixed_points`), so the advised turn gets no veto. Untested.
+- The decision falls after the whole history, when most Annex B periods already hold an ownship
+  turn (decision-row error 0.02 to 0.03 for every policy): little left for advice to gain.
+- The leg's bearings are white noise under every split; the correlated and outlier splits test
+  the history's errors only. The Annex B, correlated and outlier splits are one set of
+  engagements.

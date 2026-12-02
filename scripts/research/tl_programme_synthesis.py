@@ -186,7 +186,7 @@ def main() -> int:
           "", "Range error at the end of the 20-minute leg, policy ÷ advice (above 1: the "
           "advice is better).", "",
           "| split | decided | lead-lag | lead-lag's side, advice's size | hold (advice with hold) "
-          "| random | scripted | advice on lead-lag's side |",
+          "| random | scripted | advice on lead-lag's side (share) |",
           "|---|---|---|---|---|---|---|---|"]  # fmt: skip
     S["d-advice"] = {}
     for sp, r in ad.items():
@@ -195,9 +195,25 @@ def main() -> int:
             "lead-lag/advice-turn", "lead-lag-size/advice-turn", "hold/advice-full",
             "random/advice-turn", "scripted/advice-turn")]  # fmt: skip
         L.append(f"| {SPLIT.get(sp, sp)} | {r['decided']} | " + " | ".join(cells) +
-                 f" | {r['advice_is_lead_lag']:.2f} |")  # fmt: skip
+                 f" | {R['lead-lag-size/advice-turn/end/range']['ties']:.2f} |")  # fmt: skip
         S["d-advice"][sp] = {k: R[f"{k}/end/range"] for k in (
             "lead-lag/advice-turn", "lead-lag-size/advice-turn", "hold/advice-full")}  # fmt: skip
+        S["d-advice"][sp]["side_agreement"] = R["lead-lag-size/advice-turn/end/range"]["ties"]
+        S["d-advice"][sp]["leg"] = {k: R[f"{k}/leg_median/range"] for k in (
+            "lead-lag/advice-turn", "hold/advice-turn", "hold/advice-full",
+            "scripted/advice-turn")}  # fmt: skip
+    L += [
+        "",
+        "The same, as each period's median range error over the leg's 240 rows.",
+        "",
+        "| split | lead-lag | hold | hold (advice with hold) | scripted |",
+        "|---|---|---|---|---|",
+    ]
+    for sp, r in ad.items():
+        R = r["ratios"]
+        L.append(f"| {SPLIT.get(sp, sp)} | " + " | ".join(adv(R[f"{k}/leg_median/range"]) for k in (
+            "lead-lag/advice-turn", "hold/advice-turn", "hold/advice-full",
+            "scripted/advice-turn")) + " |")  # fmt: skip
     L += [
         "",
         "Median range error at the leg's end (Annex B): "

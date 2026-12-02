@@ -1330,10 +1330,19 @@ owner 2026-12-02** (`experiments/20261202-amb-dev/`; `scripts/research/amb_repor
 239): the flag (margin 2, range ratio 1.05, course 45°) is informative but no better than the
 evidence gap alone or spec 046's probability (right flagged / unflagged 0.46 / 0.80 on seed 381's
 400 periods); the alternatives do not bracket the truth (a third of flagged rows). The Box-Hill
-advice beats no control: on Annex B lead-lag ÷ advice 0.70 [0.43, 1.12], hold ÷ advice 0.80; it
-picks the largest turn on the side opposite lead-lag (95%), and lead-lag's side at its size is
-better (0.69 [0.55, 0.84]); after its turn `ctl` declares the right history in 0.64 of periods
-against 0.81 holding (cause untested). Nothing registered; no seed used.
+advice is not shown better than lead-lag or the scripted leg: at the leg's end on Annex B lead-lag
+÷ advice 0.70 [0.43, 1.12], hold ÷ advice 0.80; over the leg it beats holding on the shifted and
+correlated splits (1.39, 1.41); it prefers ±120°, its side agrees with lead-lag's half the time
+and where not lead-lag's is better on Annex B (0.69 [0.55, 0.84]); after its turn `ctl` declares
+the right history in 0.64 of periods against 0.81 holding (cause untested; C″ vetoes only at the
+first ownship turn). Nothing registered; no seed used.
+**Spec 048 (owner 2026-12-02, "close (d), write up the programme")**: synthesis of steps a to d,
+`scripts/research/tl_programme_synthesis.py` → `experiments/20261202-tl-programme/` (tables,
+summary, reviewers' `review.md`), charts `tl_programme_charts.py`, write-up
+`site/blog/2026-12-02-time-late-programme.md`, slides `...-slides.md`. `ctl` stands unchanged;
+nothing is shown to an operator; search is not the limit, the likelihoods and advice show no gain
+at their size (would have seen about 1.3 to 1.5). Open (owner's choice): a margin above 1 scored
+on accuracy as well as false rate; a roll-out advisor; a bound-conditioned uncertainty map.
 The next fresh seed is 382.
 
 ## Stack (owner decisions, 2026-10-31)
