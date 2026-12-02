@@ -2,10 +2,59 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://debrief.github.io/gitma2/pr/69/blog</id>
     <title>TMA via ML, second attempt Blog</title>
-    <updated>2026-12-01T12:00:00.000Z</updated>
+    <updated>2026-12-02T00:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://debrief.github.io/gitma2/pr/69/blog"/>
     <subtitle>TMA via ML, second attempt Blog</subtitle>
+    <entry>
+        <title type="html"><![CDATA[Kickoff: an ambiguity report and ownship advice for the time-late control]]></title>
+        <id>https://debrief.github.io/gitma2/pr/69/blog/2026/12/02/ambiguity-advice-kickoff</id>
+        <link href="https://debrief.github.io/gitma2/pr/69/blog/2026/12/02/ambiguity-advice-kickoff"/>
+        <updated>2026-12-02T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Step (d) of the owner's time-late programme. ctl declares one history of manoeuvres and says]]></summary>
+        <content type="html"><![CDATA[<p>Step (d) of the owner's time-late programme. <code>ctl</code> declares one history of manoeuvres and says
+nothing about the others the bearings cannot rule out. This task gives it two read-outs: a report
+of the alternatives it cannot exclude and what difference they make to the track, and advice on
+which ownship leg over the next minutes would best tell them apart. Both are scored in simulation
+against simple rules, on spent seeds first.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/12/02/ambiguity-advice-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
+<ul>
+<li class="">Steps (a) and (b) closed at development (<a class="" href="https://debrief.github.io/gitma2/pr/69/blog/2026/12/01/ctl-v2-slides">ctl v2</a>,
+<a class="" href="https://debrief.github.io/gitma2/pr/69/blog/2026/12/01/robust-likelihood-slides">bearing-error likelihoods</a>); step (c) was registered
+and scored (<a class="" href="https://debrief.github.io/gitma2/pr/69/blog/2026/12/01/showable-uncertainty-slides">showable uncertainty</a>): by the rule
+course intervals and the history probability passed, but the panel found the probability fails
+the spec's own criterion and is flat across manoeuvre counts, and nothing is shown yet. <code>ctl</code>
+stands unchanged.</li>
+<li class="">Known: about 0.44 of wrong declared histories are ambiguous at an evidence threshold of 3; the
+number of ownship turns in a period decides range; research note 16's ghost family exists but
+explains little on seed 341.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/12/02/ambiguity-advice-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
+<ul>
+<li class="">SRD §1 (an estimate with its uncertainty); <code>specs/047-ambiguity-advice/</code>.</li>
+<li class="">Acceptance: an "ambiguous" flag that uses no truth and picks out periods whose declared history
+is wrong better than the evidence gap alone, spec 046's probability or the count of ownship
+turns; advice that beats a lead-lag rule at the same number of ownship turns, and beats holding
+course, in <code>ctl</code>'s range error after the decision.</li>
+<li class="">Plan: (1) the report from <code>ctl</code>'s stored candidates, with the running Box–Hill discrimination
+between their predicted bearings; (2) a continuation simulator that replaces the ownship's leg
+after a decision time, with common bearing noise across policies; (3) the advice over a fixed
+menu of legs; (4) development on spent seeds 340 and 341; (5) the owner decides whether to
+register on seeds from 382.</li>
+<li class="">Risks: candidates may differ mostly in small manoeuvres that no ownship leg separates within
+20 minutes, so the advice may reduce to "turn"; the stop is a development reading where the
+advice is not ahead of lead-lag or hold by more than its interval.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/12/02/ambiguity-advice-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
+<ul>
+<li class="">The flag's rates, flagged and not, against its controls; an example period with its alternatives
+drawn as tracks; the advice's error ratios against each policy by thirds of the bound and by
+number of true manoeuvres; one engagement continued under each policy.</li>
+<li class="">Data: spent seeds 340 and 341, ordinals beyond those of specs 044 to 046.</li>
+</ul>]]></content>
+        <category label="kickoff" term="kickoff"/>
+        <category label="spec-047" term="spec-047"/>
+    </entry>
     <entry>
         <title type="html"><![CDATA[Kickoff: the time-late control under bearing errors its model does not hold]]></title>
         <id>https://debrief.github.io/gitma2/pr/69/blog/2026/12/01/robust-likelihood-kickoff</id>
@@ -1437,101 +1486,6 @@ sidecars beside each SVG name the inputs' digests and the commit.</p>
 control as a reference.</li>
 </ul>]]></content>
         <category label="slides" term="slides"/>
-        <category label="spec-039" term="spec-039"/>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[A classical system told how targets manoeuvre: better than C″ in range, and the regressor question still open]]></title>
-        <id>https://debrief.github.io/gitma2/pr/69/blog/2026/11/29/prior-informed-control</id>
-        <link href="https://debrief.github.io/gitma2/pr/69/blog/2026/11/29/prior-informed-control"/>
-        <updated>2026-11-29T10:00:00.000Z</updated>
-        <summary type="html"><![CDATA[Spec 039 set out to build the control two earlier studies lacked: a classical estimator told]]></summary>
-        <content type="html"><![CDATA[<p>Spec 039 set out to build the control two earlier studies lacked: a classical estimator told
-what the learned regressor is told. It built two. One, a read-out weighted by the simulator's
-range and speed distributions, turned out to be a poor instrument and decides nothing. The
-other, our time-late control cut off at the present moment, is clearly better than the standing
-real-time system in range. The review panel accepted every number and narrowed most of what I
-first wrote about them. This post reports both.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-done">What was done<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/11/29/prior-informed-control#what-was-done" class="hash-link" aria-label="Direct link to What was done" title="Direct link to What was done" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>A range and speed read-out.</strong> For a given leg structure it profiles the robust solve's cost
-over the target's range, weights the profile by the generator's own distribution of range and
-its limits on speed, and reports the posterior median. It was run on the true manoeuvre times
-and on C″'s segmentation.</li>
-<li class=""><strong>The cut control.</strong> The time-late control of specs 013 to 018 edits wild bearings, searches
-over manoeuvre histories under a prior on how targets manoeuvre, and fits arcs. Here it is run
-on the bearings up to the scored moment and read at its last instant, which makes it a causal
-estimator. It takes about 13 seconds an estimate.</li>
-<li class=""><strong>The test</strong>: fresh seed 373, 500 engagements on each of six split and condition pairs
-(in distribution, busier targets, far initial ranges; clean bearings and the primary
-mismatch), scored once after the readings were registered. Nothing trained; no GPU.</li>
-</ul>
-<p>"C″-robust" is the standing system with the robust final solve. Ratios are paired per
-engagement, first ÷ second, so above 1 the second is better.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-registered-readings">The registered readings<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/11/29/prior-informed-control#the-registered-readings" class="hash-link" aria-label="Direct link to The registered readings" title="Direct link to The registered readings" translate="no">​</a></h2>
-<table><thead><tr><th></th><th>Reading</th><th>Test</th><th>Outcome</th></tr></thead><tbody><tr><td>K1</td><td>cut control ÷ regressor, range, clean</td><td>1.08 [0.99, 1.18]</td><td>not separated</td></tr><tr><td>K1</td><td>the same, primary mismatch</td><td>1.49 [1.37, 1.62]</td><td>regressor better</td></tr><tr><td>K2</td><td>share of the gap from C″-robust to the regressor that the cut control closes, clean</td><td>0.82 [0.64, 1.03]</td><td>most</td></tr><tr><td>K2</td><td>the same, primary mismatch</td><td>0.47 [0.36, 0.57]</td><td>between</td></tr><tr><td>K3</td><td>C″-robust ÷ cut control, six pairs</td><td>1.19 to 1.42 in range</td><td>better than C″-robust on all six</td></tr><tr><td>Q1</td><td>share of the regressor's loose-bound advantage removed by the range and speed read-out</td><td>0.10 and 0.30, intervals spanning zero</td><td>between</td></tr><tr><td>Q2</td><td>share of the gap closed by that read-out behind C″'s segmentation</td><td>0.15 clean, −0.03 mismatch</td><td>between, little</td></tr></tbody></table>
-<p><img decoding="async" loading="lazy" alt="Each system against C″-robust in range" src="https://debrief.github.io/gitma2/pr/69/assets/images/systems-b3d7a07df0d471fe29813b0eded5c7eb.svg" width="960" height="346" class="img_ev3q"></p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-panel-made-of-it">What the panel made of it<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/11/29/prior-informed-control#what-the-panel-made-of-it" class="hash-link" aria-label="Direct link to What the panel made of it" title="Direct link to What the panel made of it" translate="no">​</a></h2>
-<p>Three reviewers recomputed everything from the per-row errors and all three approved with
-findings (<code>experiments/20261129-pic/review.md</code>).</p>
-<p><strong>"Level with the regressor" is a cancellation.</strong> On clean bearings the cut control wins where
-the bearings determine range tightly (0.80) and loses where they do not (1.39). Against a solve
-told the true manoeuvre times it is about 10% worse in every third. So it behaves as a slightly
-worse told-truth solve. It does not reproduce the regressor's advantage where the bound is
-loose, and that advantage is the part that looks like prior knowledge.</p>
-<p><img decoding="async" loading="lazy" alt="The cut control against the regressor, and the read-out against the plain solve, by how tight the bound is" src="https://debrief.github.io/gitma2/pr/69/assets/images/by-bound-28cd0f36b219c63edb56682dd9d28c8d.svg" width="960" height="326" class="img_ev3q"></p>
-<p><strong>The question the spec asked is not answered.</strong> Closing most of the gap from C″ to the
-regressor shows that the cut control repairs C″'s leg structure. Spec 037's panel already knew
-the structure was the factor. Whether the regressor's remaining edge is prior knowledge is
-still open.</p>
-<p><strong>The gain over C″ is real in range, and it is C″'s failures being repaired.</strong> It is broad, not
-a tail: the median engagement is 1.1 to 1.3 times better. But where C″-robust is already close
-to the told-truth solve, the cut control is level or worse. In course and speed it is level on
-busier targets under mismatch.</p>
-<p><strong>Under mismatch, about half of the gain is wild-bearing editing.</strong> C with wild bearings edited
-out, which spec 038 found to be free, was scored in the same runs and I left it out of the first
-record. Against it the cut control is 1.18 better in distribution and not separated on busier
-targets.</p>
-<p><strong>The cut control is not a neutral test of "classical methods told the priors".</strong> It was built
-and tuned on this simulator over six specs. Its editing rule was designed for this error family.
-The busier-target split lies inside the broadened prior it was given, which was added in spec
-016 because of that very split.</p>
-<p><strong>The range and speed read-out tests itself, not the hypothesis.</strong> Its intervals contain zero
-and both registered lines. It costs accuracy where the bearings are most informative, and on
-development data it did so with no prior at all. A sound posterior read-out cannot do that.
-One reviewer found a likely cause: the profile omits two terms that the solve itself minimises.
-A stand-alone investigation's claim that hard limits on speed and initial range help a
-told-truth solve is neither contradicted nor tested here.</p>
-<p><img decoding="async" loading="lazy" alt="Each system against C″-robust on the six pairs" src="https://debrief.github.io/gitma2/pr/69/assets/images/by-split-82a18006bfebedd6dbcc4bea87a74c75.svg" width="816" height="346" class="img_ev3q"></p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-may-be-said">What may be said<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/11/29/prior-informed-control#what-may-be-said" class="hash-link" aria-label="Direct link to What may be said" title="Direct link to What may be said" translate="no">​</a></h2>
-<ul>
-<li class="">A classical causal system that searches over manoeuvre histories is 1.2 to 1.4 times better
-than C″-robust in range on these rows, by repairing C″'s failures.</li>
-<li class="">On clean in-distribution bearings its pooled range error equals the regressor's, as a win
-where the bound is tight and a loss where it is loose. It is better in speed.</li>
-<li class="">Under bearing errors the regressor is 1.5 ahead of it.</li>
-</ul>
-<p>What may not be said: that the regressor's gain is or is not prior knowledge; that a range and
-speed prior does not help; that the cut control should replace C″. There were no held-course
-targets in the test, and the time-late search is known to invent manoeuvres on them.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-not-done">What was not done<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/11/29/prior-informed-control#what-was-not-done" class="hash-link" aria-label="Direct link to What was not done" title="Direct link to What was not done" translate="no">​</a></h2>
-<p>The three differences between the cut control and C″ (segmenter, arc model, prior) were not
-separated. Seconds per estimate were not re-measured. Declared manoeuvres were not compared
-with true ones. The read-out's promised tight-posterior test was not written. No track plots.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-follows">What follows<a href="https://debrief.github.io/gitma2/pr/69/blog/2026/11/29/prior-informed-control#what-follows" class="hash-link" aria-label="Direct link to What follows" title="Direct link to What follows" translate="no">​</a></h2>
-<p>The panel's order, for the owner to choose from:</p>
-<ol>
-<li class=""><strong>Three separating controls on spent seed 373, on CPU</strong>: the cut control's declared history
-handed to the chord solve; C″'s transitions refitted with the arc model; the cut search under
-a flat prior. With them, held-course prefixes and the false-declaration rate.</li>
-<li class=""><strong>Spec 040</strong>, which the owner has already commissioned, changed in four ways: the cut control
-and C with edited bearings carried as systems beside C″; hard limits on speed and initial
-range put inside the told-truth solve by constraint; held-course rows for the cut control;
-and the broadened prior named wherever "the same prior" is required.</li>
-<li class="">Only then, the cut control as a real-time candidate, registered on a fresh seed with a split
-outside its prior.</li>
-</ol>
-<p>The illustrated companion is the <a class="" href="https://debrief.github.io/gitma2/pr/69/blog/2026/11/29/prior-informed-control-slides">slides post</a>.</p>]]></content>
-        <category label="write-up" term="write-up"/>
         <category label="spec-039" term="spec-039"/>
     </entry>
 </feed>
