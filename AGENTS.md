@@ -1318,6 +1318,14 @@ Nothing is shown to an operator; `ctl` unchanged and standing. Write-up slides
 Panel's order (owner's choice): a bound-conditioned scale or quantile map with a scaled-Laplace
 and per-third constant control, per-third coverage and NSE as clauses, the probability against
 SC-003 with a manoeuvre-count term; or step (d). Seeds 380, 381 used.
+**Owner 2026-12-02: go to step (d).** 047 (an ambiguity report and ownship advice,
+`specs/047-ambiguity-advice/`; nothing trained, CPU only; specified): per period the alternatives
+within an evidence margin of `ctl`'s declared history, their differing manoeuvres, track differences
+and running Box-Hill discrimination, and an "ambiguous" flag scored against the evidence gap, spec
+046's probability and the count of ownship turns; advice over a fixed menu of ownship legs at a
+decision time, scored by a continuation simulator (common bearing noise across policies) against
+hold, the scripted leg, lead-lag at matched turn count and a random leg. Development on spent seeds
+340 and 341; registration (seeds from 382) only if the owner chooses it.
 The next fresh seed is 382.
 
 ## Stack (owner decisions, 2026-10-31)
