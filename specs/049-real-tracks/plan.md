@@ -101,3 +101,12 @@ validation then test, each scored once.
 - If fewer than 1,000 eligible periods per split survive, add days (the selection's draw
   extends; the rule is fixed).
 - Container restarts: every step over a few minutes runs on CI.
+
+## Changes during the build
+
+- 2026-12-03: the first fetch (run 47183927759; 26 days, 8 vessels a class, 9.2 MB, 691,240
+  rows) gave 263 / 366 / 810 two-hour underway periods (gaps ≤ 3 min, speed ≥ 3 kn) against
+  SC-001's 1,000 a split, counted without looking at any track's shape. The selection now draws
+  two days a fortnight (the first draw unchanged) and 16 vessels a class. Reports are sparser
+  than one a minute: gap median 71 s, 90th percentile 180 s, 99th 486 s; the gap rule is set
+  in T006 on development. Bootstrap units: source days (12 / 11 / 29).
