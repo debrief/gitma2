@@ -1,0 +1,42 @@
+name: ais-probe
+# Spec 049: check that CI runners reach NOAA's public-domain AIS hosts, and record the file
+# listing and the first rows of one daily file. Runs when this file changes on a branch.
+on:
+  push:
+    paths: [".github/workflows/ais-probe.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Probe hosts and list files
+        run: |
+          set -u
+          mkdir -p out
+          for u in \
+            https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/index.html \
+            https://coast.noaa.gov/htdata/CMSP/AISDataHandler/2024/index.html \
+            https://ocmgeodatastor1.blob.core.windows.net/marinecadastre/aistrack/index-aistrack.html ; do
+            f="out/$(echo "$u" | tr '/:' '__').txt"
+            code=$(curl -sS -L -m 60 -o "$f" -w '%{http_code} %{size_download}' "$u" || echo fail)
+            echo "$u -> $code"
+          done
+          for f in out/*index*.txt; do echo "== $f"; grep -oE 'href="[^"]+"' "$f" | head -20; grep -oE 'href="[^"]+"' "$f" | wc -l; done
+      - name: First rows of one daily file
+        run: |
+          set -u
+          link=$(grep -ohE 'href="[^"]+\.(zst|zip)"' out/*csv2025*.txt 2>/dev/null | head -1 | sed 's/href="//;s/"$//')
+          echo "first link: $link"
+          base=https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/
+          case "$link" in http*) url="$link";; "") exit 0;; *) url="$base$link";; esac
+          curl -sS -L -m 600 -o day.bin "$url"; ls -l day.bin; sha256sum day.bin
+          case "$url" in
+            *.zst) sudo apt-get install -y -qq zstd >/dev/null; zstd -dc day.bin | head -5; zstd -dc day.bin | wc -l ;;
+            *.zip) unzip -p day.bin | head -5; unzip -p day.bin | wc -l ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ais-probe
+          path: out/
