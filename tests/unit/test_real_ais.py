@@ -7,6 +7,7 @@ import io
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from tma2.real import ais
 
@@ -16,7 +17,7 @@ HEADER = (
 )
 
 
-def _cfg(per_class: int = 2) -> dict:
+def _cfg(per_class: int = 2) -> dict[str, Any]:
     return {
         "salt": "t",
         "split_shares": {"development": 1},
@@ -71,7 +72,7 @@ def test_select_is_deterministic_and_order_free() -> None:
 
 
 def test_split_of_respects_shares() -> None:
-    sh = {"a": 1, "b": 1, "c": 2}
+    sh: dict[str, float] = {"a": 1.0, "b": 1.0, "c": 2.0}
     names = [ais.split_of("s", str(i), sh) for i in range(4000)]
     assert abs(names.count("c") / 4000 - 0.5) < 0.03
     assert abs(names.count("a") / 4000 - 0.25) < 0.03
