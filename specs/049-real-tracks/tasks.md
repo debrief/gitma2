@@ -1,8 +1,8 @@
 # Tasks: spec 049
 
 - [x] T001 Probe NOAA hosts from CI (`ais-probe.yml`, PR 72).
-- [ ] T002 `configs/real/selection.json` (days, classes, per-class counts, hash rules) and its digest.
-- [ ] T003 `src/tma2/real/ais.py`: streaming filter of one day (class, underway share, draw by hash); unit tests on a small fixture.
+- [x] T002 `configs/real/selection.json` (days, classes, per-class counts, hash rules) and its digest.
+- [x] T003 `src/tma2/real/ais.py`: streaming filter of one day (class, underway share, draw by hash); unit tests on a small fixture.
 - [ ] T004 `.github/workflows/ais-fetch.yml`: per day, fetch, record SHA-256, filter, gzip; collect and push `real/ais/` to a branch `data/ais-<run id>`; manifest.
 - [ ] T005 Merge the raw subset into the PR branch; check size and the manifest.
 - [ ] T006 `src/tma2/real/track.py`: frame, cleaning, spline, 2-hour periods; tests (a straight track reproduces within 1 m; a gap splits).
