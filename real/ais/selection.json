@@ -1,0 +1,81 @@
+{
+ "description": "Spec 049 (T002): which NOAA OCM Nationwide AIS days and vessels are committed raw under real/ais/. Days: one per fortnight of 2025 by scripts/research/real_days.py. Vessels: per class, those with at least min_underway_reports reports at sog >= underway_sog_kn whose MMSI hashes to the day's split, ranked by a hash of (salt, day, mmsi); the first per_class kept. Fixed before any track was looked at.",
+ "source": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-{day}.csv.zst",
+ "licence": "CC0 1.0; credit U.S. Coast Guard Navigation Center, BOEM, NOAA Office for Coastal Management",
+ "salt": "gitma2-spec049",
+ "year": 2025,
+ "fortnights": 26,
+ "split_shares": {
+  "development": 1,
+  "validation": 1,
+  "test": 2
+ },
+ "underway_sog_kn": 3.0,
+ "min_underway_reports": 120,
+ "per_class": 8,
+ "classes": {
+  "cargo": {
+   "types": [
+    [
+     70,
+     79
+    ]
+   ]
+  },
+  "tanker": {
+   "types": [
+    [
+     80,
+     89
+    ]
+   ]
+  },
+  "passenger": {
+   "types": [
+    [
+     60,
+     69
+    ]
+   ]
+  },
+  "fishing": {
+   "types": [
+    [
+     30,
+     30
+    ]
+   ]
+  },
+  "other": {
+   "min_length_m": 20
+  }
+ },
+ "days": [
+  "2025-01-05",
+  "2025-01-22",
+  "2025-02-04",
+  "2025-02-22",
+  "2025-03-03",
+  "2025-03-18",
+  "2025-04-04",
+  "2025-04-11",
+  "2025-04-28",
+  "2025-05-20",
+  "2025-06-01",
+  "2025-06-17",
+  "2025-06-30",
+  "2025-07-06",
+  "2025-07-22",
+  "2025-08-01",
+  "2025-08-16",
+  "2025-09-04",
+  "2025-09-12",
+  "2025-10-01",
+  "2025-10-20",
+  "2025-10-26",
+  "2025-11-15",
+  "2025-11-21",
+  "2025-12-05",
+  "2025-12-23"
+ ]
+}
