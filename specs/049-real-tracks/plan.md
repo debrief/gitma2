@@ -110,3 +110,5 @@ validation then test, each scored once.
   two days a fortnight (the first draw unchanged) and 16 vessels a class. Reports are sparser
   than one a minute: gap median 71 s, 90th percentile 180 s, 99th 486 s; the gap rule is set
   in T006 on development. Bootstrap units: source days (12 / 11 / 29).
+- 2026-12-03: second fetch (run 47184928120): 52 days, 4,160 vessels, 2,752,024 raw rows, 36 MB
+  under `real/ais/`; 1,092 / 1,247 / 3,641 two-hour underway periods by the same count.

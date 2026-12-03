@@ -4,7 +4,7 @@
 - [x] T002 `configs/real/selection.json` (days, classes, per-class counts, hash rules) and its digest.
 - [x] T003 `src/tma2/real/ais.py`: streaming filter of one day (class, underway share, draw by hash); unit tests on a small fixture.
 - [x] T004 `.github/workflows/ais-fetch.yml`: per day, fetch, record SHA-256, filter, gzip; collect and push `real/ais/` to a branch `data/ais-<run id>`; manifest.
-- [ ] T005 Merge the raw subset into the PR branch; check size and the manifest.
+- [x] T005 Merge the raw subset into the PR branch; check size and the manifest.
 - [ ] T006 `src/tma2/real/track.py`: frame, cleaning, spline, 2-hour periods; tests (a straight track reproduces within 1 m; a gap splits).
 - [ ] T007 FR-003 check: Annex B targets sampled at one a minute and rebuilt; `experiments/<date>-real-fr003/`.
 - [ ] T008 `src/tma2/real/segment.py`: derived table; r₀, a₀ on development; tests.
