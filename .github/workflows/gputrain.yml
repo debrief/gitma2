@@ -22,8 +22,12 @@ concurrency:
   group: gputrain-${{ github.ref }}
   cancel-in-progress: false
 
+# Owner 2026-12-01/03: Modal's budget resets each month. From December the ledger counts the
+# month's runs only (SINCE), against what the owner has approved for the month so far: spec 050
+# stage 1, "about $6" (2026-12-03), with its pilot. Raise CAP_USD only with a new approval.
 env:
-  CAP_USD: "49"
+  CAP_USD: "8"
+  SINCE: "2026-12-01"
 
 jobs:
   segment1:
@@ -43,7 +47,7 @@ jobs:
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "segments=$(python3 -c "import json; print(json.load(open('configs/regress/$NAME.json'))['segments'])")" >> "$GITHUB_OUTPUT"
       - name: Ledger
-        run: uv run python -m tma2.regress.ledger --cap-usd "$CAP_USD" --plan "configs/regress/${{ steps.plan.outputs.name }}.json"
+        run: uv run python -m tma2.regress.ledger --cap-usd "$CAP_USD" --since "$SINCE" --plan "configs/regress/${{ steps.plan.outputs.name }}.json"
       - name: Train (segment 1)
         env:
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}

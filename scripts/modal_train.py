@@ -69,6 +69,16 @@ def segment_t4(plan_json: str, run_name: str, commit: str, init: bytes = b"") ->
     return _segment(plan_json, run_name, commit, init)
 
 
+# Spec 050: a T4 with four reserved cores. The period stream is generated on the container's
+# CPU (numba, parallel over engagements), and at Modal's default reservation it was half of
+# every update (experiments/20261113-tlm-pilot/).
+@app.function(gpu="T4", cpu=4.0, **_OPTS)
+def segment_t4c4(
+    plan_json: str, run_name: str, commit: str, init: bytes = b""
+) -> tuple[str, bytes]:
+    return _segment(plan_json, run_name, commit, init)
+
+
 @app.function(gpu="L4", **_OPTS)
 def segment_l4(plan_json: str, run_name: str, commit: str, init: bytes = b"") -> tuple[str, bytes]:
     return _segment(plan_json, run_name, commit, init)
@@ -95,6 +105,7 @@ def segment_a100(
 
 SEGMENTS = {
     "T4": segment_t4,
+    "T4-4C": segment_t4c4,
     "L4": segment_l4,
     "A10": segment_a10,
     "L40S": segment_l40s,

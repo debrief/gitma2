@@ -65,6 +65,14 @@ class RegressorConfig:
     # Spec 037 (also omitted from ``to_json`` at their defaults): fine-tuning under mismatch.
     error_mix: str = ""  # a mix file (regress/mixture): a bearing-error condition per scenario
     init_sha256: str = ""  # start from the checkpoint with this digest instead of from nothing
+    # Spec 050 (also omitted from ``to_json`` at their defaults): the refining model. After the
+    # first pass, ``passes`` − 1 further passes of ``refine_layers`` shared layers each correct
+    # the estimate; with ``geometry`` they are shown what the estimate implies against the
+    # bearings (regress/refine), without it only the estimate itself (the control).
+    passes: int = 1
+    refine_layers: int = 0
+    geometry: bool = True
+    pass_decay: float = 0.8  # loss weight of pass k of K: pass_decay ** (K − k)
 
     def __post_init__(self) -> None:
         if self.error_mix and self.data != "scenarios":
@@ -78,6 +86,10 @@ class RegressorConfig:
             raise ValueError("data periods: val_seed must equal stream_seed")
         if self.inputs not in ("full", "ownship_only"):
             raise ValueError(f"inputs {self.inputs!r}")
+        if self.passes < 1 or (self.passes > 1) != (self.refine_layers > 0):
+            raise ValueError("passes > 1 needs refine_layers > 0, and the reverse")
+        if self.passes > 1 and (self.data != "periods" or not self.manoeuvre_head):
+            raise ValueError("the refining model is a whole-period model with a manoeuvre head")
         if not 0.0 <= self.held_fraction <= 1.0:
             raise ValueError("held_fraction must be in [0, 1]")
         if self.max_rows % self.patch_rows:
@@ -103,6 +115,10 @@ PERIOD_FIELDS = (
     "monitor_start",
     "error_mix",
     "init_sha256",
+    "passes",
+    "refine_layers",
+    "geometry",
+    "pass_decay",
 )
 """Spec 016's additions to the configuration (to enter ``schema/tma.yaml`` with that spec's
 schema change)."""
@@ -135,6 +151,26 @@ class Regressor(nn.Module):
             self.man_head = nn.Linear(cfg.width, 1)
             nn.init.zeros_(self.man_head.weight)
             nn.init.zeros_(self.man_head.bias)
+        if cfg.passes > 1:
+            from .refine import N_REFINE
+
+            self.refine_in = nn.Linear(N_REFINE, cfg.width)
+            rlayer = nn.TransformerEncoderLayer(
+                cfg.width,
+                cfg.heads,
+                cfg.feedforward,
+                dropout=0.0,
+                batch_first=True,
+                norm_first=True,
+                activation="gelu",
+            )
+            self.refiner = nn.TransformerEncoder(
+                rlayer, cfg.refine_layers, enable_nested_tensor=False
+            )
+            self.refine_norm = nn.LayerNorm(cfg.width)
+            self.refine_head = nn.Linear(cfg.width, 2 * N_TARGETS + 1)
+            nn.init.zeros_(self.refine_head.weight)
+            nn.init.zeros_(self.refine_head.bias)
         # float32 whatever the process default (the physics layer's code sets double)
         self.float()
 
@@ -170,11 +206,46 @@ class Regressor(nn.Module):
     def forward_all(
         self, f: Tensor, offset: int = 0, mask: Tensor | None = None
     ) -> tuple[Tensor, Tensor, Tensor]:
-        """As ``forward``, with the manoeuvre logit [B, T] (``manoeuvre_head`` models only)."""
+        """As ``forward``, with the manoeuvre logit [B, T] (``manoeuvre_head`` models only).
+        The refining model's last pass."""
+        if self.cfg.passes > 1:
+            if mask is None or offset:
+                raise ValueError("the refining model reads whole periods with their mask")
+            return self.forward_passes(f, mask)[-1]
         h = self.encode(f, offset, mask)
         out = self.head(h)
         logit = self.man_head(h)[..., 0]
         return out[..., :N_TARGETS], out[..., N_TARGETS:].clamp(-12.0, 8.0), logit
+
+    def forward_passes(self, f: Tensor, mask: Tensor) -> list[tuple[Tensor, Tensor, Tensor]]:
+        """(mean, log-variance, manoeuvre logit) after every pass (spec 050). Pass 1 is the
+        one-pass model. Each later pass reads the encoder's tokens plus ``refine.refine_inputs``
+        of the previous estimate (detached: a pass is trained on its own correction) and adds
+        a correction to the mean and the logit. The geometry and the running estimate stay in
+        float32 whatever the autocast setting."""
+        from . import refine
+
+        h = self.encode(f, 0, mask)
+        out = self.head(h).float()
+        mean, logvar = out[..., :N_TARGETS], out[..., N_TARGETS:].clamp(-12.0, 8.0)
+        logit = self.man_head(h)[..., 0].float()
+        res = [(mean, logvar, logit)]
+        geo = None
+        if self.cfg.geometry:
+            with torch.autocast(f.device.type, enabled=False):
+                geo = refine.prepare(f, mask, self.patch)
+        pad = ~mask[:, :: self.patch]
+        for _ in range(self.cfg.passes - 1):
+            with torch.autocast(f.device.type, enabled=False):
+                g = refine.refine_inputs(geo, mean.detach(), logvar.detach())
+            x = h + self.refine_in(g)
+            d = self.refine_head(self.refine_norm(self.refiner(x, src_key_padding_mask=pad)))
+            d = d.float()
+            mean = mean.detach() + d[..., :N_TARGETS]
+            logvar = d[..., N_TARGETS : 2 * N_TARGETS].clamp(-12.0, 8.0)
+            logit = logit.detach() + d[..., 2 * N_TARGETS]
+            res.append((mean, logvar, logit))
+        return res
 
 
 def beta_nll(mean: Tensor, logvar: Tensor, y: Tensor, w: Tensor, beta: float) -> Tensor:

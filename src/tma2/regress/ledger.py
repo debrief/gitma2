@@ -3,7 +3,8 @@ the ``results/gputrain-*`` branches of ``gpu_seconds`` × the rate of the plan's
 is refused when its plan's limit would take the total past the cap.
 
 Rates are Modal's listed GPU prices per hour (2026-11-11) plus the $0.09 an hour of CPU and
-memory measured on the T4 runs ($25.81 for 38.06 hours).
+memory measured on the T4 runs ($25.81 for 38.06 hours). ``T4-4C`` is a T4 with four reserved
+cores (spec 050): the T4 rate plus four cores at $0.047 an hour (modal.com/pricing, 2026-12-03).
 
     python -m tma2.regress.ledger --cap-usd 45 --plan configs/regress/<plan>.json
 """
@@ -11,7 +12,9 @@ memory measured on the T4 runs ($25.81 for 38.06 hours).
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -20,7 +23,7 @@ from .remote import plan_limit_seconds
 
 PREFIX = "refs/heads/results/gputrain-"
 OVERHEAD = 0.09
-USD_PER_HOUR = {"T4": 0.59, "L4": 0.80, "A10": 1.10, "L40S": 1.95, "A100-40GB": 2.10}
+USD_PER_HOUR = {"T4": 0.59, "T4-4C": 0.78, "L4": 0.80, "A10": 1.10, "L40S": 1.95, "A100-40GB": 2.10}
 
 
 def rate(gpu: str) -> float:
@@ -31,8 +34,10 @@ def _git(*args: str) -> str:
     return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
 
 
-def used_usd(remote: str = "origin") -> dict[str, float]:
-    """{branch: dollars} from each results branch's run.json files."""
+def used_usd(remote: str = "origin", since: float = 0.0) -> dict[str, float]:
+    """{branch: dollars} from each results branch's run.json files. ``since`` (epoch seconds):
+    only runs whose first segment started at or after it (the budget is monthly since
+    December 2026; a record without segments counts)."""
     out: dict[str, float] = {}
     for line in _git("ls-remote", remote, PREFIX + "*").splitlines():
         ref = line.split()[1]
@@ -41,6 +46,9 @@ def used_usd(remote: str = "origin") -> dict[str, float]:
         for path in _git("ls-tree", "-r", "--name-only", "FETCH_HEAD").splitlines():
             if path.startswith("experiments/gputrain-runs/") and path.endswith("/run.json"):
                 rec = json.loads(_git("show", f"FETCH_HEAD:{path}"))
+                seg = rec.get("segments") or [{}]
+                if float(seg[0].get("started", math.inf)) < since:
+                    continue
                 gpu = (rec.get("plan") or {}).get("gpu", "T4")
                 total += float(rec.get("gpu_seconds", 0.0)) / 3600.0 * rate(gpu)
         out[ref.removeprefix("refs/heads/")] = total
@@ -55,9 +63,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="tma2.regress.ledger", description=__doc__)
     ap.add_argument("--cap-usd", type=float, required=True)
     ap.add_argument("--plan", required=True)
+    ap.add_argument("--since", default="", help="YYYY-MM-DD (UTC): count runs started from then")
     a = ap.parse_args(argv)
     plan = json.loads(Path(a.plan).read_text())
-    by = used_usd()
+    since = 0.0
+    if a.since:
+        since = dt.datetime.fromisoformat(a.since).replace(tzinfo=dt.UTC).timestamp()
+    by = used_usd(since=since)
     used = sum(by.values())
     limit = plan_limit_seconds(plan) / 3600.0 * rate(plan.get("gpu", "T4"))
     cap = a.cap_usd

@@ -1,0 +1,60 @@
+{
+  "description": "Spec 050 stage 1: the training mix of the refining model's precision test. Annex B periods and held-course periods only, independent Gaussian bearing errors (no overlay, no randomised statistics). Drawn as spec 016's stream draws (tma2.regress.period_data).",
+  "base_ranges": "configs/timelate/tl-ranges.json",
+  "quiet_ranges": "configs/timelate/tl-quiet-ranges.json",
+  "families": {
+    "annex_b": 0.6,
+    "randomised": 0.0,
+    "quiet": 0.4
+  },
+  "randomised": {
+    "leg_mean_s": {
+      "min": 600,
+      "max": 2400
+    },
+    "leg_sd_over_mean": 0.3,
+    "leg_min_s": 300,
+    "scale": {
+      "min": 0.5,
+      "max": 1.5
+    },
+    "scaled": [
+      "target_manoeuvre_angle_abs_rad (min and max, one factor; max at most pi)",
+      "target_turn_rate_rad_s.max",
+      "target_speed_change_abs_mps.max",
+      "target_speed_change_rate_mps2.max"
+    ],
+    "course_weight": {
+      "min": 0.5,
+      "max": 0.9
+    },
+    "speed_share_of_rest": {
+      "min": 0.3,
+      "max": 0.7
+    }
+  },
+  "overlay": {
+    "fraction": 0.0,
+    "kinds": {
+      "correlated": 0.3333333333333333,
+      "outliers": 0.3333333333333333,
+      "both": 0.3333333333333334
+    },
+    "corr_tau_s": {
+      "min": 20,
+      "max": 240
+    },
+    "corr_share": {
+      "min": 0.2,
+      "max": 0.7
+    },
+    "outlier_rate": {
+      "min": 0,
+      "max": 0.06
+    },
+    "outlier_spread": {
+      "min": 5,
+      "max": 15
+    }
+  }
+}

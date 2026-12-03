@@ -1249,6 +1249,25 @@ owner reopens it** (with a measured error budget or real data, a required false-
 and latency, or the cheap oracle: a search told the true sd and correlated share). C″ stands;
 `cut-hard` is the preferred cut control; C frozen. Seeds: none new; the next fresh seed is 376.
 
+050 (a whole-period model that refines its track against the bearing geometry,
+`specs/050-refining-model/`; owner 2026-12-03 "Free check, then stage 1 (about $6)" after
+research note 17, `docs/research/17-ml-experiment-proposal.md`; in progress; stage 2 not
+approved).
+- **Why:** spec 016's own track is about 2.8 times behind `ctl` where the bound is tight and
+  level on the shifted split; data alone does not close it (error as data to the power −0.3).
+- **Code:** `regress/refine.py` (what an estimate implies against the bearings: residuals of the
+  state carried to tokens 1, 4, 16, 64 either side, in units of the stated sd);
+  `Regressor.forward_passes` (configuration `passes`, `refine_layers`, `geometry`,
+  `pass_decay`; old digests unchanged); the twin without geometry is the control. Launcher GPU
+  `T4-4C`; the ledger counts by month (`--since`), December's cap $8 in `gputrain.yml`.
+- **Stage 0** (`experiments/20261203-rf-stage0/`, spent seed 341, stored errors): the model's
+  rows where the bound is 0.05 or more and `ctl`'s elsewhere give 1.17 to 1.22 over `ctl` on
+  the shifted split, 1.12 correlated, nothing on Annex B; an oracle's choice, median ratio 1.00.
+- **Stage 1** (protocol `configs/rf/stage1.json`): plans `configs/regress/rf-*.json`, stream
+  seed 390; read on seed 341's held-course periods against the stored control; stop unless
+  `ctl` ÷ model reaches 0.80 (spec 016's model: 0.62).
+- Seeds: 376 to 389 skipped (open PRs 69 and 71), 390 stream; the next fresh seed is 391.
+
 ## Stack (owner decisions, 2026-10-31)
 
 Python 3.12 throughout: PyTorch models (from spec 003), NumPy/numba generator and reference
