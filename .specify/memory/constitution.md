@@ -141,7 +141,11 @@ and tied the model family to tfjs's operator support.
   beyond `docs/SRD.md` §1 requires an SRD amendment first.
 - Each pipeline stage is a separate CLI reading and writing files; `sim` and reference estimators
   are plain functions over arrays.
-- The repository is public: nothing above OFFICIAL, mock data only, no real-world provenance.
+- The repository is public: nothing above OFFICIAL. Data are mock (simulated), with one
+  exception (amended 1.4.0, 2026-12-03; owner decision): **public-domain AIS position reports**
+  (NOAA OCM Nationwide AIS, CC0) may be committed raw and used as target kinematics, under
+  simulated ownship and bearings, with their source and digests recorded. No other real data,
+  and nothing that names a vessel in a result, figure or post.
 
 ## Development Workflow
 
@@ -199,4 +203,4 @@ and tied the model family to tfjs's operator support.
   working days without objection.
 - Runtime guidance for agents lives in `AGENTS.md`.
 
-**Version**: 1.3.0 | **Ratified**: 2026-10-31 | **Last Amended**: 2026-11-08
+**Version**: 1.4.0 | **Ratified**: 2026-10-31 | **Last Amended**: 2026-12-03
