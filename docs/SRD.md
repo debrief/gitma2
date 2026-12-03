@@ -33,7 +33,8 @@ sharper question:
   cross-runtime conformance; a browser viewer on that artefact.
 
 **Out of scope** (as gitma §1): multi-target, clutter, association, sensor artefacts beyond
-Gaussian noise and dropouts, real or classified data, runtime performance tuning. Realistic
+Gaussian noise and dropouts, classified data, real data other than public-domain AIS target
+kinematics (§9, 2026-12-03), runtime performance tuning. Realistic
 bearing error (correlated, slowly biased) is deferred until Gate 2 is passed.
 
 ## 2. Problem definition
@@ -369,6 +370,14 @@ and recorded, not asked.
   the period cannot answer alone; no harm shown; the inflation chosen in development is not
   shown to matter and its uncertainty is too wide, not calibrated. The joint solve stays the
   standing time-late system; the carried prior applies when only the previous state is kept.
+
+- **2026-12-03 (agent, recording the owner's decisions of that day; proposed, owner to
+  merge):** real target kinematics come into scope. From three ideas (an ambiguity bound, real
+  AIS tracks, a frequency-line curve) the owner chose real AIS tracks, and allowed committing the
+  raw reports because they are public domain. Scope: NOAA OCM Nationwide AIS (CC0) positions as
+  the target's track only; ownship, bearings and bearing errors stay simulated. Spec 049
+  (`specs/049-real-tracks/`) measures the standing time-late control on real tracks against
+  Annex B twins at matched geometry. Constitution 1.4.0 records the data exception.
 
 ## Annexes
 
