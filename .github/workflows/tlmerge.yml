@@ -1,0 +1,81 @@
+name: timelate-merge
+# Score one plan from the shards of several `timelate.yml` runs (spec 049: a shard that hit the
+# job limit is re-run one period a job in a second run). Push `tlmerge/<name>` with
+# configs/timelate/merges/<name>.json:
+#   {"plan": "...", "name": "...", "runs": [{"id": 123, "offset": 0, "skip": ["real-val.7"]},
+#                                           {"id": 456, "offset": 100}]}
+# Each run's shard files <split>.<k>.{json,npz} are renamed <split>.<k + offset>; `skip` drops
+# shards. tma2-tlscore refuses a period that appears twice and a shard made with another plan.
+
+on:
+  push:
+    branches: ["tlmerge/**"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: Fetch and rename the shards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          NAME="${GITHUB_REF_NAME#tlmerge/}"
+          CFG="configs/timelate/merges/$NAME.json"
+          echo "CFG=$CFG" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/shards"
+          python3 - "$CFG" > "$RUNNER_TEMP/runs.txt" <<'PY'
+          import json, sys
+          c = json.load(open(sys.argv[1]))
+          for r in c["runs"]:
+              print(r["id"], r.get("offset", 0), ",".join(r.get("skip", [])) or "-")
+          PY
+          while read -r ID OFF SKIP; do
+            D="$RUNNER_TEMP/dl-$ID"
+            gh run download "$ID" --repo "$GITHUB_REPOSITORY" --pattern 'shard-*' --dir "$D"
+            python3 - "$D" "$OFF" "$SKIP" "$RUNNER_TEMP/shards" <<'PY'
+          import pathlib, shutil, sys
+          src, off, skip, dst = pathlib.Path(sys.argv[1]), int(sys.argv[2]), sys.argv[3], pathlib.Path(sys.argv[4])
+          skip = set() if skip == "-" else set(skip.split(","))
+          for f in sorted(src.rglob("*.json")) + sorted(src.rglob("*.npz")):
+              split, k, ext = f.name.rsplit(".", 2)
+              if f"{split}.{k}" in skip:
+                  continue
+              out = dst / f"{split}.{int(k) + off}.{ext}"
+              if out.exists():
+                  raise SystemExit(f"{out.name} twice")
+              shutil.copy(f, out)
+              print(f.name, "->", out.name)
+          PY
+          done < "$RUNNER_TEMP/runs.txt"
+      - name: Score
+        run: |
+          set -o pipefail
+          PLAN="$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['plan'])" "$CFG")"
+          mkdir -p "$RUNNER_TEMP/result"
+          uv run tma2-tlscore --shards "$RUNNER_TEMP/shards" --plan "$PLAN" --out "$RUNNER_TEMP/result" | tee "$RUNNER_TEMP/result/score.txt"
+          cp "$CFG" "$RUNNER_TEMP/result/merge.json"
+          cp "$PLAN" "$RUNNER_TEMP/result/plan.json"
+          echo "{\"run_id\": \"$GITHUB_RUN_ID\", \"commit\": \"$GITHUB_SHA\"}" > "$RUNNER_TEMP/result/ci.json"
+      - name: Push the results branch
+        run: |
+          NAME="${GITHUB_REF_NAME#tlmerge/}"
+          DEST="experiments/timelate-runs/$NAME-$GITHUB_RUN_ID"
+          BRANCH="results/timelate-$NAME-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan "$BRANCH"
+          git rm -rq --cached .
+          mkdir -p "$DEST"
+          cp -r "$RUNNER_TEMP/result/." "$DEST/"
+          git add -f "$DEST"
+          git commit -m "Time-late merged run $NAME ($GITHUB_RUN_ID)"
+          git push origin "$BRANCH"
