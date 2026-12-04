@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- Spec 048 slides deck (site/docs/process/reporting.md). Figures: site/static/img/2026-12-02-time-late-programme/. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The time-late programme</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 28px; }
+      .reveal h2 { font-size: 1.4em; text-transform: none; }
+      .reveal img { max-height: 56vh; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal ul { font-size: 0.85em; }
+      .reveal table { font-size: 0.65em; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.7em">The time-late programme</h1>
+          <p>Steps a to d (specs 044 to 047) as a whole</p>
+          <p class="small">2026-12-02 · spec 048 · gitma2 · a synthesis: no gate, nothing run, no seed</p>
+        </section>
+
+        <section>
+          <h2>The programme (owner, 2026-11-30)</h2>
+          <ul>
+            <li>(a) repair <code>ctl</code>'s evidence; (b) bearing errors its model does not hold; (c) an uncertainty an operator could be shown; (d) an ambiguity report and ownship advice.</li>
+            <li>Beside it, research note 16: ghosts (A) and a null-calibrated declaration (B).</li>
+            <li>Outcome: <code>ctl</code> stands unchanged; nothing new is fit to show an operator.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>No challenger is shown better in range</h2>
+          <img src="../../img/2026-12-02-time-late-programme/forest.svg" alt="Standing over challenger in range, steps a, b and d" />
+          <p class="small">Development, spent seed 341, 42 to 48 periods a split; (d) at the leg's end. Above 1: the challenger is better. Medians are 1.00 in (a) and for whitening, Huber and the proposer; 0.72 to 0.91 for the bias variants; 0.80 to 1.01 in (d).</p>
+        </section>
+
+        <section>
+          <h2>(a) and (b): what moved, and what did not</h2>
+          <ul>
+            <li>(a) The repaired evidence declares worse on held course: false manoeuvres 0.146 → 0.208; course 0.64 [0.42, 0.90]. Likely reading (untested): the declaration was tuned on top of the old errors.</li>
+            <li>(b) Whitening is <code>ctl</code> wherever <code>ctl</code> widens its sd; Huber not shown better than editing; a slow bias term harms (held course 0.56). Tried only on the error family <code>ctl</code>'s patches address.</li>
+            <li>The trained model as a start: higher evidence in 2 to 5 of 48 periods, not more accuracy; alone, 2 to 5 times faster.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>(c) The only test: an uncertainty statement</h2>
+          <img src="../../img/2026-12-02-time-late-programme/coverage.svg" alt="Coverage of the stated 90% intervals by split" />
+          <p class="small">Seed 381. Rule: course and history probability shown; range and speed over-cover (upper limits 0.953). Median NSE 0.20 / 0.10 / 0.19 against 0.45: wrong shape. The probability fails the spec's ±0.05 (+0.061).</p>
+        </section>
+
+        <section>
+          <h2>(d) Report and advice</h2>
+          <table>
+            <thead><tr><th>Annex B</th><th>figure</th></tr></thead>
+            <tbody>
+              <tr><td>declared right, flagged / unflagged (seed 381, 400)</td><td>0.46 / 0.80</td></tr>
+              <tr><td>same share flagged by the evidence gap alone</td><td>difference −0.31 (flag −0.34)</td></tr>
+              <tr><td>range error at the leg's end: advice / hold / lead-lag</td><td>0.083 / 0.034 / 0.037</td></tr>
+              <tr><td>lead-lag's side at the advice's size ÷ advice (sides agree in 0.52)</td><td>0.69 [0.55, 0.84]</td></tr>
+              <tr><td>hold ÷ advice over the leg: shifted / correlated</td><td>1.39 [1.002, 1.96] / 1.41 [1.04, 2.02]</td></tr>
+              <tr><td>history declared right after the leg: advice / hold</td><td>0.64 / 0.81</td></tr>
+            </tbody>
+          </table>
+          <p class="small">The report adds nothing over the evidence gap. The advice prefers large turns (±120° in half the periods); its side matches lead-lag's about half the time, and where it differs lead-lag's is better on Annex B only. After a turn <code>ctl</code> declares worse (cause untested: ghosts, or C″'s veto at the first ownship turn only).</p>
+        </section>
+
+        <section>
+          <h2>What it adds up to</h2>
+          <ul>
+            <li>Search is not the limit where <code>ctl</code> is wrong (best supported).</li>
+            <li>Likelihoods and advice: no gain shown at 42 to 48 periods, which would have seen about 1.3 to 1.5; not "no effect".</li>
+            <li>The evidence repair (a) and the null rule (note 16 B) move <code>ctl</code> along its trade-off of invented against missed manoeuvres, not off it.</li>
+            <li>Ownship turns matter for range (note 16 A, observational), yet an extra turn did not help on Annex B: not reconciled.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Never tested; what would reopen it</h2>
+          <ul>
+            <li>Never tested: the repaired evidence with a re-tuned declaration; a margin above 1 scored on accuracy too (untold sd needs 4); a bound-conditioned uncertainty map; advice by roll-out of <code>ctl</code> itself, with turn cost, lost bearings and the split's errors on the leg; real data.</li>
+            <li>Reopen with: real data or a measured error budget; a required false-manoeuvre rate; a need to show an uncertainty with a shape criterion.</li>
+            <li>Nothing argues for GPU spending. <code>ctl</code> stands.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>

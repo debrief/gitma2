@@ -1249,6 +1249,102 @@ owner reopens it** (with a measured error budget or real data, a required false-
 and latency, or the cheap oracle: a search told the true sd and correlated share). C″ stands;
 `cut-hard` is the preferred cut control; C frozen. Seeds: none new; the next fresh seed is 376.
 
+044 (ctl v2, `specs/044-ctl-v2/`; developed as 042, renumbered because another session's 042 and
+043 merged first; code, plans and the record keep "spec 042"; owner 2026-11-30: the time-late mode is favoured; programme
+(a) repair `ctl`, (b) mismatch robustness, (c) a showable uncertainty, (d) an ambiguity report
+and ownship advice; this is (a); nothing trained, CPU only; **closed at development, owner
+2026-12-01**). Prior version 4 (`prior.REPAIRS`, `from_ranges(..., version=4, repairs=)`; each
+repair its own switch): "quad" integrates each manoeuvre's factor and the first leg by quadrature
+against the posterior's Gaussian inside the solver's box (`timelate/evidence4.py`, with a joint
+oracle; within 0.5 nat of it on every test history, version 3 off by +1.1 at the floor and about
+−1 beyond the angle edge), "both" (combined duration = the longer, acceleration bounded), "speed"
+(sign by the generator's rule), "tail" (closed form), "short" (two residuals per interior leg),
+"start" (`timelate/ctl2.py`: best-start quiet history). `ctl v2` = `solve_ctl2` with version 4.
+Runner `run11`, `study11` (`tma2-tlscore` branch `_repairs`, `rule_output`), plan
+`configs/timelate/tl-r-dev.json`, tables `scripts/research/tl11_tables.py`, charts
+`tl11_charts.py`. **Development record `experiments/20261130-tl11-dev/`** (spent seed 341, 48
+periods a split, CI run 46503891303): with `ctl`'s declaration unchanged, `ctl` ÷ `ctl v2` is
+1.11 [0.84, 1.40] range Annex B and 1.18 [0.93, 1.53] busier (not separated), course 0.64
+[0.42, 0.90] held course and 0.58 [0.34, 0.85] wild bearings (worse); held-course false
+manoeuvres 0.146 → 0.208; "quad" carries almost all of it; tail never fires; every median
+per-period ratio 1.00. Reading (untested: sizes not stored): version 3's under-credit beyond a
+support edge penalised invented manoeuvres and the declaration was tuned on top of it. `ctl`
+stands unchanged; seeds 376, 377 claimed and unused; the next fresh seed is 378. Slides
+`site/blog/2026-12-01-ctl-v2-slides.md`. Next: step (b).
+
+045 (`ctl` under bearing errors its model does not hold, `specs/045-robust-likelihood/`; owner
+programme step (b), 2026-11-30; nothing trained, CPU only; **closed at development, owner
+2026-12-01**): three likelihood switches inside `ctl`'s fit and evidence (`timelate/robust.py`
+`Noise`, read by `retest._resid`/`log_evidence`; `ctlr.solve_robust`), each reducing to `ctl`
+where its model says nothing is wrong: whitened (first-order correlated error estimated from the
+bearings, scalar Kalman filter), Huber (c 2.0, normalised density, with and without wild-bearing
+editing), a slow bias (Legendre P0 to P2, prior sd 1°, marginalised). Runner `run12` stores every
+system's elimination path so declarations are read offline (`study12`, `tma2-tlscore` with
+`--tuned`; `scripts/research/tlr_{tables,rescore}.py`). Tuning on spent seed 340
+(`experiments/20261201-tl12r-tune/`; own declarations whiten 3/0.01, huber 1/0.05, bias 1/0.01,
+all 3/0.05), development on spent seed 341 ordinals 48 to 95 (`experiments/20261201-tl12r-dev/`):
+by the plan's rule **no `ctl-robust`**: whitening is `ctl` wherever `ctl` widens (correlated
+0.943 [0.704, 1.222]; pooled mismatch 0.998 against a 1.05 line); Huber is no better than editing
+(1.159 [0.964, 1.423] with 2% outliers) and costs on clean data (0.861); the bias model harms
+(held course 0.558 [0.402, 0.757], more false manoeuvres; read as confounded with range,
+untested). Seeds 378, 379 claimed and unused. Beside it (owner 2026-12-01 "start Modal training
+now"), a free check first: spec 016's trained model as a third start of `ctl`'s search (`run13`,
+`experiments/20261201-tlp-dev/`, seed 341 ordinals 96 to 143): no accuracy gain (more evidence
+in 2 to 5 of 48 periods, not more accuracy; Annex B 0.957 [0.914, 0.991]), the model's start
+alone level and 2 to 5 times faster, weaker under busier targets; **owner held the GPU spend**.
+Slides `site/blog/2026-12-01-robust-likelihood-slides.md` (figures
+`scripts/research/tl12r_charts.py`). Next: step (c), a showable uncertainty.
+046 (an uncertainty the time-late control can show, `specs/046-showable-uncertainty/`; owner
+programme step (c), 2026-12-01; a registered study, not a gate; nothing trained, CPU only; done).
+Per row a stated sd = sqrt((a x Laplace sd)^2 + (b x candidate spread)^2) for log range ratio,
+course and speed, 90% intervals, course "undetermined" past 90 degrees; per period the declared
+history's probability, recalibrated by a logistic map (`timelate/unc.py`, `run14.py` with plan key
+`runner: run14`, `study14.py`; `tma2-tlscore` reads plan key `statement`; scripts
+`scripts/research/tlu_{fit,freeze,charts}.py`). Development on spent seeds 340 and 341
+(`experiments/20261201-tlu-dev/`), decision `20261201-tlu-decision/` (plan
+`configs/timelate/tl-u.json` `5eed3cbb...`, statement `tl-u-statement.json` `6e2772f9...`, code
+`1146b9a9...`), validation seed 380 (`20261201-tlu-val/`), **test record `experiments/20261201-tlu/`
+(seed 381, Annex B 400 periods, scored once): by the registered rule course (0.911 [0.891, 0.930])
+and the history probability (right / stated 1.097 [1.026, 1.160]) shown; range (0.935, upper
+limit 0.9529) and speed (0.937, 0.9534) not shown; interval score 1.75 to 1.92 x better than a
+constant width.** Panel round 1 (`review.md`): the registered history band (ratio in [0.8, 1.25])
+is looser than the spec's SC-003 (difference within 0.05), which fails (+0.061 [0.021, 0.102]);
+the stated probability is flat across manoeuvre counts (right 0.79 with one, 0.55 with three or
+more); median normalised squared error 0.20 / 0.10 / 0.19 against 0.45 (too wide where tight,
+loose-third course 0.845); a scaled Laplace sd alone does as well (1.03 / 0.99 / 0.915), so the
+candidate spread adds nothing shown; coverage 0.83 to 0.89 where the declared history is wrong.
+Nothing is shown to an operator; `ctl` unchanged and standing. Write-up slides
+`site/blog/2026-12-01-showable-uncertainty-slides.md` (figures `scripts/research/tlu_charts.py`).
+Panel's order (owner's choice): a bound-conditioned scale or quantile map with a scaled-Laplace
+and per-third constant control, per-third coverage and NSE as clauses, the probability against
+SC-003 with a manoeuvre-count term; or step (d). Seeds 380, 381 used.
+**Owner 2026-12-02: go to step (d).** 047 (an ambiguity report and ownship advice,
+`specs/047-ambiguity-advice/`; nothing trained, CPU only; specified): per period the alternatives
+within an evidence margin of `ctl`'s declared history, their differing manoeuvres, track differences
+and running Box-Hill discrimination, and an "ambiguous" flag scored against the evidence gap, spec
+046's probability and the count of ownship turns; advice over a fixed menu of ownship legs at a
+decision time, scored by a continuation simulator (common bearing noise across policies) against
+hold, the scripted leg, lead-lag at matched turn count and a random leg. **Closed at development,
+owner 2026-12-02** (`experiments/20261202-amb-dev/`; `scripts/research/amb_report.py`;
+`timelate/advice.py`, runner `run15`, `study15`, CI run 46859912529, spent seed 341 periods 192 to
+239): the flag (margin 2, range ratio 1.05, course 45°) is informative but no better than the
+evidence gap alone or spec 046's probability (right flagged / unflagged 0.46 / 0.80 on seed 381's
+400 periods); the alternatives do not bracket the truth (a third of flagged rows). The Box-Hill
+advice is not shown better than lead-lag or the scripted leg: at the leg's end on Annex B lead-lag
+÷ advice 0.70 [0.43, 1.12], hold ÷ advice 0.80; over the leg it beats holding on the shifted and
+correlated splits (1.39, 1.41); it prefers ±120°, its side agrees with lead-lag's half the time
+and where not lead-lag's is better on Annex B (0.69 [0.55, 0.84]); after its turn `ctl` declares
+the right history in 0.64 of periods against 0.81 holding (cause untested; C″ vetoes only at the
+first ownship turn). Nothing registered; no seed used.
+**Spec 048 (owner 2026-12-02, "close (d), write up the programme")**: synthesis of steps a to d,
+`scripts/research/tl_programme_synthesis.py` → `experiments/20261202-tl-programme/` (tables,
+summary, reviewers' `review.md`), charts `tl_programme_charts.py`, write-up
+`site/blog/2026-12-02-time-late-programme.md`, slides `...-slides.md`. `ctl` stands unchanged;
+nothing is shown to an operator; search is not the limit, the likelihoods and advice show no gain
+at their size (would have seen about 1.3 to 1.5). Open (owner's choice): a margin above 1 scored
+on accuracy as well as false rate; a roll-out advisor; a bound-conditioned uncertainty map.
+The next fresh seed is 382.
+
 ## Stack (owner decisions, 2026-10-31)
 
 Python 3.12 throughout: PyTorch models (from spec 003), NumPy/numba generator and reference
@@ -1822,3 +1918,27 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   is not a "why"; carry its reviewer's caveats with it. When a stop rests on a line you chose,
   say what neighbouring lines give. Check your own project notes against the records while
   writing: two figures in them were wrong.
+
+- Spec 044 (ctl v2): a correction to an evidence error is not neutral for a declaration tuned on top of
+  it. Version 3's pairing erred both ways (over-credit at the duration floor, under-credit beyond
+  a support edge, where invented manoeuvres sit); repairing it raised held-course false
+  manoeuvres. Re-tune the declaration with the evidence, or compare at the same false rate.
+  Store fitted sizes (not only spans and kinds) when a diagnosis may need them. GitHub artifact
+  downloads are refused by this session's proxy: read results from the results branch.
+- Spec 045: a principled model of a nuisance gains nothing over a classical patch that switches
+  on under the same condition (whitening and `ctl`'s widened sd both act above a correlated share
+  of 0.2): check where the two differ before running. A period-long bias term is nearly the same
+  signal as the geometry that carries range; it cost a factor of two on held course. A search
+  that finds histories of higher evidence is not more accurate when the evidence is the limit
+  (the learned proposer's union): measure accuracy, not evidence, before training a proposer.
+  `run12` stores whole elimination paths so any declaration is read offline; tune on one seed,
+  read on another with `tlr_rescore.py`.
+- Spec 046 panel: register the spec's own success criterion, not a looser stand-in (a ratio band
+  passed a probability the spec's difference criterion fails); coverage inside a band is not
+  calibration (the widths were the wrong shape, median NSE half its nominal); test a spread term
+  against a scaled-Laplace control before crediting it; read a probability by complexity.
+- Spec 047: a manoeuvre score that rewards separating candidates in bearing (Box and Hill) and
+  charges nothing for what the move does to the declaration picks the largest turn every time
+  and lost to lead-lag. Score advice by the control's own outcome on simulated continuations with
+  common noise, and compare at the same turn size as well as the same count (side and size are
+  separate choices). An ambiguity flag must beat the evidence gap alone at the same share flagged.

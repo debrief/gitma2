@@ -56,6 +56,9 @@ def _resid(pb: Problem, theta: np.ndarray, spans: np.ndarray) -> np.ndarray:
     t, ox, oy, z, v, sigma = pb
     st = arc_states(theta, t, spans)
     b = np.arctan2(st[:, 0] - ox, st[:, 1] - oy)
+    if hasattr(sigma, "residuals"):  # spec 045: an error model (``robust.Noise``)
+        res: np.ndarray = sigma.residuals(((z - b + np.pi) % (2 * np.pi) - np.pi)[v.astype(bool)])
+        return res
     out: np.ndarray = ((z - b + np.pi) % (2 * np.pi) - np.pi)[v.astype(bool)] / sigma
     return out
 
@@ -326,6 +329,10 @@ def log_evidence(
     manoeuvre's duration) and the prior is sharp (its rate)."""
     from .prior import LOG_2PI, log_prior, prior_precision, prior_residuals
 
+    if "quad" in getattr(prior, "repairs", ()):  # spec 042: factors integrated, not paired
+        from .evidence4 import log_evidence4
+
+        return log_evidence4(pb, s, kinds, prior)
     t, ox, oy, *_ = pb
     m = s.spans.shape[0]
     x = _pack(s.theta, s.spans)
@@ -352,6 +359,8 @@ def log_evidence(
     out = {"fit": -0.5 * float(rd @ rd)}
     out.update(log_prior(prior, s.theta, s.spans, kinds, float(t[-1]), range0))
     out["occam"] = 0.5 * idx.size * LOG_2PI - 0.5 * float(logdet)
+    if hasattr(pb[5], "log_norm"):  # spec 045: the error model's normalising constant
+        out["noise"] = float(pb[5].log_norm)
     out["total"] = float(sum(out.values()))
     return out
 
