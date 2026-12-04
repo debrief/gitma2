@@ -1291,6 +1291,12 @@ approved).
   `configs/rf/readout.json`, `scripts/research/rf_readout.py`, workflow `rf/**` →
   `.github/workflows/rf.yml`): the arc fit at the model's manoeuvres and the control's search
   started from the model, on seed 341's splits.
+- **Read-outs read: mixed** (`experiments/20261204-rf-readout/`, run 47401522960; spent seed
+  341, nothing trained): the arc fit at the model's manoeuvres repairs course and speed and
+  loses the shifted range gain (control ÷ system 0.82 [0.74, 0.92] shifted, 0.87 Annex B; held
+  course 1.05 [1.01, 1.11], the model declaring fewer manoeuvres on quiet targets); the control's
+  search started from the model is the control (0.96 to 1.07, median 1.00; harsh outliers 1.13
+  [1.03, 1.23], one of nine). The model's track is not carried; stage 2 not recommended.
 - Seeds: 376 to 389 skipped (open PRs 69 and 71), 390 stream, 391 stage 1b stream.
 
 051 (a learned judge of manoeuvres on top of the classical control, `specs/051-manoeuvre-judge/`;
