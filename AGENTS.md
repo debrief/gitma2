@@ -1312,8 +1312,14 @@ owner 2026-12-04 "yes - please try option 1"; a registered study; in progress).
   `scripts/research/judge_fresh.py` (`nullscan_fresh.py` unchanged for the control's paths),
   workflow `judge/**` → `.github/workflows/judge.yml`; candidate `s1b` cap at 0.3; E1 and E2
   against the control at matched misses, C1 a range cost bounded at 5%. Test seed 392.
-- A trained judge (the owner's 5 dollars) only if the reading holds.
-- Seeds: 392 test; the next fresh seed is 393.
+- **Test record `experiments/20261204-judge/` (seed 392, 300 quiet and 400 Annex B periods,
+  scored once): by the rule, harm.** Under all four errors E1 3.78 [2.74, 5.58] and E2 1.77
+  [1.56, 2.02] hold (quiet periods given a manoeuvre 0.473 at margin 1, 0.307 at matched misses,
+  0.080 capped; invented 352 / 302 / 170) with range error 1.048 [0.988, 1.113]; but C1 is 0.929
+  [0.886, 0.973] clean and 0.917 [0.876, 0.952] with an untold sd (a tail: the cap removes real
+  manoeuvres; median 1.00). By the registration option 1 stops and nothing is spent; a trained
+  judge would be a departure, the owner's. No classical control for the probability was run.
+- Seeds: 392 test (used); the next fresh seed is 393.
 
 ## Stack (owner decisions, 2026-10-31)
 
