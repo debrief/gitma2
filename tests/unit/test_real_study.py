@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 
 from tma2.real import study
@@ -19,7 +21,7 @@ def test_ratio_shares_and_day_bootstrap() -> None:
 
 
 def test_manoeuvre_counts_one_to_one_within_120_s() -> None:
-    recs = [
+    recs: list[dict[str, Any]] = [
         {
             "true": [[1000.0, 1100.0]],
             "histories": {"s": {"spans": [[950.0, 1000.0], [990.0, 1050.0]]}},
