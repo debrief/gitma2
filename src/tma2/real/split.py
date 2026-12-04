@@ -21,6 +21,11 @@ if TYPE_CHECKING:
     from tma2.timelate.periods import Period
 
 AIS = Path("real/ais")
+# Addendum 1 (decision record, 2026-12-04, before any validation result was read): a period whose
+# derived table holds more manoeuvres than the search may declare (max_manoeuvres 10) is left
+# out, real and twin together. One such validation period (17) did not finish in a CI job's six
+# hours.
+MAX_DERIVED = 10
 
 
 def days(split: str, root: Path = Path(".")) -> list[Path]:
@@ -79,6 +84,8 @@ def periods(
     out = []
     for ordinal, tp in track_periods(split, start, count, stride=stride):
         real, twin = engage.engage(tp, ordinal, int(config["seed"]), config, R)
+        if len(real.meta["manoeuvres"]) > MAX_DERIVED:
+            continue
         e: Engagement = real if kind == "real" else twin
         out.append(Period(ordinal, e.meta, e.own, e.tgt, e.obs, 0, e.samples, e.dt))
     return out

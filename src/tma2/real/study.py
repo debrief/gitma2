@@ -23,6 +23,14 @@ BOOT = 4000
 QUANTITIES = ("range", "course", "speed")
 
 
+class _Z(dict):  # type: ignore[type-arg]
+    """A dict of arrays read like an ``np.load`` result (``.files``)."""
+
+    @property
+    def files(self) -> list[str]:
+        return list(self)
+
+
 def period_medians(z: Any) -> tuple[np.ndarray, dict[str, np.ndarray], np.ndarray]:
     """Per-period median absolute error [n, 3] for every system, and the median range bound."""
     per = z["period"]
@@ -171,22 +179,39 @@ def days_of(split: str, n: int, stride: int, root: Path = Path(".")) -> np.ndarr
 def study(
     run_dir: Path, plan: dict[str, Any], suffix: str, root: Path = Path(".")
 ) -> dict[str, Any]:
-    zr = np.load(run_dir / f"real-{suffix}.errors.npz")
-    zt = np.load(run_dir / f"twin-{suffix}.errors.npz")
-    ir, R, bound = period_medians(zr)
-    it, T, _ = period_medians(zt)
+    from .split import MAX_DERIVED
+
+    zr = dict(np.load(run_dir / f"real-{suffix}.errors.npz"))
+    zt = dict(np.load(run_dir / f"twin-{suffix}.errors.npz"))
+    recs_r = json.loads((run_dir / f"real-{suffix}.periods.json").read_text())
+    recs_t = json.loads((run_dir / f"twin-{suffix}.periods.json").read_text())
+    # addendum 1: periods with more derived manoeuvres than the search may declare are left out
+    # (a run made before the rule solved some of them)
+    out_ord = {r["ordinal"] for r in recs_r if len(r["true"]) > MAX_DERIVED}
+    have_r = {r["ordinal"] for r in recs_r}
+    have_t = {r["ordinal"] for r in recs_t}
+    keep_ord = (have_r & have_t) - out_ord
+    recs_r = [r for r in recs_r if r["ordinal"] in keep_ord]
+    recs_t = [r for r in recs_t if r["ordinal"] in keep_ord]
+    for z in (zr, zt):
+        k = np.isin(z["period"], sorted(keep_ord))
+        for key in list(z):
+            if z[key].shape[:1] == k.shape:
+                z[key] = z[key][k]
+    ir, R, bound = period_medians(_Z(zr))
+    it, T, _ = period_medians(_Z(zt))
     if not np.array_equal(ir, it):
         raise ValueError("real and twin periods differ")
     blk = plan["splits"][f"real-{suffix}"]["real"]
     days = days_of(blk["split"], int(ir.max()) + 1, int(blk.get("stride", 1)), root)[ir]
-    recs_r = json.loads((run_dir / f"real-{suffix}.periods.json").read_text())
-    recs_t = json.loads((run_dir / f"twin-{suffix}.periods.json").read_text())
-    s1 = float(np.nanmedian(efficiency(zt, "ref-full")))
+    s1 = float(np.nanmedian(efficiency(_Z(zt), "ref-full")))
     out: dict[str, Any] = {
         "periods": int(ir.size),
+        "left_out_over_max_derived": sorted(int(o) for o in out_ord),
+        "unpaired": sorted(int(o) for o in (have_r ^ have_t)),
         "days": int(np.unique(days).size),
         "S1": {"value": s1, "band": list(S1_BAND), "passes": S1_BAND[0] <= s1 <= S1_BAND[1]},
-        "S1_real_reported": float(np.nanmedian(efficiency(zr, "ref-full"))),
+        "S1_real_reported": float(np.nanmedian(efficiency(_Z(zr), "ref-full"))),
         "R1": full_reading(R[DECLARED], T[DECLARED], days, bound),
         "R2": full_reading(R["c2"], R[DECLARED], days, bound),
         "R3": full_reading(R[DECLARED], R["true"], days, bound),

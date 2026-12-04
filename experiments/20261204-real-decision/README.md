@@ -93,3 +93,27 @@ quiet periods). These are the development figures restated, not predictions.
 
 Validation (seed 382) is run and S1 read; only if S1 passes is the test (seed 383) run, scored
 once with `python -m tma2.real.study <run dir> --suffix test --out ...`, then a panel.
+
+## Addendum 1 (2026-12-04, before any validation result was read)
+
+The validation run (CI 47332402017) finished 19 of its 20 shards; shard `real-val` 7 (periods
+70 to 79) was cancelled at the 350-minute job limit. Re-run one period a job (CI 47396637960,
+`configs/timelate/runs/r-a-val-s7.json`), nine finished in 4 to 18 minutes; period 75 (a fishing
+vessel with 17 derived manoeuvres) had not finished after more than four hours and was
+cancelled. Nothing from either run was read except job times.
+
+Changes, made before any reading:
+
+1. A period whose derived table holds more manoeuvres than the search may declare
+   (`max_manoeuvres` 10) is left out, real and twin together (`real.split.MAX_DERIVED`;
+   `tma2.real.study` drops such periods where a run solved them). On the samples drawn: 3 of
+   100 validation periods (11, 11, 17) and 5 of 400 test periods (at most 14). Leaving out the
+   busiest real tracks can only lower R1 and R2 against what all periods would give; the count
+   left out is reported.
+2. Validation is scored from both runs' shards (`.github/workflows/tlmerge.yml`,
+   `configs/timelate/merges/r-a-val.json`): the first run without shard 7, the re-run's nine
+   periods; period 75's twin is unpaired and dropped.
+3. The test runs in shards of five (`configs/timelate/runs/r-a-test2.json`, otherwise
+   `r-a-test.json`), so one slow period cannot cancel ten. Shard size changes nothing a period
+   computes in `run5` except C″'s padded chunks (AGENTS.md, spec 016), which is fixed before the
+   test.
