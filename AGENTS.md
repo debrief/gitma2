@@ -1287,7 +1287,27 @@ approved).
   seeds are not recommended as configured; the owner decides what follows.
 - `scripts/research/rf_stage1.py --splits all` scores a model on every split of spec 016's
   record (course, speed, thirds of the bound beside range).
-- Seeds: 376 to 389 skipped (open PRs 69 and 71), 390 stream, 391 stage 1b stream; the next fresh seed is 392.
+- **Read-outs** (owner 2026-12-04, "Free classical read-outs first"; protocol
+  `configs/rf/readout.json`, `scripts/research/rf_readout.py`, workflow `rf/**` →
+  `.github/workflows/rf.yml`): the arc fit at the model's manoeuvres and the control's search
+  started from the model, on seed 341's splits.
+- Seeds: 376 to 389 skipped (open PRs 69 and 71), 390 stream, 391 stage 1b stream.
+
+051 (a learned judge of manoeuvres on top of the classical control, `specs/051-manoeuvre-judge/`;
+owner 2026-12-04 "yes - please try option 1"; a registered study; in progress).
+- **Step 0** (`experiments/20261204-judge-step0/`, `scripts/research/judge_step0.py`; spent seed
+  341, the stored paths of `experiments/20261201-nullscan-dev/`; nothing trained): the count of
+  runs of a trained model's manoeuvre probability above a threshold, as a cap on what the control
+  declares. Under all four errors: quiet periods given a manoeuvre 0.093 (cap at 0.3) against the
+  control's 0.387 at margin 1 and 0.267 at margin 3, invented 26 against 53 to 58, missed 104
+  against 101 to 109; on the control's curve on clean data. Spec 016's model does the same.
+  A lead: 150 quiet and 100 Annex B periods, threshold read afterwards.
+- **Registered** (`experiments/20261204-judge-decision/`, `configs/judge/protocol.json`):
+  `scripts/research/judge_fresh.py` (`nullscan_fresh.py` unchanged for the control's paths),
+  workflow `judge/**` → `.github/workflows/judge.yml`; candidate `s1b` cap at 0.3; E1 and E2
+  against the control at matched misses, C1 a range cost bounded at 5%. Test seed 392.
+- A trained judge (the owner's 5 dollars) only if the reading holds.
+- Seeds: 392 test; the next fresh seed is 393.
 
 ## Stack (owner decisions, 2026-10-31)
 

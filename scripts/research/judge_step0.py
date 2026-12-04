@@ -43,10 +43,10 @@ CONDITIONS = (
 )
 
 
-def pack(work: Path, ranges: str, cond: str | None, count: int = 1350) -> Path:
-    out = work / f"{Path(ranges).stem}-{cond or 'off'}"
+def pack(work: Path, ranges: str, cond: str | None, count: int = 1350, seed: int = SEED) -> Path:
+    out = work / f"{Path(ranges).stem}-{cond or 'off'}-{seed}"
     if not (out / "train.f32pack").exists():
-        cmd = [sys.executable, "-m", "tma2.cli.generate", "--seed", str(SEED), "--count",
+        cmd = [sys.executable, "-m", "tma2.cli.generate", "--seed", str(seed), "--count",
                str(count), "--ranges", ranges, "--heldout-ranges", HELDOUT, "--format",
                "f32pack", "--out", str(out), "--allow-dirty"]  # fmt: skip
         if cond:
