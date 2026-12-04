@@ -1276,6 +1276,17 @@ approved).
 - **Stage 1b** (owner 2026-12-04, "One seed on the full mix (about $7)"; protocol
   `configs/rf/stage1b.json`, plan `configs/regress/rf-s1b-geo.json`): the refining model on spec
   016's mix, 32,000 updates, read on every split of seed 341's record. December's cap $13.
+- **Stage 1b read: mixed** (`experiments/20261204-rf-stage1b/`; run 47295797999 stopped by its
+  time limit at 29,759 of 32,000 updates, 7.6 million periods, $6.53; December's total $12.69 of
+  the $13 approved). Control ÷ model in range: held course 0.83 [0.73, 0.93], Annex B 0.85
+  [0.76, 0.95], shifted 1.10 [0.99, 1.23], shifted 2 0.76, correlated 1.03, outliers 0.85, bias
+  1.03; ahead of spec 016's model on every split with six tenths of the data. But course and
+  speed are behind everywhere (shifted 0.86 and 0.84, wholly below 1), the shifted figure is
+  0.74 where the bound is tight, and 1.10 is within what knowing the simulator explains
+  (true-prior search 1.15 to 1.17). It beats `ctl` nowhere; stage 2's S1 would fail. Three
+  seeds are not recommended as configured; the owner decides what follows.
+- `scripts/research/rf_stage1.py --splits all` scores a model on every split of spec 016's
+  record (course, speed, thirds of the bound beside range).
 - Seeds: 376 to 389 skipped (open PRs 69 and 71), 390 stream, 391 stage 1b stream; the next fresh seed is 392.
 
 ## Stack (owner decisions, 2026-10-31)

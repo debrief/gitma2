@@ -54,3 +54,13 @@ spec 016's model was at 0.62 with three and a half times the data. Each pass hel
 and 33% of Annex B's, on one training seed and periods already looked at. Whether the gain
 survives the full mix and the busier targets is what a second stage would test; that is the
 owner's decision. Record: `experiments/20261204-rf-stage1/`.
+
+**4 December 2026, stage 1b.** The owner approved one seed of the refining model on spec 016's
+full training mix (bearing errors and randomised target statistics included). The run stopped
+at its time limit after 7.6 million periods (6.53 dollars; 12.69 this month). On spent seed
+341, control ÷ model in range is 0.83 on held course, 0.85 on Annex B and 1.10 [0.99, 1.23] on
+the shifted split, ahead of spec 016's model on all nine splits with six tenths of its data.
+The reading fixed beforehand comes out mixed: on the shifted split the model's course and
+speed are behind the control (0.86 and 0.84), its range figure is 0.74 where the bound is
+tight, and 1.10 is no more than a search told the split's own prior obtains. The model beats
+the control on no split. Record: `experiments/20261204-rf-stage1b/`.
