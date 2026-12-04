@@ -22,7 +22,9 @@ periods, 0.94 [0.76, 1.14] on the 45 manoeuvring ones; R1 1.67 and 3.27.
 - R1 and R2 repeat run 1 (2.25, 1.47) on another job.
 - The bound fix works: the twins' reference is at efficiency 1.08.
 - A prior fitted to real tracks, in sample, buys little: about 13% overall, all of it on quiet
-  periods (fewer invented manoeuvres), nothing where the target manoeuvres. The factor of two
+  periods, nothing where the target manoeuvres. It does not stop invented manoeuvres: it
+  declares one on 85% of quiet real periods (`ctl` 82%), 2.0 false a period against 2.5
+  (`tma2.real.study`'s matching, 120 s). The factor of two
   between real and simulated targets is mostly not the prior's manoeuvre rate.
 - The reference told the derived history is no reference on real data (efficiency 14; `ctl` is
   better than it). Real tracks are not legs joined by constant-rate arcs.

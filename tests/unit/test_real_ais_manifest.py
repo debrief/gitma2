@@ -20,3 +20,14 @@ def test_manifest_digests_and_selection() -> None:
         assert hashlib.sha256(f.read_bytes()).hexdigest() == d["out_sha256"]
         assert len(d["source_sha256"]) == 64
         assert sum(d["chosen_by_class"].values()) <= len(sel["classes"]) * sel["per_class"]
+
+
+def test_stride_picks_every_kth_period() -> None:
+    from tma2.real.split import track_periods
+
+    whole = track_periods("development", 0, 9)
+    strided = track_periods("development", 0, 3, stride=3)
+    assert [k for k, _ in strided] == [0, 1, 2]
+    by = {k: p for k, p in whole}
+    for k, p in strided:
+        assert p.key == by[3 * k].key and p.t0 == by[3 * k].t0

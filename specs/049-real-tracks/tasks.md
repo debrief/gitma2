@@ -9,9 +9,9 @@
 - [x] T007 FR-003 check: Annex B targets sampled at one a minute and rebuilt; `experiments/<date>-real-fr003/`.
 - [x] T008 `src/tma2/real/segment.py`: derived table; r₀, a₀ on development; tests.
 - [x] T009 `src/tma2/real/engage.py`: ownship, bearings, twin; development seed claim; tests.
-- [ ] T010 `tma2-tlsolve` split key `real`; plan `configs/timelate/tl-r-dev.json`; workflow `realtl.yml`.
-- [ ] T011 Development run; `src/tma2/real/study.py`; Annex B densities against real (US-4).
-- [ ] T012 Re-fitted prior from development tracks.
-- [ ] T013 Decision record, digests, `registration.json`, `tma2-reglint`; seeds claimed.
+- [x] T010 `tma2-tlsolve` split key `real`; plan `configs/timelate/tl-r-dev.json`; workflow `realtl.yml` (in the end `timelate.yml` takes the split key; no new workflow).
+- [x] T011 Development run; `src/tma2/real/study.py`; Annex B densities against real (US-4).
+- [x] T012 Re-fitted prior from development tracks.
+- [x] T013 Decision record, digests, `registration.json`, `tma2-reglint`; seeds claimed.
 - [ ] T014 Validation (soundness), then test, scored once.
 - [ ] T015 Panel review, write-up, slides post, AGENTS.md entry.

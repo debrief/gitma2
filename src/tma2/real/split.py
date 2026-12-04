@@ -36,19 +36,26 @@ def manifest_digest(root: Path = Path(".")) -> str:
     return hashlib.sha256((root / AIS / "manifest.json").read_bytes()).hexdigest()
 
 
-def track_periods(split: str, start: int, count: int, root: Path = Path(".")) -> list[Any]:
-    """[(ordinal, TrackPeriod)] for ordinals start … start + count − 1 of the split."""
+def track_periods(
+    split: str, start: int, count: int, root: Path = Path("."), stride: int = 1
+) -> list[Any]:
+    """[(ordinal, TrackPeriod)] for ordinals start … start + count − 1 of the split. With a
+    stride, ordinal k is the split's period k × stride, so a sample spreads over every day."""
     out: list[Any] = []
     j = 0
-    end = start + count
+    end = (start + count) * stride
+
+    def picked(g: int) -> bool:
+        return g % stride == 0 and start <= g // stride < start + count
+
     for f in days(split, root):
         for r in track.read_day(f):
             st = track.starts(r)
-            mine = {t for i, t in enumerate(st) if start <= j + i < end}
+            mine = {t for i, t in enumerate(st) if picked(j + i)}
             if mine:
                 ps, _ = track.periods(r, only=mine)
                 for p in ps:
-                    out.append((j + st.index(p.t0), p))
+                    out.append(((j + st.index(p.t0)) // stride, p))
             j += len(st)
             if j >= end:
                 return out
@@ -56,7 +63,13 @@ def track_periods(split: str, start: int, count: int, root: Path = Path(".")) ->
 
 
 def periods(
-    split: str, kind: str, start: int, count: int, config: dict[str, Any], R: dict[str, Any]
+    split: str,
+    kind: str,
+    start: int,
+    count: int,
+    config: dict[str, Any],
+    R: dict[str, Any],
+    stride: int = 1,
 ) -> list[Period]:
     """Time-late periods (whole 2-hour engagements) of the real targets or their twins."""
     from tma2.timelate.periods import Period
@@ -64,7 +77,7 @@ def periods(
     if kind not in ("real", "twin"):
         raise ValueError(f"kind {kind!r}: real or twin")
     out = []
-    for ordinal, tp in track_periods(split, start, count):
+    for ordinal, tp in track_periods(split, start, count, stride=stride):
         real, twin = engage.engage(tp, ordinal, int(config["seed"]), config, R)
         e: Engagement = real if kind == "real" else twin
         out.append(Period(ordinal, e.meta, e.own, e.tgt, e.obs, 0, e.samples, e.dt))

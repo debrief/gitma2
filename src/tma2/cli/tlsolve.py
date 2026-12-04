@@ -110,7 +110,15 @@ def main(argv: list[str] | None = None) -> int:
 
         ecfg = json.loads(Path(real_cfg["engage"]).read_text())
         rng_r = json.loads(Path(ecfg["target_ranges"]).read_text())
-        periods = real_periods(real_cfg["split"], real_cfg["kind"], a.start, a.count, ecfg, rng_r)
+        periods = real_periods(
+            real_cfg["split"],
+            real_cfg["kind"],
+            a.start,
+            a.count,
+            ecfg,
+            rng_r,
+            int(real_cfg.get("stride", 1)),
+        )
     elif long_cfg:  # whole engagements from the long simulator (its config names the seed)
         from tma2.long.sim import generate as long_generate
         from tma2.long.timelate import period_of

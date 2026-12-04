@@ -1249,6 +1249,20 @@ owner reopens it** (with a measured error budget or real data, a required false-
 and latency, or the cheap oracle: a search told the true sd and correlated share). C″ stands;
 `cut-hard` is the preferred cut control; C frozen. Seeds: none new; the next fresh seed is 376.
 
+049 (the time-late control on real AIS target tracks, `specs/049-real-tracks/`; owner 2026-12-03
+"Real AIS tracks", raw public-domain data committed; constitution 1.4.0; a registered study, not a
+gate; nothing trained; in progress). NOAA OCM Nationwide AIS 2025 (CC0), 52 days fetched on CI
+(`ais-fetch.yml`, `src/tma2/real/ais.py`) into `real/ais/`; days and vessels split by hash
+(`configs/real/selection.json`). `real/track.py` (2-hour underway periods, Whittaker smoother),
+`real/segment.py` (derived manoeuvres), `real/engage.py` (simulated ownship and bearings around a
+real track, and an Annex B twin from the same draws), `real/split.py`; `tma2-tlsolve` split key
+`real`. Development (seed 348 reused): `experiments/20261204-real-{fr003,dev,dev-run,dev-run2,
+prior}/`: `ctl` 2.3 times worse on real tracks than on their twins; C″ ÷ `ctl` 1.5 real against
+6 twin; a prior fitted to real tracks (`configs/real/real-ranges.json`) 1.13 in sample; the
+reference told the derived history is no reference on real data. Seeds 376 to 381 are PR 69's
+(specs 044 to 046), recorded here to keep the registry whole; 382 validation, 383 test.
+The next fresh seed is 384.
+
 ## Stack (owner decisions, 2026-10-31)
 
 Python 3.12 throughout: PyTorch models (from spec 003), NumPy/numba generator and reference
