@@ -42,3 +42,15 @@ note 17. The owner approved a free check and a first stage of about $6 on 3 Dece
   the refining model.
 - Range efficiency on tight rows for the same systems.
 - Data: spent seed 341, splits `quiet` and `man2` of `experiments/20261114-tl4/`.
+
+## Updates
+
+**4 December 2026, stage 1.** Two models trained on Modal for 14,000 updates each (3.6 million
+simulated periods, 5.53 dollars with the pilot). On the held-course periods of spent seed 341
+the refining model's own track is at 0.88 [0.77, 0.99] of the control in range, against a stop
+line of 0.80; its twin, the same network shown zeros in place of the geometry, is at 0.41, and
+spec 016's model was at 0.62 with three and a half times the data. Each pass helps: 0.46,
+0.75, 0.85, 0.88. It is still behind the control, twice as bad in 17% of held-course periods
+and 33% of Annex B's, on one training seed and periods already looked at. Whether the gain
+survives the full mix and the busier targets is what a second stage would test; that is the
+owner's decision. Record: `experiments/20261204-rf-stage1/`.
