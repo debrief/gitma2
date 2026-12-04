@@ -33,10 +33,20 @@ from tma2.timelate.periods import iter_periods
 from tma2.timelate.score import row_errors, truth_rows
 
 SEED, COUNT, EVERY = 341, 1350, 6
-SPLITS = {
-    "quiet": ("configs/timelate/tl-quiet-ranges.json", 300),
-    "man2": ("configs/timelate/tl-ranges.json", 400),
+# split: ranges, periods, bearing-error condition (configs/gateh/conditions.json), as the test
+# run of spec 016 (configs/timelate/tl-e.json, configs/timelate/runs/tl-e-test.json)
+SPLITS: dict[str, tuple[str, int, str | None]] = {
+    "quiet": ("configs/timelate/tl-quiet-ranges.json", 300, None),
+    "man2": ("configs/timelate/tl-ranges.json", 400, None),
+    "shift": ("configs/timelate/tl-shift-ranges.json", 400, None),
+    "shift2": ("configs/timelate/tl-shift2-ranges.json", 400, None),
+    "man2-corr-mild": ("configs/timelate/tl-ranges.json", 200, "corr-mild"),
+    "man2-corr": ("configs/timelate/tl-ranges.json", 300, "corr-central"),
+    "man2-out": ("configs/timelate/tl-ranges.json", 300, "out-central"),
+    "man2-out-harsh": ("configs/timelate/tl-ranges.json", 200, "out-harsh"),
+    "man2-bias": ("configs/timelate/tl-ranges.json", 300, "bias-central"),
 }
+STAGE1 = "quiet,man2"
 HELDOUT = "configs/timelate/tl-heldout.json"
 CONTROL = "ctl-d1-q0.01"
 UNDETERMINED, Q = 0.5, 0.6744897501960817
@@ -50,6 +60,8 @@ def generate(split: str, work: Path) -> Path:
         cmd = [sys.executable, "-m", "tma2.cli.generate", "--seed", str(SEED), "--count",
                str(COUNT), "--ranges", SPLITS[split][0], "--heldout-ranges", HELDOUT,
                "--format", "f32pack", "--out", str(out), "--allow-dirty"]  # fmt: skip
+        if SPLITS[split][2]:
+            cmd += ["--mismatch", f"configs/gateh/conditions.json#{SPLITS[split][2]}"]
         subprocess.run(cmd, check=True)
     return pack
 
@@ -106,6 +118,25 @@ def efficiency(e: np.ndarray, bound: np.ndarray, keep: np.ndarray) -> dict[str, 
     return out
 
 
+def reading(e: np.ndarray, ctl: np.ndarray, period: np.ndarray, bound: np.ndarray,
+            det: np.ndarray) -> dict:  # fmt: skip
+    """Control ÷ model in range, course and speed, and in range by thirds of the bound (periods
+    ranked by their median range bound on determined rows)."""
+    out = {"control_over_model": paired(medians(ctl[:, 0], period, det),
+                                        medians(e[:, 0], period, det))}  # fmt: skip
+    for c, name in ((1, "course"), (2, "speed")):
+        out[f"control_over_model_{name}"] = paired(
+            medians(ctl[:, c], period, det), medians(e[:, c], period, det)
+        )
+    mb = medians(bound[:, 0], period, det)
+    mc, mm = medians(ctl[:, 0], period, det), medians(e[:, 0], period, det)
+    cut = np.quantile(mb, [1 / 3, 2 / 3])
+    third = np.digitize(mb, cut)
+    out["thirds"] = [paired(mc[third == k], mm[third == k]) for k in range(3)]
+    out["efficiency"] = efficiency(e, bound, det)
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--record", required=True)
@@ -113,6 +144,8 @@ def main() -> None:
     ap.add_argument("--model", action="append", default=[])
     ap.add_argument("--check", action="append", default=[])
     ap.add_argument("--out", required=True)
+    ap.add_argument("--splits", default=STAGE1, help="comma-separated, or 'all'")
+    ap.add_argument("--title", default="Spec 050 stage 1: the models' own tracks on spent seed 341")
     a = ap.parse_args()
     torch.set_num_threads(4)
 
@@ -125,7 +158,9 @@ def main() -> None:
     models = [load(s) for s in a.model]
     checks = [load(s) for s in a.check]
     res: dict[str, dict] = {}
-    for split, (_ranges, count) in SPLITS.items():
+    names = list(SPLITS) if a.splits == "all" else a.splits.split(",")
+    for split in names:
+        count = SPLITS[split][1]
         z = np.load(Path(a.record) / f"{split}.errors.npz")
         period, bound = z["period"], z["bound"].astype(np.float64)
         det = np.isfinite(bound[:, 0]) & (bound[:, 0] < UNDETERMINED)
@@ -150,22 +185,15 @@ def main() -> None:
                 "median_abs_difference_range": float(np.median(np.abs(e[both, 0] - ref[both, 0]))),
             }
         ctl = z[f"err_{CONTROL}"].astype(np.float64)
-        mc = medians(ctl[:, 0], period, det)
         r[CONTROL] = {"efficiency": efficiency(ctl, bound, det)}
         stored = z["err_learned-s1"].astype(np.float64)
-        r["learned-s1"] = {
-            "control_over_model": paired(mc, medians(stored[:, 0], period, det)),
-            "efficiency": efficiency(stored, bound, det),
-        }
+        r["learned-s1"] = reading(stored, ctl, period, bound, det)
         final: dict[str, np.ndarray] = {}
         for name, model in models:
             for k, trk in enumerate(tracks(model, periods)):
                 e = errors(trk)
                 m = medians(e[:, 0], period, det)
-                r[f"{name}/pass{k + 1}"] = {
-                    "control_over_model": paired(mc, m),
-                    "efficiency": efficiency(e, bound, det),
-                }
+                r[f"{name}/pass{k + 1}"] = reading(e, ctl, period, bound, det)
                 final[name] = m
         if "geo" in final and "twin" in final:
             r["twin_over_geo"] = paired(final["twin"], final["geo"])
@@ -173,15 +201,17 @@ def main() -> None:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "summary.json").write_text(json.dumps(res, indent=1) + "\n")
-    lines = ["# Spec 050 stage 1: the models' own tracks on spent seed 341", "",
+    lines = [f"# {a.title}", "",
              "Control ÷ model, paired per period (above 1: the model is better); efficiencies",
              "against the bound. Generated by `scripts/research/rf_stage1.py`; a development",
              "reading, not a result.", ""]  # fmt: skip
     for split, r in res.items():
         lines += [f"## {split}", "",
                   "| System | Control ÷ model | Median ratio | Model twice as bad | Periods "
+                  "| Course | Speed | Tight third | Middle | Loose third "
                   "| Efficiency: range | tight rows | course | speed |",
-                  "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]  # fmt: skip
+                  "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- "
+                  "| --- |"]  # fmt: skip
         for name, v in r.items():
             if name.startswith("check/") or name == "twin_over_geo":
                 continue
@@ -192,6 +222,19 @@ def main() -> None:
                 if c
                 else "1 | | |"
             )
+            if c:
+                co, sp, th = (
+                    v["control_over_model_course"],
+                    v["control_over_model_speed"],
+                    v["thirds"],
+                )
+                head += (
+                    f" | {co['ratio']:.2f} [{co['lo']:.2f}, {co['hi']:.2f}]"
+                    f" | {sp['ratio']:.2f} [{sp['lo']:.2f}, {sp['hi']:.2f}] | "
+                    + " | ".join(f"{x['ratio']:.2f}" for x in th)
+                )
+            else:
+                head += " | | | | |"
             lines.append(
                 f"| `{name}` | {head} | {e['range']:.2f} | {e['range_tight']:.2f} | "
                 f"{e['course']:.2f} | {e['speed']:.2f} |"
