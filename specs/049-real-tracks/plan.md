@@ -112,3 +112,8 @@ validation then test, each scored once.
   in T006 on development. Bootstrap units: source days (12 / 11 / 29).
 - 2026-12-03: second fetch (run 47184928120): 52 days, 4,160 vessels, 2,752,024 raw rows, 36 MB
   under `real/ais/`; 1,092 / 1,247 / 3,641 two-hour underway periods by the same count.
+- 2026-12-04: the development run (`experiments/20261204-real-dev-run/`) showed the engagements
+  carried their manoeuvre table outside `parameters`, so the bound ignored manoeuvres; fixed in
+  `real/engage.py`. On real periods the reference told the derived history is worse than `ctl`
+  (0.67), so it cannot serve as a reference on real data: the registered study reads R1, R2 and
+  R4 against the twins and C″, and reports the reference only beside.

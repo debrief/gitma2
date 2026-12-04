@@ -72,15 +72,46 @@ def _assemble(
 
 
 def _meta(
-    seed: int, index: int, dt: float, sigma: float, dropout: float, extra: dict[str, Any]
+    seed: int,
+    index: int,
+    dt: float,
+    sigma: float,
+    dropout: float,
+    extra: dict[str, Any],
+    table: list[dict[str, Any]],
 ) -> dict[str, Any]:
+    """``table`` is the generator's ``target_manoeuvres`` form; it goes under ``parameters``,
+    where the whole-period bound reads it (``timelate.bound``)."""
     return {
         "seed": str(int(derive_seed(np.uint64(seed), index))),
         "dataset_seed": seed,
         "index": index,
-        "parameters": {"dt_s": dt, "noise_sigma_rad": sigma, "dropout_fraction": dropout},
+        "parameters": {
+            "dt_s": dt,
+            "noise_sigma_rad": sigma,
+            "dropout_fraction": dropout,
+            "target_manoeuvres": table,
+        },
         **extra,
     }
+
+
+def derived_table(derived: list[dict[str, Any]], dt: float) -> list[dict[str, Any]]:
+    """Derived manoeuvres in the generator's table form, each at a constant rate over its span
+    (an approximation for a real track: the bound on real periods is approximate too)."""
+    out: list[dict[str, Any]] = []
+    for m in derived:
+        dur = max((m["end_index"] - m["start_index"]) * dt, dt)
+        dc, dv = float(m["course_change_rad"]), float(m["speed_change_mps"])
+        row: dict[str, Any] = {"kind": m["kind"], "start_time_s": float(m["start_time_s"])}
+        if m["kind"] == "speed":
+            row.update(change=dv, rate=abs(dv) / dur)
+        else:
+            row.update(change=dc, rate=abs(dc) / dur)
+            if m["kind"] == "both":
+                row.update(change2=dv, rate2=abs(dv) / dur)
+        out.append(row)
+    return out
 
 
 def engage(
@@ -134,6 +165,7 @@ def engage(
             "min_range_m": float(rng_real.min()),
             "max_range_m": float(rng_real.max()),
         },
+        derived_table(derived, dt),
     )
     real = Engagement(index, real_meta, own, tgt, obs)
 
@@ -165,13 +197,13 @@ def engage(
             "vessel_class": period.vclass,
             "manoeuvres": spans,
             "manoeuvres_source": "Annex B plan (the twin's truth)",
-            "target_manoeuvres": plan,
             "ownship_turns": own_turns2,
             "target_range0_m": r0,
             "mean_range_m": float(rng_twin.mean()),
             "min_range_m": float(rng_twin.min()),
             "max_range_m": float(rng_twin.max()),
         },
+        plan,
     )
     twin = Engagement(index, twin_meta, own2, tgt2, obs2)
     return real, twin

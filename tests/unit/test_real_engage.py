@@ -49,3 +49,16 @@ def test_deterministic() -> None:
     b = engage.engage(_period(), 5, 348, cfg, R)
     for u, v in zip(a, b, strict=True):
         assert np.array_equal(u.obs, v.obs) and np.array_equal(u.own, v.own)
+
+
+def test_manoeuvre_tables_reach_the_bound() -> None:
+    """The whole-period bound reads ``parameters.target_manoeuvres``; the development run had
+    them elsewhere, so both bounds assumed a target at constant velocity."""
+    cfg, R = _cfg()
+    real, twin = engage.engage(_period(), 3, 348, cfg, R)
+    for e in (real, twin):
+        tab = e.meta["parameters"]["target_manoeuvres"]
+        assert len(tab) == len(e.meta["manoeuvres"])
+    row = real.meta["parameters"]["target_manoeuvres"][0]
+    assert row["kind"] == "course" and abs(row["change"] - 1.0) < 0.05
+    assert row["rate"] > 0.0
