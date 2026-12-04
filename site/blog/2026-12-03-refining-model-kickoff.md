@@ -46,7 +46,7 @@ note 17. The owner approved a free check and a first stage of about $6 on 3 Dece
 ## Updates
 
 **4 December 2026, stage 1.** Two models trained on Modal for 14,000 updates each (3.6 million
-simulated periods, 5.53 dollars with the pilot). On the held-course periods of spent seed 341
+simulated periods, 6.16 dollars by the ledger, with the pilot). On the held-course periods of spent seed 341
 the refining model's own track is at 0.88 [0.77, 0.99] of the control in range, against a stop
 line of 0.80; its twin, the same network shown zeros in place of the geometry, is at 0.41, and
 spec 016's model was at 0.62 with three and a half times the data. Each pass helps: 0.46,

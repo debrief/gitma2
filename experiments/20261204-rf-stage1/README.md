@@ -16,8 +16,11 @@ against a stop line of 0.80, so stage 1 passes. It is still behind the control.*
 
 Both at commit 260fdf1, results on `results/gputrain-rf-s1-geo-47197336861` and
 `results/gputrain-rf-s1-twin-47197603731`; `run-geo.json` and `run-twin.json` here are their
-records. Money: 24,608 T4 seconds at the ledger's 0.78 dollars an hour is 5.33 dollars, 5.53
-with the pilot (`experiments/20261203-rf-pilot/`).
+records. Money: 6.16 dollars by the ledger with the pilot (`experiments/20261203-rf-pilot/`),
+at its rate for a T4 with four cores including overhead. Corrected on 4 December: the first
+version of this record said 5.53, from the bare rate. The geometry arm's container was replaced
+once (a first segment of 930 s, to update 1,030, is not in its `gpu_seconds`), so the true
+figure is about 0.2 dollars more.
 
 ## Reading (`tables.md`, `summary.json`; control ÷ model in range, paired per period)
 

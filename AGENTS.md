@@ -1267,13 +1267,16 @@ approved).
   seed 390; read on seed 341's held-course periods against the stored control; stop unless
   `ctl` ÷ model reaches 0.80 (spec 016's model: 0.62).
 - **Stage 1 passed its stop line** (`experiments/20261204-rf-stage1/`, pilot
-  `20261203-rf-pilot/`; 14,000 updates, 3.6 million periods an arm, $5.53 with the pilot;
+  `20261203-rf-pilot/`; 14,000 updates, 3.6 million periods an arm, $6.16 by the ledger with the pilot;
   one training seed, spent periods, a development reading): control ÷ refining model on held
   course 0.88 [0.77, 0.99] (line 0.80), Annex B 0.79 [0.71, 0.89]; the twin 0.41 and 0.43;
   twin ÷ refining 2.14 and 1.82. Passes 1 to 4: 0.46, 0.75, 0.85, 0.88. Still behind `ctl`
   (twice as bad in 17% and 33% of periods); stage 2's S1 would fail today. Untested: the full
   mix, bearing errors, the shifted split, more data. Stage 2 is the owner's decision.
-- Seeds: 376 to 389 skipped (open PRs 69 and 71), 390 stream; the next fresh seed is 391.
+- **Stage 1b** (owner 2026-12-04, "One seed on the full mix (about $7)"; protocol
+  `configs/rf/stage1b.json`, plan `configs/regress/rf-s1b-geo.json`): the refining model on spec
+  016's mix, 32,000 updates, read on every split of seed 341's record. December's cap $13.
+- Seeds: 376 to 389 skipped (open PRs 69 and 71), 390 stream, 391 stage 1b stream; the next fresh seed is 392.
 
 ## Stack (owner decisions, 2026-10-31)
 
