@@ -72,6 +72,19 @@ def main() -> None:
             "real": ratio(R[DECLARED], R["history-map"], rng),
             "twin": ratio(T[DECLARED], T["history-map"], rng),
         },
+        "extra": {
+            f"{a}_over_{b}": {
+                "real": ratio(R[a], R[b], rng),
+                "twin": ratio(T[a], T[b], rng),
+            }
+            for a, b in (
+                (DECLARED, "true"),
+                ("imm", DECLARED),
+                ("ekf", DECLARED),
+                (DECLARED, "ref-full"),
+            )
+            if a in R and b in R
+        },
         "by_derived_manoeuvres": {},
         "declared_counts": {},
     }
@@ -81,6 +94,8 @@ def main() -> None:
             "R1": ratio(R[DECLARED][m], T[DECLARED][m], rng),
             "R2_real": ratio(R["c2"][m], R[DECLARED][m], rng),
         }
+        if "true" in R:
+            res["by_derived_manoeuvres"][lab]["R3_real"] = ratio(R[DECLARED][m], R["true"][m], rng)
     for lab, pp in (("real", pr), ("twin", pt)):
         t = np.array([len(x["true"]) for x in pp])
         dc = np.array([len(x["histories"].get(DECLARED, {}).get("spans", [])) for x in pp])
