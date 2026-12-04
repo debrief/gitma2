@@ -27,7 +27,7 @@ CLAIM_ROLES = frozenset({"tuning", "validation", "test", "stream", "noise-free",
 #: Reuse of a spent seed for development work: never a fresh claim.
 REUSE_ROLES = frozenset({"development"})
 ROLES = CLAIM_ROLES | REUSE_ROLES
-SIMULATORS = frozenset({"man2", "layout", "long"})
+SIMULATORS = frozenset({"man2", "layout", "long", "real"})  # real: spec 049, AIS targets
 
 _NEXT_FRESH_PROSE = re.compile(r"next fresh seed is (?:still )?(\d+)")
 

@@ -55,7 +55,9 @@ def search_code_digest(extra: tuple[str, ...] = ()) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="tma2-tlsolve", description=__doc__)
-    ap.add_argument("--in", dest="inp", required=True, help="the split's f32pack")
+    ap.add_argument(
+        "--in", dest="inp", required=True, help="the split's f32pack (unused for a real split)"
+    )
     ap.add_argument("--plan", required=True)
     ap.add_argument("--split", required=True, help="the plan's split name (for the header)")
     ap.add_argument("--start", type=int, default=0, help="first σ = 1° ordinal")
@@ -102,7 +104,14 @@ def main(argv: list[str] | None = None) -> int:
         "run10",
     )
     long_cfg = plan["splits"][a.split].get("long")
-    if long_cfg:  # whole engagements from the long simulator (its config names the seed)
+    real_cfg = plan["splits"][a.split].get("real")  # spec 049: real AIS targets or twins
+    if real_cfg:
+        from tma2.real.split import periods as real_periods
+
+        ecfg = json.loads(Path(real_cfg["engage"]).read_text())
+        rng_r = json.loads(Path(ecfg["target_ranges"]).read_text())
+        periods = real_periods(real_cfg["split"], real_cfg["kind"], a.start, a.count, ecfg, rng_r)
+    elif long_cfg:  # whole engagements from the long simulator (its config names the seed)
         from tma2.long.sim import generate as long_generate
         from tma2.long.timelate import period_of
 
@@ -254,14 +263,19 @@ def main(argv: list[str] | None = None) -> int:
         }
     else:
         arrays, recs = run_shard(periods, prior, c_params, c2, plan["settings"], imm, ekf)
-    head = read_pack_header(a.inp)
+    if real_cfg:  # no pack: the committed raw subset and the engagement seed
+        from tma2.real.split import manifest_digest
+
+        data_seed, data_digest = int(ecfg["seed"]), manifest_digest()
+    else:
+        data_seed, data_digest = int(read_pack_header(a.inp).dataset_seed), sha256_file(a.inp)
     header = TimeLateShardHeader(
         record=RecordKind.header,
         schema_version=SCHEMA_VERSION,
         plan_sha256=sha256_file(a.plan),
         split=a.split,
-        dataset_digest=sha256_file(a.inp),
-        seed=int(head.dataset_seed),
+        dataset_digest=data_digest,
+        seed=data_seed,
         ordinal_start=a.start,
         ordinal_count=len(periods),
         c_code_sha256=str(c2.get("code_sha256", "")),

@@ -1,0 +1,71 @@
+"""Real periods of a split, by ordinal (spec 049, task T010).
+
+Ordinals run over the split's days in date order, each day's vessels in key order and each
+vessel's periods in time. Counting needs no fitting (``track.starts``), so a shard builds only
+its own periods.
+"""
+
+from __future__ import annotations
+
+import glob
+import hashlib
+import json
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+from tma2.long.sim import Engagement
+from tma2.real import engage, track
+from tma2.real.ais import split_of
+
+if TYPE_CHECKING:
+    from tma2.timelate.periods import Period
+
+AIS = Path("real/ais")
+
+
+def days(split: str, root: Path = Path(".")) -> list[Path]:
+    sel = json.loads((root / "configs/real/selection.json").read_text())
+    out = []
+    for f in sorted(glob.glob(str(root / AIS / "2*.csv.gz"))):
+        if split_of(sel["salt"] + ":day", Path(f).name[:10], sel["split_shares"]) == split:
+            out.append(Path(f))
+    return out
+
+
+def manifest_digest(root: Path = Path(".")) -> str:
+    return hashlib.sha256((root / AIS / "manifest.json").read_bytes()).hexdigest()
+
+
+def track_periods(split: str, start: int, count: int, root: Path = Path(".")) -> list[Any]:
+    """[(ordinal, TrackPeriod)] for ordinals start … start + count − 1 of the split."""
+    out: list[Any] = []
+    j = 0
+    end = start + count
+    for f in days(split, root):
+        for r in track.read_day(f):
+            st = track.starts(r)
+            mine = {t for i, t in enumerate(st) if start <= j + i < end}
+            if mine:
+                ps, _ = track.periods(r, only=mine)
+                for p in ps:
+                    out.append((j + st.index(p.t0), p))
+            j += len(st)
+            if j >= end:
+                return out
+    return out
+
+
+def periods(
+    split: str, kind: str, start: int, count: int, config: dict[str, Any], R: dict[str, Any]
+) -> list[Period]:
+    """Time-late periods (whole 2-hour engagements) of the real targets or their twins."""
+    from tma2.timelate.periods import Period
+
+    if kind not in ("real", "twin"):
+        raise ValueError(f"kind {kind!r}: real or twin")
+    out = []
+    for ordinal, tp in track_periods(split, start, count):
+        real, twin = engage.engage(tp, ordinal, int(config["seed"]), config, R)
+        e: Engagement = real if kind == "real" else twin
+        out.append(Period(ordinal, e.meta, e.own, e.tgt, e.obs, 0, e.samples, e.dt))
+    return out

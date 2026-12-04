@@ -165,8 +165,28 @@ def runs(t: np.ndarray, sog: np.ndarray, s: Settings) -> list[tuple[int, int]]:
     return out
 
 
-def periods(r: Reports, s: Settings | None = None) -> tuple[list[TrackPeriod], dict[str, int]]:
-    """Non-overlapping 2-hour periods of one vessel's day, and counts of what was dropped."""
+def starts(r: Reports, s: Settings | None = None) -> list[float]:
+    """The start times of ``periods(r, s)``, without fitting (cheap; for ordinals)."""
+    s = s or Settings()
+    if len(r.t) < 2:
+        return []
+    x, y = to_local(r.lon, r.lat, float(r.lon[0]), float(r.lat[0]))
+    k = clean(r.t, x, y, s.max_implied_kn)
+    t, sog = r.t[k], r.sog[k]
+    out = []
+    for a, b in runs(t, sog, s):
+        start = t[a]
+        while start + s.period_s <= t[b]:
+            out.append(float(start))
+            start += s.period_s
+    return out
+
+
+def periods(
+    r: Reports, s: Settings | None = None, only: set[float] | None = None
+) -> tuple[list[TrackPeriod], dict[str, int]]:
+    """Non-overlapping 2-hour periods of one vessel's day, and counts of what was dropped.
+    ``only``: build just the periods starting at these times (from ``starts``)."""
     s = s or Settings()
     counts = {"fixes": len(r.t), "rejected_fixes": 0, "runs": 0, "periods": 0}
     if len(r.t) < 2:
@@ -180,6 +200,9 @@ def periods(r: Reports, s: Settings | None = None) -> tuple[list[TrackPeriod], d
         counts["runs"] += 1
         start = t[a]
         while start + s.period_s <= t[b]:
+            if only is not None and float(start) not in only:
+                start += s.period_s
+                continue
             lo = max(t[a], start - s.margin_s)
             hi = min(t[b], start + s.period_s + s.margin_s)
             grid = np.arange(lo, hi + 1e-9, s.dt_s)

@@ -66,12 +66,17 @@ jobs:
           print(r["plan"], r["seed"], r["count"], s["ranges"], s["heldout_ranges"], p["data_split"], s.get("condition", "clean"), r.get("thinning", "plan"), ",".join(r.get("systems", [])) or "plan")
           PY
           read -r PLAN SEED COUNT RANGES HELDOUT DSPLIT CONDITION THIN SYSTEMS < "$RUNNER_TEMP/gen"
-          MISMATCH=()
-          if [ "$CONDITION" != "clean" ]; then MISMATCH=(--mismatch "configs/gateh/conditions.json#$CONDITION"); fi
-          uv run tma2-generate --seed "$SEED" --count "$COUNT" --ranges "$RANGES" --heldout-ranges "$HELDOUT" --format f32pack --out "$RUNNER_TEMP/data" "${MISMATCH[@]}"
           echo "THIN=$THIN" >> "$GITHUB_ENV"
           echo "SYSTEMS=$SYSTEMS" >> "$GITHUB_ENV"
           echo "PLAN=$PLAN" >> "$GITHUB_ENV"
+          # spec 049: a split with `real` reads the committed AIS subset, no generated pack
+          if python3 -c "import json,sys; sys.exit(0 if json.load(open('$PLAN'))['splits']['${{ matrix.split }}'].get('real') else 1)"; then
+            echo "TRUTH=none" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          MISMATCH=()
+          if [ "$CONDITION" != "clean" ]; then MISMATCH=(--mismatch "configs/gateh/conditions.json#$CONDITION"); fi
+          uv run tma2-generate --seed "$SEED" --count "$COUNT" --ranges "$RANGES" --heldout-ranges "$HELDOUT" --format f32pack --out "$RUNNER_TEMP/data" "${MISMATCH[@]}"
           echo "TRUTH=$RUNNER_TEMP/data/$DSPLIT.f32pack" >> "$GITHUB_ENV"
       - name: Solve
         run: |
@@ -134,7 +139,10 @@ jobs:
           BRANCH="results/timelate-$NAME-$GITHUB_RUN_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$BRANCH"
+          # an orphan branch holding only the results: a branch whose history carries workflow
+          # edits is refused to the Actions token (no `workflows` permission)
+          git checkout --orphan "$BRANCH"
+          git rm -rq --cached .
           mkdir -p "$DEST"
           cp -r "$RUNNER_TEMP/result/." "$DEST/"
           git add -f "$DEST"
