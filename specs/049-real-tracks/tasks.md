@@ -7,7 +7,7 @@
 - [x] T005 Merge the raw subset into the PR branch; check size and the manifest.
 - [x] T006 `src/tma2/real/track.py`: frame, cleaning, spline, 2-hour periods; tests (a straight track reproduces within 1 m; a gap splits).
 - [x] T007 FR-003 check: Annex B targets sampled at one a minute and rebuilt; `experiments/<date>-real-fr003/`.
-- [ ] T008 `src/tma2/real/segment.py`: derived table; r₀, a₀ on development; tests.
+- [x] T008 `src/tma2/real/segment.py`: derived table; r₀, a₀ on development; tests.
 - [ ] T009 `src/tma2/real/engage.py`: ownship, bearings, twin; development seed claim; tests.
 - [ ] T010 `tma2-tlsolve` split key `real`; plan `configs/timelate/tl-r-dev.json`; workflow `realtl.yml`.
 - [ ] T011 Development run; `src/tma2/real/study.py`; Annex B densities against real (US-4).
