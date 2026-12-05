@@ -1,0 +1,81 @@
+{
+  "description": "Spec 051, the trained judge (owner 2026-12-05, 'Train a judge for the job (about $5)'): spec 016's mix (configs/regress/tlm-mix.json: the same families, the same quarter with correlated errors or outliers) plus, independently of that overlay, the two error kinds the judge met untrained in the free check: an untold bearing sd on 30% of engagements (sigma_factor_max 1 to 2; the true sd is the stated one times a factor between 1/k and k) and a slow bias on 20% (sd 0.25 to 0.75 degrees, time constant 10 to 60 minutes). Nothing is held out: the test's conditions lie inside these ranges.",
+  "base_ranges": "configs/timelate/tl-ranges.json",
+  "quiet_ranges": "configs/timelate/tl-quiet-ranges.json",
+  "families": {
+    "annex_b": 0.65,
+    "randomised": 0.2,
+    "quiet": 0.15
+  },
+  "randomised": {
+    "leg_mean_s": {
+      "min": 600,
+      "max": 2400
+    },
+    "leg_sd_over_mean": 0.3,
+    "leg_min_s": 300,
+    "scale": {
+      "min": 0.5,
+      "max": 1.5
+    },
+    "scaled": [
+      "target_manoeuvre_angle_abs_rad (min and max, one factor; max at most pi)",
+      "target_turn_rate_rad_s.max",
+      "target_speed_change_abs_mps.max",
+      "target_speed_change_rate_mps2.max"
+    ],
+    "course_weight": {
+      "min": 0.5,
+      "max": 0.9
+    },
+    "speed_share_of_rest": {
+      "min": 0.3,
+      "max": 0.7
+    }
+  },
+  "overlay": {
+    "fraction": 0.25,
+    "kinds": {
+      "correlated": 0.3333333333333333,
+      "outliers": 0.3333333333333333,
+      "both": 0.3333333333333334
+    },
+    "corr_tau_s": {
+      "min": 20,
+      "max": 240
+    },
+    "corr_share": {
+      "min": 0.2,
+      "max": 0.7
+    },
+    "outlier_rate": {
+      "min": 0,
+      "max": 0.06
+    },
+    "outlier_spread": {
+      "min": 5,
+      "max": 15
+    },
+    "extra": {
+      "sigma_factor": {
+        "fraction": 0.3,
+        "k_max": {
+          "min": 1.0,
+          "max": 2.0
+        }
+      },
+      "bias": {
+        "fraction": 0.2,
+        "bias_sd_rad": {
+          "min": 0.004363323,
+          "max": 0.013089969
+        },
+        "bias_tau_s": {
+          "min": 600,
+          "max": 3600
+        }
+      }
+    }
+  },
+  "held_out": []
+}

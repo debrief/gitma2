@@ -1,0 +1,30 @@
+{
+ "what": "Spec 051, the trained judge: test periods, seed 395, scored once at the thresholds validation fixed (protocol configs/judge/protocol-2.json, decision experiments/20261205-judge2-decision/). The models' weights are added here once the training run exists.",
+ "protocol": "configs/judge/protocol-2.json",
+ "script": "judge2.py",
+ "shard_size": 50,
+ "override": {
+  "seed": 395,
+  "splits": {
+   "quiet": {
+    "ranges": "configs/timelate/tl-quiet-ranges.json",
+    "periods": 300,
+    "conditions": [
+     "off",
+     "sigma-central",
+     "corr-central",
+     "all-central"
+    ]
+   },
+   "man2": {
+    "ranges": "configs/timelate/tl-ranges.json",
+    "periods": 600,
+    "conditions": [
+     "off",
+     "sigma-central",
+     "all-central"
+    ]
+   }
+  }
+ }
+}

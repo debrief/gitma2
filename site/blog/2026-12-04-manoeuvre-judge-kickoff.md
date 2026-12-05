@@ -47,3 +47,15 @@ the track to the classical fit. Spec: `specs/051-manoeuvre-judge/`. The owner as
 The trade-off curve (quiet periods given a manoeuvre against manoeuvres missed) for the control
 at every margin and for the capped control, one panel a condition; and the per-period range
 ratio.
+
+## 2026-12-05: the free check read "harm", and the owner chose to train a judge anyway
+
+On fresh seed 392 the cap did what the lead said under mixed bearing errors (quiet periods given
+a manoeuvre 0.080 against 0.307 for the control at matched misses) but cost range accuracy on
+clean data (0.929 [0.886, 0.973]): by the registered rule, harm, and the task was to stop. The
+owner chose "Train a judge for the job (about $5)", a departure from that rule and recorded as
+one. The second registration (`experiments/20261205-judge2-decision/`) fine-tunes the stage 1b
+model for its manoeuvre output on the errors it had not met, chooses each model's threshold by
+rule on a validation seed, and scores once on a fresh test seed against the control at matched
+misses, the null rule at matched misses, and the untrained model. The clean-data cost line
+(within 5%) stays; the forecast is about even odds that the trained judge passes it.

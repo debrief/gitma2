@@ -1,0 +1,43 @@
+{
+  "description": "Spec 051, the trained judge (owner 2026-12-05, 'Train a judge for the job (about $5)'): the stage 1b refining model fine-tuned for its manoeuvre output. Starts from the stage 1b weights; the manoeuvre logit's cross-entropy weighted 1.0 beside the state's loss (0.1 before); trained on configs/regress/judge-mix.json (stage 1b's mix plus an untold sd and a slow bias); 16,000 updates of 256 periods (4.1 million) from stream seed 393 at a third of the learning rate; one segment of at most 4 h 30 min on a T4 with four cores (about $4).",
+  "gpu": "T4-4C",
+  "config": {
+    "id": "judge-ft",
+    "seed": 1,
+    "warmup_updates": 500,
+    "total_updates": 16000,
+    "val_every_updates": 1000,
+    "limit_seconds": 16200,
+    "layers": 6,
+    "width": 256,
+    "heads": 8,
+    "feedforward": 1024,
+    "batch_scenarios": 256,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.01,
+    "val_count": 512,
+    "checkpoint_seconds": 900,
+    "precision": "amp",
+    "patch_rows": 6,
+    "max_rows": 1440,
+    "causal": false,
+    "manoeuvre_head": true,
+    "manoeuvre_weight": 1.0,
+    "n_features": 9,
+    "data": "periods",
+    "mix": "configs/regress/judge-mix.json",
+    "stream_seed": 393,
+    "val_seed": 393,
+    "stream_start": 0,
+    "passes": 4,
+    "refine_layers": 3,
+    "init_sha256": "9e875ff73a72eea0c62868446b358efd93983a616c5d9558ed26120d6ee0bb09"
+  },
+  "segments": 1,
+  "segment_limit_seconds": 16200,
+  "init_from": {
+    "branch": "results/gputrain-rf-s1b-geo-47295797999",
+    "dir": "experiments/gputrain-runs/rf-s1b-geo-47295797999",
+    "sha256": "9e875ff73a72eea0c62868446b358efd93983a616c5d9558ed26120d6ee0bb09"
+  }
+}

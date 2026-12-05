@@ -28,7 +28,7 @@ jobs:
           python3 - "configs/judge/runs/$NAME.json" >> "$GITHUB_OUTPUT" <<'PY'
           import json, sys
           r = json.load(open(sys.argv[1]))
-          p = json.load(open(r["protocol"]))
+          p = {**json.load(open(r["protocol"])), **r.get("override", {})}
           sz = r["shard_size"]
           m = [{"split": k, "condition": c, "start": s, "n": min(sz, v["periods"] - s)}
                for k, v in p["splits"].items() for c in v["conditions"]
@@ -54,6 +54,16 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/ckpt" "$RUNNER_TEMP/out" "$RUNNER_TEMP/data"
           PROTO=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['protocol'])" "$RUNF")
+          # the run file's `override` replaces keys of the protocol (the trained judge: the split's
+          # seed and sizes, and the models once their weights exist); `script` names the scorer
+          python3 - "$PROTO" "$RUNF" > "$RUNNER_TEMP/plan.json" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[2]))
+          print(json.dumps({**json.load(open(sys.argv[1])), **r.get("override", {}),
+                            "script": r.get("script", "judge_fresh.py")}))
+          PY
+          PROTO="$RUNNER_TEMP/plan.json"
+          SCRIPT=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['script'])" "$PROTO")
           read -r SEED COUNT <<< "$(python3 -c "
           import json, sys; p = json.load(open(sys.argv[1])); print(p['seed'], p['count'])" "$PROTO")"
           python3 - "$PROTO" > "$RUNNER_TEMP/models" <<'PY'
@@ -69,7 +79,7 @@ jobs:
             if [ "$MSHA" != "-" ]; then echo "$MSHA  $RUNNER_TEMP/ckpt/$MNAME.safetensors" | sha256sum -c -; fi
             MODELS+=(--model "$MNAME=$RUNNER_TEMP/ckpt/$MNAME.safetensors,$MCONFIG")
           done < "$RUNNER_TEMP/models"
-          uv run python scripts/research/judge_fresh.py shard --seed "$SEED" --count "$COUNT" \
+          uv run python "scripts/research/$SCRIPT" shard --seed "$SEED" --count "$COUNT" \
             --split "${{ matrix.split }}" --condition "${{ matrix.condition }}" \
             --start "${{ matrix.start }}" --n "${{ matrix.n }}" --data "$RUNNER_TEMP/data" \
             "${MODELS[@]}" \

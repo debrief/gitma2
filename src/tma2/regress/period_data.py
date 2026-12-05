@@ -55,7 +55,10 @@ OVERLAYS = ("none", "correlated", "outliers", "both")
 # The sub-stream's draws, in order.
 U_FAMILY, U_LEG, U_ANGLE, U_RATE, U_DV, U_ACC, U_COURSE, U_SPEED = range(8)
 U_OVERLAY, U_KIND, U_TAU, U_SHARE, U_OUT_RATE, U_OUT_SPREAD = range(8, 14)
-N_DRAWS = 14
+# spec 051: optional extra overlays (``overlay.extra``), drawn after the first fourteen so that a
+# mix without them, and the first fourteen draws of any mix, are what they always were
+U_X_SIGMA, U_X_SIGMA_K, U_X_BIAS, U_X_BIAS_SD, U_X_BIAS_TAU = range(14, 19)
+N_DRAWS = 19
 
 
 @dataclass
@@ -107,6 +110,14 @@ def load_mix(path: str) -> Mix:
         raise ValueError("overlay kinds must be correlated, outliers and both, summing to 1")
     if raw["overlay"]["corr_share"]["max"] >= 1.0 or raw["overlay"]["outlier_rate"]["max"] >= 1.0:
         raise ValueError("corr_share and outlier_rate must stay below 1")
+    extra = raw["overlay"].get("extra") or {}
+    if set(extra) - {"sigma_factor", "bias"}:
+        raise ValueError("overlay.extra knows sigma_factor and bias only")
+    if "sigma_factor" in extra and float(extra["sigma_factor"]["k_max"]["min"]) < 1.0:
+        raise ValueError("overlay.extra.sigma_factor.k_max must be at least 1")
+    b = extra.get("bias")
+    if b and not (float(b["bias_sd_rad"]["min"]) > 0 and float(b["bias_tau_s"]["min"]) > 0):
+        raise ValueError("overlay.extra.bias: bias_sd_rad and bias_tau_s must be positive")
     mix = Mix(
         raw,
         base,
@@ -223,6 +234,21 @@ def assign(mix: Mix, u: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray,
     ):
         lo, hi = float(ov[key]["min"]), float(ov[key]["max"])
         M[on, col] = lo + (hi - lo) * u[on, draw]
+    extra = ov.get("extra") or {}
+    if "sigma_factor" in extra:  # an untold bearing sd, independent of the overlay's kind
+        x = extra["sigma_factor"]
+        on = u[:, U_X_SIGMA] < float(x["fraction"])
+        lo, hi = float(x["k_max"]["min"]), float(x["k_max"]["max"])
+        M[on, mm.M_SIGMA_K] = lo + (hi - lo) * u[on, U_X_SIGMA_K]
+    if "bias" in extra:  # a slow bias
+        x = extra["bias"]
+        on = u[:, U_X_BIAS] < float(x["fraction"])
+        for col, key, draw in (
+            (mm.M_BIAS_SD, "bias_sd_rad", U_X_BIAS_SD),
+            (mm.M_BIAS_TAU, "bias_tau_s", U_X_BIAS_TAU),
+        ):
+            lo, hi = float(x[key]["min"]), float(x[key]["max"])
+            M[on, col] = lo + (hi - lo) * u[on, draw]
     return family, overlay, R, M
 
 

@@ -1319,7 +1319,17 @@ owner 2026-12-04 "yes - please try option 1"; a registered study; in progress).
   [0.886, 0.973] clean and 0.917 [0.876, 0.952] with an untold sd (a tail: the cap removes real
   manoeuvres; median 1.00). By the registration option 1 stops and nothing is spent; a trained
   judge would be a departure, the owner's. No classical control for the probability was run.
-- Seeds: 392 test (used); the next fresh seed is 393.
+- **The trained judge** (owner 2026-12-05, "Train a judge for the job (about $5)": a departure
+  from the stop rule, the owner's): registered `experiments/20261205-judge2-decision/`
+  (`configs/judge/protocol-2.json`). One fine-tune of the stage 1b model
+  (`configs/regress/judge-ft.json`: manoeuvre loss weighted 1.0, mix `judge-mix.json` adds an
+  untold sd and a slow bias through `overlay.extra` in `regress/period_data.py`, at most $4.06;
+  December's cap $18). Scorer `scripts/research/judge2.py` (`shard`, `validate`, `test`; finer
+  thresholds); `judge.yml` run files take `script` and `override`. Threshold per model by rule on
+  validation seed 394; test seed 395 scored once against the control and the null rule at matched
+  misses and the untrained model; harm is read against the matched margin (changed, stated in the
+  record). Post-hoc curve on seed 392: `experiments/20261204-judge/posthoc/`.
+- Seeds: 392 test (used), 393 stream, 394 validation, 395 test; the next fresh seed is 396.
 
 ## Stack (owner decisions, 2026-10-31)
 
