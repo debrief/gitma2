@@ -1,1 +1,0 @@
-"use strict";(self.webpackChunktma2_site=self.webpackChunktma2_site||[]).push([[3143],{12807(e){e.exports=JSON.parse('{"metadata":{"permalink":"/gitma2/pr/72/blog/page/11","page":11,"postsPerPage":10,"totalPages":11,"totalCount":109,"previousPage":"/gitma2/pr/72/blog/page/10","blogDescription":"Blog","blogTitle":"Blog"}}')}}]);
