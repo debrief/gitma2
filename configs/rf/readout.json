@@ -1,0 +1,27 @@
+{
+ "description": "Spec 050, classical read-outs of the stage 1b model (owner 2026-12-04, 'Free classical read-outs first'). Fixed before any read-out was scored beyond a four-period timing run whose errors were not looked at. CPU only, nothing trained. A development reading on spent seed 341; not a registered result.",
+ "model": "configs/regress/rf-s1b-geo.json (results/gputrain-rf-s1b-geo-47295797999, weights 9e875ff7...)",
+ "script": "scripts/research/rf_readout.py",
+ "record": "experiments/20261114-tl4 (results branch results/timelate-tl-e-test-43563825793): the control's stored errors and the bound",
+ "control": "ctl-d1-q0.01",
+ "systems": {
+  "own": "the model's own track (stage 1b's figures; must reproduce them)",
+  "arc-p0.5": "primary read-out: spec 016's arc fit at the model's manoeuvres (probability over 0.5) from the model's track",
+  "arc-p0.3, arc-p0.7": "reported beside; choosing the best threshold afterwards is selection on the scored periods and is labelled so",
+  "start": "the control's evidence search, pooled priors and declaration, started only from the arc fit at the model's manoeuvres"
+ },
+ "statistic": "control / system, paired per period, period bootstrap, in range, course and speed; median ratio, share twice as bad, thirds of the bound; system / own beside; seconds per period",
+ "reading": {
+  "a_readout_repairs_course_and_speed": "arc-p0.5 or start reaches at least 0.95 (point) of the control in range, course and speed on held course AND Annex B",
+  "a_gain_remains_on_shifted": "that same system is at least 1.00 (point) in range on the shifted split with course and speed not wholly below 1",
+  "worth_a_learned_follow_up_through_the_fit": "both of the above for one system",
+  "no": "neither system improves on the model's own track in course on both held course and Annex B (system / own interval not wholly above 1)",
+  "otherwise": "mixed, reported with no recommendation"
+ },
+ "forecast": "arc-p0.5 about 0.8 of the control in range on Annex B (spec 016's models: 0.81 to 0.82) and near 1.0 on held course; start within 5% of the control everywhere (spec 016's tuning note: a search started from the model equals the control), so 'both of the above' is likely to be met by start, and what that would show is that the evidence search does the work from any reasonable start, not that the model adds accuracy",
+ "caveats": [
+  "the control's errors are stored ones from another CPU family; start runs the same machinery here, so differences of a few percent between start and the control are within what a CPU family moves",
+  "start equal to the control shows the model is a usable start and at what cost in time; only start wholly above 1 somewhere would show the model adding accuracy",
+  "one training seed; spent periods; the error splits lie inside the training ranges"
+ ]
+}

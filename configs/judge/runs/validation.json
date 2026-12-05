@@ -1,0 +1,43 @@
+{
+ "what": "Spec 051, the trained judge: validation periods, seed 394: each model's threshold is chosen here (protocol configs/judge/protocol-2.json, decision experiments/20261205-judge2-decision/). The models' weights are added here once the training run exists.",
+ "protocol": "configs/judge/protocol-2.json",
+ "script": "judge2.py",
+ "shard_size": 50,
+ "override": {
+  "seed": 394,
+  "splits": {
+   "quiet": {
+    "ranges": "configs/timelate/tl-quiet-ranges.json",
+    "periods": 150,
+    "conditions": [
+     "off",
+     "sigma-central",
+     "all-central"
+    ]
+   },
+   "man2": {
+    "ranges": "configs/timelate/tl-ranges.json",
+    "periods": 300,
+    "conditions": [
+     "off",
+     "sigma-central",
+     "all-central"
+    ]
+   }
+  },
+  "models": {
+   "ft": {
+    "branch": "results/gputrain-judge-ft-47506111751",
+    "dir": "experiments/gputrain-runs/judge-ft-47506111751",
+    "config": "configs/regress/judge-ft.json",
+    "checkpoint_sha256": "535cc9721965604c54fda5239b232f67457a7ecdffd50f115b05763e2e828225"
+   },
+   "s1b": {
+    "branch": "results/gputrain-rf-s1b-geo-47295797999",
+    "dir": "experiments/gputrain-runs/rf-s1b-geo-47295797999",
+    "config": "configs/regress/rf-s1b-geo.json",
+    "checkpoint_sha256": "9e875ff73a72eea0c62868446b358efd93983a616c5d9558ed26120d6ee0bb09"
+   }
+  }
+ }
+}

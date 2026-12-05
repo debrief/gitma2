@@ -1,0 +1,105 @@
+{
+ "description": "Spec 051, the trained judge. Registered 2026-12-05, after the owner chose 'Train a judge for the job (about $5)' and before any training, and before seeds 394 and 395 were generated anywhere. A departure from the first registration's stop rule (configs/judge/protocol.json: its test read 'harm' and option 1 stopped); the owner's, recorded as such.",
+ "judge": {
+  "plan": "configs/regress/judge-ft.json",
+  "what": "the stage 1b refining model fine-tuned for its manoeuvre output: starts from the stage 1b weights (9e875ff7...), the manoeuvre logit's cross-entropy weighted 1.0 beside the state's loss (0.1 before), on configs/regress/judge-mix.json (stage 1b's mix plus an untold bearing sd on 30% of engagements and a slow bias on 20%), 16,000 updates of 256 periods from stream seed 393, one segment of at most 4 h 30 min on a T4 with four cores (at most about $4)",
+  "weights": "named by the validation and test run files (branch, directory, SHA-256) once the run exists; one training run, no selection among runs"
+ },
+ "count": 1350,
+ "heldout_ranges": "configs/timelate/tl-heldout.json",
+ "conditions_file": "configs/gateh/conditions.json",
+ "validation": {
+  "seed": 394,
+  "splits": {
+   "quiet": {
+    "ranges": "configs/timelate/tl-quiet-ranges.json",
+    "periods": 150,
+    "conditions": [
+     "off",
+     "sigma-central",
+     "all-central"
+    ]
+   },
+   "man2": {
+    "ranges": "configs/timelate/tl-ranges.json",
+    "periods": 300,
+    "conditions": [
+     "off",
+     "sigma-central",
+     "all-central"
+    ]
+   }
+  }
+ },
+ "test": {
+  "seed": 395,
+  "splits": {
+   "quiet": {
+    "ranges": "configs/timelate/tl-quiet-ranges.json",
+    "periods": 300,
+    "conditions": [
+     "off",
+     "sigma-central",
+     "corr-central",
+     "all-central"
+    ]
+   },
+   "man2": {
+    "ranges": "configs/timelate/tl-ranges.json",
+    "periods": 600,
+    "conditions": [
+     "off",
+     "sigma-central",
+     "all-central"
+    ]
+   }
+  }
+ },
+ "scorer": "scripts/research/judge2.py (shard: judge_fresh.py's, with thresholds 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 0.7, 0.9; the control's paths by nullscan_fresh.py, unchanged)",
+ "control": "as configs/judge/protocol.json: the standing control's pipeline started from nothing, declared at margin 1 with quiet probability 0.01",
+ "systems": {
+  "ft": "the trained judge's cap on the control's declaration, at its threshold",
+  "s1b": "the untrained stage 1b model's cap (the first registration's candidate), at its own threshold: the control for whether training did anything",
+  "classical": "the control's own two families of stricter declaration, each at matched misses: its evidence margin (1, 2, 3, 4, 5, 7, 10: the smallest whose misses on the Annex B periods are at least the cap's, 10 if none) and note 16's null rule (levels 0.2, 0.1, 0.05, 0.02, 0.01: the largest whose misses are at least the cap's, 0.01 if none)"
+ },
+ "threshold": "per model, on the validation periods only: the highest threshold of the grid whose C1 has its lower limit at or above 0.95 under each of clean, sd not told and all four errors; if none, the lowest threshold of the grid (0.02). Fixed in chosen.json before seed 395 is generated.",
+ "estimands": {
+  "E1": "all four errors: quiet periods given a manoeuvre, control at the matched margin / cap (counts over the quiet periods, 0.5 added to each; period bootstrap, 2,000 draws, the match held)",
+  "E2": "all four errors: manoeuvres invented on the Annex B periods, control at the matched margin / cap",
+  "E1_null, E2_null": "the same against the null rule at its matched level",
+  "C1": "each of clean, sd not told, all four errors: range error of a period, control at margin 1 / cap, paired per Annex B period (geometric mean, period bootstrap), with the median ratio, shares and both-end trim",
+  "C1_matched": "the same against the control at the matched margin",
+  "direct": "untrained cap / trained cap, each at its threshold: quiet periods given a manoeuvre, manoeuvres invented, range error per period; misses of each"
+ },
+ "rule": {
+  "holds": "for a model at its threshold: E1, E2, E1_null and E2_null each wholly above 1 under all four errors AND C1 wholly above 0.95 under each of clean, sd not told and all four errors",
+  "harm": "C1_matched wholly below 1 under any of the three conditions. Changed from the first registration, which read harm from C1 against margin 1: a cap that removes one real manoeuvre and no false one reads below 1 there by construction, so that clause fires for almost any veto; the cost against margin 1 is still bounded, by the 0.95 line in 'holds'. The first registration's clause is reported beside.",
+  "otherwise": "not shown",
+  "training_shown": "ft holds AND (s1b does not hold OR, under all four errors, invented untrained / trained is wholly above 1 with the trained cap's misses no more than the untrained cap's and the range error untrained / trained wholly below 1 under no condition)"
+ },
+ "what_follows": {
+  "holds and training shown": "a review panel reads the record; the judged control is proposed to the owner as a candidate for the standing time-late system, with the classical alternatives beside; nothing is carried without the owner",
+  "holds, training not shown": "the same proposal names the untrained model's cap: the $4 bought nothing shown",
+  "not shown or harm": "the learned judge stops here; the control stands; no further spending is proposed on this idea"
+ },
+ "reported_beside": [
+  "every threshold of both models",
+  "the control at every margin and the null rule at every level",
+  "E1 against the control at margin 1",
+  "the first registration's harm clause (C1 against margin 1 wholly below 1)",
+  "correlated errors, quiet periods only",
+  "the validation periods' tables"
+ ],
+ "not_read": "thirds of the bound: the stored path records carry a period's median range error only",
+ "forecast": "written 2026-12-05 from the post-hoc curve on spent seed 392 (experiments/20261204-judge/posthoc/): the untrained model at 0.1 passes every gain and misses the cost line on clean data by 0.011 (0.939 against 0.95) and under an untold sd by 0.003. The cost line needs a cap that removes almost no real manoeuvre on clean data: about even odds that the trained judge passes it at a threshold that still shows the gains; E1 and E2 expected to hold (about 1.5 and 1.1 at a low threshold). A line forecast as a coin's toss is a weak decision rule (spec 015's lesson); it is kept because it is the cost line promised to the owner on the decision card. The test has 600 Annex B periods (400 in the first registration) to narrow C1's interval.",
+ "limits": [
+  "the test's error conditions (sd factor 1.5, bias 0.5 degrees at 30 min, correlated share 0.5 at 60 s, outliers 2% at 10 sd) lie inside the trained judge's training ranges: nothing here is a mismatch for it; the untrained model never met an untold sd or a bias",
+  "the conditions are the same periods under other errors: not independent samples",
+  "15% of training periods are quiet targets and the control's quiet probability is 0.01: part of any gain on quiet periods is prior knowledge of how often targets are quiet; E2 does not depend on it, and no control told the quiet share is run",
+  "two detectors that must agree have fewer false alarms by construction: the matched margin and matched null level are the guard, at matched misses only",
+  "choosing the highest threshold within a line on 300 periods favours a threshold whose cost estimate was luckily low; the test's C1 is expected below validation's",
+  "one training run, one seed; the trained and untrained models share their first 29,759 updates, so the direct comparison is of the fine-tune, not of two independent models",
+  "the control starts from nothing, without C''s start; manoeuvres matched within 120 s",
+  "validation and test use the model, the control and the same generator family the judge was trained on"
+ ]
+}

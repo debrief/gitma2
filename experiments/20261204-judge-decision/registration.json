@@ -1,0 +1,55 @@
+{
+  "spec": "051",
+  "plan": "configs/judge/protocol.json",
+  "seeds": {"test": 392, "development": 341},
+  "unit": "period",
+  "chained": false,
+  "systems": ["control-margin1", "control-matched", "cap-s1b-0.3", "cap-s1b-0.5", "cap-tlm-s1-0.3", "null-rule"],
+  "reported_beside": ["control at every margin", "null-rule", "cap-s1b-0.5", "cap-tlm-s1-0.3", "E1 against control-margin1", "C1 against control-matched", "correlated errors (quiet only)"],
+  "estimands": [
+    {
+      "name": "E1",
+      "statistic": "rate_ratio",
+      "of": ["control-matched", "cap-s1b-0.3"],
+      "higher_is": "better",
+      "reports": ["counts", "unit_count"],
+      "rule": {"kind": "gain", "line": 1.0, "require": "lower_above"},
+      "tuning": {"point": 3.0, "sd_log_unit": 3.5, "n_units": 150, "fires": true},
+      "planned_units": 300,
+      "constructed_ties": "none",
+      "thresholds": ["model threshold 0.3", "match tolerance 120 s"],
+      "sensitivities": ["cap at 0.1, 0.2, 0.5, 0.7, 0.9", "control at margin 1"]
+    },
+    {
+      "name": "E2",
+      "statistic": "rate_ratio",
+      "of": ["control-matched", "cap-s1b-0.3"],
+      "higher_is": "better",
+      "reports": ["counts", "unit_count"],
+      "rule": {"kind": "gain", "line": 1.0, "require": "lower_above"},
+      "tuning": {"point": 2.1, "sd_log_unit": 4.0, "n_units": 100, "fires": true},
+      "planned_units": 400,
+      "constructed_ties": "none",
+      "thresholds": ["model threshold 0.3", "match tolerance 120 s"],
+      "sensitivities": ["cap at 0.1, 0.2, 0.5, 0.7, 0.9"]
+    },
+    {
+      "name": "C1",
+      "statistic": "ratio",
+      "of": ["control-margin1", "cap-s1b-0.3"],
+      "higher_is": "better",
+      "reports": ["median_unit_ratio", "share_better", "share_2x_better", "share_2x_worse", "unit_count", "trim_both"],
+      "bound_thirds_na": "the stored path records carry a period's median range error only",
+      "rule": {"kind": "cost", "line": 0.95, "require": "lower_above"},
+      "tuning": {"point": 1.003, "sd_log_unit": 0.51, "n_units": 100, "fires": true},
+      "planned_units": 400,
+      "constructed_ties": "none"
+    }
+  ],
+  "soundness": [],
+  "forecasts": [
+    {"estimand": "E1", "value": "gain, smaller than step 0's 3.0 (the threshold was read on those periods): about 2", "written": "2026-12-04", "source_run_date": "2026-12-04"},
+    {"estimand": "E2", "value": "gain, about 1.5", "written": "2026-12-04", "source_run_date": "2026-12-04"},
+    {"estimand": "C1", "value": "passes on all three; the clean condition is the closest (step 0: 1.003, sd 0.35)", "written": "2026-12-04", "source_run_date": "2026-12-04"}
+  ]
+}
