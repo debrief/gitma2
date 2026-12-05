@@ -1300,7 +1300,7 @@ information removed" was wrong (the leading mode is a course offset the fit abso
 `site/blog/2026-12-05-course-wander.md`, slides `2026-12-05-course-wander-slides.md` (figures
 `scripts/research/wander_charts.py`). `ctl` stands. Next (owner's choice): `ctl-w` with the
 posterior mean in its track on the same spent days; a calibrated bank as the simulation
-stand-in; or stop. Seeds: none claimed; PR 73 holds 393–395; the next fresh seed is 396.
+stand-in; or stop. Seeds: none claimed (PR 73, unmerged, claims 393–395); the next fresh seed is 384.
 
 ## Stack (owner decisions, 2026-10-31)
 
