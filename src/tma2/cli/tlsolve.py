@@ -41,6 +41,7 @@ LADDER_FILES = (*CONTROL_FILES, "adapt.py", "run7.py")  # spec 019
 JOIN_FILES = (*CONTROL_FILES, "layout.py", "run8.py")  # spec 025
 CARRY_FILES = (*JOIN_FILES, "carry.py", "run9.py")  # spec 026
 CPRIOR_FILES = (*CARRY_FILES, "cprior.py", "run10.py")  # spec 028
+WANDER_FILES = (*CONTROL_FILES, "carry.py", "wander.py", "run11.py")  # spec 052
 
 
 def search_code_digest(extra: tuple[str, ...] = ()) -> str:
@@ -118,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
             ecfg,
             rng_r,
             int(real_cfg.get("stride", 1)),
+            str(real_cfg.get("source", "049")),
         )
     elif long_cfg:  # whole engagements from the long simulator (its config names the seed)
         from tma2.long.sim import generate as long_generate
@@ -138,12 +140,13 @@ def main(argv: list[str] | None = None) -> int:
     imm = parse_imm_name(refs["imm"]) if refs.get("imm") else None
     ekf = parse_ekf_name(refs["ekf"]) if refs.get("ekf") else None
     run5 = plan.get("runner") == "run5"
+    run11 = plan.get("runner") == "run11"
     run6 = plan.get("runner") == "run6"
     run7 = plan.get("runner") == "run7"
     run10 = plan.get("runner") == "run10"
     run9 = plan.get("runner") == "run9" or run10
     run8 = plan.get("runner") == "run8" or run9
-    run4 = plan.get("runner") == "run4" or run5 or run6 or run7 or run8
+    run4 = plan.get("runner") == "run4" or run5 or run6 or run7 or run8 or run11
     run3 = plan.get("runner") == "run3"
     run2 = plan.get("runner") == "run2" or run3
     if run4 and plan["splits"][a.split].get("systems"):  # a split's own controls
@@ -175,6 +178,16 @@ def main(argv: list[str] | None = None) -> int:
             )
             settings = {**plan["settings"], "edited_reference": bool(sp.get("edited_reference"))}
             arrays, recs = run_shard5(periods, priors, c_params, c2, settings, imm, ekf)
+        elif run11:
+            from tma2.timelate.run11 import run_shard11
+            from tma2.timelate.wander import WanderModel
+
+            if imm is None or ekf is None or learned:
+                raise SystemExit("runner run11 needs the plan's IMM and EKF and takes no --learned")
+            model = WanderModel.from_bank(plan["wander"]["bank_json"])
+            arrays, recs = run_shard11(
+                periods, priors, c_params, c2, plan["settings"], imm, ekf, model
+            )
         elif run8:
             from tma2.timelate.run8 import run_shard8
             from tma2.timelate.run9 import run_shard9
@@ -274,7 +287,8 @@ def main(argv: list[str] | None = None) -> int:
     if real_cfg:  # no pack: the committed raw subset and the engagement seed
         from tma2.real.split import manifest_digest
 
-        data_seed, data_digest = int(ecfg["seed"]), manifest_digest()
+        data_seed = int(ecfg["seed"])
+        data_digest = manifest_digest(source=str(real_cfg.get("source", "049")))
     else:
         data_seed, data_digest = int(read_pack_header(a.inp).dataset_seed), sha256_file(a.inp)
     header = TimeLateShardHeader(
@@ -289,7 +303,9 @@ def main(argv: list[str] | None = None) -> int:
         c_code_sha256=str(c2.get("code_sha256", "")),
         search_code_sha256=search_code_digest(
             (
-                CPRIOR_FILES
+                WANDER_FILES
+                if run11
+                else CPRIOR_FILES
                 if run10
                 else CARRY_FILES
                 if run9

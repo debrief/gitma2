@@ -1,0 +1,93 @@
+{
+ "description": "Spec 052 (T008): a fresh pool of NOAA OCM Nationwide AIS days for the registered test, written before any of them was fetched. Days: one per fortnight of 2025, drawn by scripts/research/real_days.py with this salt, skipping spec 049's 52 days (exclude_days_of). Day split by this salt: validation 1, test 3. Vessels: as spec 049 (classes, per-class count, underway rule, ranked by a hash of (salt, day, mmsi)), but only those whose MMSI hashes to spec 049's test bucket (vessel_rule), so no vessel of spec 049's development or validation splits can enter. Raw subset committed under real/ais-052/.",
+ "source": "https://noaaocm.blob.core.windows.net/ais/csv2/csv2025/ais-{day}.csv.zst",
+ "licence": "CC0 1.0; credit U.S. Coast Guard Navigation Center, BOEM, NOAA Office for Coastal Management",
+ "salt": "gitma2-spec052",
+ "year": 2025,
+ "fortnights": 26,
+ "per_fortnight": 1,
+ "exclude_days_of": [
+  "configs/real/selection.json"
+ ],
+ "split_shares": {
+  "validation": 1,
+  "test": 3
+ },
+ "vessel_rule": {
+  "salt": "gitma2-spec049",
+  "shares": {
+   "development": 1,
+   "validation": 1,
+   "test": 2
+  },
+  "bucket": "test"
+ },
+ "underway_sog_kn": 3.0,
+ "min_underway_reports": 120,
+ "per_class": 16,
+ "classes": {
+  "cargo": {
+   "types": [
+    [
+     70,
+     79
+    ]
+   ]
+  },
+  "tanker": {
+   "types": [
+    [
+     80,
+     89
+    ]
+   ]
+  },
+  "passenger": {
+   "types": [
+    [
+     60,
+     69
+    ]
+   ]
+  },
+  "fishing": {
+   "types": [
+    [
+     30,
+     30
+    ]
+   ]
+  },
+  "other": {
+   "min_length_m": 20
+  }
+ },
+ "days": [
+  "2025-01-08",
+  "2025-01-19",
+  "2025-01-30",
+  "2025-02-25",
+  "2025-03-01",
+  "2025-03-22",
+  "2025-03-30",
+  "2025-04-12",
+  "2025-05-06",
+  "2025-05-09",
+  "2025-05-27",
+  "2025-06-16",
+  "2025-06-26",
+  "2025-07-10",
+  "2025-07-29",
+  "2025-08-11",
+  "2025-08-23",
+  "2025-09-01",
+  "2025-09-17",
+  "2025-10-07",
+  "2025-10-18",
+  "2025-10-24",
+  "2025-11-06",
+  "2025-11-22",
+  "2025-12-12",
+  "2025-12-24"
+ ]
+}

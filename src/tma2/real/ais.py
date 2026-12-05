@@ -43,6 +43,17 @@ def split_of(salt: str, key: str, shares: dict[str, float]) -> str:
     return names[-1]
 
 
+def vessel_split(mmsi: str, cfg: dict[str, Any]) -> str:
+    """The split an MMSI belongs to. Spec 049: by the selection's own salt and shares (a vessel
+    must match its day's split). Spec 052's fresh pool names ``vessel_rule`` (spec 049's salt
+    and shares, and the one bucket its vessels must hash to), so no vessel of spec 049's
+    development or validation splits can enter it."""
+    rule = cfg.get("vessel_rule")
+    if rule:
+        return split_of(rule["salt"] + ":mmsi", mmsi, rule["shares"])
+    return split_of(cfg["salt"] + ":mmsi", mmsi, cfg["split_shares"])
+
+
 def vessel_class(vessel_type: str, length: str, classes: dict[str, Any]) -> str | None:
     """Class name for a vessel type code, or None. ``other`` needs a stated length."""
     try:
@@ -104,7 +115,7 @@ def select(
     for m, n in underway.items():
         if n < int(cfg["min_underway_reports"]):
             continue
-        if split_of(salt + ":mmsi", m, shares) != day_split:
+        if vessel_split(m, cfg) != (cfg.get("vessel_rule") or {}).get("bucket", day_split):
             continue
         cls = vessel_class(*vtype.get(m, ("", "")), cfg["classes"])
         if cls is None:

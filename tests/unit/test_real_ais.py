@@ -92,3 +92,20 @@ def test_main_writes_gzip_and_summary(tmp_path: Path, monkeypatch) -> None:  # t
     s = json.loads(summ.read_text())
     assert s["rows_kept"] == text.count("\n") - 1
     assert len(s["out_sha256"]) == 64
+
+
+def test_a_vessel_rule_keeps_only_its_bucket() -> None:
+    """Spec 052's fresh pool: vessels must hash to spec 049's test bucket, whatever the day."""
+    shares: dict[str, float] = {"development": 1, "validation": 1, "test": 2}
+    cfg = {
+        **_cfg(per_class=10),
+        "salt": "fresh",
+        "split_shares": {"validation": 1, "test": 3},
+        "vessel_rule": {"salt": "old", "shares": shares, "bucket": "test"},
+    }
+    _h, kept, s = ais.select(_lines(), "2025-01-01", cfg)
+    mm = {line.split(",")[0] for line in kept}
+    want = {m for m in ("1", "2", "3", "5", "7") if ais.split_of("old:mmsi", m, shares) == "test"}
+    assert mm == want
+    assert s["eligible"] == len(want)
+    assert ais.vessel_split("1", _cfg()) == ais.split_of("t:mmsi", "1", {"development": 1.0})
