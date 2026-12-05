@@ -1,0 +1,69 @@
+{
+ "description": "Spec 052 T005 check: ctl-w at k = 1e-9 against ctl on six real validation periods (spent seed 382): the tracks must agree within 1 mm and the histories match.",
+ "data_split": "validation",
+ "splits": {
+  "real-val": {
+   "ranges": "configs/real/real-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "real AIS targets, spec 049 validation days (spent seed 382)",
+   "real": {
+    "split": "validation",
+    "kind": "real",
+    "engage": "configs/real/engage-val.json",
+    "stride": 12
+   }
+  }
+ },
+ "prior": "configs/timelate/tl-ranges.json",
+ "prior_broad": "configs/timelate/tl-broad.json",
+ "gh_plan": "configs/gateh/gh-a.json",
+ "references": {
+  "imm": "imm-cv0.03-ct1-w0.01-s0.0003-p4-r2",
+  "ekf": "ekf-sa0.00003-p4-r0.5"
+ },
+ "wander": {
+  "bank_json": "real/wander/bank.json"
+ },
+ "settings": {
+  "steps": 12,
+  "max_manoeuvres": 10,
+  "candidates": 10,
+  "score_every": 6,
+  "systems": [
+   "ctl"
+  ],
+  "temperatures": [
+   1
+  ],
+  "margins": [
+   1
+  ],
+  "quiets": [
+   0.01
+  ],
+  "store_tracks": 20,
+  "wander_k": [
+   1e-09
+  ]
+ },
+ "runner": "run11",
+ "reference": {
+  "sound": "history-fixed",
+  "tight_bound": 0.05
+ },
+ "study": {
+  "match_tolerance_s": 120.0,
+  "soundness_band": [
+   0.8,
+   1.3
+  ],
+  "convergence_min": 0.9,
+  "reference_flagged_max": 0.25
+ },
+ "comparisons": [
+  [
+   "ctl-d1-q0.01",
+   "ctl-w-k1e-09"
+  ]
+ ]
+}
