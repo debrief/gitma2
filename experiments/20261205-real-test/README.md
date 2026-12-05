@@ -48,4 +48,45 @@ told the history 0.040 (0.006). On real periods `ctl` ÷ that reference is 0.71:
 not arcs between legs, and the reference is no yardstick there. IMM ÷ `ctl` 6.4 (18); EKF ÷
 `ctl` 2.1 (24); one leg ÷ `ctl` 2.1 (99).
 
-Panel review: `review.md` (to follow).
+## After the panel (round 1, `review.md`: three approve with findings)
+
+Every figure reproduced (lower limits stable over five bootstrap seeds: R1 ≥ 1.81, R2 ≥ 1.050,
+R3 ≥ 1.077); no bug changes a decided figure. The rule's outputs stand as the rule's outputs.
+What they support is narrower:
+
+- **R1 says Annex B simulation overstates `ctl`'s accuracy, not that real targets are harder.**
+  The twin is matched in start, ownship stream and noise draws, not in difficulty: twins carry
+  about 4 manoeuvres against 1.1 derived, the real period's range bound is about half its
+  twin's, real periods sit farther out (median range 18.5 km against 14.8), and every other
+  system does better on the real tracks (C″ real ÷ twin 0.47, one leg 0.05, EKF 0.19, IMM 0.77).
+  `ctl`'s excess sits where it declares manoeuvres: on real periods with none derived R1 is 1.32
+  [1.11, 1.57] (would not pass 1.5); with one or more 4.31 [3.50, 5.31]; on quiet real periods
+  where `ctl` declares nothing it is better than on the twin (0.44). The cause is not separated.
+  The leading candidate is slow, persistent course curvature that Annex B lacks: on real periods
+  with no derived manoeuvre the course moves a median 19° over two hours and a constant-velocity
+  fit to the noise-free bearings leaves a median χ² of 756 (a smoothed straight line: 0.9).
+- **The derived table is blind to slow and small turns** (synthetic turns through the pipeline:
+  0 of 15 found at 0.05–0.12 °/s, 0 of 15 at 20–25° and 0.3 °/s). So R4's "false" manoeuvres are
+  not false, "quiet" real periods are not quiet, the bound on real periods is optimistic and its
+  thirds are mis-sorted (read them as told the derived table), and the reference has no meaning
+  on real data. The development finding that real targets manoeuvre "a quarter as often" partly
+  measures the detector.
+- **R2 is a small average shift, not a typical lead**: median 1.05, `ctl` better in 55% of
+  periods, mostly in the tight third (1.31; middle and loose medians 1.01); course median 1.02;
+  speed not shown. It clears the line by 0.05. `ctl`'s lead over C″ falls from about 5 on the
+  twins to this.
+- **R3 changes the typical period by nothing** (median 1.00). The gain sits where the fitted
+  prior declares fewer manoeuvres than `ctl` (191 periods: 1.34) and on loose-bound quiet periods;
+  where both declare the same number it is 1.01. It is a manoeuvre-rate correction fitted to a
+  censored table in Annex B's form, not real manoeuvre statistics. The comparison is also not
+  prior-only: `ctl` pools Annex B's and a broadened prior, the challenger is one search under one
+  prior. "Adopt" means provisionally, as a rate correction: `ctl` with the fitted prior in its
+  pool is unscored.
+- Not shown: R1 by vessel class (not in the scored arrays) and by range band; the selection
+  favours steady, well-covered coastal transits (every report at 3 kn or more), and the class
+  sample is balanced by vessel, not by period. Sensor, association and ownship tactics are
+  simulated or certain; one region and year.
+
+What follows (owner's choice): model slow course wander (in the simulator, and as a motion
+model `ctl` can fit) before fitting any further prior; score `ctl` with the fitted prior in its
+pool; a derived table that sees slow turns.

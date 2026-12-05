@@ -17,7 +17,7 @@ Reported only; the test decides:
 | R2 C″ ÷ `ctl`, real | 1.28 [0.96, 1.60], median 1.11 | 1.40 [1.13, 1.63] | 1.11 [0.89, 1.36] |
 | R3 `ctl` ÷ re-fitted-prior search, real | 1.13 [0.93, 1.38], median 1.02 | 1.00 [0.90, 1.17] | 1.21 [1.04, 1.40] |
 
-Beside, on real periods (twins in brackets): C″ ÷ `ctl` (4.40); IMM ÷ `ctl` 6.7 (21.9); EKF ÷
+Beside, on real periods (twins in brackets): C″ ÷ `ctl` is R2 above (4.40); IMM ÷ `ctl` 6.7 (21.9); EKF ÷
 `ctl` 2.3 (27.0); one leg ÷ `ctl` 2.9 (83).
 
 At 97 periods R1's lower limit is above 1.5; R2's and R3's intervals contain 1. The test has

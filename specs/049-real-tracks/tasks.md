@@ -13,5 +13,5 @@
 - [x] T011 Development run; `src/tma2/real/study.py`; Annex B densities against real (US-4).
 - [x] T012 Re-fitted prior from development tracks.
 - [x] T013 Decision record, digests, `registration.json`, `tma2-reglint`; seeds claimed.
-- [ ] T014 Validation (soundness), then test, scored once.
-- [ ] T015 Panel review, write-up, slides post, AGENTS.md entry.
+- [x] T014 Validation (soundness), then test, scored once.
+- [x] T015 Panel review, write-up, slides post, AGENTS.md entry.

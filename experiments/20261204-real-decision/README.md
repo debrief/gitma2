@@ -117,3 +117,7 @@ Changes, made before any reading:
    `r-a-test.json`), so one slow period cannot cancel ten. Shard size changes nothing a period
    computes in `run5` except C″'s padded chunks (AGENTS.md, spec 016), which is fixed before the
    test.
+
+Digests after addendum 1 (recorded by the panel; unchanged from be37ffb5 through the test run's
+commit cf23864d): `src/tma2/real/study.py` `331ad6370f39904ee7038f483b3cc6beb03bf29a60fd457759e6ae14d61f7236`,
+`src/tma2/real/split.py` `1622e0c8ab0f95f1f84a57a2085f023d2aa5154edd987f2b8bf7fbbccb7f9301`.

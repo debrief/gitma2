@@ -1251,16 +1251,30 @@ and latency, or the cheap oracle: a search told the true sd and correlated share
 
 049 (the time-late control on real AIS target tracks, `specs/049-real-tracks/`; owner 2026-12-03
 "Real AIS tracks", raw public-domain data committed; constitution 1.4.0; a registered study, not a
-gate; nothing trained; in progress). NOAA OCM Nationwide AIS 2025 (CC0), 52 days fetched on CI
+gate; nothing trained; done). NOAA OCM Nationwide AIS 2025 (CC0), 52 days fetched on CI
 (`ais-fetch.yml`, `src/tma2/real/ais.py`) into `real/ais/`; days and vessels split by hash
 (`configs/real/selection.json`). `real/track.py` (2-hour underway periods, Whittaker smoother),
 `real/segment.py` (derived manoeuvres), `real/engage.py` (simulated ownship and bearings around a
-real track, and an Annex B twin from the same draws), `real/split.py`; `tma2-tlsolve` split key
-`real`. Development (seed 348 reused): `experiments/20261204-real-{fr003,dev,dev-run,dev-run2,
-prior}/`: `ctl` 2.3 times worse on real tracks than on their twins; C″ ÷ `ctl` 1.5 real against
-6 twin; a prior fitted to real tracks (`configs/real/real-ranges.json`) 1.13 in sample; the
-reference told the derived history is no reference on real data. Seeds 376 to 381 are PR 69's
-(specs 044 to 046), recorded here to keep the registry whole; 382 validation, 383 test.
+real track, an Annex B twin from the same draws; manoeuvre tables under
+`parameters.target_manoeuvres`, where the bound reads them), `real/split.py` (`stride`;
+`MAX_DERIVED` 10), `real/study.py` (R1–R4, day bootstrap); `tma2-tlsolve` split key `real`;
+`tlmerge.yml` scores one plan from several runs' shards. Development (seed 348 reused):
+`experiments/20261204-real-{fr003,dev,dev-run,dev-run2,prior}/`; prior fitted to development
+tracks `configs/real/real-ranges.json`. Decision `experiments/20261204-real-decision/` (plan
+`configs/timelate/tl-r-a.json`, addendum 1: periods over 10 derived manoeuvres left out, test in
+shards of five), validation seed 382 (`20261204-real-val/`, S1 1.08), **test record
+`experiments/20261205-real-test/` (seed 383, 395 periods, 29 days, scored once): R1 `ctl` real ÷
+twin 2.14 [1.81, 2.51] (simulation does not stand in); R2 C″ ÷ `ctl` 1.17 [1.05, 1.31] (`ctl`
+stays); R3 `ctl` ÷ fitted-prior search 1.16 [1.08, 1.25] (adopt, provisionally). Panel round 1
+(`review.md`): three approve with findings.** Narrowed: R1 is `ctl`'s mismatch, not real
+targets being harder (every other system is better on the real tracks; the real bound is half the
+twins'; quiet real 1.32, manoeuvring 4.31); the derived table misses turns under about 0.12 °/s
+or 25°, "quiet" real tracks drift a median 19° in two hours, so R4's false manoeuvres are not
+false and the real bound is optimistic; R2 median 1.05; R3 median 1.00, a rate correction, and
+`ctl` with the fitted prior in its pool is unscored. Write-up `site/blog/2026-12-05-real-tracks.md`,
+slides `2026-12-05-real-tracks-slides.md` (figures `scripts/research/real_charts.py`). Next
+(owner's choice): model slow course wander before any further prior. Seeds 376 to 381 are PR 69's
+(specs 044 to 046), recorded here to keep the registry whole; 382 validation, 383 test (used).
 The next fresh seed is 384.
 
 ## Stack (owner decisions, 2026-10-31)
@@ -1836,3 +1850,9 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   is not a "why"; carry its reviewer's caveats with it. When a stop rests on a line you chose,
   say what neighbouring lines give. Check your own project notes against the records while
   writing: two figures in them were wrong.
+- Spec 049 panel: a twin matched in start and draws is not matched in difficulty; read every
+  system's real ÷ twin before saying real targets are harder (only `ctl` was worse). A derived
+  "truth" from smoothed tracks inherits the detector's blind spots: test it on slow and small
+  turns, not only on the simulator's own manoeuvres, before calling declarations false. A run's
+  slowest period sets the shard: one real period with 17 manoeuvres did not finish in six hours.
+  GitHub artifact blobs are not reachable from the session; merge runs on CI (`tlmerge.yml`).
