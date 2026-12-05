@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- Spec 052 slides deck (site/docs/process/reporting.md). Figures: site/static/img/2026-12-05-course-wander/. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slow course wander</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 28px; }
+      .reveal h2 { font-size: 1.4em; text-transform: none; }
+      .reveal img { max-height: 56vh; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal ul { font-size: 0.9em; }
+      .reveal table { font-size: 0.7em; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.8em">Slow course wander</h1>
+          <p>A control that integrates it out loses; a twin that carries it overshoots</p>
+          <p class="small">2026-12-05 · spec 052 · gitma2 · development on spent seed 382 · stopped before registration · nothing trained</p>
+        </section>
+
+        <section>
+          <h2>Overview: the question</h2>
+          <ul>
+            <li>Spec 049: <code>ctl</code> is 2.14 times worse on real AIS tracks than on their Annex B twins. Every other system did better on the real tracks.</li>
+            <li>Real "quiet" ships drift: a median of 10° of course over two hours, 52° at the 90th percentile.</li>
+            <li>Does that wander explain the gap? Spec 052 built both sides: a twin with wander, and a control that allows for it.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>The wander twin carries real wander, and too much</h2>
+          <img src="../../img/2026-12-05-course-wander/ranges.svg" alt="Course range over 15-minute windows: real, Annex B twins, wander twins" />
+          <p class="small">Each wander twin takes one development period's course and speed deviations (manoeuvres flattened out). Annex B twins have none. The bank overshoots real targets from the median up: 17° against 9° at the upper quartile.</p>
+        </section>
+
+        <section>
+          <h2>ctl-w: wander integrated out of the bearings</h2>
+          <ul>
+            <li>The bearings' covariance gains the displacement a slow, mean-reverting course (sd 12.5°, 110 minutes) would cause, scaled by k.</li>
+            <li>The search, the prior and the declaration are <code>ctl</code>'s. At k = 0 it is <code>ctl</code>; a CI run gave identical errors.</li>
+            <li>Rule, written first: choose the k with the best median on real tracks among those with no median loss on Annex B twins. Stop if none beats <code>ctl</code>.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>ctl-w loses everywhere</h2>
+          <img src="../../img/2026-12-05-course-wander/ratios.svg" alt="ctl over ctl-w in range by k and kind of target" />
+          <p class="small">97 periods of spec 049's validation days. Real at k = 0.5: 0.82 [0.73, 0.93], median 0.97. The loss grows with k, and it is there on the wander twins too, the case the model was built for.</p>
+        </section>
+
+        <section>
+          <h2>Why, probably</h2>
+          <ul>
+            <li>A slow wander and the slow bearing curvature that tells range look alike.</li>
+            <li>At k = 0.5 the leading wander mode is about 5.5 noise sds on every bearing, so integrating it out removes most of that curvature.</li>
+            <li>The loss is largest where the bound is tightest (0.80 against 0.98 loose, real, k = 0.5). Not tested further.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What the wander twin says about the gap</h2>
+          <img src="../../img/2026-12-05-course-wander/kinds.svg" alt="ctl's errors: real over each twin, wander twin over Annex B twin" />
+          <p class="small"><code>ctl</code>'s own errors. Real ÷ Annex B twin 2.49 (R1 again); real ÷ wander twin 0.70 [0.53, 1.13] in range, 0.46 in course. Wander of this size is enough to account for the gap, and more.</p>
+        </section>
+
+        <section>
+          <h2>Not achieved</h2>
+          <ul>
+            <li>No k for registration: the stop line fired. No fresh seed; the 26 fresh AIS days are committed and unused.</li>
+            <li>How much of the gap wander explains: the bank is too strong to say.</li>
+            <li>Other wander models: a few wander states in the fit, or an intensity per period.</li>
+            <li>k below 0.5, and the plan's confirming days (spec 049's test days).</li>
+            <li>A working soundness check: the planned one reads 7.1 on wander twins, because the bound does not know the wander.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What comes next</h2>
+          <ul>
+            <li><code>ctl</code> stays the standing time-late system.</li>
+            <li>Options: calibrate the bank to real targets and register the wander twin as the simulation stand-in; try wander as fitted states rather than covariance; or stop the real-track line here.</li>
+            <li>The owner decides.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>
