@@ -1357,7 +1357,17 @@ owner 2026-12-04 "yes - please try option 1"; a registered study; in progress).
   validation seed 394; test seed 395 scored once against the control and the null rule at matched
   misses and the untrained model; harm is read against the matched margin (changed, stated in the
   record). Post-hoc curve on seed 392: `experiments/20261204-judge/posthoc/`.
-- Seeds: 392 test (used), 393 stream, 394 validation, 395 test; the next fresh seed is 396.
+- **Trained judge read** (training run 47506111751, $3.43, December's Modal total $16.12 of
+  $18; validation `experiments/20261205-judge2-val/`: thresholds `ft` 0.15, `s1b` 0.1; **test
+  record `experiments/20261205-judge2/`, seed 395, 300 quiet and 528 Annex B periods (600
+  registered; the pack holds 528), scored once): trained judge not shown** (C1 clean 0.974
+  [0.948, 0.995] against 0.95), **the untrained model's cap at 0.1 holds** (all four errors:
+  quiet periods given a manoeuvre 0.513 at margin 1, 0.413 at matched misses, 0.250 capped; E1
+  1.65 [1.39, 1.96], E2 1.17 [1.10, 1.25]), **training not shown**. At equal thresholds the two
+  models are the same judge; the verdicts differ by a threshold step inside bootstrap noise. On
+  clean data the cap is worse than the control at matched misses on quiet periods. No classical
+  control for the probability was run. Nothing adopted; what follows is the owner's choice.
+- Seeds: 392 test, 393 stream, 394 validation, 395 test (all used); the next fresh seed is 396.
 
 ## Stack (owner decisions, 2026-10-31)
 
