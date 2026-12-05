@@ -1,0 +1,15 @@
+name: ais-fetch-052
+# Spec 052 (T008): fetch the fresh pool of AIS days named in configs/real/selection-052.json
+# with ais-fetch.yml's jobs; the raw subset lands in real/ais-052/ on results/ais-<run id>.
+# Push a branch ais052/<name> to run it.
+on:
+  push:
+    branches: ["ais052/**"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    uses: ./.github/workflows/ais-fetch.yml
+    with:
+      selection: configs/real/selection-052.json
+      outdir: real/ais-052

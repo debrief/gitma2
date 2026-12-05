@@ -119,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
             ecfg,
             rng_r,
             int(real_cfg.get("stride", 1)),
+            str(real_cfg.get("source", "049")),
         )
     elif long_cfg:  # whole engagements from the long simulator (its config names the seed)
         from tma2.long.sim import generate as long_generate
@@ -286,7 +287,8 @@ def main(argv: list[str] | None = None) -> int:
     if real_cfg:  # no pack: the committed raw subset and the engagement seed
         from tma2.real.split import manifest_digest
 
-        data_seed, data_digest = int(ecfg["seed"]), manifest_digest()
+        data_seed = int(ecfg["seed"])
+        data_digest = manifest_digest(source=str(real_cfg.get("source", "049")))
     else:
         data_seed, data_digest = int(read_pack_header(a.inp).dataset_seed), sha256_file(a.inp)
     header = TimeLateShardHeader(

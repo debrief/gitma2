@@ -5,9 +5,20 @@ name: ais-fetch
 # (real/ais/<day>.csv.gz, real/ais/<day>.json). Runs when the selection file changes on a branch.
 on:
   push:
-    paths: ["configs/real/selection.json", ".github/workflows/ais-fetch.yml"]
+    paths: ["configs/real/selection.json"]
+  workflow_call:  # spec 052 (ais052.yml): another selection file and output folder
+    inputs:
+      selection:
+        type: string
+        default: configs/real/selection.json
+      outdir:
+        type: string
+        default: real/ais
 permissions:
   contents: write
+env:
+  SEL: ${{ inputs.selection || 'configs/real/selection.json' }}
+  OUTDIR: ${{ inputs.outdir || 'real/ais' }}
 jobs:
   days:
     runs-on: ubuntu-latest
@@ -16,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: d
-        run: echo "days=$(python3 -c 'import json;print(json.dumps(json.load(open("configs/real/selection.json"))["days"]))')" >> "$GITHUB_OUTPUT"
+        run: echo "days=$(python3 -c 'import json,os;print(json.dumps(json.load(open(os.environ["SEL"]))["days"]))')" >> "$GITHUB_OUTPUT"
   fetch:
     needs: days
     runs-on: ubuntu-latest
@@ -33,17 +44,17 @@ jobs:
           set -euo pipefail
           sudo apt-get install -y -qq zstd >/dev/null
           DAY="${{ matrix.day }}"
-          URL=$(python3 -c "import json;print(json.load(open('configs/real/selection.json'))['source'].format(day='$DAY'))")
+          URL=$(python3 -c "import json;print(json.load(open('$SEL'))['source'].format(day='$DAY'))")
           SRC="$RUNNER_TEMP/src.zst"
           for i in 1 2 3; do curl -sS -fL -m 1200 -o "$SRC" "$URL" && break; sleep $((i * 30)); done
           SHA=$(sha256sum "$SRC" | cut -d' ' -f1)
-          mkdir -p "$RUNNER_TEMP/out/real/ais"
+          mkdir -p "$RUNNER_TEMP/out/$OUTDIR"
           zstd -dc "$SRC" | PYTHONPATH=src python3 -m tma2.real.ais \
-            --config configs/real/selection.json --day "$DAY" \
-            --out "$RUNNER_TEMP/out/real/ais/$DAY.csv.gz" \
-            --summary "$RUNNER_TEMP/out/real/ais/$DAY.json" \
+            --config "$SEL" --day "$DAY" \
+            --out "$RUNNER_TEMP/out/$OUTDIR/$DAY.csv.gz" \
+            --summary "$RUNNER_TEMP/out/$OUTDIR/$DAY.json" \
             --source-sha256 "$SHA" --source-url "$URL"
-          ls -l "$RUNNER_TEMP/out/real/ais/"
+          ls -l "$RUNNER_TEMP/out/$OUTDIR/"
       - uses: actions/upload-artifact@v4
         with:
           name: day-${{ matrix.day }}
@@ -65,10 +76,10 @@ jobs:
           BRANCH="results/ais-$GITHUB_RUN_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp configs/real/selection.json "$RUNNER_TEMP/out/real/ais/selection.json"
+          cp "$SEL" "$RUNNER_TEMP/out/$OUTDIR/selection.json"
           python3 - <<'PY'
           import json, os, glob
-          d = os.path.join(os.environ["RUNNER_TEMP"], "out/real/ais")
+          d = os.path.join(os.environ["RUNNER_TEMP"], "out", os.environ["OUTDIR"])
           days = [json.load(open(f)) for f in sorted(glob.glob(d + "/2*.json"))]
           m = {"run_id": os.environ["GITHUB_RUN_ID"], "commit": os.environ["GITHUB_SHA"], "days": days}
           json.dump(m, open(d + "/manifest.json", "w"), indent=1)

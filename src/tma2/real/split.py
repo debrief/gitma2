@@ -28,21 +28,33 @@ AIS = Path("real/ais")
 MAX_DERIVED = 10
 
 
-def days(split: str, root: Path = Path(".")) -> list[Path]:
-    sel = json.loads((root / "configs/real/selection.json").read_text())
+SOURCES = {  # spec 052: a fresh pool of days beside spec 049's
+    "049": (Path("configs/real/selection.json"), AIS),
+    "052": (Path("configs/real/selection-052.json"), Path("real/ais-052")),
+}
+
+
+def days(split: str, root: Path = Path("."), source: str = "049") -> list[Path]:
+    sel_path, ais = SOURCES[source]
+    sel = json.loads((root / sel_path).read_text())
     out = []
-    for f in sorted(glob.glob(str(root / AIS / "2*.csv.gz"))):
+    for f in sorted(glob.glob(str(root / ais / "2*.csv.gz"))):
         if split_of(sel["salt"] + ":day", Path(f).name[:10], sel["split_shares"]) == split:
             out.append(Path(f))
     return out
 
 
-def manifest_digest(root: Path = Path(".")) -> str:
-    return hashlib.sha256((root / AIS / "manifest.json").read_bytes()).hexdigest()
+def manifest_digest(root: Path = Path("."), source: str = "049") -> str:
+    return hashlib.sha256((root / SOURCES[source][1] / "manifest.json").read_bytes()).hexdigest()
 
 
 def track_periods(
-    split: str, start: int, count: int, root: Path = Path("."), stride: int = 1
+    split: str,
+    start: int,
+    count: int,
+    root: Path = Path("."),
+    stride: int = 1,
+    source: str = "049",
 ) -> list[Any]:
     """[(ordinal, TrackPeriod)] for ordinals start … start + count − 1 of the split. With a
     stride, ordinal k is the split's period k × stride, so a sample spreads over every day."""
@@ -53,7 +65,7 @@ def track_periods(
     def picked(g: int) -> bool:
         return g % stride == 0 and start <= g // stride < start + count
 
-    for f in days(split, root):
+    for f in days(split, root, source):
         for r in track.read_day(f):
             st = track.starts(r)
             mine = {t for i, t in enumerate(st) if picked(j + i)}
@@ -75,6 +87,7 @@ def periods(
     config: dict[str, Any],
     R: dict[str, Any],
     stride: int = 1,
+    source: str = "049",
 ) -> list[Period]:
     """Time-late periods (whole 2-hour engagements) of the real targets, their Annex B twins or
     their wander twins (spec 052)."""
@@ -83,7 +96,7 @@ def periods(
     if kind not in ("real", "twin", "wander"):
         raise ValueError(f"kind {kind!r}: real, twin or wander")
     out = []
-    for ordinal, tp in track_periods(split, start, count, stride=stride):
+    for ordinal, tp in track_periods(split, start, count, stride=stride, source=source):
         real, twin = engage.engage(tp, ordinal, int(config["seed"]), config, R)
         if len(real.meta["manoeuvres"]) > MAX_DERIVED:
             continue
