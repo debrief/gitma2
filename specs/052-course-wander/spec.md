@@ -34,7 +34,8 @@ sides:
 
 - **In the simulator:** a twin with wander fitted to real tracks. Does `ctl` find it as hard as
   the real track?
-- **In `ctl`:** a motion model whose legs may curve slowly, with a prior fitted to real tracks.
+- **In `ctl`:** a motion model that lets the target wander, fitted to real tracks (amended after
+  US1: wander integrated out of the bearing likelihood, not curved legs).
   Does it beat `ctl` on real tracks without losing on Annex B targets?
 
 ## User Scenarios & Testing *(mandatory)*
@@ -57,15 +58,22 @@ Fit candidate processes and compare them by held-out likelihood on development t
 Development tracks only; nothing here uses a seed.
 
 **Acceptance**: a development record gives the table, the candidates' fitted parameters and
-held-out likelihoods, and the chosen process with a one-line reason. The chosen process,
+held-out likelihoods, and the chosen process with a one-line reason. ~~The chosen process,
 simulated, reproduces the real course-range distribution: median and 90th percentile at 120
-minutes within 20% of the real values.
+minutes within 20% of the real values.~~ *Amended 2026-12-05 after US1
+(`experiments/20261205-wander-dev/`), before any registered result:* no parametric process met
+that line, and real tracks fail it against real tracks: the two vessel halves differ by 39% at
+the 90th percentile. The wander twin therefore resamples real development wander (US2), and
+the record reports the fresh tracks' course ranges beside the wander twins' and beside the
+half-to-half spread.
 
 ### User Story 2 - A wander twin (Priority: P1)
 
 Beside each real period and its Annex B twin, a **wander twin**: the same Annex B target, start,
-ownship stream and noise draws, with the chosen wander process added to its course (and speed,
-if User Story 1 finds speed wander material). Wander draws come from a stream of their own, so
+ownship stream and noise draws, with wander added to its course and speed. *Amended after US1:*
+the wander is a development quiet period's own course deviation c(t) − c(0) and speed ratio
+v(t) / v(0), and the period is drawn by the twin's own stream. Speed wander is material: the
+median speed range over 2 hours is 1.0 knot. Wander draws come from a stream of their own, so
 the Annex B twin is unchanged byte for byte. Wander at zero must reproduce the Annex B twin
 exactly.
 
@@ -79,20 +87,22 @@ exactly.
 
 ### User Story 3 - A motion `ctl` can fit (Priority: P1)
 
-`ctl-w`: `ctl` with each leg's course allowed a slow, persistent change. The default
-parameterisation is one course rate per leg, which makes the leg an arc of large radius. Each
-rate carries a Gaussian prior whose sd is fitted to development tracks (US1). Under that prior
-the Laplace evidence pairs every density with its volume, as specs 014 and 015 require. If US1
-chooses another process, the plan states its parameterisation. Manoeuvres and their prior are
-unchanged. Everything else (search, declaration at margin 1, quiet probability 0.01, pooled
-priors, editing) is `ctl`'s registered code.
+`ctl-w`: `ctl` with a bearing likelihood that knows targets wander. *Amended after US1:* wander
+is better described as a mean-reverting course whose intensity varies from stretch to stretch
+(sd 12.5°, time constant 110 minutes) than as curved legs. Curved legs score 2,000 held-out
+nats worse. So `ctl-w` does not add a rate per leg. It keeps `ctl`'s unknowns, history search,
+priors and declaration. Its bearings' covariance gains the lateral (and, from speed wander,
+along-track) displacement that such a process produces, seen at the line of sight, scaled by an
+intensity k chosen on development data. The evidence then integrates wander out instead of
+explaining it with manoeuvres.
 
 **Acceptance**:
 
-- With the rate prior's sd at 0, `ctl-w` equals `ctl` on a fixed set of periods (same
-  histories, tracks within 1 mm on one machine).
-- A unit test checks the extended prior's density against its Laplace volume, parameter by
-  parameter and at the support's edges.
+- With k = 0, `ctl-w` equals `ctl` on a fixed set of periods (same histories, tracks within
+  1 mm on one machine).
+- A unit test checks the whitened likelihood against a dense covariance solve, and checks that
+  the covariance's log-determinant does not depend on the history, so it cancels between
+  histories.
 - On development data, `ctl-w` declares fewer manoeuvres on quiet real periods than `ctl`. This
   is reported, not a gate.
 
@@ -119,7 +129,7 @@ against one or more.
 **Acceptance**: the registration fixes, before any validation result exists:
 
 - the estimands;
-- the rate prior's parameters and digest;
+- the wander covariance's parameters, the intensity k and their digest;
 - the splits and seeds;
 - a soundness check;
 - a decision rule:
@@ -136,11 +146,10 @@ against one or more.
   process against *all* quiet real periods.
 - **Speed wander.** Real speed drifts too. It is included only if US1 shows it is material:
   a speed range over 120 minutes whose median exceeds 1 knot.
-- **Curvature that mimics range information.** A curved leg trades course rate against range
-  (a slow turn and a range error can look alike in bearings). Report `ctl-w`'s efficiency by
-  thirds of the bound, and its error on Annex B held-course twins, where any curvature it fits
-  is false.
-- **Run time.** `ctl` already needed shards of five real periods. One more unknown per leg may
+- **Wander that mimics range information.** Lateral target wander and range can look alike in
+  bearings. Report `ctl-w`'s efficiency by thirds of the bound, and its error on Annex B
+  held-course twins, which do not wander.
+- **Run time.** `ctl` already needed shards of five real periods. A whitened likelihood may
   double it. The plan measures the cost on development data and sizes the shards.
 
 ## Requirements *(mandatory)*
@@ -155,8 +164,8 @@ against one or more.
 - **FR-003**: `ctl` runs unchanged (registered code and settings). `ctl-w` is a separate system
   with its own code digest. `ctl`'s registered files are not edited: `ctl-w` wraps or subclasses
   them, as spec 030's carried prior did.
-- **FR-004**: The wander process and the rate prior are fitted on development tracks only, and
-  their parameters and digest are bound in the decision record.
+- **FR-004**: The wander source, the wander covariance and k are fitted on development tracks
+  only. Their parameters and digest are bound in the decision record.
 - **FR-005**: Wander in the twin is drawn from its own stream. With wander off, the twin is the
   spec 049 twin byte for byte (tested).
 - **FR-006**: Every paired ratio is reported with its period count, the median per-period ratio,
@@ -171,8 +180,8 @@ against one or more.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: A fitted wander process whose simulated course range matches real quiet periods
-  (median and 90th percentile at 120 minutes within 20%).
+- **SC-001** *(amended after US1)*: the wander twins' quiet course ranges at 60 and 120 minutes
+  are reported beside fresh real tracks' and beside the development half-to-half spread.
 - **SC-002**: W1 to W3 reported with intervals on fresh real tracks, scored once, at least 300
   scored periods.
 - **SC-003**: The record says, by the registered rule, whether `ctl-w` replaces `ctl`, and
@@ -184,7 +193,7 @@ against one or more.
   how much wander alone explains. A null on W1 with W4 near R1 points elsewhere.
 - **Censored statistics.** Wander fitted between derived manoeuvres understates the drift that
   the table misses. US2 checks against all quiet periods.
-- **Identifiability.** Curvature and range trade off. `ctl-w` may lose where the bound is tight,
+- **Identifiability.** Wander and range trade off. `ctl-w` may lose where the bound is tight,
   and W2 and the thirds watch for it.
 - **Fresh data.** New days may differ in season and traffic. The new pool's class mix and the
   share of periods kept are reported beside spec 049's.
