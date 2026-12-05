@@ -86,3 +86,35 @@ def test_a_whitener_refuses_another_problem() -> None:
 def test_the_model_reads_the_bank() -> None:
     m = wander.WanderModel.from_bank(ROOT / "real/wander/bank.json", k=2.0)
     assert m.k == 2.0 and 0.05 < m.course_sd_rad < 1.0 and m.course_t_s > 600
+
+
+def test_wander_mean_follows_a_known_wander() -> None:
+    """Bearings made by the linearised wander map from a known latent draw: the posterior-mean
+    read-out moves the track towards the truth, and its bearing change matches B û."""
+    pb, ref = _problem()
+    t, ox, oy, _z, v, sigma = pb
+    model = wander.WanderModel(0.2, 6000.0, 0.08, 5000.0, k=0.7)
+    b, fc, fs, grid = wander.factors(pb, ref, model)
+    rng = np.random.default_rng(3)
+    u = rng.normal(size=b.shape[1])
+    dc, ds = fc @ u[: fc.shape[1]], fs @ u[fc.shape[1] :]
+    gx, gy = np.interp(grid, t, ref[:, 2]), np.interp(grid, t, ref[:, 3])
+    vb, cb = np.hypot(gx, gy), np.arctan2(gx, gy)
+    a = np.clip(t[:, None] - grid[None, :], 0.0, wander.GRID_S)
+    tx = ref[:, 0] + a @ (vb * (dc * np.cos(cb) + ds * np.sin(cb)))
+    ty = ref[:, 1] + a @ (vb * (-dc * np.sin(cb) + ds * np.cos(cb)))
+    z = np.arctan2(tx - ox, ty - oy) + rng.normal(0, sigma, t.size)
+    pz: retest.Problem = (t, ox, oy, z, v, sigma)
+    out, info = wander.wander_mean(pz, ref, model, ref)
+    before = np.hypot(ref[:, 0] - tx, ref[:, 1] - ty)
+    after = np.hypot(out[:, 0] - tx, out[:, 1] - ty)
+    assert np.median(after) < 0.8 * np.median(before)  # bearings see only the cross-line part
+    assert info["max_shift_m"] > 0
+    valid = v.astype(bool)
+    zb = np.arctan2(out[valid, 0] - ox[valid], out[valid, 1] - oy[valid])
+    z0 = np.arctan2(ref[valid, 0] - ox[valid], ref[valid, 1] - oy[valid])
+    uhat = np.linalg.solve(
+        sigma**2 * np.eye(b.shape[1]) + b.T @ b, b.T @ np.angle(np.exp(1j * (z[valid] - z0)))
+    )
+    lin = b @ uhat
+    assert np.max(np.abs((zb - z0) - lin)) < 0.05 * np.max(np.abs(lin)) + 1e-4
