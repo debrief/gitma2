@@ -23,7 +23,7 @@ from typing import Any
 
 import numpy as np
 
-from tma2.long.sim import H, Engagement, _integrate, _profile, _target_plan
+from tma2.long.sim import Engagement, H, _integrate, _profile, _target_plan
 from tma2.real.engage import TWIN_STREAM, _assemble, _meta
 from tma2.real.track import TrackPeriod
 from tma2.sim.geometry import turn_rows

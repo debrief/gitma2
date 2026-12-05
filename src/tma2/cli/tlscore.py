@@ -43,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     shifted = plan.get("runner") == "run5"
     adaptive = plan.get("runner") == "run6"
     laddered = plan.get("runner") == "run7"
-    controls = plan.get("runner") == "run4" or shifted or adaptive or laddered
+    controls = plan.get("runner") in ("run4", "run11") or shifted or adaptive or laddered
     repair = plan.get("runner") == "run3" or controls
     study = plan.get("runner") == "run2" or repair
     for split in plan["splits"]:
