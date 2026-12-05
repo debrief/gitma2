@@ -76,16 +76,21 @@ def periods(
     R: dict[str, Any],
     stride: int = 1,
 ) -> list[Period]:
-    """Time-late periods (whole 2-hour engagements) of the real targets or their twins."""
+    """Time-late periods (whole 2-hour engagements) of the real targets, their Annex B twins or
+    their wander twins (spec 052)."""
     from tma2.timelate.periods import Period
 
-    if kind not in ("real", "twin"):
-        raise ValueError(f"kind {kind!r}: real or twin")
+    if kind not in ("real", "twin", "wander"):
+        raise ValueError(f"kind {kind!r}: real, twin or wander")
     out = []
     for ordinal, tp in track_periods(split, start, count, stride=stride):
         real, twin = engage.engage(tp, ordinal, int(config["seed"]), config, R)
         if len(real.meta["manoeuvres"]) > MAX_DERIVED:
             continue
         e: Engagement = real if kind == "real" else twin
+        if kind == "wander":  # spec 052: the twin with real development wander
+            from tma2.real.wander import wander_twin
+
+            e = wander_twin(tp, ordinal, int(config["seed"]), config, R)
         out.append(Period(ordinal, e.meta, e.own, e.tgt, e.obs, 0, e.samples, e.dt))
     return out
