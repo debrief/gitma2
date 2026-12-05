@@ -47,6 +47,9 @@ def main() -> None:
     a = ap.parse_args()
     plan = json.loads(a.plan.read_text())
     ks = [f"ctl-w-k{float(k):g}" for k in plan["settings"]["wander_k"]]
+    step2 = bool(plan["settings"].get("wander_mean"))
+    if step2:  # each also with the wander's posterior mean (step 2)
+        ks += [f"{n}-m" for n in ks]
     data = {k: load(a.run, k) for k in KINDS}
     # real periods over MAX_DERIVED are left out everywhere (spec 049, addendum 1)
     real_true = {r["ordinal"]: len(r["true"]) for r in data["real"][1]}
@@ -88,10 +91,18 @@ def main() -> None:
         res["seconds_median"] = {s: float(np.median(v)) for s, v in sec.items() if v}
         res["seconds_p90"] = {s: float(np.quantile(v, 0.9)) for s, v in sec.items() if v}
         out[kind] = res
-    # the plan's rule (section 5)
-    ok = [s for s in ks if out["twin"][f"ctl / {s}"]["range"]["median_ratio"] >= 1.0]
-    best = max(ok, key=lambda s: out["real"][f"ctl / {s}"]["range"]["median_ratio"], default=None)
-    stop = best is None or out["real"][f"ctl / {best}"]["range"]["median_ratio"] <= 1.0
+
+    def med(kind: str, s: str) -> float:
+        return float(out[kind][f"ctl / {s}"]["range"]["median_ratio"])
+
+    if step2:  # experiments/20261205-wander-ctlw-dev2/protocol.md
+        ok = [s for s in ks if s.endswith("-m") and med("twin", s) >= 0.95]
+        best = max(ok, key=lambda s: med("real", s), default=None)
+        stop = best is None or med("real", best) <= 1.0 or med("wander", best) <= 1.0
+    else:  # the plan's rule (section 5)
+        ok = [s for s in ks if med("twin", s) >= 1.0]
+        best = max(ok, key=lambda s: med("real", s), default=None)
+        stop = best is None or med("real", best) <= 1.0
     out["rule"] = {"eligible": ok, "chosen": best, "stop": stop}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(out, indent=1) + "\n")
