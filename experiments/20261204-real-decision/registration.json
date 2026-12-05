@@ -1,0 +1,155 @@
+{
+ "spec": "049",
+ "plan": "configs/timelate/tl-r-a.json",
+ "seeds": {
+  "validation": 382,
+  "test": 383
+ },
+ "unit": "period",
+ "chained": false,
+ "systems": [
+  "ctl-real",
+  "ctl-twin",
+  "c2-real",
+  "true-real",
+  "ref-full-real",
+  "ref-full-twin",
+  "search3-real",
+  "imm-real",
+  "ekf-real",
+  "one-leg-real"
+ ],
+ "reported_beside": [
+  "ref-full-real",
+  "search3-real",
+  "imm-real",
+  "ekf-real",
+  "one-leg-real"
+ ],
+ "estimands": [
+  {
+   "name": "R1",
+   "statistic": "ratio",
+   "of": [
+    "ctl-real",
+    "ctl-twin"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "gain",
+    "line": 1.5,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 2.26,
+    "sd_log_unit": 1.54,
+    "n_units": 100,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "R2",
+   "statistic": "ratio",
+   "of": [
+    "c2-real",
+    "ctl-real"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "gain",
+    "line": 1.0,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.51,
+    "sd_log_unit": 1.06,
+    "n_units": 100,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "R3",
+   "statistic": "ratio",
+   "of": [
+    "ctl-real",
+    "true-real"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "gain",
+    "line": 1.0,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.13,
+    "sd_log_unit": 0.7,
+    "n_units": 100,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none"
+  }
+ ],
+ "soundness": [
+  {
+   "name": "S1",
+   "unit": "period",
+   "expected_under_own_model": 1.0,
+   "fault_tested": true
+  }
+ ],
+ "forecasts": [
+  {
+   "estimand": "R1",
+   "value": "gain",
+   "written": "2026-12-04",
+   "source_run_date": "2026-12-04"
+  },
+  {
+   "estimand": "R2",
+   "value": "gain",
+   "written": "2026-12-04",
+   "source_run_date": "2026-12-04"
+  },
+  {
+   "estimand": "R3",
+   "value": "not shown",
+   "written": "2026-12-04",
+   "source_run_date": "2026-12-04"
+  }
+ ]
+}

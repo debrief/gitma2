@@ -1,0 +1,9 @@
+{
+ "name": "r-a-val",
+ "plan": "configs/timelate/tl-r-a.json",
+ "what": "Spec 049 validation: run 47332402017 (shard real-val 7, periods 70-79, cancelled at the 350-minute job limit) with run 47396637960 (those ten periods one a job). The re-run shards are offset by 100.",
+ "runs": [
+  {"id": 47332402017, "offset": 0, "skip": ["real-val.7"]},
+  {"id": 47396637960, "offset": 100}
+ ]
+}
