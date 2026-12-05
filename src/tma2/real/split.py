@@ -1,0 +1,91 @@
+"""Real periods of a split, by ordinal (spec 049, task T010).
+
+Ordinals run over the split's days in date order, each day's vessels in key order and each
+vessel's periods in time. Counting needs no fitting (``track.starts``), so a shard builds only
+its own periods.
+"""
+
+from __future__ import annotations
+
+import glob
+import hashlib
+import json
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+from tma2.long.sim import Engagement
+from tma2.real import engage, track
+from tma2.real.ais import split_of
+
+if TYPE_CHECKING:
+    from tma2.timelate.periods import Period
+
+AIS = Path("real/ais")
+# Addendum 1 (decision record, 2026-12-04, before any validation result was read): a period whose
+# derived table holds more manoeuvres than the search may declare (max_manoeuvres 10) is left
+# out, real and twin together. One such validation period (17) did not finish in a CI job's six
+# hours.
+MAX_DERIVED = 10
+
+
+def days(split: str, root: Path = Path(".")) -> list[Path]:
+    sel = json.loads((root / "configs/real/selection.json").read_text())
+    out = []
+    for f in sorted(glob.glob(str(root / AIS / "2*.csv.gz"))):
+        if split_of(sel["salt"] + ":day", Path(f).name[:10], sel["split_shares"]) == split:
+            out.append(Path(f))
+    return out
+
+
+def manifest_digest(root: Path = Path(".")) -> str:
+    return hashlib.sha256((root / AIS / "manifest.json").read_bytes()).hexdigest()
+
+
+def track_periods(
+    split: str, start: int, count: int, root: Path = Path("."), stride: int = 1
+) -> list[Any]:
+    """[(ordinal, TrackPeriod)] for ordinals start … start + count − 1 of the split. With a
+    stride, ordinal k is the split's period k × stride, so a sample spreads over every day."""
+    out: list[Any] = []
+    j = 0
+    end = (start + count) * stride
+
+    def picked(g: int) -> bool:
+        return g % stride == 0 and start <= g // stride < start + count
+
+    for f in days(split, root):
+        for r in track.read_day(f):
+            st = track.starts(r)
+            mine = {t for i, t in enumerate(st) if picked(j + i)}
+            if mine:
+                ps, _ = track.periods(r, only=mine)
+                for p in ps:
+                    out.append(((j + st.index(p.t0)) // stride, p))
+            j += len(st)
+            if j >= end:
+                return out
+    return out
+
+
+def periods(
+    split: str,
+    kind: str,
+    start: int,
+    count: int,
+    config: dict[str, Any],
+    R: dict[str, Any],
+    stride: int = 1,
+) -> list[Period]:
+    """Time-late periods (whole 2-hour engagements) of the real targets or their twins."""
+    from tma2.timelate.periods import Period
+
+    if kind not in ("real", "twin"):
+        raise ValueError(f"kind {kind!r}: real or twin")
+    out = []
+    for ordinal, tp in track_periods(split, start, count, stride=stride):
+        real, twin = engage.engage(tp, ordinal, int(config["seed"]), config, R)
+        if len(real.meta["manoeuvres"]) > MAX_DERIVED:
+            continue
+        e: Engagement = real if kind == "real" else twin
+        out.append(Period(ordinal, e.meta, e.own, e.tgt, e.obs, 0, e.samples, e.dt))
+    return out

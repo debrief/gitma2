@@ -1,7 +1,7 @@
 {
-  "description": "Seed registry: every seed from 314 on, who claimed it and for what. Checked in CI by `tma2-seeds check`; claim a fresh one with `tma2-seeds claim`. Seeds below 314 are development and fixture seeds and are not registered. Roles: tuning, validation, test, stream (a training stream), noise-free, development (reuse of a spent seed, never a fresh claim), unused (claimed and never generated). Simulators: man2 (generator 0.6.x), layout (time-late periods, spec 025 onward), long (long-engagement simulator, spec 023 onward).",
+  "description": "Seed registry: every seed from 314 on, who claimed it and for what. Checked in CI by `tma2-seeds check`; claim a fresh one with `tma2-seeds claim`. Seeds below 314 are development and fixture seeds and are not registered. Roles: tuning, validation, test, stream (a training stream), noise-free, development (reuse of a spent seed, never a fresh claim), unused (claimed and never generated). Simulators: man2 (generator 0.6.x), layout (time-late periods, spec 025 onward), long (long-engagement simulator, spec 023 onward), real (simulated ownship, bearings and Annex B twins around real AIS target tracks, spec 049).",
   "first_registered": 314,
-  "next_fresh": 376,
+  "next_fresh": 384,
   "seeds": [
     {"seed": 314, "uses": [{"spec": "006", "role": "validation", "simulator": "man2"}, {"spec": "006", "role": "tuning", "simulator": "man2", "note": "IMM/EKF re-tune; retired from tuning by spec 010"}]},
     {"seed": 315, "uses": [{"spec": "005", "role": "test", "simulator": "man2"}]},
@@ -37,7 +37,7 @@
     {"seed": 345, "uses": [{"spec": "018", "role": "tuning", "simulator": "man2"}]},
     {"seed": 346, "uses": [{"spec": "018", "role": "validation", "simulator": "man2"}]},
     {"seed": 347, "uses": [{"spec": "018", "role": "test", "simulator": "man2"}, {"spec": "019", "role": "development", "simulator": "man2"}]},
-    {"seed": 348, "uses": [{"spec": "023", "role": "test", "simulator": "long"}, {"spec": "024", "role": "development", "simulator": "long"}, {"spec": "033", "role": "development", "simulator": "long"}]},
+    {"seed": 348, "uses": [{"spec": "023", "role": "test", "simulator": "long"}, {"spec": "024", "role": "development", "simulator": "long"}, {"spec": "033", "role": "development", "simulator": "long"}, {"spec": "049", "role": "development", "simulator": "real", "note": "development: ownship, bearings and twins around real development tracks"}]},
     {"seed": 349, "uses": [{"spec": "025", "role": "tuning", "simulator": "layout"}, {"spec": "026", "role": "tuning", "simulator": "long"}], "conflict": "claimed twice by parallel sessions (specs 025 and 026); different simulators, so different engagements"},
     {"seed": 350, "uses": [{"spec": "025", "role": "validation", "simulator": "layout"}, {"spec": "026", "role": "validation", "simulator": "long"}], "conflict": "claimed twice by parallel sessions (specs 025 and 026)"},
     {"seed": 351, "uses": [{"spec": "025", "role": "unused", "simulator": "layout", "note": "counted only"}, {"spec": "026", "role": "test", "simulator": "long"}], "conflict": "claimed twice by parallel sessions (specs 025 and 026)"},
@@ -64,6 +64,14 @@
     {"seed": 372, "uses": [{"spec": "038", "role": "test", "simulator": "man2"}]},
     {"seed": 373, "uses": [{"spec": "039", "role": "test", "simulator": "man2"}]},
     {"seed": 374, "uses": [{"spec": "040", "role": "test", "simulator": "man2"}, {"spec": "041", "role": "development", "simulator": "man2", "note": "the check stage"}]},
-    {"seed": 375, "uses": [{"spec": "041", "role": "test", "simulator": "man2"}]}
+    {"seed": 375, "uses": [{"spec": "041", "role": "test", "simulator": "man2"}]},
+    {"seed": 376, "uses": [{"spec": "044", "role": "validation", "simulator": "man2", "note": "claimed in PR 69 (specs 044-046, open); recorded here so the list has no gap"}]},
+    {"seed": 377, "uses": [{"spec": "044", "role": "test", "simulator": "man2", "note": "claimed in PR 69 (specs 044-046, open); recorded here so the list has no gap"}]},
+    {"seed": 378, "uses": [{"spec": "045", "role": "validation", "simulator": "man2", "note": "claimed in PR 69 (specs 044-046, open); recorded here so the list has no gap"}]},
+    {"seed": 379, "uses": [{"spec": "045", "role": "test", "simulator": "man2", "note": "claimed in PR 69 (specs 044-046, open); recorded here so the list has no gap"}]},
+    {"seed": 380, "uses": [{"spec": "046", "role": "validation", "simulator": "man2", "note": "claimed in PR 69 (specs 044-046, open); recorded here so the list has no gap"}]},
+    {"seed": 381, "uses": [{"spec": "046", "role": "test", "simulator": "man2", "note": "claimed in PR 69 (specs 044-046, open); recorded here so the list has no gap"}]},
+    {"seed": 382, "uses": [{"spec": "049", "role": "validation", "simulator": "real"}]},
+    {"seed": 383, "uses": [{"spec": "049", "role": "test", "simulator": "real"}]}
   ]
 }
