@@ -2,10 +2,161 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://debrief.github.io/gitma2/blog</id>
     <title>TMA via ML, second attempt Blog</title>
-    <updated>2026-12-03T00:00:00.000Z</updated>
+    <updated>2026-12-05T13:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://debrief.github.io/gitma2/blog"/>
     <subtitle>TMA via ML, second attempt Blog</subtitle>
+    <entry>
+        <title type="html"><![CDATA[Slides: the time-late control on real ship tracks]]></title>
+        <id>https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks-slides</id>
+        <link href="https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks-slides"/>
+        <updated>2026-12-05T13:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Spec 049 in one deck: real AIS ship tracks under a simulated ownship and bearings, each beside an]]></summary>
+        <content type="html"><![CDATA[<p>Spec 049 in one deck: real AIS ship tracks under a simulated ownship and bearings, each beside an
+Annex B twin, and what <code>ctl</code> does on them. The critical account is the
+<a class="" href="https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks">write-up</a>; this post is its illustrated companion.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/slides/2026-12-05-real-tracks/index.html" title="Slides: 2026-12-05-real-tracks" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/slides/2026-12-05-real-tracks/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Track</strong>: test engagement 0 (seed 383). The solid lines are the ownship and the real target
+from AIS. The dashed lines are the twin's ownship and the Annex B twin, which start from the
+same state.</li>
+<li class=""><strong>Real ÷ twin by system</strong>: the geometric mean over 395 test periods of each system's range
+error on the real track divided by its error on the twin. <code>ctl</code> and the search under each
+period's own prior are worse on the real tracks; every filter and C″ is better.</li>
+<li class=""><strong>Where <code>ctl</code> loses</strong>: the per-period <code>ctl</code> real ÷ twin ratio, for real periods with and without
+a derived manoeuvre. The dotted line is the registered line, 1.5.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">git fetch origin results/timelate-r-a-test2-47440102736</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/real_charts.py --out-dir site/static/img/2026-12-05-real-tracks</span><br></div></code></pre></div></div>
+<p>Sidecars beside each SVG name the input digests and the commit.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">The cause of R1 is not separated: slow wander, small turns and errors in the derived truth
+remain confounded.</li>
+<li class="">R1 was not read by vessel class or by range band.</li>
+<li class=""><code>ctl</code> with the fitted prior in its pool has not been scored.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<p>The recommendation is to model slow course wander, both in the simulator and as a motion <code>ctl</code>
+can fit, before fitting any further prior. This is the owner's choice.</p>]]></content>
+        <category label="slides" term="slides"/>
+        <category label="spec-049" term="spec-049"/>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[The time-late control on real ship tracks: simulation flatters it]]></title>
+        <id>https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks</id>
+        <link href="https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks"/>
+        <updated>2026-12-05T12:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Every time-late result before this one was measured on targets that move as Annex B says. Spec]]></summary>
+        <content type="html"><![CDATA[<p>Every time-late result before this one was measured on targets that move as Annex B says. Spec
+049 put real ship tracks under the project's simulated ownship and bearings. The tracks are
+public-domain AIS reports from NOAA for 2025, and each real track was paired with an Annex B
+twin. The standing system <code>ctl</code> is about twice as bad on the real tracks as on their twins, while
+every other system we score does better on them. By the rule registered beforehand, Annex B
+simulation does not stand in for real targets when judging <code>ctl</code>. <code>ctl</code> still leads C″ on real
+tracks, by a small average margin, and a prior fitted to real tracks helps only a minority of
+periods.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-done">What was done<a href="https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks#what-was-done" class="hash-link" aria-label="Direct link to What was done" title="Direct link to What was done" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Data.</strong> The raw AIS subset is committed under <code>real/ais/</code>: 52 days, 4,160 vessels and 2.75
+million reports, fetched on CI. Days and vessels are split into development, validation and
+test by hash.</li>
+<li class=""><strong>Tracks.</strong> Each 2-hour underway period was cleaned, smoothed with a Whittaker smoother and
+resampled to 5-second rows. Manoeuvres were derived from the smoothed course and speed.</li>
+<li class=""><strong>Engagements.</strong> Each real track got a simulated ownship and 1° bearings. Its twin is an Annex B
+target started from the same state, with the same ownship stream and noise draws. Because the
+ownship steers on its own target, the two geometries diverge after the start.</li>
+<li class=""><strong>Systems scored on every period.</strong> <code>ctl</code> (declared at margin 1, quiet probability 0.01), C″, a
+search under the period's own prior (on real tracks, a prior fitted to the development tracks),
+the reference told the period's manoeuvre table, one leg, the IMM and the EKF.</li>
+</ul>
+<p>The study was registered before validation, in <code>experiments/20261204-real-decision/</code>. Validation
+used seed 382, 97 periods on 11 days, and passed the soundness check: the twins' told-history
+reference read an efficiency of 1.08. The test used seed 383, 395 periods on 29 days, and was
+scored once (<code>experiments/20261205-real-test/</code>).</p>
+<p>Two changes were recorded before any validation result was read. One validation track, a fishing
+vessel with 17 derived manoeuvres, did not finish within a CI job's six hours. Periods with more
+derived manoeuvres than the search may declare (10) are now left out, which removed 5 of the 400
+test periods. The test also ran in shards of five.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="results">Results<a href="https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks#results" class="hash-link" aria-label="Direct link to Results" title="Direct link to Results" translate="no">​</a></h2>
+<table><thead><tr><th>reading</th><th>test</th><th>median</th><th>by the rule</th></tr></thead><tbody><tr><td>R1 <code>ctl</code> real ÷ twin</td><td>2.14 [1.81, 2.51]</td><td>2.13</td><td>Simulation does not stand in</td></tr><tr><td>R2 C″ ÷ <code>ctl</code>, real</td><td>1.17 [1.05, 1.31]</td><td>1.05</td><td><code>ctl</code> stays standing</td></tr><tr><td>R3 <code>ctl</code> ÷ fitted-prior search</td><td>1.16 [1.08, 1.25]</td><td>1.00</td><td>Adopt the fitted prior</td></tr></tbody></table>
+<p>Intervals are bootstrapped over source days.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-panel-narrowed">What the panel narrowed<a href="https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks#what-the-panel-narrowed" class="hash-link" aria-label="Direct link to What the panel narrowed" title="Direct link to What the panel narrowed" translate="no">​</a></h2>
+<p>Three reviewers approved with findings and reproduced every figure (<code>review.md</code>). Their
+corrections are the substance of this write-up.</p>
+<ul>
+<li class=""><strong>R1 measures <code>ctl</code>'s mismatch, not how hard real targets are.</strong>
+<ul>
+<li class="">The twin is matched in its start and draws, not in difficulty. It carries about four
+manoeuvres to the real track's one.</li>
+<li class="">The real period's range bound is about half the twin's. C″, one leg, the EKF and the IMM are
+all better on the real tracks.</li>
+<li class=""><code>ctl</code>'s excess sits where it declares manoeuvres. On real periods with no derived manoeuvre
+R1 is 1.32; with one or more it is 4.31. On a quiet real track where <code>ctl</code> declares nothing, it
+beats its twin.</li>
+<li class="">So Annex B overstates <code>ctl</code>'s accuracy and its lead over the filters. EKF ÷ <code>ctl</code> is 24 on the
+twins and 2.1 on the real tracks.</li>
+</ul>
+</li>
+<li class=""><strong>The derived table is blind to slow and small turns.</strong>
+<ul>
+<li class="">Synthetic turns run through the same pipeline were never found at 0.05–0.12 °/s. Turns of
+20–25° at 0.3 °/s were never found either.</li>
+<li class="">Real periods with no derived manoeuvre still drift a median 19° in course over two hours.
+That curvature is invisible to the table but not to the bearings: a constant-velocity fit to
+the noise-free bearings leaves a median χ² of 756.</li>
+<li class="">So <code>ctl</code>'s "false" manoeuvres on quiet real tracks (2.4 a period) are not false. The bound on
+real periods is optimistic, the reference told the derived history means nothing there, and
+the development finding that real targets manoeuvre "a quarter as often" partly measures the
+detector.</li>
+<li class="">The leading candidate for R1 is slow, persistent course curvature that Annex B lacks. It is
+a candidate, not a tested cause.</li>
+</ul>
+</li>
+<li class=""><strong>R2 is a small average shift.</strong>
+<ul>
+<li class="">The median is 1.05, and <code>ctl</code> is better in 55% of periods. The shift sits mostly in the
+tight-bound third, and the course median is 1.02.</li>
+<li class="">It clears the line by 0.05. On the twins <code>ctl</code>'s lead over C″ is about 5.</li>
+</ul>
+</li>
+<li class=""><strong>R3 changes the typical period by nothing.</strong>
+<ul>
+<li class="">The median is 1.00. The gain is where the fitted prior declares fewer manoeuvres than <code>ctl</code>
+(1.34 on those periods; 1.01 where both declare the same number).</li>
+<li class="">It is a manoeuvre-rate correction fitted to a censored table in Annex B's form, not real
+manoeuvre statistics.</li>
+<li class="">The comparison is also not prior-only: <code>ctl</code> pools two priors, while the challenger runs one
+search under one prior. "Adopt" can mean only provisionally. <code>ctl</code> with the fitted prior in
+its pool has not been scored.</li>
+</ul>
+</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-this-can-and-cannot-say">What this can and cannot say<a href="https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks#what-this-can-and-cannot-say" class="hash-link" aria-label="Direct link to What this can and cannot say" title="Direct link to What this can and cannot say" translate="no">​</a></h2>
+<p><strong>It can say:</strong></p>
+<ul>
+<li class="">On 2025 US coastal AIS tracks of vessels underway and well covered, under a simulated ownship
+and 1° bearings, <code>ctl</code> is about twice as bad as on Annex B targets and still slightly ahead
+of C″.</li>
+<li class="">Results measured only on Annex B simulation overstate <code>ctl</code>.</li>
+</ul>
+<p><strong>It cannot say:</strong></p>
+<ul>
+<li class="">Anything about the sensor: bearings are simulated, Gaussian and independent.</li>
+<li class="">Anything about association, which is certain here, or about ownship tactics, since the
+ownship steers on the true target.</li>
+<li class="">Anything about other regions, other years, or vessels below 3 knots.</li>
+<li class="">Anything about R1 by vessel class or range band, which were not read.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-follows-owners-choice">What follows (owner's choice)<a href="https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks#what-follows-owners-choice" class="hash-link" aria-label="Direct link to What follows (owner's choice)" title="Direct link to What follows (owner's choice)" translate="no">​</a></h2>
+<p>My recommendation is to model slow course wander before fitting any further prior. That means
+adding it to the simulator and giving <code>ctl</code> a motion it can fit. Two smaller items are a derived
+table that sees slow turns, and a scored <code>ctl</code> with the fitted prior in its pool. The
+<a class="" href="https://debrief.github.io/gitma2/blog/2026/12/05/real-tracks-slides">slides</a> carry the figures.</p>]]></content>
+        <category label="write-up" term="write-up"/>
+        <category label="spec-049" term="spec-049"/>
+    </entry>
     <entry>
         <title type="html"><![CDATA[Kickoff: the time-late control on real target tracks]]></title>
         <id>https://debrief.github.io/gitma2/blog/2026/12/03/real-tracks-kickoff</id>
@@ -1475,117 +1626,5 @@ nothing on clean data here. It is not adopted by this study.</p>
 <p>The illustrated companion is the <a class="" href="https://debrief.github.io/gitma2/blog/2026/11/28/gain-decomposition-slides">slides post</a>.</p>]]></content>
         <category label="write-up" term="write-up"/>
         <category label="spec-038" term="spec-038"/>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Kickoff: where the regressor's gain comes from]]></title>
-        <id>https://debrief.github.io/gitma2/blog/2026/11/27/gain-decomposition-kickoff</id>
-        <link href="https://debrief.github.io/gitma2/blog/2026/11/27/gain-decomposition-kickoff"/>
-        <updated>2026-11-27T10:00:00.000Z</updated>
-        <summary type="html"><![CDATA[Spec 037 found a learned regressor twice as good as the classical real-time system under]]></summary>
-        <content type="html"><![CDATA[<p>Spec 037 found a learned regressor twice as good as the classical real-time system under
-bearing errors, and its review panel found the comparison could not say why. This task measures
-the two explanations left standing: that the classical segmenter was never hardened against
-those errors, and that the regressor knows the simulator's manoeuvre statistics while the
-classical system is told nothing. Nothing is trained and no GPU time is used. Spec:
-<code>specs/038-gain-decomposition/</code>.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/blog/2026/11/27/gain-decomposition-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
-<ul>
-<li class=""><a class="" href="https://debrief.github.io/gitma2/blog/2026/11/26/regressor-mismatch">Spec 037</a>: under the primary mismatch condition C″ with
-the robust final solve is 1.95 times the fine-tuned regressor's range error, and 2.29 times
-on error kinds outside its training mix. Three reviewers approved with findings.</li>
-<li class="">The panel's narrowing: a classical robust solve told the true manoeuvre times equals the
-regressor in range and beats it in course and speed, so the factor of two is C's segmenter
-failing; and whether the regressor's gain is prior knowledge or reading the bearings is open.
-The comparator meant to test that was too loose to move the solve.</li>
-<li class="">Standing: C″ for real-time estimates, C frozen since Gate 2. Nothing was carried from spec
-037. About $46.75 of the owner's $50 GPU budget is spent; none is needed here.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/blog/2026/11/27/gain-decomposition-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
-<ul>
-<li class="">SRD §5 and §7; a registered study, not a gate. Nothing is carried by it.</li>
-<li class="">Plan:<!-- -->
-<ol>
-<li class="">Two classical controls around the frozen C: a raised confirmation threshold; and wild
-bearings edited out with an effective bearing sd. Each with the robust final solve,
-settings chosen on spent seeds.</li>
-<li class="">The pure prior: spec 012's ownship-only regressor, which reads no bearings, scored alone
-and as the prior inside C″'s solve.</li>
-<li class="">The existing weights and the controls where the simulator's prior is wrong: busier
-targets, and geometry outside the training ranges.</li>
-<li class="">The readings spec 037 owed: by time since the last target change, by a wild first
-bearing, by whether C″'s segmentation was right, efficiency by how tight the bound is.</li>
-<li class="">Register estimands and forecasts, then score fresh seed 372 once; three reviewers.</li>
-</ol>
-</li>
-<li class="">Judged by: the share of the gap to the regressor that a hardened classical control closes;
-the share of the regressor's gain that the prior inside a classical solve obtains; whether
-the lead holds, shrinks or reverses where the prior is wrong.</li>
-<li class="">Risks: the ownship-only regressor was trained on clean data only, which is harmless because
-bearing errors cannot reach it, and is tested; the shifted and held-out ranges may leave no
-rows at the scored prefixes; each classical segmenter run costs most of an hour per hundred
-engagements, which caps the test at about 500 engagements a split.</li>
-<li class="">Stop rule: if a hardened control closes at least half the gap on development data, it
-becomes the headline comparator before the test, and the record says the earlier headline
-was a property of an unhardened segmenter.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/blog/2026/11/27/gain-decomposition-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
-<ul>
-<li class="">A stacked chart of the regressor's gain over C″: prior alone, prior inside C″'s solve, what
-is left for the bearings; clean and under mismatch, on test seed 372.</li>
-<li class="">Range error by condition for C″, each hardened control, the regressors and the solve told
-the true manoeuvre times.</li>
-<li class="">The regressor's lead on the in-distribution, shifted-prior and held-out-geometry splits.</li>
-<li class="">Track plots of one test engagement under the primary condition: C″, the best hardened
-control, the regressor.</li>
-</ul>]]></content>
-        <category label="kickoff" term="kickoff"/>
-        <category label="spec-038" term="spec-038"/>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Slides: the regressor under bearing-error mismatch]]></title>
-        <id>https://debrief.github.io/gitma2/blog/2026/11/26/regressor-mismatch-slides</id>
-        <link href="https://debrief.github.io/gitma2/blog/2026/11/26/regressor-mismatch-slides"/>
-        <updated>2026-11-26T21:00:00.000Z</updated>
-        <summary type="html"><![CDATA[Spec 037 fine-tuned spec 012's regressor under simulated bearing errors, asked it for]]></summary>
-        <content type="html"><![CDATA[<p>Spec 037 fine-tuned spec 012's regressor under simulated bearing errors, asked it for
-intervals, and passed its estimate through the physics layer as a prior. The deck shows the
-test record and what the review panel made of it. The critical account is the
-<a class="" href="https://debrief.github.io/gitma2/blog/2026/11/26/regressor-mismatch">write-up</a>; this post is its illustrated companion.</p>
-<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/slides/2026-11-26-regressor-mismatch/index.html" title="Slides: 2026-11-26-regressor-mismatch" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/slides/2026-11-26-regressor-mismatch/index.html">open it full screen</a>.</figcaption></figure>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/blog/2026/11/26/regressor-mismatch-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>Range error by condition</strong>: the median over 1,000 test engagements, for C″ with the robust
-final solve, the unchanged and fine-tuned regressors, and the robust solve told the true
-manoeuvre times. The fine-tuned regressor sits beside that last solve; C″ sits well above it.</li>
-<li class=""><strong>The registered readings</strong>: each paired ratio with its 95% interval. Green is wholly above
-1, orange wholly below.</li>
-<li class=""><strong>Coverage</strong>: the average coverage of the stated 95% intervals on clean data, the primary
-condition and the kinds outside the training mix. The panel found it does not hold slice by
-slice.</li>
-<li class=""><strong>Track plots</strong>: engagement 20 of the test seed (scenario 51), clean and under the primary
-condition, with marks at 3,670 s and 4,270 s. Ownship blue, target red. It was chosen because
-C″ is right on clean data (4.5% range error) and fooled under mismatch (28%), while the
-regressor and the hybrid stay within 5%. It is one engagement picked to show the mechanism,
-not a typical one. Ellipses are off: the hybrid's covariance must not be shown.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/blog/2026/11/26/regressor-mismatch-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
-<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain"># charts, from the committed record</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/rmis_charts.py --out-dir site/static/img/2026-11-26-regressor-mismatch</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain"># track plots: the test split regenerated at the test's commit (b5aeaf9, a git worktree),</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain"># predictions from results/headroom-rm-test-371-&lt;condition&gt;-plan-45819634327 (predictions/1, ft-s1, 4)</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run tma2-generate --seed 371 --count 5600 --ranges configs/man2-ranges.json \</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">  --heldout-ranges configs/man2-heldout.json --format f32pack --out &lt;dir&gt; \</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">  --mismatch configs/rmis/all-conditions.json#all-central</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run tma2-plot track --truth &lt;dir&gt;/train.f32pack \</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">  --predictions c2-robust.ndjson ft-s1.ndjson hyb-s1.ndjson \</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">  --labels "C″ robust,regressor (fine-tuned),hybrid" --scenario 51 --at 3670,4270 --no-ellipses \</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">  --out site/static/img/2026-11-26-regressor-mismatch/track-20-all-central.svg</span><br></div></code></pre></div></div>
-<p>Sidecars next to each SVG name the digests, the scenario, the command and the commit.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/blog/2026/11/26/regressor-mismatch-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
-<ul>
-<li class="">A classical control that is told what the regressor is told. The gain over C″ is mostly C's
-segmenter breaking.</li>
-<li class="">A test on errors outside what training covered in their statistics.</li>
-<li class="">Intervals that hold slice by slice.</li>
-<li class="">The readings by time since the last target change, and the hybrid on the kinds outside the
-mix.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/blog/2026/11/26/regressor-mismatch-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
-<ul>
-<li class="">Recommended, the owner's choice: a prior-informed classical control and a decomposition of
-the gain into prior and bearings, on CPU, nothing trained. No further GPU spending.</li>
-</ul>]]></content>
-        <category label="slides" term="slides"/>
-        <category label="spec-037" term="spec-037"/>
     </entry>
 </feed>
