@@ -118,3 +118,30 @@ derived rule.
 
    The intensity is not known per period, and that is the model's main approximation; the plan
    states how k is chosen. With k = 0, `ctl-w` is `ctl`.
+
+## The bank: version 1 against version 2 (development, spent validation days)
+
+Both versions were built by `scripts/research/wander_bank.py` and checked by
+`scripts/research/wander_twin_check.py` (`twin-check-val.json`). The check uses spec 049's 97
+validation periods (stride 12, spent seed 382). It compares the course range over 15-minute
+windows inside quiet stretches of at least 15 minutes, on real targets, Annex B twins and wander
+twins. Annex B legs are too short for 60-minute windows.
+
+| Source | 10% | 25% | 50% | 75% | 90% |
+|---|---|---|---|---|---|
+| Real targets | 0.7° | 1.2° | 2.8° | 9.4° | 26.2° |
+| Annex B twins | 0.0° | 0.0° | 0.0° | 0.0° | 0.0° |
+| Wander twins, bank v1 (614 quiet periods) | 0.6° | 1.0° | 1.9° | 4.4° | 11.3° |
+| Wander twins, bank v2 (1,090 periods, manoeuvres taken out) | 0.8° | 1.5° | 3.4° | 17.2° | 34.8° |
+
+- Version 1 used only the periods with no derived manoeuvre, which are the calmest vessels.
+- Version 2 uses every development period. Each derived manoeuvre is replaced by a straight line
+  across its span, and its net change is removed from everything after it.
+- Summed squared log-ratio to real over the five quantiles: v1 1.48, v2 0.54. **Version 2 is
+  kept.**
+- Version 2 overshoots the upper quartile (17.2° against 9.4°). The likely cause is the slow
+  ramps either side of a derived span, which the rule misses and the flattening keeps; this has
+  not been tested.
+- Annex B twins carry no wander at all (every quantile 0.0°). That is what spec 049's twins
+  lacked.
+- Derived manoeuvres per period are 0.95 real, 4.01 Annex B twin and 4.2 wander twin.

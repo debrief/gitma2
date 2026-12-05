@@ -28,14 +28,31 @@ import wander_char as wc  # noqa: E402
 OUT = Path("real/wander")
 
 
+def _flatten(y: np.ndarray, spans: list[tuple[int, int]]) -> np.ndarray:
+    """``y`` with each derived manoeuvre taken out: a straight line across its span and its net
+    change removed from everything after it, so what remains is the wander around it."""
+    y = y.copy()
+    for a, b in spans:
+        b = min(b, y.size - 1)
+        step = y[b] - y[a]
+        y[a : b + 1] = y[a]
+        y[b + 1 :] -= step
+    return y
+
+
 def bank_from(recs: list[dict]) -> np.ndarray:
+    """Every development period with at most ``MAX_DERIVED`` derived manoeuvres, each taken out
+    (version 2: version 1 kept only periods with none, the calmest; on validation days its wander
+    twins' 15-minute ranges fell short of real ones, median 1.9° against 2.8°)."""
+    from tma2.real.split import MAX_DERIVED
+
     rows = []
     for r in recs:
-        if r["spans"]:
+        if len(r["spans"]) > MAX_DERIVED:
             continue
-        c = np.unwrap(r["tgt"][:, 3])
-        v = r["tgt"][:, 4]
-        rows.append(np.stack([c - c[0], v / v[0]], axis=1))
+        c = _flatten(np.unwrap(r["tgt"][:, 3]), r["spans"])
+        lv = _flatten(np.log(r["tgt"][:, 4]), r["spans"])
+        rows.append(np.stack([c - c[0], np.exp(lv - lv[0])], axis=1))
     return np.asarray(rows, dtype=np.float32)
 
 
@@ -68,10 +85,13 @@ def main() -> None:
     ).stdout.strip()
     info = {
         "description": (
-            "Spec 052 wander bank: development quiet periods of spec 049 (no derived manoeuvre "
-            "by tma2.real.segment.derive), course deviation c(t) - c(0) (rad, unwrapped) and "
-            "speed ratio v(t)/v(0), 30 s rows over 2 h. Built by scripts/research/wander_bank.py."
+            "Spec 052 wander bank, version 2: every development period of spec 049 with at most "
+            "10 derived manoeuvres (tma2.real.segment.derive), each manoeuvre taken out (a "
+            "straight line across its span, its net change removed after it); course deviation "
+            "c(t) - c(0) (rad, unwrapped) and speed ratio v(t)/v(0), 30 s rows over 2 h. Built "
+            "by scripts/research/wander_bank.py."
         ),
+        "version": 2,
         "shape": list(bank.shape),
         "step_s": wc.STEP_S,
         "array_sha256": array_digest(bank),
