@@ -30,7 +30,10 @@ from .wander import WanderModel, solve_ctl_w
 
 
 def wander_names(settings: dict[str, Any]) -> list[str]:
-    return [f"ctl-w-k{float(k):g}" for k in settings["wander_k"]] + ["imm", "ekf"]
+    ks = [f"ctl-w-k{float(k):g}" for k in settings["wander_k"]]
+    if settings.get("wander_mean"):  # each with the wander's posterior mean in its track too
+        ks += [f"{n}-m" for n in ks]
+    return ks + ["imm", "ekf"]
 
 
 def run_shard11(
@@ -75,10 +78,14 @@ def run_shard11(
             t0 = time.perf_counter()
             out, note = solve_ctl_w(pb, priors, cc.states, spc, settings, m)
             took[name] = time.perf_counter() - t0
+            mean = note.pop("_mean_track", None)
             notes[name] = note
             if out is not None:
                 tracks[name] = out[0]
                 rec["histories"][name] = {"spans": out[1].tolist()}
+                if f"{name}-m" in tracks and mean is not None:
+                    tracks[f"{name}-m"] = mean
+                    rec["histories"][f"{name}-m"] = {"spans": out[1].tolist()}
         pts = fixed_points(x, POINT_ROWS).data
         tracks["imm"] = _filter_track(imm_predict(pts, imm)["rows"], pts.zig_index + 1, x.rows)
         tracks["ekf"] = _filter_track(ekf_predict(pts, *ekf)["rows"], pts.zig_index + 1, x.rows)
