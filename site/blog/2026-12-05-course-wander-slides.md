@@ -50,5 +50,6 @@ digests and the commit.
 
 ## Next
 
-The owner's choice: calibrate the bank and register the wander twin as the simulation stand-in;
-try wander as fitted states in `ctl`; or stop the real-track line here.
+The owner's choice: re-run `ctl-w` on the same spent days with the wander's posterior mean in
+its reported track (the review's untested variant); calibrate the bank and register the wander
+twin as the simulation stand-in; or stop the real-track line here.

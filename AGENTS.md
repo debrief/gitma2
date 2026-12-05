@@ -1277,6 +1277,31 @@ slides `2026-12-05-real-tracks-slides.md` (figures `scripts/research/real_charts
 (specs 044 to 046), recorded here to keep the registry whole; 382 validation, 383 test (used).
 The next fresh seed is 384.
 
+052 (slow course wander, `specs/052-course-wander/`; owner 2026-12-05 "Model slow course wander"
+after spec 049; **stopped at development by its rule; no registration, no fresh seed**; nothing
+trained). US1 (`experiments/20261205-wander-dev/`, `scripts/research/wander_char.py`): real quiet
+course drifts a median 10° in 2 h (52° at the 90th percentile); no parametric process reproduces
+the spread (vessel halves differ 39% at p90); best held-out OU-mix (sd 12.5°, T 110 min). Code:
+the wander bank (`scripts/research/wander_bank.py` → `real/wander/bank.npy`, version 2: every
+development period, derived manoeuvres flattened); `real/wander.py` (`wander_twin`, own stream,
+split kind `wander`); `timelate/wander.py` (`ctl-w`: OU wander covariance on the bearings,
+low-rank whitening swapped into `retest._resid`; k = 0 is `ctl`); `timelate/run11.py` (plan key
+`runner: run11`, `settings.wander_k`); `real/study52.py` (W1–W5, unused); fresh AIS pool
+`configs/real/selection-052.json` → `real/ais-052/` (26 days, vessels in spec 049's test bucket
+only; 402 validation and 2,897 test periods; unused, still fresh); `ais-fetch.yml` reusable,
+`ais052.yml`. Development (`experiments/20261205-wander-ctlw-dev/`, 97 periods of spec 049's
+validation days, spent seed 382): `ctl` ÷ `ctl-w` in range on real tracks 0.82 / 0.63 / 0.40
+(medians 0.97 / 0.61 / 0.37) at k 0.5 / 1 / 2, worse still on Annex B twins and on wander twins;
+no k eligible, stop. `ctl` real ÷ wander twin 0.70 [0.53, 1.13] in range, 0.46 in course: the v2
+bank's wander is stronger than real and more than closes R1 (2.49 here). Review (`review.md`):
+the Annex B clause decided the rule by construction; `ctl-w`'s track omits the wander's posterior
+mean, which alone predicts the loss on wander twins; the singular-value evidence for "range
+information removed" was wrong (the leading mode is a course offset the fit absorbs). Write-up
+`site/blog/2026-12-05-course-wander.md`, slides `2026-12-05-course-wander-slides.md` (figures
+`scripts/research/wander_charts.py`). `ctl` stands. Next (owner's choice): `ctl-w` with the
+posterior mean in its track on the same spent days; a calibrated bank as the simulation
+stand-in; or stop. Seeds: none claimed; PR 73 holds 393–395; the next fresh seed is 396.
+
 ## Stack (owner decisions, 2026-10-31)
 
 Python 3.12 throughout: PyTorch models (from spec 003), NumPy/numba generator and reference
@@ -1856,3 +1881,9 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   turns, not only on the simulator's own manoeuvres, before calling declarations false. A run's
   slowest period sets the shard: one real period with 17 manoeuvres did not finish in six hours.
   GitHub artifact blobs are not reachable from the session; merge runs on CI (`tlmerge.yml`).
+- Spec 052 review: a decision clause that asks a model of a nuisance to cost nothing where the
+  nuisance is absent cannot pass for any non-zero strength; check each clause can fire before
+  the run, as the plan promised. A likelihood that integrates a nuisance out must also report
+  the nuisance's posterior mean when the truth contains it, or its track cannot follow the truth
+  and loses by construction. Before citing a covariance mode's size as lost information, project
+  it on the fit's own Jacobian (the largest wander mode was a course offset the fit absorbs).

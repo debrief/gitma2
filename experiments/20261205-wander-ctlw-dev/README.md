@@ -40,17 +40,35 @@ Above 1 means `ctl-w` is better.
 - On real tracks at k = 0.5 the thirds of the bound read 0.80 (tight), 1.19 (middle) and 0.98
   (loose). The middle third's median is the only one above 1. Its geometric mean's interval is
   [0.77, 1.16] over 32 periods, and nothing was registered on it.
-- **`ctl-w` loses on the wander twins as well**, whose wander comes from the same bank of real
-  development periods that set its process. So the loss is not only a wrong wander model.
-  The likely cause is that integrating a slow wander out of the bearings also removes the slow
-  bearing structure that tells range. The leading wander mode is large: its singular value
-  over the bearing sd has a median of 207 at k = 0.5 across about 1,440 bearings, about 5.5
-  noise sds a bearing. This explanation fits the tight third losing most. It has not been
-  tested further.
+- **`ctl-w` loses on the wander twins as well.** The first draft read this as "the loss is not
+  only a wrong wander model". The review withdrew that, for two reasons:
+  - `ctl-w`'s reported track is the arc fit alone. It never adds back the wander's posterior
+    mean, so it cannot follow the wander that the truth carries on real tracks and wander twins.
+    `ctl` follows it, roughly, with declared manoeuvres. That alone predicts a loss on wander
+    twins, larger in course than in range, growing with k.
+  - Σ uses the process fitted to quiet stretches, at one intensity. The twins carry bank v2,
+    which is stronger and varies from period to period by about a factor of 3 at one sd.
+- **The cause is not established.** The first draft cited the leading wander mode's size: a
+  singular value over the bearing sd with median 207 at k = 0.5, about 5.5 noise sds a bearing.
+  The review showed that on a synthetic two-hour problem with the bank's parameters this
+  leading mode lies wholly inside the span of the constant-velocity fit. It is a constant
+  course offset that the fit absorbs anyway, so it says nothing about range. On that synthetic
+  problem the loss of range information is real: the end range's sd over range goes from 0.022
+  under white noise to 0.115 under Σ. It was not measured on the periods themselves.
+- **The Annex B clause decided the outcome by construction.** Integrating out wander that is not
+  there can only cost information, so "no median loss on Annex B twins" was close to
+  unattainable for any k above 0. The plan promised to check that every clause could fire;
+  that check was not done.
+- A second, declaration-side loss is unseparated. Whitening shrinks the evidence differences
+  between histories, while the margin and quiet probability were tuned on white-noise evidence.
+  Misses rise with k on Annex B twins: 63, 70, 82 and 106 of 391.
 - Declarations fall a little. On real periods with no derived manoeuvre, `ctl` declares 1.93
-  manoeuvres a period and `ctl-w` 1.40 at k = 0.5. Derived manoeuvres found fall too, from 37
+  manoeuvres a period and `ctl-w` 1.40 at k = 0.5, and the share declaring any falls from 0.83
+  to 0.64. Derived manoeuvres found fall too, from 37
   to 28 of 92.
 - Run time is about level: median 90 s a period for `ctl` and 99 s for `ctl-w` on real tracks.
+  The comparison is loose: `ctl-w`'s time also includes its edit and reference fit.
+- `ctl` throughout is the declared control `ctl-d1-q0.01`.
 
 ## What the wander twin says
 
@@ -78,7 +96,9 @@ of twin, as a ratio of errors. Above 1 means the real track is harder.
 - One set of spent days, 97 periods. The plan also named spec 049's test days with seed 383 as
   a confirming set. They were not run: the rule chooses k on the validation days alone, and it
   stopped there.
-- The run used shards of three periods, not the five the plan named.
+- Departures from the plan: shards of three periods, not five; a stride of 12 over the
+  validation days; 3 of 100 periods left out for more than 10 derived manoeuvres (spec 049's
+  rule).
 - The grid stops at k = 0.5. A smaller k moves `ctl-w` towards `ctl` (k = 0 is `ctl`), so a
   smaller k could reach a median of about 1. A gain at a smaller k is not ruled out, but
   nothing here points to one: the median ratio rises towards 1 as k falls, from below.
@@ -92,3 +112,9 @@ of twin, as a ratio of errors. Above 1 means the real track is harder.
   049's S1, the true-history reference's median efficiency in [0.8, 1.6] on the wander twins.
   That efficiency is 7.1 here (1.12 on Annex B twins), because the bound does not know the
   wander. It would have needed redefining before registration.
+
+## Review
+
+One critical reviewer (fidelity and critical analysis), as spec 042 had at its development
+stops: `review.md`. Every figure here matched `summary.json`. No coding bug was found. The
+findings above under "loses on the wander twins", "cause" and "Annex B clause" are the review's.

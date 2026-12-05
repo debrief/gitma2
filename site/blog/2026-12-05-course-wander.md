@@ -16,8 +16,8 @@ useful half: adding wander alone makes `ctl` at least as bad as on real tracks.
 
 ## What was built
 
-- **The wander, measured.** On 1,096 development periods, real "quiet" course drifts a median
-  10° over two hours, and 52° at the 90th percentile. No parametric process reproduced that
+- **The wander, measured.** On the 614 development periods with no derived manoeuvre, course
+  drifts a median 10° over two hours, and 52° at the 90th percentile. No parametric process reproduced that
   spread: the two halves of the vessels disagree by 39% at the 90th percentile. The best
   held-out process was a mean-reverting course whose intensity varies from stretch to stretch
   (sd 12.5°, time constant 110 minutes). Record: `experiments/20261205-wander-dev/`.
@@ -28,8 +28,8 @@ useful half: adding wander alone makes `ctl` at least as bad as on real tracks.
   validation days: it beat version 1, which kept only periods with no derived manoeuvre.
 - **`ctl-w`.** The bearings' covariance gains the bearing displacement the wander process would
   cause, along a reference track, scaled by a factor k. `ctl`'s search, prior and declaration
-  are unchanged. At k = 0 it is `ctl`. A CI run at k = 10⁻⁹ gave identical errors and histories on six real
-  periods. At that k the wander factor is dropped entirely, so the run checks the plumbing, and
+  are unchanged, and the reported track is the fitted legs alone. At k = 0 it is `ctl`. A CI
+  run at k = 10⁻⁹ gave identical errors and histories on six real periods. At that k the wander factor is dropped entirely, so the run checks the plumbing, and
   unit tests check the whitening against a dense solve.
 
 ## What the development run showed
@@ -44,14 +44,25 @@ twin and its wander twin, and k of 0.5, 1 and 2. Above 1 means `ctl-w` is better
 | Wander twins, range | 0.73 [0.57, 0.88] | 0.55 | 0.39 |
 
 - The plan's rule needed a k with no median loss on Annex B twins and a median gain on real
-  tracks. No k qualified on either count.
+  tracks. No k qualified on either count. The Annex B clause decided it by construction:
+  allowing for wander that is not there can only cost information. The plan promised a check
+  that every clause could fire, and I did not make it.
 - The loss is in range and course at every k (course 0.61 [0.53, 0.69] on real tracks at
-  k = 0.5). It grows with k and is largest where the bound is tightest.
-- **`ctl-w` lost on the wander twins too.** That is the case its covariance was built for, so
-  the loss is not only a wrong model of wander. The likely cause is that a slow wander and the
-  slow bearing curvature that tells range look alike. Integrating one out removes most of the
-  other: at k = 0.5 the leading wander mode is about 5.5 noise sds on every bearing. This fits
-  the pattern by thirds of the bound. It was not tested further.
+  k = 0.5). It grows with k. In geometric means it is largest where the bound is tightest; by
+  medians that does not hold at every k.
+- **`ctl-w` lost on the wander twins too.** I first read this as "not only a wrong model of
+  wander". The review withdrew that, for two reasons. First, `ctl-w` reports the fitted legs
+  and never adds back its estimate of the wander, so it cannot follow wander the truth carries.
+  That alone predicts this pattern: worse in course than in range, and worse as k grows.
+  Second, its covariance used one median intensity, while the twins carry a stronger bank that
+  varies from period to period.
+- **The cause is not established.** I also cited the size of the leading wander mode as
+  evidence that integrating wander out removes the slow bearing curvature that tells range.
+  The review showed that this mode is a constant course offset that the fit absorbs anyway, so
+  it shows nothing about range. On a synthetic problem the range information does fall a lot
+  under the wander covariance, so the idea is plausible. It was not measured on the periods.
+- A second loss sits in the declaration: whitening shrinks the evidence between histories,
+  while the declaration's settings were tuned without it. Misses on Annex B twins rise with k.
 - `ctl-w` declares fewer manoeuvres on quiet real periods (1.40 a period against 1.93), but it
   also finds fewer of the derived ones (28 of 92 against 37).
 
@@ -72,8 +83,10 @@ them, and before anyone could say how much of R1 wander explains.
 ## What this does not show
 
 - That no wander model can help `ctl`. Only one model was tried: wander integrated out of the
-  likelihood as a stationary process with one intensity for all periods. Carrying a few wander
-  states in the fit, or setting the intensity per period, was not tried.
+  likelihood as a stationary process with one intensity for all periods, reported without its
+  estimate of the wander. The obvious next variant, adding the wander's posterior mean to the
+  reported track, was not run. Nor were a few wander states in the fit, or an intensity per
+  period.
 - That a smaller k fails. The grid stopped at 0.5, where the median on real tracks was 0.97 and
   rising towards 1 as k falls. A gain below 0.5 is not ruled out, and nothing points to one.
 - Anything on fresh data. This is one set of spent days, 97 periods. The plan's confirming set
@@ -85,8 +98,10 @@ them, and before anyone could say how much of R1 wander explains.
 
 ## Where this leaves the real-track line
 
-`ctl` stays the standing time-late system. The fresh AIS days fetched for the test are
+`ctl` stays the standing time-late system. The owner's choice comes next: re-run `ctl-w` on the
+same spent days with the wander's posterior mean in its track; calibrate the bank and register
+the wander twin as the simulation stand-in; or stop the real-track line here. The fresh AIS days fetched for the test are
 committed and unused (`real/ais-052/`: 26 days, 402 validation and 2,897 test periods, vessels
 in spec 049's test bucket only), so a later study can still claim them fresh. Record:
-`experiments/20261205-wander-ctlw-dev/`. Slides:
+`experiments/20261205-wander-ctlw-dev/`, with its review in `review.md`. Slides:
 [the companion post](/blog/2026/12/05/course-wander-slides).

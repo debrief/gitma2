@@ -52,15 +52,16 @@
         <section>
           <h2>ctl-w loses everywhere</h2>
           <img src="../../img/2026-12-05-course-wander/ratios.svg" alt="ctl over ctl-w in range by k and kind of target" />
-          <p class="small">97 periods of spec 049's validation days. Real at k = 0.5: 0.82 [0.73, 0.93], median 0.97. The loss grows with k, and it is there on the wander twins too, the case the model was built for.</p>
+          <p class="small">97 periods of spec 049's validation days. Real at k = 0.5: 0.82 [0.73, 0.93], median 0.97. The loss grows with k, and it is there on the wander twins too.</p>
         </section>
 
         <section>
-          <h2>Why, probably</h2>
+          <h2>Why: not established (review)</h2>
           <ul>
-            <li>A slow wander and the slow bearing curvature that tells range look alike.</li>
-            <li>At k = 0.5 the leading wander mode is about 5.5 noise sds on every bearing, so integrating it out removes most of that curvature.</li>
-            <li>The loss is largest where the bound is tightest (0.80 against 0.98 loose, real, k = 0.5). Not tested further.</li>
+            <li>The Annex B clause decided the rule by construction: allowing for wander that is not there only costs information.</li>
+            <li><code>ctl-w</code> reports the fitted legs without its estimate of the wander, so it cannot follow wander the truth carries. That alone predicts the loss on wander twins.</li>
+            <li>A slow wander may also hide the slow bearing curvature that tells range: plausible on a synthetic check, not measured on these periods.</li>
+            <li>Whitening shrinks the evidence between histories; the declaration was tuned without it.</li>
           </ul>
         </section>
 
@@ -75,7 +76,7 @@
           <ul>
             <li>No k for registration: the stop line fired. No fresh seed; the 26 fresh AIS days are committed and unused.</li>
             <li>How much of the gap wander explains: the bank is too strong to say.</li>
-            <li>Other wander models: a few wander states in the fit, or an intensity per period.</li>
+            <li>The obvious variant: the wander's posterior mean added to the reported track. Also wander states in the fit, or an intensity per period.</li>
             <li>k below 0.5, and the plan's confirming days (spec 049's test days).</li>
             <li>A working soundness check: the planned one reads 7.1 on wander twins, because the bound does not know the wander.</li>
           </ul>
@@ -85,7 +86,7 @@
           <h2>What comes next</h2>
           <ul>
             <li><code>ctl</code> stays the standing time-late system.</li>
-            <li>Options: calibrate the bank to real targets and register the wander twin as the simulation stand-in; try wander as fitted states rather than covariance; or stop the real-track line here.</li>
+            <li>Options: re-run <code>ctl-w</code> on the same spent days with the wander's posterior mean in its track; calibrate the bank and register the wander twin as the simulation stand-in; or stop the real-track line here.</li>
             <li>The owner decides.</li>
           </ul>
         </section>
