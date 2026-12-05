@@ -33,10 +33,10 @@ def test_whitened_cost_equals_the_dense_solve() -> None:
     sigma = pb[5]
     w = wander.Whitener.of(b, sigma)
     rng = np.random.default_rng(1)
-    r = rng.normal(0, 0.03, b.shape[0])
+    r = np.asarray(rng.normal(0, 0.03, b.shape[0]), dtype=np.float64)
     dense = sigma**2 * np.eye(b.shape[0]) + b @ b.T
     want = float(r @ np.linalg.solve(dense, r))
-    got = float(np.sum(w(r / sigma) ** 2))
+    got = float(np.sum(w(np.asarray(r / sigma)) ** 2))
     assert got == pytest.approx(want, rel=1e-6)
     _sign, logdet = np.linalg.slogdet(dense)
     assert w.logdet(sigma) == pytest.approx(logdet, rel=1e-6)
