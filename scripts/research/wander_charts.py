@@ -47,6 +47,12 @@ def main(argv: list[str] | None = None) -> int:
     colours = {"real": ESTIMATORS[1], "twin": ESTIMATORS[3], "wander": ESTIMATORS[0]}
     names = {"real": "real targets", "twin": "Annex B twins", "wander": "wander twins"}
 
+    def plain(ax: object) -> None:
+        from matplotlib.ticker import FuncFormatter, NullFormatter
+
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))  # type: ignore[attr-defined]
+        ax.yaxis.set_minor_formatter(NullFormatter())  # type: ignore[attr-defined]
+
     def side(name: str, inputs: list[Path], note: str) -> None:
         doc = {
             "figure": f"{name}.svg",
@@ -69,6 +75,7 @@ def main(argv: list[str] | None = None) -> int:
         ax.set_xticks(x, [f"{int(q * 100)}th" for q in qs])
         ax.set_xlabel("quantile over 15-minute windows in quiet stretches")
         ax.set_ylabel("course range (degrees)")
+        plain(ax)
         ax.legend(frameon=False, loc="upper left")
         fig.tight_layout()
         fig.savefig(out / "ranges.svg")
@@ -92,6 +99,8 @@ def main(argv: list[str] | None = None) -> int:
         ax.set_yscale("log")
         ax.set_xticks(range(len(ks)), [f"k = {s.split('-k')[1]}" for s in ks])
         ax.set_ylabel("ctl ÷ ctl-w, range\n(above 1: ctl-w better)")
+        ax.set_yticks([0.2, 0.3, 0.5, 0.7, 1.0])
+        plain(ax)
         ax.legend(frameon=False, loc="lower left")
         fig.tight_layout()
         fig.savefig(out / "ratios.svg")
@@ -102,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
         ex = dev["extra"]
         pairs = (("real", "twin", "real ÷ Annex B twin"), ("real", "wander", "real ÷ wander twin"),
                  ("wander", "twin", "wander twin ÷ Annex B twin"))  # fmt: skip
-        fig, ax = plt.subplots(figsize=(8, 3.8))
+        fig, ax = plt.subplots(figsize=(9.5, 3.8))
         for i, (p, q, label) in enumerate(pairs):
             for j, quantity in enumerate(("range", "course", "speed")):
                 r = ex[f"ctl {p}/{q} {quantity}"]
@@ -115,7 +124,9 @@ def main(argv: list[str] | None = None) -> int:
         ax.set_yscale("log")
         ax.set_xticks(range(3), ["range", "course", "speed"])
         ax.set_ylabel("ratio of ctl's errors\n(above 1: first named harder)")
-        ax.legend(frameon=False, loc="upper left")
+        ax.set_yticks([0.5, 1, 2, 4, 8])
+        plain(ax)
+        ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=8)
         fig.tight_layout()
         fig.savefig(out / "kinds.svg")
         plt.close(fig)
