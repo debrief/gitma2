@@ -240,7 +240,7 @@ def solve_ctl_w(
     ref = reference_track(px, c_states)
     b = bearing_factor(px, ref, model)
     w = Whitener.of(b, float(px[5]))
-    note = {
+    note: dict[str, Any] = {
         "k": model.k,
         "rank": int(w.sv.size),
         "largest_sv": float(w.sv.max(initial=0.0)),

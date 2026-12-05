@@ -96,7 +96,7 @@ def test_wander_mean_follows_a_known_wander() -> None:
     model = wander.WanderModel(0.2, 6000.0, 0.08, 5000.0, k=0.7)
     b, fc, fs, grid = wander.factors(pb, ref, model)
     rng = np.random.default_rng(3)
-    u = rng.normal(size=b.shape[1])
+    u = np.asarray(rng.normal(size=b.shape[1]), dtype=np.float64)
     dc, ds = fc @ u[: fc.shape[1]], fs @ u[fc.shape[1] :]
     gx, gy = np.interp(grid, t, ref[:, 2]), np.interp(grid, t, ref[:, 3])
     vb, cb = np.hypot(gx, gy), np.arctan2(gx, gy)
