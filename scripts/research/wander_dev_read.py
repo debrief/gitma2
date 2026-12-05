@@ -25,9 +25,9 @@ CTL = "ctl-d1-q0.01"
 KINDS = ("real", "twin", "wander")
 
 
-def load(run: Path, kind: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    z = dict(np.load(run / f"{kind}-val.errors.npz"))
-    recs = json.loads((run / f"{kind}-val.periods.json").read_text())
+def load(run: Path, kind: str, suffix: str = "val") -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    z = dict(np.load(run / f"{kind}-{suffix}.errors.npz"))
+    recs = json.loads((run / f"{kind}-{suffix}.periods.json").read_text())
     return z, recs
 
 
@@ -44,22 +44,24 @@ def main() -> None:
     ap.add_argument("run", type=Path)
     ap.add_argument("--plan", type=Path, default=Path("configs/timelate/tl-w-dev.json"))
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--suffix", default="val")
     a = ap.parse_args()
     plan = json.loads(a.plan.read_text())
     ks = [f"ctl-w-k{float(k):g}" for k in plan["settings"]["wander_k"]]
     step2 = bool(plan["settings"].get("wander_mean"))
     if step2:  # each also with the wander's posterior mean (step 2)
         ks += [f"{n}-m" for n in ks]
-    data = {k: load(a.run, k) for k in KINDS}
+    kinds = [k for k in KINDS if f"{k}-{a.suffix}" in plan["splits"]]
+    data = {k: load(a.run, k, a.suffix) for k in kinds}
     # real periods over MAX_DERIVED are left out everywhere (spec 049, addendum 1)
     real_true = {r["ordinal"]: len(r["true"]) for r in data["real"][1]}
-    ords = set.intersection(*[{r["ordinal"] for r in data[k][1]} for k in KINDS])
+    ords = set.intersection(*[{r["ordinal"] for r in data[k][1]} for k in kinds])
     ords = {o for o in ords if real_true.get(o, 99) <= MAX_DERIVED}
-    for k in KINDS:
+    for k in kinds:
         keep(*data[k], ords)
-    blk = plan["splits"]["real-val"]["real"]
+    blk = plan["splits"][f"real-{a.suffix}"]["real"]
     out: dict[str, Any] = {"periods": len(ords), "systems": ks}
-    for kind in KINDS:
+    for kind in kinds:
         z, recs = data[kind]
         ids, M, bound = period_medians(_Z(z))
         days = days_of(blk["split"], int(ids.max()) + 1, int(blk.get("stride", 1)))[ids]
@@ -95,7 +97,10 @@ def main() -> None:
     def med(kind: str, s: str) -> float:
         return float(out[kind][f"ctl / {s}"]["range"]["median_ratio"])
 
-    if step2:  # experiments/20261205-wander-ctlw-dev2/protocol.md
+    if "wander" not in kinds:  # experiments/20261205-wander-ctlw-confirm/protocol.md
+        r = out["real"]["ctl / ctl-w-k0.25-m"]["range"]["interval"]
+        ok, best, stop = [], "ctl-w-k0.25-m", not r[0] > 1.0
+    elif step2:  # experiments/20261205-wander-ctlw-dev2/protocol.md
         ok = [s for s in ks if s.endswith("-m") and med("twin", s) >= 0.95]
         best = max(ok, key=lambda s: med("real", s), default=None)
         stop = best is None or med("real", best) <= 1.0 or med("wander", best) <= 1.0
@@ -107,7 +112,7 @@ def main() -> None:
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out["rule"], indent=1))
-    for kind in KINDS:
+    for kind in kinds:
         for s in ks:
             r = out[kind].get(f"ctl / {s}")
             if r:
