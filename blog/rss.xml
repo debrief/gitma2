@@ -4,10 +4,271 @@
         <title>TMA via ML, second attempt Blog</title>
         <link>https://debrief.github.io/gitma2/blog</link>
         <description>TMA via ML, second attempt Blog</description>
-        <lastBuildDate>Sat, 05 Dec 2026 18:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Mon, 07 Dec 2026 13:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
+        <item>
+            <title><![CDATA[Slides: calibrating the wander twin]]></title>
+            <link>https://debrief.github.io/gitma2/blog/2026/12/07/wander-calibration-slides</link>
+            <guid>https://debrief.github.io/gitma2/blog/2026/12/07/wander-calibration-slides</guid>
+            <pubDate>Mon, 07 Dec 2026 13:00:00 GMT</pubDate>
+            <description><![CDATA[The calibrated twin (wander bank version 3 plus a manoeuvre plan fitted to real tracks) stands]]></description>
+            <content:encoded><![CDATA[<p>The calibrated twin (wander bank version 3 plus a manoeuvre plan fitted to real tracks) stands
+in for real targets for <code>ctl</code> on a registered test: real ÷ twin 0.97 [0.84, 1.14] on 577 fresh
+periods. The critical account is the <a class="" href="https://debrief.github.io/gitma2/blog/2026/12/07/wander-calibration">write-up</a>. This post
+is its illustrated companion.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/slides/2026-12-07-wander-calibration/index.html" title="Slides: 2026-12-07-wander-calibration" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/slides/2026-12-07-wander-calibration/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/blog/2026/12/07/wander-calibration-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Steps</strong>: real ÷ twin in range for <code>ctl</code>, C″, the IMM and the EKF, for each twin tried on
+development periods and for the calibrated twin on the test. The shaded band is the
+registered [0.67, 1.5]. Points are geometric means, and bars are 95% day-bootstrap intervals.</li>
+<li class=""><strong>Ranges</strong>: course range over 15-minute windows by quantile, for real targets and for twins
+with the fitted manoeuvre plan and wander banks versions 2 and 3, on development days.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/blog/2026/12/07/wander-calibration-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/calib_charts.py --out-dir site/static/img/2026-12-07-wander-calibration</span><br></div></code></pre></div></div>
+<p>The sidecar beside each SVG names the records it reads, with their digests and the commit.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/blog/2026/12/07/wander-calibration-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">The EKF's twin: outside the band by 0.03, and harder than real in course and speed.</li>
+<li class="">A twin that matches period by period, or across thirds of the bound.</li>
+<li class="">A stable direction: validation read above 1, and the test at or below.</li>
+<li class="">Track plots of matched real and twin periods.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/blog/2026/12/07/wander-calibration-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<p>Later time-late simulation studies may score <code>ctl</code> on the calibrated twin beside Annex B. The
+owner chooses what follows.</p>]]></content:encoded>
+            <category>slides</category>
+            <category>spec-052</category>
+        </item>
+        <item>
+            <title><![CDATA[A calibrated twin stands in for real targets for the time-late control]]></title>
+            <link>https://debrief.github.io/gitma2/blog/2026/12/07/wander-calibration</link>
+            <guid>https://debrief.github.io/gitma2/blog/2026/12/07/wander-calibration</guid>
+            <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+            <description><![CDATA[Spec 049 found the time-late control ctl 2.14 times worse on real AIS tracks than on their]]></description>
+            <content:encoded><![CDATA[<p>Spec 049 found the time-late control <code>ctl</code> 2.14 times worse on real AIS tracks than on their
+Annex B twins. Spec 052 then found that real wander alone overshoots the gap. The owner chose to
+calibrate the twin and register whether it stands in for real targets. It does for <code>ctl</code>: on 577
+fresh test periods, real ÷ calibrated twin in range is 0.97 [0.84, 1.14] (the registered band is
+[0.67, 1.5]). C″ and the IMM are also inside the band. The EKF misses it by 0.03, so the
+registered outcome is "stands in for <code>ctl</code>, not shown for all four". It matches in distribution
+only: about two thirds of periods differ from their twin by more than a factor of 2.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-calibrated">What was calibrated<a href="https://debrief.github.io/gitma2/blog/2026/12/07/wander-calibration#what-was-calibrated" class="hash-link" aria-label="Direct link to What was calibrated" title="Direct link to What was calibrated" translate="no">​</a></h2>
+<p>Two changes to spec 049's twin, both chosen on development data (spec 049's spent validation
+days, seed 382, 97 periods):</p>
+<ul>
+<li class=""><strong>Wander bank version 3.</strong> Version 2 flattened each development period's derived manoeuvres
+and kept the rest. Windows that crossed a flattened manoeuvre carried its residue, and the
+bank overshot real wander from the median up. Version 3 splices only each period's quiet
+stretches (at least 15 minutes). On held-out validation days its 15-minute course ranges match
+real ones within about 20% at the upper quartile. Version 2 was more than twice as far off.</li>
+<li class=""><strong>A fitted manoeuvre plan.</strong> The twin draws its manoeuvres from spec 049's statistics fitted
+to development tracks, not from Annex B's. That is about 0.7 manoeuvres a period against 4.1.
+The real engagement, the ownship and the bearing noise are unchanged.</li>
+</ul>
+<p>Each change alone moves the twin too far (see the chart in the slides). The fitted plan without
+wander makes real ÷ twin 8.5 for <code>ctl</code>. Together they bring all four systems to within 0.98 to
+1.16 on development periods.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-registered-test">The registered test<a href="https://debrief.github.io/gitma2/blog/2026/12/07/wander-calibration#the-registered-test" class="hash-link" aria-label="Direct link to The registered test" title="Direct link to The registered test" translate="no">​</a></h2>
+<p>The decision record is <code>experiments/20261206-wander-calib-decision/</code>. It was written before
+seeds 396 and 397 were generated, on spec 052's fresh AIS pool: 26 days, with vessels from spec
+049's test bucket only, never solved before. The rule: a system's twin stands in if its range
+interval lies inside [1/1.5, 1.5], the band spec 052 fixed before any result. Test record
+<code>experiments/20261207-wander-calib-test/</code> (seed 397, 21 days, 577 periods, scored once):</p>
+<table><thead><tr><th>Real ÷ calibrated twin</th><th>Range</th><th>Course</th><th>Speed</th></tr></thead><tbody><tr><td><code>ctl</code></td><td><strong>0.973 [0.842, 1.138]</strong>, median 0.88</td><td>0.93 [0.79, 1.10]</td><td>0.97 [0.83, 1.14]</td></tr><tr><td>C″</td><td><strong>0.933 [0.773, 1.143]</strong>, median 0.93</td><td>0.89 [0.73, 1.10]</td><td>0.91 [0.76, 1.11]</td></tr><tr><td>IMM</td><td><strong>1.005 [0.926, 1.083]</strong>, median 1.02</td><td>0.92 [0.87, 0.98]</td><td>1.01 [0.95, 1.06]</td></tr><tr><td>EKF</td><td><strong>0.757 [0.637, 0.922]</strong>, median 0.70</td><td>0.65 [0.54, 0.79]</td><td>0.75 [0.63, 0.90]</td></tr></tbody></table>
+<p>Below 1 means the twin is harder than the real track for that system.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-it-does-not-show">What it does not show<a href="https://debrief.github.io/gitma2/blog/2026/12/07/wander-calibration#what-it-does-not-show" class="hash-link" aria-label="Direct link to What it does not show" title="Direct link to What it does not show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Not unbiased, only bounded, and for this pool.</strong> Validation (5 days, 130 periods) put every point above 1
+(<code>ctl</code> 1.22, C″ 1.32, IMM 1.01, EKF 1.17). The test puts every point at or below 1. The bias
+changes sign between pools, so the honest claim is "within about ±15% for <code>ctl</code>", not "equal".</li>
+<li class=""><strong>Not period by period.</strong> In range, about a third of periods are twice as bad one way and a
+third the other (IMM 15% each way): 69% differ by more than 2× for <code>ctl</code>. A twin period says nothing about its own real period.</li>
+<li class=""><strong>Not uniform over geometry.</strong> By thirds of the bound, <code>ctl</code> reads 0.85, 0.86 and 1.26
+[0.99, 1.57]; within a third the band would not hold. The
+twin is harder where range is well determined and easier where it is loose, and these cancel
+in the pooled figure. C″ and the EKF show the same pattern.</li>
+<li class=""><strong>Not for the EKF.</strong> Its interval misses the band by 0.03, but the point is 0.76 and the
+median 0.70, with course 0.65: the twin is materially harder for it. A band of 1.6 would
+pass it; that is a sensitivity, not a mitigation.</li>
+<li class=""><strong>Not a prior.</strong> <code>ctl</code> used Annex B's prior on both kinds. That the twin stands in says
+nothing about which manoeuvre prior <code>ctl</code> should use on real tracks.</li>
+<li class=""><strong>The design saw spec 049's validation days twice</strong> (bank choice and plan choice). The test
+pool was untouched, which is why the test decides.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-follows">What follows<a href="https://debrief.github.io/gitma2/blog/2026/12/07/wander-calibration#what-follows" class="hash-link" aria-label="Direct link to What follows" title="Direct link to What follows" translate="no">​</a></h2>
+<p>A critical review reproduced every ratio and approved with findings, all taken in
+(<code>review.md</code> in the test record). The registered outcome allows later time-late simulation studies to score <code>ctl</code> on the
+calibrated twin beside Annex B. The point of doing so is a simulated split whose difficulty
+matches real targets. Seeds 396 and 397 are used, and the next fresh seed is 398. What follows
+is the owner's choice.</p>
+<p>Slides: <a class="" href="https://debrief.github.io/gitma2/blog/2026/12/07/wander-calibration-slides">the illustrated companion</a>.</p>]]></content:encoded>
+            <category>write-up</category>
+            <category>spec-052</category>
+        </item>
+        <item>
+            <title><![CDATA[Slides: slow course wander]]></title>
+            <link>https://debrief.github.io/gitma2/blog/2026/12/05/course-wander-slides</link>
+            <guid>https://debrief.github.io/gitma2/blog/2026/12/05/course-wander-slides</guid>
+            <pubDate>Sat, 05 Dec 2026 20:00:00 GMT</pubDate>
+            <description><![CDATA[Spec 052 added real course wander to the simulated twins and gave the time-late control a]]></description>
+            <content:encoded><![CDATA[<p>Spec 052 added real course wander to the simulated twins and gave the time-late control a
+likelihood that allows for it. On development data the control lost at every intensity, so the
+study stopped before registration. The twin with wander made <code>ctl</code> at least as bad as on real
+tracks. The critical account is the <a class="" href="https://debrief.github.io/gitma2/blog/2026/12/05/course-wander">write-up</a>; this post is its
+illustrated companion.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/slides/2026-12-05-course-wander/index.html" title="Slides: 2026-12-05-course-wander" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/slides/2026-12-05-course-wander/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/blog/2026/12/05/course-wander-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Ranges</strong>: course range over 15-minute windows inside quiet stretches, by quantile, for real
+targets, Annex B twins and wander twins, on spec 049's validation days. Annex B twins read 0
+everywhere, drawn at 0.05 for the log axis.</li>
+<li class=""><strong>Ratios</strong>: <code>ctl</code> ÷ <code>ctl-w</code> in range per period, by wander intensity k and kind of target.
+The dot is the geometric mean, the bar its 95% day-bootstrap interval, the dash the median.</li>
+<li class=""><strong>Kinds</strong>: <code>ctl</code>'s errors on real tracks over each kind of twin, and on wander twins over
+Annex B twins, in range, course and speed.</li>
+</ul>
+<p>All from 97 periods of spec 049's validation days (spent seed 382): development data, not a
+test.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/blog/2026/12/05/course-wander-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/wander_charts.py --out-dir site/static/img/2026-12-05-course-wander</span><br></div></code></pre></div></div>
+<p>The charts read <code>experiments/20261205-wander-dev/twin-check-val.json</code> and
+<code>experiments/20261205-wander-ctlw-dev/summary.json</code> only. A sidecar beside each SVG names their
+digests and the commit.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/blog/2026/12/05/course-wander-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">A wander intensity to register: the stop line fired, and no fresh seed was spent.</li>
+<li class="">A measure of how much of <code>ctl</code>'s real-track gap wander explains: the bank's wander is too
+strong to say.</li>
+<li class="">Any other wander model in <code>ctl</code>.</li>
+<li class="">Course-over-time and track plots: the stop came before the test whose periods they would
+have shown.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/blog/2026/12/05/course-wander-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<p>Step 2 (the wander's posterior mean in the track) stopped by its rule, and a confirming read on
+spec 049's spent test days did not confirm its real-track gain (1.06 [0.99, 1.14]; records
+<code>experiments/20261205-wander-ctlw-dev2/</code> and <code>-confirm/</code>). The owner's choice: stop the
+real-track line here, or calibrate the bank and register the wander twin as the simulation
+stand-in.</p>]]></content:encoded>
+            <category>slides</category>
+            <category>spec-052</category>
+        </item>
+        <item>
+            <title><![CDATA[Slow course wander: a control that integrates it out loses, and a twin that carries it overshoots]]></title>
+            <link>https://debrief.github.io/gitma2/blog/2026/12/05/course-wander</link>
+            <guid>https://debrief.github.io/gitma2/blog/2026/12/05/course-wander</guid>
+            <pubDate>Sat, 05 Dec 2026 19:00:00 GMT</pubDate>
+            <description><![CDATA[Spec 052 asked whether slow course wander explains why the time-late control ctl was about]]></description>
+            <content:encoded><![CDATA[<p>Spec 052 asked whether slow course wander explains why the time-late control <code>ctl</code> was about
+twice as bad on real AIS tracks as on their simulated twins. It built both sides: a wander twin,
+which adds real development wander to the Annex B twin, and <code>ctl-w</code>, which is <code>ctl</code> with that
+wander integrated out of the bearings' likelihood. On development data <code>ctl-w</code> lost to <code>ctl</code> at
+every intensity tried, on every kind of target, so the stop line written into the plan fired.
+Nothing was registered, no fresh seed was spent, and <code>ctl</code> stands. The wander twin is the
+useful half: adding wander alone makes <code>ctl</code> at least as bad as on real tracks.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-built">What was built<a href="https://debrief.github.io/gitma2/blog/2026/12/05/course-wander#what-was-built" class="hash-link" aria-label="Direct link to What was built" title="Direct link to What was built" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>The wander, measured.</strong> On the 614 development periods with no derived manoeuvre, course
+drifts a median 10° over two hours, and 52° at the 90th percentile. No parametric process reproduced that
+spread: the two halves of the vessels disagree by 39% at the 90th percentile. The best
+held-out process was a mean-reverting course whose intensity varies from stretch to stretch
+(sd 12.5°, time constant 110 minutes). Record: <code>experiments/20261205-wander-dev/</code>.</li>
+<li class=""><strong>The wander twin.</strong> The twin takes the course and speed deviations of one development
+period, drawn by its own stream, and adds them to the Annex B twin's profiles. With a zero row
+it equals the twin exactly. The bank kept every development period, with its derived
+manoeuvres flattened out (version 2). That choice was made by a recorded check on spent
+validation days: it beat version 1, which kept only periods with no derived manoeuvre.</li>
+<li class=""><strong><code>ctl-w</code>.</strong> The bearings' covariance gains the bearing displacement the wander process would
+cause, along a reference track, scaled by a factor k. <code>ctl</code>'s search, prior and declaration
+are unchanged, and the reported track is the fitted legs alone. At k = 0 it is <code>ctl</code>. A CI
+run at k = 10⁻⁹ gave identical errors and histories on six real periods. At that k the wander factor is dropped entirely, so the run checks the plumbing, and
+unit tests check the whitening against a dense solve.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-development-run-showed">What the development run showed<a href="https://debrief.github.io/gitma2/blog/2026/12/05/course-wander#what-the-development-run-showed" class="hash-link" aria-label="Direct link to What the development run showed" title="Direct link to What the development run showed" translate="no">​</a></h2>
+<p>The run used 97 periods of spec 049's validation days (spent seed 382), each with its Annex B
+twin and its wander twin, and k of 0.5, 1 and 2. Above 1 means <code>ctl-w</code> is better.</p>
+<table><thead><tr><th>Targets</th><th>k = 0.5</th><th>k = 1</th><th>k = 2</th></tr></thead><tbody><tr><td>Real, range</td><td>0.82 [0.73, 0.93], median 0.97</td><td>0.63, median 0.61</td><td>0.40, median 0.37</td></tr><tr><td>Annex B twins, range</td><td>0.43 [0.33, 0.55]</td><td>0.26</td><td>0.19</td></tr><tr><td>Wander twins, range</td><td>0.73 [0.57, 0.88]</td><td>0.55</td><td>0.39</td></tr></tbody></table>
+<ul>
+<li class="">The plan's rule needed a k with no median loss on Annex B twins and a median gain on real
+tracks. No k qualified on either count. The Annex B clause decided it by construction:
+allowing for wander that is not there can only cost information. The plan promised a check
+that every clause could fire, and I did not make it.</li>
+<li class="">The loss is in range and course at every k (course 0.61 [0.53, 0.69] on real tracks at
+k = 0.5). It grows with k. In geometric means it is largest where the bound is tightest; by
+medians that does not hold at every k.</li>
+<li class=""><strong><code>ctl-w</code> lost on the wander twins too.</strong> I first read this as "not only a wrong model of
+wander". The review withdrew that, for two reasons. First, <code>ctl-w</code> reports the fitted legs
+and never adds back its estimate of the wander, so it cannot follow wander the truth carries.
+That alone predicts this pattern: worse in course than in range, and worse as k grows.
+Second, its covariance used one median intensity, while the twins carry a stronger bank that
+varies from period to period.</li>
+<li class=""><strong>The cause is not established.</strong> I also cited the size of the leading wander mode as
+evidence that integrating wander out removes the slow bearing curvature that tells range.
+The review showed that this mode is a constant course offset that the fit absorbs anyway, so
+it shows nothing about range. On a synthetic problem the range information does fall a lot
+under the wander covariance, so the idea is plausible. It was not measured on the periods.</li>
+<li class="">A second loss sits in the declaration: whitening shrinks the evidence between histories,
+while the declaration's settings were tuned without it. Misses on Annex B twins rise with k.</li>
+<li class=""><code>ctl-w</code> declares fewer manoeuvres on quiet real periods (1.40 a period against 1.93), but it
+also finds fewer of the derived ones (28 of 92 against 37).</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-wander-twin-showed">What the wander twin showed<a href="https://debrief.github.io/gitma2/blog/2026/12/05/course-wander#what-the-wander-twin-showed" class="hash-link" aria-label="Direct link to What the wander twin showed" title="Direct link to What the wander twin showed" translate="no">​</a></h2>
+<p>These are <code>ctl</code>'s own errors on the same 97 periods:</p>
+<ul>
+<li class="">real ÷ Annex B twin: 2.49 [2.03, 3.30] in range. That is spec 049's R1 again.</li>
+<li class="">real ÷ wander twin: 0.70 [0.53, 1.13] in range, 0.46 [0.38, 0.64] in course.</li>
+<li class="">wander twin ÷ Annex B twin: 3.53 in range.</li>
+</ul>
+<p>Adding wander alone more than closes the gap between twin and real. So wander of this size is
+enough to account for R1, and more. But the bank's wander is too strong. Already on the twin
+check, its upper quartile of 15-minute course range was 17° against 9° for real targets. A bank
+whose strength matches real targets would be needed before the wander twin could stand in for
+them, and before anyone could say how much of R1 wander explains.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-this-does-not-show">What this does not show<a href="https://debrief.github.io/gitma2/blog/2026/12/05/course-wander#what-this-does-not-show" class="hash-link" aria-label="Direct link to What this does not show" title="Direct link to What this does not show" translate="no">​</a></h2>
+<ul>
+<li class="">That no wander model can help <code>ctl</code>. Only one model was tried: wander integrated out of the
+likelihood as a stationary process with one intensity for all periods, reported without its
+estimate of the wander. The obvious next variant, adding the wander's posterior mean to the
+reported track, was not run. Nor were a few wander states in the fit, or an intensity per
+period.</li>
+<li class="">That a smaller k fails. The grid stopped at 0.5, where the median on real tracks was 0.97 and
+rising towards 1 as k falls. A gain below 0.5 is not ruled out, and nothing points to one.</li>
+<li class="">Anything on fresh data. This is one set of spent days, 97 periods. The plan's confirming set
+(spec 049's test days) was not run, because the rule chooses on validation days alone and
+stopped there.</li>
+<li class="">That the soundness check would have worked. The planned check, the true-history reference's
+efficiency on wander twins, reads 7.1 here because the bound does not know the wander. It
+would have needed redefining before registration.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="step-2-and-a-confirming-read">Step 2 and a confirming read<a href="https://debrief.github.io/gitma2/blog/2026/12/05/course-wander#step-2-and-a-confirming-read" class="hash-link" aria-label="Direct link to Step 2 and a confirming read" title="Direct link to Step 2 and a confirming read" translate="no">​</a></h2>
+<p>The owner chose the first option: <code>ctl-w</code> with the wander's posterior mean added to its reported
+track, on the same spent days. The read-out helped at every k and on every kind of target, and
+<code>ctl-w-k0.25-m</code> beat <code>ctl</code> on real tracks, 1.26 [1.09, 1.39] in range. Its rule still stopped:
+on Annex B twins it cost 0.87 in median against a line of 0.95, and on wander twins it did not
+help (0.88). Those 97 periods had now chosen the design twice, so before anything was registered
+I read the same system on spec 049's spent test days (395 periods, 29 days), under a protocol
+written first. This departed from step 2's stop and registered nothing.</p>
+<p>It was <strong>not confirmed</strong>. On real tracks <code>ctl</code> ÷ <code>ctl-w-k0.25-m</code> is 1.06 [0.99, 1.14] in range
+(median 1.05; better in 53% of periods, twice as bad in 13%), with course 0.97 and speed 1.01.
+On Annex B twins it costs 0.89 [0.80, 1.00] in range and about 30% in course and speed. The
+development gain shrank as selection on the 97 periods predicts. The only separated slice is the
+loosest third of the bound (1.18 [1.03, 1.33]), a reported reading, not a decided one. Records:
+<code>experiments/20261205-wander-ctlw-dev2/</code> and <code>experiments/20261205-wander-ctlw-confirm/</code>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-leaves-the-real-track-line">Where this leaves the real-track line<a href="https://debrief.github.io/gitma2/blog/2026/12/05/course-wander#where-this-leaves-the-real-track-line" class="hash-link" aria-label="Direct link to Where this leaves the real-track line" title="Direct link to Where this leaves the real-track line" translate="no">​</a></h2>
+<p><code>ctl</code> stays the standing time-late system. A wander allowance in <code>ctl</code> is not shown to help on
+real tracks and costs on wander-free targets. What remains is the owner's choice: stop the
+real-track line here; or calibrate the bank and register the wander twin as the simulation
+stand-in. The fresh AIS days fetched for the test are
+committed and unused (<code>real/ais-052/</code>: 26 days, 402 validation and 2,897 test periods, vessels
+in spec 049's test bucket only), so a later study can still claim them fresh. Record:
+<code>experiments/20261205-wander-ctlw-dev/</code>, with its review in <code>review.md</code>. Slides:
+<a class="" href="https://debrief.github.io/gitma2/blog/2026/12/05/course-wander-slides">the companion post</a>.</p>]]></content:encoded>
+            <category>write-up</category>
+            <category>spec-052</category>
+        </item>
         <item>
             <title><![CDATA[Kickoff: slow course wander, in the simulator and in the control]]></title>
             <link>https://debrief.github.io/gitma2/blog/2026/12/05/course-wander-kickoff</link>
@@ -1095,452 +1356,6 @@ manoeuvre on a third of quiet targets.</li>
 <p>The track is closed unless the owner reopens it. C″ stands.</p>]]></content:encoded>
             <category>slides</category>
             <category>spec-043</category>
-        </item>
-        <item>
-            <title><![CDATA[Kickoff: repairing the time-late control's evidence (ctl v2)]]></title>
-            <link>https://debrief.github.io/gitma2/blog/2026/11/30/ctl-v2-kickoff</link>
-            <guid>https://debrief.github.io/gitma2/blog/2026/11/30/ctl-v2-kickoff</guid>
-            <pubDate>Mon, 30 Nov 2026 18:30:00 GMT</pubDate>
-            <description><![CDATA[The owner now favours the time-late mode. This task is the first of four time-late steps the]]></description>
-            <content:encoded><![CDATA[<p>The owner now favours the time-late mode. This task is the first of four time-late steps the
-owner chose: repair <code>ctl</code>, the standing time-late system, then make it robust to bearing errors
-the model does not hold, give it an uncertainty that can be shown, and report ambiguity with
-ownship advice. Every later step reads <code>ctl</code>'s evidence. Spec: <code>specs/044-ctl-v2/ (developed as 042)</code>. Nothing is
-trained.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/blog/2026/11/30/ctl-v2-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
-<ul>
-<li class=""><code>ctl</code> (declared at margin 1, quiet probability 0.01) has been the standing time-late system
-since spec 017. The synthesis of specs 013 to 019 is in
-<a class="" href="https://debrief.github.io/gitma2/blog/2026/11/15/time-late-synthesis">the time-late account</a>.</li>
-<li class="">Its evidence carries defects that review panels recorded and left alone because the code was
-registered (<a class="" href="https://debrief.github.io/gitma2/blog/2026/11/13/time-late-repair">spec 015's repair</a> and its review). The
-largest sit at the edges of the prior's support and at the solver's 10 s duration floor,
-exactly where invented manoeuvres sit. There, the evidence over-credits a small manoeuvre by
-1 to 3.5 nats. Smaller ones: no acceleration limit on a combined manoeuvre, an unpaired
-speed term, a leg tail that is zero for periods of 98 minutes or more, one start for the
-no-manoeuvre history, and lost curvature on short interior legs.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/blog/2026/11/30/ctl-v2-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
-<ul>
-<li class="">SRD §5 and §9 (owner, 2026-11-30).</li>
-<li class="">Acceptance: the repaired evidence (prior version 4) agrees with a direct numerical integral
-of the posterior, including at the edges and duration limits where version 3 is shown to
-miss. Each small repair has a test that fails on version 3. <code>ctl v2</code> is then compared with
-<code>ctl</code> on fresh seeds 376 and 377 under a registration that passes the new linter.</li>
-<li class="">Plan:<!-- -->
-<ol>
-<li class="">Build a brute-force integrator to test against.</li>
-<li class="">Write prior version 4 behind a switch, one repair at a time.</li>
-<li class="">Run each repair alone and all together on spent seeds, against version 3.</li>
-<li class="">Register, then run validation and test on CI.</li>
-</ol>
-</li>
-<li class="">Risks: the repair may cut false manoeuvres on quiet targets and miss real ones on busy
-targets; the integral's tolerance must be fixed before the development run; CPU families move
-the search, so every comparison runs inside one job.</li>
-<li class="">Stop: if version 4 cannot be made to agree with the integral at the edges, the record says so
-and no registration follows.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/blog/2026/11/30/ctl-v2-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
-<ul>
-<li class="">Evidence against the brute-force integral across each support edge and the duration floor,
-for version 3 and version 4 (test histories, no seed).</li>
-<li class="">Each repair's effect on the held-course false-manoeuvre rate, one-manoeuvre targets called
-quiet, the first candidate's accuracy, and declared-track error (spent seeds 335 to 347).</li>
-<li class=""><code>ctl ÷ ctl v2</code> by split with paired intervals and shares, by thirds of the bound (test seed
-377).</li>
-</ul>]]></content:encoded>
-            <category>kickoff</category>
-            <category>spec-044</category>
-        </item>
-        <item>
-            <title><![CDATA[The real-time segmenter track as a whole: a better control than C″, and what keeps it from being a candidate]]></title>
-            <link>https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis</link>
-            <guid>https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis</guid>
-            <pubDate>Mon, 30 Nov 2026 18:00:00 GMT</pubDate>
-            <description><![CDATA[Specs 039 to 042 built a classical real-time system, the cut control, to stand beside C″, our]]></description>
-            <content:encoded><![CDATA[<p>Specs 039 to 042 built a classical real-time system, the cut control, to stand beside C″, our
-standing real-time segmenter, and tested it. The cut control searches for the target's manoeuvre
-history on the bearings so far and declares one. It and its hardened form are better than C″ with
-the robust solve in range on the three registered seeds. That lead is mostly C″'s failures
-repaired, and under the primary bearing errors about half of it is wild-bearing editing. The fine-tuned
-regressor is ahead of it in range on clean data and further ahead under the primary errors. It is
-not a candidate to replace C″. Under the primary errors it still declares a manoeuvre on a third
-of targets that never manoeuvred, and an estimate takes about 13 seconds or more. Development data
-on spent seeds place most of those false manoeuvres where the true bearing error is larger than
-the stated one. C″ stands.</p>
-<p>Every figure here comes from <code>experiments/20261130-rt-synthesis/tables.md</code>, generated from the
-committed records by <code>scripts/research/rt_synthesis.py</code>, unless the text names another record.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-to-read-the-figures">How to read the figures<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis#how-to-read-the-figures" class="hash-link" aria-label="Direct link to How to read the figures" title="Direct link to How to read the figures" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>Test</strong>: registered on a fresh seed and scored once.<!-- -->
-<ul>
-<li class="">Seeds 373 (spec 039), 374 (spec 040) and 375 (spec 041).</li>
-<li class="">500 manoeuvring engagements a seed.</li>
-<li class="">On quiet (held-course) targets, 149 engagements a condition on seed 374 and 297 on seed 375.</li>
-</ul>
-</li>
-<li class=""><strong>Post hoc</strong>: computed after a panel on a seed already spent.</li>
-<li class=""><strong>Development</strong>: spec 042, on spent seeds 321 and 375 (297 to 594 engagements a condition), with
-the settings chosen on them. Not results.</li>
-<li class=""><strong>T0</strong> is the robust solve told the true manoeuvre times. It is an oracle, not a bound.</li>
-<li class=""><strong>Ratios</strong> are geometric means over engagements of the ratio of per-engagement median errors;
-above 1 is worse than the comparator. Seed 373's ratios over T0 are a quotient of two such
-means, with no interval.</li>
-<li class=""><strong>C″</strong> on manoeuvring targets means C″ with the robust final solve (C″-robust). On quiet targets
-it means C″ as it stands.</li>
-<li class=""><strong>Primary</strong> is the mixed bearing-error condition: correlated error, a slow bias, a true sd drawn
-between 1/1.5 and 1.5 times the stated one, and 2% outliers.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-stands">What stands<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis#what-stands" class="hash-link" aria-label="Direct link to What stands" title="Direct link to What stands" translate="no">​</a></h2>
-<p><strong>C″</strong> for real-time estimates.</p>
-<ul>
-<li class="">On manoeuvring targets, C″-robust is 1.65 to 1.72 times T0 in range on clean data and 1.89 to
-2.07 under the primary errors (seeds 373 to 375).</li>
-<li class="">On quiet targets C″ invents a manoeuvre on 0.3 to 0.7% with clean bearings and on 94% (seed 374)
-and 95% (seed 375) under the primary errors.</li>
-</ul>
-<p><strong>The hardened cut control</strong> (<code>cut-hard</code>, spec 041) as the preferred cut control: a control, not
-a candidate.</p>
-<ul>
-<li class="">Gains, seed 375, test:<!-- -->
-<ul>
-<li class="">1.18 times T0 in range on clean data and 1.39 under the primary errors.</li>
-<li class="">C″-robust ÷ <code>cut-hard</code>: 1.464 [1.354, 1.588] clean, 1.496 [1.372, 1.634] primary.</li>
-<li class="">On quiet targets it invents a manoeuvre on 0.3% with clean bearings, 2% with outliers, 3%
-with correlated errors and 32% under the primary errors.</li>
-</ul>
-</li>
-<li class="">Known faults:<!-- -->
-<ul>
-<li class=""><strong>Against the fine-tuned regressor</strong> (seed 375, scored beside): <code>cut-hard</code> ÷ regressor is
-1.142 [1.054, 1.240] in range on clean data and 1.482 [1.368, 1.605] under the primary errors.</li>
-<li class=""><strong>Against the unhardened cut control:</strong> about 5% in range (1.049 and 1.064) and 8% in course
-on clean data. The cost is a tail: about one engagement in 25 is twice as bad. Its setting was
-chosen at the edge of a 5% line, and the spent seed's post-hoc grid re-reads it at 1.061.</li>
-<li class=""><strong>Its quiet probability of 0.5</strong> says half of targets never manoeuvre: knowledge of this
-evaluation's design, not of Annex B.</li>
-<li class=""><strong>Two thirds of its remaining false moments</strong> under the primary errors carry two or more
-manoeuvres, from a greedy walk down the history.</li>
-<li class=""><strong>Under slow bias alone</strong> it gives a false manoeuvre on 11% of quiet targets (development).</li>
-<li class=""><strong>Its lead over C″-robust depends on the seed and the conditions:</strong>
-<ul>
-<li class="">1.27 and 1.29 in spec 041's check on spent seed 374, against 1.46 and 1.50 on test seed
-375.</li>
-<li class="">Under the primary errors about half of it is wild-bearing editing: C with edited bearings ÷
-<code>cut-hard</code> is 1.218 [1.115, 1.325], post hoc.</li>
-<li class="">It is 1.1 to 1.2 where C″'s own segmentation holds.</li>
-</ul>
-</li>
-<li class=""><strong>Cost of an estimate:</strong> about 13 seconds was measured for the unhardened cut control in spec
-039's development and 14 to 22 seconds in spec 042's. No test run measured it.</li>
-<li class=""><strong>It was built on this generator family,</strong> and no scored split lies outside its prior.</li>
-</ul>
-</li>
-</ul>
-<p><strong>C</strong> stays frozen.</p>
-<p><img decoding="async" loading="lazy" alt="Each system&amp;#39;s range error over the solve told the true manoeuvre times, by seed" src="https://debrief.github.io/gitma2/assets/images/vs-t0-ca3d50660753d451e3151c38118882e8.svg" width="960" height="346" class="img_ev3q"></p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-each-study-decided">What each study decided<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis#what-each-study-decided" class="hash-link" aria-label="Direct link to What each study decided" title="Direct link to What each study decided" translate="no">​</a></h2>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="spec-039-seed-373-test-the-cut-control">Spec 039 (seed 373, test): the cut control<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis#spec-039-seed-373-test-the-cut-control" class="hash-link" aria-label="Direct link to Spec 039 (seed 373, test): the cut control" title="Direct link to Spec 039 (seed 373, test): the cut control" translate="no">​</a></h3>
-<p>The time-late search run on the bearings so far and read at the last moment.</p>
-<ul>
-<li class="">C″-robust ÷ cut control in range is 1.19 to 1.42 on all six split and condition pairs.</li>
-<li class="">Against the fine-tuned regressors:<!-- -->
-<ul>
-<li class="">not separated on clean data, 1.083 [0.987, 1.180];</li>
-<li class="">the regressor better under the primary errors, 1.487 [1.371, 1.616].</li>
-</ul>
-</li>
-</ul>
-<p>The study's question was whether the regressor's gain is prior knowledge or reading the bearings.
-That question is still open: the panel found the cut control behaves like a told-truth solve about
-10% worse and does not reproduce the regressor's advantage where the bound is loose. Its panel
-also narrowed the result:</p>
-<ul>
-<li class="">"level with the regressor" is a win where the bound is tight cancelling a loss where it is
-loose;</li>
-<li class="">the gain over C″ is C″'s failures being repaired;</li>
-<li class="">under the primary errors about half of it is wild-bearing editing.</li>
-</ul>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="spec-040-seed-374-test-where-cs-gap-lies">Spec 040 (seed 374, test): where C″'s gap lies<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis#spec-040-seed-374-test-where-cs-gap-lies" class="hash-link" aria-label="Direct link to Spec 040 (seed 374, test): where C″'s gap lies" title="Direct link to Spec 040 (seed 374, test): where C″'s gap lies" translate="no">​</a></h3>
-<p>C″-robust is 1.71 times T0 in range on clean data and 1.98 under the primary errors.</p>
-<ul>
-<li class=""><strong>On clean data most of the gap is misses.</strong> T0 without the changes C″ missed is at 1.53 (post
-hoc).</li>
-<li class=""><strong>Under the primary errors misses explain under half of the gap</strong> (T0 without C″'s misses is at
-1.34; post hoc). The rest was not decomposed.<!-- -->
-<ul>
-<li class="">C″ is at 1.9 even where it found every change.</li>
-<li class="">On quiet targets, a separate population, it invents a manoeuvre on 94%.</li>
-</ul>
-</li>
-<li class=""><strong>The five hypotheses</strong> (rule outputs from <code>rules.json</code>; "holds" and "revised" are the README's
-judgements):<!-- -->
-<ul>
-<li class=""><strong>H1</strong>, that C″'s misses are mostly undetectable: undecided. The share of misses under the
-threshold is 0.627 [0.581, 0.670].</li>
-<li class=""><strong>H2</strong>, a threshold safe on edited bearings: achievable (judged "holds"). The split scan's
-95th percentile on quiet targets is 10 clean and 113 primary.</li>
-<li class=""><strong>H3</strong>, sensitivity to timing (judged "revised"):<!-- -->
-<ul>
-<li class="">a minute costs 8% on clean data and 4% under the primary errors;</li>
-<li class="">two minutes costs 35 to 50% on clean data and 14 to 20% primary;</li>
-<li class="">four minutes late costs 2.3 times and 1.55 times.</li>
-</ul>
-</li>
-<li class=""><strong>H4</strong>, that limits on speed and range help: not tested by the quoted run, because of a sign
-error of mine. Corrected, post hoc:<!-- -->
-<ul>
-<li class="">hard limits: 1.033 [1.006, 1.063] clean, 0.970 [0.939, 1.008] primary;</li>
-<li class="">soft limits, the variant the rule read: 1.017 and 0.981. No gain either way.</li>
-</ul>
-</li>
-<li class=""><strong>H5</strong>, that weak changes can be left out: rejected on this seed, 1.206 [1.151, 1.266].</li>
-</ul>
-</li>
-</ul>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="spec-041-seed-375-test-the-hardened-cut-control">Spec 041 (seed 375, test): the hardened cut control<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis#spec-041-seed-375-test-the-hardened-cut-control" class="hash-link" aria-label="Direct link to Spec 041 (seed 375, test): the hardened cut control" title="Direct link to Spec 041 (seed 375, test): the hardened cut control" translate="no">​</a></h3>
-<p>A stricter declaration. By the registered rule, hardened preferred.</p>
-<ul>
-<li class="">False manoeuvres on quiet targets under the primary errors fell from 0.623 to 0.320, paired
-−0.303 [−0.350, −0.249].</li>
-<li class="">The range cost on manoeuvring targets was 1.049 [1.023, 1.079] clean and 1.064 [1.031, 1.099]
-primary.</li>
-</ul>
-<p>The panel narrowed "accuracy kept" to "a cost above 5% is not shown". Post hoc:</p>
-<ul>
-<li class="">76% of engagements are unchanged on clean data and 56% under the primary errors;</li>
-<li class="">on quiet targets the hardened control's own estimates are better: range 0.870 and course 0.691
-under the primary errors.</li>
-</ul>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="spec-042-development-only-a-gate-that-follows-the-estimated-errors">Spec 042 (development only): a gate that follows the estimated errors<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis#spec-042-development-only-a-gate-that-follows-the-estimated-errors" class="hash-link" aria-label="Direct link to Spec 042 (development only): a gate that follows the estimated errors" title="Direct link to Spec 042 (development only): a gate that follows the estimated errors" translate="no">​</a></h3>
-<p>Two development steps on spent seeds both stopped short of the line set for spending a fresh
-seed: half the hardened control's false rate under the mixes, 0.151, within a 3% range cost on
-every manoeuvring condition. Step 1 reached 0.247 and step 2 reached 0.168. Seed 376 was not
-generated.</p>
-<p>The stop depends on that 3% line and on the error-size estimate used. With a 4% line, 5 of 30
-settings pass the stop; with 5%, 18 of 61 pass, the best at 0.079. The estimate has a removable
-flaw that was not removed: it reads the bearing's own curvature. These figures come from the step
-2 review (<code>experiments/20261130-gc-dev2/review.md</code>). So the record does not show that following
-the errors fails. It shows that this estimate, at this cost line, was not enough. Step 2's gate
-is also worse than the hardened control under slow bias alone: 0.209 against 0.111.</p>
-<p>The reviews found where the remaining false manoeuvres sit (quiet targets, primary errors, seeds
-321 and 375 pooled, by the true sd over the stated one):</p>
-<table><thead><tr><th>true ÷ stated sd</th><th>engagements</th><th>cut control</th><th>hardened</th><th>step 2 gate</th></tr></thead><tbody><tr><td>under 0.9</td><td>194</td><td>0.304</td><td>0.021</td><td>0.010</td></tr><tr><td>0.9 to 1.1</td><td>167</td><td>0.467</td><td>0.066</td><td>0.012</td></tr><tr><td>1.1 to 1.3</td><td>143</td><td>0.944</td><td>0.573</td><td>0.378</td></tr><tr><td>over 1.3</td><td>90</td><td>0.989</td><td>0.911</td><td>0.467</td></tr></tbody></table>
-<p>This says where, not why. Its reviewer recorded three things against a simple "untold sd" story:</p>
-<ul>
-<li class="">above 1.3 times the stated sd the correlation estimate reads "uncorrelated" on 91% of moments,
-a larger loss than the untold factor;</li>
-<li class="">the cut control is also worse where the stated sd is too large;</li>
-<li class="">where the stated sd is right, the cut control alone still gives 0.467 and the hardened control
-0.066.</li>
-</ul>
-<p><img decoding="async" loading="lazy" alt="False manoeuvres on quiet targets: registered figures and development figures apart" src="https://debrief.github.io/gitma2/assets/images/quiet-defd1e90cb652d154db660fdadd56027.svg" width="1152" height="374" class="img_ev3q"></p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-track-supports-in-one-paragraph">What the track supports, in one paragraph<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis#what-the-track-supports-in-one-paragraph" class="hash-link" aria-label="Direct link to What the track supports, in one paragraph" title="Direct link to What the track supports, in one paragraph" translate="no">​</a></h2>
-<p>Within this simulator and its error family, the hardened cut control beats C″-robust in range on
-manoeuvring targets: by 1.46 and 1.50 on test seed 375 (1.27 and 1.29 in the check on spent
-seed 374). That is mostly by repairing C″'s failures, and under the primary errors about half
-of it is wild-bearing editing. The fine-tuned regressor is ahead of it in range on clean data
-(1.14) and under the primary errors (1.48). On quiet targets under the primary errors its false
-manoeuvres sit mostly where the true bearing error exceeds the stated one (development data). No
-setting tried in development brought the rate under the mixes below 0.15 within a 3% cost on every
-condition; at a 5% cost several reached about 0.08. None of them helped under slow bias alone.
-Nothing was trained on this track. The question spec 039 asked of the regressor, whether its gain
-is prior knowledge or reading the bearings, is still open.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-withdrawn-or-narrowed">What was withdrawn or narrowed<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis#what-was-withdrawn-or-narrowed" class="hash-link" aria-label="Direct link to What was withdrawn or narrowed" title="Direct link to What was withdrawn or narrowed" translate="no">​</a></h2>
-<p>Panels' and reviewers' corrections:</p>
-<ul>
-<li class=""><strong>Spec 039:</strong>
-<ul>
-<li class="">"Level with the regressor" became a win where the bound is tight cancelling a loss where it
-is loose.</li>
-<li class="">"Prior or bearings" was left open.</li>
-<li class="">Forecasts written the same day from a development run were found to be restatements.</li>
-</ul>
-</li>
-<li class=""><strong>Spec 040:</strong>
-<ul>
-<li class="">H4's first outcome came from a Jacobian sign error of mine, which I had recorded as "a stiff
-penalty traps the solve".</li>
-<li class="">Withdrawn: "the gap mostly sits in detectable misses", "a detector that declares only what it
-can prove sits at 1.2", "false alarms need an error model", and "leaning yes" on H1.</li>
-</ul>
-</li>
-<li class=""><strong>Spec 041:</strong>
-<ul>
-<li class="">"Accuracy kept" became "a cost above 5% is not shown".</li>
-<li class="">"Gives up weak changes" was withdrawn: the unhardened control found them only at the
-matching's chance rate.</li>
-<li class="">The forecast that the hardened control would beat C″-robust by 1.2 to 1.35 was wrong (1.46
-and 1.50).</li>
-<li class="">The warm start's lead changed sign between seeds.</li>
-</ul>
-</li>
-<li class=""><strong>Spec 042:</strong>
-<ul>
-<li class="">Step 1's wild-bearing flag looked like the answer in exploration. It was keyed to the mix's
-outliers.</li>
-<li class="">Three of my explanations or forecasts were not computed when written:<!-- -->
-<ul>
-<li class="">"nothing sees the slow bias": the result sits where the sd is untold;</li>
-<li class="">"would probably pass on a fresh seed": the cost clause passes about one time in four at the
-planned size;</li>
-<li class="">"the search runs at the stated sd, so give it the estimate": untested.</li>
-</ul>
-</li>
-<li class="">The narrow miss was first quoted from its favourable seed.</li>
-</ul>
-</li>
-</ul>
-<p>My own notes, corrected while writing this:</p>
-<ul>
-<li class="">The hardened control ÷ regressor under the primary errors is 1.482 on all rows, 1.475 on
-common rows (spec 041 README) and 1.496 in the supplement. My notes said 1.48 without saying
-which.</li>
-<li class="">Spec 040's quiet-target rates are on 149 engagements a condition, not the 299 I wrote; 299 is
-the scan null's count.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-never-tested">What was never tested<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis#what-was-never-tested" class="hash-link" aria-label="Direct link to What was never tested" title="Direct link to What was never tested" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>The search and the error model:</strong>
-<ul>
-<li class="">a search given the estimated bearing sd, or told the true sd and correlated share (the oracle
-that would size this);</li>
-<li class="">an error-size estimate taken on residuals;</li>
-<li class="">an estimate of slow drift;</li>
-<li class="">a split scan whose power on short windows is measured;</li>
-<li class="">editing and the effective sd switched one at a time;</li>
-<li class="">slow bias inside spec 042's decision rule.</li>
-</ul>
-</li>
-<li class=""><strong>The comparisons:</strong>
-<ul>
-<li class="">spec 039's three separating controls: the cut control's history handed to the chord layer,
-C″'s transitions refitted with arcs, and a flat-prior cut search;</li>
-<li class="">C″'s transitions with the true times substituted;</li>
-<li class="">one-at-a-time omission of weak changes;</li>
-<li class="">a split outside the cut control's prior.</li>
-</ul>
-</li>
-<li class=""><strong>Other systems:</strong> the joined-leg splitter as a registered study (spec 036 has anecdotal
-readings in the demonstrator), and a learned component inside the cut control.</li>
-<li class=""><strong>What spec 042 did not reach:</strong> its readings by thirds of the bound, the systems beside, and
-the one-to-one matching.</li>
-<li class=""><strong>The operating picture:</strong> the cost of an estimate in a test run, with its cheaper variants
-characterised; bearings lost in ownship's turns; a bearing sd that changes within an engagement;
-other error families and severities.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-would-justify-reopening">What would justify reopening<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis#what-would-justify-reopening" class="hash-link" aria-label="Direct link to What would justify reopening" title="Direct link to What would justify reopening" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>A measured error budget or real data.</strong> It would remove one unknown, though not all: where
-the stated sd is right, the hardened control still gives 7% false under the primary errors, and
-slow bias alone gives 11%.</li>
-<li class=""><strong>A requirement that puts a number on false manoeuvres and on latency</strong>, so a candidate can be
-judged against it.</li>
-<li class=""><strong>The cheap oracle above.</strong> If a search told the true sd and correlated share falls far below
-0.47 false on quiet targets, giving the search an estimate is worth a spec.</li>
-<li class=""><strong>A cheaper search, characterised,</strong> if a latency budget rules out 13 seconds or more an
-estimate.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-next">What next<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis#what-next" class="hash-link" aria-label="Direct link to What next" title="Direct link to What next" translate="no">​</a></h2>
-<p>The real-time segmenter track is closed unless the owner reopens it. C″ stands, <code>cut-hard</code> is the
-preferred cut control, and C stays frozen. Two reviewers read a first draft of this account
-against the records; their findings are taken in above and listed in
-<code>experiments/20261130-rt-synthesis/review.md</code>. The illustrated companion is the
-<a class="" href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis-slides">slides post</a>.</p>]]></content:encoded>
-            <category>write-up</category>
-            <category>spec-043</category>
-        </item>
-        <item>
-            <title><![CDATA[Kickoff: the real-time segmenter track as a whole]]></title>
-            <link>https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis-kickoff</link>
-            <guid>https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis-kickoff</guid>
-            <pubDate>Mon, 30 Nov 2026 12:00:00 GMT</pubDate>
-            <description><![CDATA[The owner closed the real-time segmenter track after spec 042 and asked for it to be written up]]></description>
-            <content:encoded><![CDATA[<p>The owner closed the real-time segmenter track after spec 042 and asked for it to be written up
-as a whole. This task gathers specs 039 to 042 into one account. Spec:
-<code>specs/043-realtime-synthesis/</code>. Nothing is trained, nothing new is run, no seed is used.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
-<ul>
-<li class="">C″ is the standing real-time system; C is frozen.</li>
-<li class=""><a class="" href="https://debrief.github.io/gitma2/blog/2026/11/29/prior-informed-control">Spec 039</a> built the cut control: the time-late
-search run on the bearings so far and read at the last moment. It is better than C″ with the
-robust solve in range on every split scored, and not separated from the fine-tuned regressor on
-clean data.</li>
-<li class=""><a class="" href="https://debrief.github.io/gitma2/blog/2026/11/29/steady-leg-headroom">Spec 040</a> measured where C″'s gap to the solve told the
-true manoeuvre times lies: misses on clean data, false transitions under bearing errors.</li>
-<li class=""><a class="" href="https://debrief.github.io/gitma2/blog/2026/11/29/harden-cut-control">Spec 041</a> hardened the cut control's declaration: false
-manoeuvres on quiet targets halved under the primary errors, about 5% in range.</li>
-<li class=""><a class="" href="https://debrief.github.io/gitma2/blog/2026/11/30/following-gate">Spec 042</a> tried a gate that follows the estimated errors and
-stopped at development twice. Its reviews found that the remaining false manoeuvres sit where
-the true bearing sd is larger than the stated one.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
-<ul>
-<li class="">One account: what stands and its faults, what each study decided and under which convention,
-what was withdrawn, what was never tested, and what would justify reopening.</li>
-<li class="">Every figure read from the committed records by one script; registered test figures, post-hoc
-figures and development figures kept apart.</li>
-<li class="">Two reviewers read the account against the records before it is published.</li>
-<li class="">Risk: a synthesis that pools figures from different seeds, systems or conventions into a
-headline none of the studies supports. Each figure carries its seed and its standing.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/blog/2026/11/30/realtime-synthesis-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
-<ul>
-<li class="">The systems against the solve told the true manoeuvre times, by seed, clean and under bearing
-errors.</li>
-<li class="">False manoeuvres on quiet targets by system and condition, registered and development figures
-marked apart.</li>
-<li class="">The withdrawn claims beside what replaced them.</li>
-</ul>]]></content:encoded>
-            <category>kickoff</category>
-            <category>spec-043</category>
-        </item>
-        <item>
-            <title><![CDATA[Slides: a gate that follows the errors]]></title>
-            <link>https://debrief.github.io/gitma2/blog/2026/11/30/following-gate-slides</link>
-            <guid>https://debrief.github.io/gitma2/blog/2026/11/30/following-gate-slides</guid>
-            <pubDate>Mon, 30 Nov 2026 10:00:00 GMT</pubDate>
-            <description><![CDATA[Spec 042 gave the cut control a scan gate whose threshold follows the row's own estimate of its]]></description>
-            <content:encoded><![CDATA[<p>Spec 042 gave the cut control a scan gate whose threshold follows the row's own estimate of its
-bearing errors. Two development steps on spent seeds both stopped short of the line for a fresh
-seed, and a review between them corrected the cause. The critical account is the
-<a class="" href="https://debrief.github.io/gitma2/blog/2026/11/30/following-gate">write-up</a>; this post is its illustrated companion.</p>
-<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/slides/2026-11-30-following-gate/index.html" title="Slides: 2026-11-30-following-gate" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/slides/2026-11-30-following-gate/index.html">open it full screen</a>.</figcaption></figure>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/blog/2026/11/30/following-gate-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>By sd</strong>: quiet targets under the primary condition, grouped by the true bearing sd over the
-stated one: the share given a false manoeuvre by the cut control, the hardened control and the
-second step's gate. The true sd is the truth, used for this reading only.</li>
-<li class=""><strong>Sees</strong>: how often each of the row's estimates flags, by condition, with the 95th percentile
-of the scan's statistic on quiet targets above each group.</li>
-<li class=""><strong>Held</strong>: false manoeuvres on quiet targets by condition for the hardened control and the two
-steps' gates. The dotted line is the stop rule's.</li>
-<li class=""><strong>Frontier</strong>: one point per setting of the second step. Across: the worst range cost over
-seven manoeuvring conditions. Up: the worse of the two mixes' false rates. Dashed lines at 3%
-(selection) and 5% (decision).</li>
-</ul>
-<p>All from spent seeds 321 and 375 pooled: development data, not a test.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/blog/2026/11/30/following-gate-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
-<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/gc_charts.py --out-dir site/static/img/2026-11-30-following-gate</span><br></div></code></pre></div></div>
-<p>The charts are built from <code>experiments/20261130-gc-dev2/summary.json</code> only; sidecars beside each
-SVG name its digest and the commit.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/blog/2026/11/30/following-gate-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
-<ul>
-<li class="">A setting that met the line for a fresh seed, in either step.</li>
-<li class="">Any help under slow bias alone.</li>
-<li class="">My first explanation of the result, and two sentences of the second record, which reviewers
-corrected.</li>
-<li class="">An estimate of the error's size free of the bearing's own curvature.</li>
-<li class="">Track plots: the study scores declarations and pooled errors and has no single-engagement
-figure.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/blog/2026/11/30/following-gate-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
-<p>The owner's choice: two cheap checks on the spent seeds (recommended: the estimate taken on
-residuals, and one search told the true sd and share); or stop the real-time segmenter track and
-write it up as a whole; or overrule the stop rule and score the second gate on a fresh seed.</p>]]></content:encoded>
-            <category>slides</category>
-            <category>spec-042</category>
         </item>
     </channel>
 </rss>
