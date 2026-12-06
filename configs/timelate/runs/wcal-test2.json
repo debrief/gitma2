@@ -1,0 +1,13 @@
+{
+ "plan": "configs/timelate/tl-wcal-a.json",
+ "seed": 397,
+ "count": 1,
+ "splits": {
+  "cal-test": {
+   "start": 0,
+   "periods": 580
+  }
+ },
+ "shard_size": 4,
+ "what": "spec 052 calibration, registered test (seed 397), cal-test only: GitHub refuses a matrix over 256 jobs, so the two splits run separately and are scored together by tlmerge (run 47656643934 created no solve job). 580 periods at stride 5 is the pool's 2,897."
+}
