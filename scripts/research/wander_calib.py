@@ -115,18 +115,25 @@ def main() -> None:
     ap.add_argument("--engage", default="configs/real/engage.json")
     ap.add_argument("--pads", default="0,2,4,6,10")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--twin-ranges", default="", help="the twins' plan from this ranges file")
+    ap.add_argument("--bank3", action="store_true", help="also the committed version 3 bank")
     ap.add_argument("--scales", default="0.6,0.75")
     a = ap.parse_args()
     recs = wc.load(Path(a.cache))
     cfg = json.loads(Path(a.engage).read_text())
     R = json.loads(Path(cfg["target_ranges"]).read_text())
     seed = int(cfg["seed"])
+    Rt = json.loads(Path(a.twin_ranges).read_text()) if a.twin_ranges else R
     v2 = bank_pad(recs, 0)
     cands_q = {"quiet": bank_quiet(recs)} if a.quiet else {}
     cands: dict[str, np.ndarray] = {
         f"pad{p}": bank_pad(recs, p) for p in [int(x) for x in a.pads.split(",") if x]
     }
     cands.update(cands_q)
+    if a.bank3:
+        from tma2.real.wander import load_bank
+
+        cands["v3"] = load_bank("real/wander/bank-v3.npy")[0]
     for s in [float(x) for x in a.scales.split(",") if x]:
         cands[f"scale{s}"] = scaled(v2, s)
     periods = [(o, tp) for o, tp in split.track_periods(a.split, 0, a.count, stride=a.stride)]
@@ -138,6 +145,8 @@ def main() -> None:
             continue
         keep.append((o, tp))
         real_recs.append(wtc.rec_of(real.tgt))
+        if a.twin_ranges:
+            twin = engage.engage(tp, o, seed, cfg, Rt)[1]
         twin_recs.append(wtc.rec_of(twin.tgt))
     rr = ranges15(real_recs)
     out: dict[str, Any] = {
@@ -147,12 +156,14 @@ def main() -> None:
         "periods": len(keep),
         "quantiles": list(QS),
         "real": {"range15": [wc.q(rr, u) for u in QS], "windows": int(rr.size)},
+        "twin_ranges": a.twin_ranges or cfg["target_ranges"],
+        "real_derived_mean": float(np.mean([len(r["spans"]) for r in real_recs])),
         "twin_derived_mean": float(np.mean([len(r["spans"]) for r in twin_recs])),
         "candidates": {},
     }
     lq = np.log(np.maximum([wc.q(rr, u) for u in QS], 0.05))
     for name, bank in cands.items():
-        wr = [wtc.rec_of(wander_twin(tp, o, seed, cfg, R, bank=bank).tgt) for o, tp in keep]
+        wr = [wtc.rec_of(wander_twin(tp, o, seed, cfg, Rt, bank=bank).tgt) for o, tp in keep]
         x = ranges15(wr)
         qx = [wc.q(x, u) for u in QS]
         dist = float(np.sqrt(np.mean((np.log(np.maximum(qx, 0.05)) - lq) ** 2)))
