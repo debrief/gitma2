@@ -258,14 +258,15 @@ def main(argv: list[str] | None = None) -> int:
             "condition": str(plan["splits"][a.split].get("condition", "clean")),
         }
     elif run16:  # spec 044 (developed as 042): ctl under each of prior version 4's repairs
-        from tma2.timelate.run16 import run_shard11, variant_priors
+        from tma2.timelate.run16 import run_shard11 as run_shard16
+        from tma2.timelate.run16 import variant_priors
 
         if a.learned:
             raise SystemExit("runner run16 takes no --learned")
         ranges = json.loads(Path(plan["prior"]).read_text())
         broad = json.loads(Path(plan["prior_broad"]).read_text())
         variants = {k: variant_priors(ranges, broad, list(r)) for k, r in plan["variants"].items()}
-        arrays, recs = run_shard11(periods, variants, c_params, c2, plan["settings"])
+        arrays, recs = run_shard16(periods, variants, c_params, c2, plan["settings"])
         extra = {
             "runner": "run16",
             "prior_kinds": canonical_json(
