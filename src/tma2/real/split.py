@@ -88,6 +88,7 @@ def periods(
     R: dict[str, Any],
     stride: int = 1,
     source: str = "049",
+    bank: str | None = None,
 ) -> list[Period]:
     """Time-late periods (whole 2-hour engagements) of the real targets, their Annex B twins or
     their wander twins (spec 052)."""
@@ -102,8 +103,9 @@ def periods(
             continue
         e: Engagement = real if kind == "real" else twin
         if kind == "wander":  # spec 052: the twin with real development wander
-            from tma2.real.wander import wander_twin
+            from tma2.real.wander import load_bank, wander_twin
 
-            e = wander_twin(tp, ordinal, int(config["seed"]), config, R)
+            b = load_bank(bank)[0] if bank else None  # spec 052's calibration: another bank
+            e = wander_twin(tp, ordinal, int(config["seed"]), config, R, bank=b)
         out.append(Period(ordinal, e.meta, e.own, e.tgt, e.obs, 0, e.samples, e.dt))
     return out
