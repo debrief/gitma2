@@ -20,7 +20,7 @@ import wander_dev_read as w  # noqa: E402
 from tma2.real.split import MAX_DERIVED  # noqa: E402
 from tma2.real.study import _Z, days_of, period_medians, ratio  # noqa: E402
 
-KINDS = ("real", "twin", "wander", "wander3", "fitted", "fitted3")
+KINDS = ("real", "twin", "wander", "wander3", "fitted", "fitted3", "cal")
 SYSTEMS = ("ctl-d1-q0.01", "c2", "imm", "ekf")
 
 
@@ -31,6 +31,7 @@ def main() -> None:
     ap.add_argument("--suffix", default="val")
     ap.add_argument("--split", default="validation")
     ap.add_argument("--stride", type=int, default=12)
+    ap.add_argument("--source", default="049")
     a = ap.parse_args()
     kinds = [k for k in KINDS if (a.run / f"{k}-{a.suffix}.errors.npz").exists()]
     data = {k: w.load(a.run, k, a.suffix) for k in kinds}
@@ -42,7 +43,7 @@ def main() -> None:
     M = {}
     for k in kinds:
         ids, M[k], _ = period_medians(_Z(data[k][0]))
-    days = days_of(a.split, int(ids.max()) + 1, a.stride)[ids]
+    days = days_of(a.split, int(ids.max()) + 1, a.stride, source=a.source)[ids]
     out: dict[str, Any] = {"periods": len(ords), "kinds": kinds, "ratios": {}}
     for s in SYSTEMS:
         if s not in M["real"]:

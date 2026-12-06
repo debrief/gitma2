@@ -169,10 +169,12 @@ def recommend(r1: dict[str, Any], r2: dict[str, Any], r3: dict[str, Any]) -> dic
     return {"R1": sim, "R2": lead, "R3": prior}
 
 
-def days_of(split: str, n: int, stride: int, root: Path = Path(".")) -> np.ndarray:
+def days_of(
+    split: str, n: int, stride: int, root: Path = Path("."), source: str = "049"
+) -> np.ndarray:
     from .split import track_periods
 
-    tp = dict(track_periods(split, 0, n, root, stride))
+    tp = dict(track_periods(split, 0, n, root, stride, source))
     return np.array([tp[k].key.split("/")[0] for k in range(n)])
 
 

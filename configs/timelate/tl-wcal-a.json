@@ -1,0 +1,117 @@
+{
+ "description": "Spec 052 calibration, registered (decision experiments/20261206-wander-calib-decision/): runner run11 with no ctl-w (run4's systems, ctl among them, and the IMM and EKF) on spec 052's fresh AIS pool (real/ais-052/, source 052): real targets and their calibrated twins (manoeuvre plan from configs/real/real-ranges.json, wander from the version 3 bank real/wander/bank-v3.npy). Validation seed 396, test seed 397. Never edited after registration.",
+ "data_split": "test",
+ "splits": {
+  "real-val": {
+   "ranges": "configs/real/real-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "real": {
+    "split": "validation",
+    "kind": "real",
+    "engage": "configs/real/engage-052-val.json",
+    "stride": 3,
+    "source": "052"
+   },
+   "what": "real AIS targets, spec 052 fresh pool validation days"
+  },
+  "cal-val": {
+   "ranges": "configs/real/real-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "real": {
+    "split": "validation",
+    "kind": "wander",
+    "engage": "configs/real/engage-052-val.json",
+    "stride": 3,
+    "source": "052",
+    "bank": "real/wander/bank-v3.npy",
+    "twin_ranges": "configs/real/real-ranges.json"
+   },
+   "what": "calibrated twins, spec 052 fresh pool validation days"
+  },
+  "real-test": {
+   "ranges": "configs/real/real-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "real": {
+    "split": "test",
+    "kind": "real",
+    "engage": "configs/real/engage-052-test.json",
+    "stride": 5,
+    "source": "052"
+   },
+   "what": "real AIS targets, spec 052 fresh pool test days"
+  },
+  "cal-test": {
+   "ranges": "configs/real/real-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "real": {
+    "split": "test",
+    "kind": "wander",
+    "engage": "configs/real/engage-052-test.json",
+    "stride": 5,
+    "source": "052",
+    "bank": "real/wander/bank-v3.npy",
+    "twin_ranges": "configs/real/real-ranges.json"
+   },
+   "what": "calibrated twins, spec 052 fresh pool test days"
+  }
+ },
+ "prior": "configs/timelate/tl-ranges.json",
+ "prior_broad": "configs/timelate/tl-broad.json",
+ "gh_plan": "configs/gateh/gh-a.json",
+ "references": {
+  "imm": "imm-cv0.03-ct1-w0.01-s0.0003-p4-r2",
+  "ekf": "ekf-sa0.00003-p4-r0.5"
+ },
+ "wander": {
+  "bank_json": "real/wander/bank.json"
+ },
+ "settings": {
+  "steps": 12,
+  "max_manoeuvres": 10,
+  "candidates": 10,
+  "score_every": 6,
+  "systems": [
+   "ctl"
+  ],
+  "temperatures": [
+   1
+  ],
+  "margins": [
+   1
+  ],
+  "quiets": [
+   0.01
+  ],
+  "store_tracks": 20,
+  "wander_k": [],
+  "wander_mean": false
+ },
+ "runner": "run11",
+ "reference": {
+  "sound": "history-fixed",
+  "tight_bound": 0.05
+ },
+ "study": {
+  "match_tolerance_s": 120.0,
+  "soundness_band": [
+   0.8,
+   1.3
+  ],
+  "convergence_min": 0.9,
+  "reference_flagged_max": 0.25
+ },
+ "comparisons": [
+  [
+   "c2",
+   "ctl-d1-q0.01"
+  ],
+  [
+   "imm",
+   "ctl-d1-q0.01"
+  ],
+  [
+   "ekf",
+   "ctl-d1-q0.01"
+  ]
+ ]
+}
