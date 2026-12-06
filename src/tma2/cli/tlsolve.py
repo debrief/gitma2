@@ -41,6 +41,11 @@ LADDER_FILES = (*CONTROL_FILES, "adapt.py", "run7.py")  # spec 019
 JOIN_FILES = (*CONTROL_FILES, "layout.py", "run8.py")  # spec 025
 CARRY_FILES = (*JOIN_FILES, "carry.py", "run9.py")  # spec 026
 CPRIOR_FILES = (*CARRY_FILES, "cprior.py", "run10.py")  # spec 028
+REPAIR4_FILES = (*CONTROL_FILES, "carry.py", "ctl2.py", "evidence4.py", "run16.py")  # spec 044
+ROBUST_FILES = (*CONTROL_FILES, "carry.py", "ctlr.py", "robust.py", "run12.py")  # spec 045
+PROPOSER_FILES = (*CONTROL_FILES, "carry.py", "run13.py")  # learned proposer, development
+STATEMENT_FILES = (*CONTROL_FILES, "carry.py", "unc.py", "run14.py")  # spec 046
+ADVICE_FILES = (*CONTROL_FILES, "carry.py", "unc.py", "advice.py", "run15.py")  # spec 047
 WANDER_FILES = (*CONTROL_FILES, "carry.py", "wander.py", "run11.py")  # spec 052
 
 
@@ -139,6 +144,11 @@ def main(argv: list[str] | None = None) -> int:
     refs = plan.get("references") or {}
     imm = parse_imm_name(refs["imm"]) if refs.get("imm") else None
     ekf = parse_ekf_name(refs["ekf"]) if refs.get("ekf") else None
+    run16 = plan.get("runner") == "run16"
+    run12 = plan.get("runner") == "run12"
+    run13 = plan.get("runner") == "run13"
+    run14 = plan.get("runner") == "run14"
+    run15 = plan.get("runner") == "run15"
     run5 = plan.get("runner") == "run5"
     run11 = plan.get("runner") == "run11"
     run6 = plan.get("runner") == "run6"
@@ -156,7 +166,120 @@ def main(argv: list[str] | None = None) -> int:
     if a.systems:
         plan["settings"]["systems"] = a.systems.split(",")
     extra: dict[str, Any] = {}
-    if run4:
+    if run15:  # spec 047: ctl's advice, scored by a continuation simulator (development)
+        from tma2.timelate.run15 import run_shard15
+
+        if a.learned:
+            raise SystemExit("runner run15 takes no --learned")
+        priors15 = {
+            "v3": ManoeuvrePrior.from_ranges(json.loads(Path(plan["prior"]).read_text()), 3),
+            "broad": ManoeuvrePrior.from_ranges(
+                json.loads(Path(plan["prior_broad"]).read_text()), 3
+            ),
+        }
+        arrays, recs = run_shard15(periods, priors15, c_params, c2, plan["settings"])
+        extra = {
+            "runner": "run15",
+            "prior_kinds": canonical_json(
+                {"v3": sha256_file(plan["prior"]), "broad": sha256_file(plan["prior_broad"])}
+            ),
+            "thinning": "none",
+            "condition": str(plan["splits"][a.split].get("condition", "clean")),
+        }
+    elif run14:  # spec 046: ctl with what a statement of its uncertainty reads
+        from tma2.timelate.run14 import run_shard14
+
+        if a.learned:
+            raise SystemExit("runner run14 takes no --learned")
+        priors14 = {
+            "v3": ManoeuvrePrior.from_ranges(json.loads(Path(plan["prior"]).read_text()), 3),
+            "broad": ManoeuvrePrior.from_ranges(
+                json.loads(Path(plan["prior_broad"]).read_text()), 3
+            ),
+        }
+        arrays, recs = run_shard14(periods, priors14, c_params, c2, plan["settings"])
+        extra = {
+            "runner": "run14",
+            "prior_kinds": canonical_json(
+                {"v3": sha256_file(plan["prior"]), "broad": sha256_file(plan["prior_broad"])}
+            ),
+            "thinning": "none",
+            "condition": str(plan["splits"][a.split].get("condition", "clean")),
+        }
+    elif run13:  # a learned proposer as a third start of ctl's search (development)
+        from tma2.timelate.run13 import run_shard13
+
+        if not a.learned:
+            raise SystemExit("runner run13 needs --learned")
+        priors13 = {
+            "v3": ManoeuvrePrior.from_ranges(json.loads(Path(plan["prior"]).read_text()), 3),
+            "broad": ManoeuvrePrior.from_ranges(
+                json.loads(Path(plan["prior_broad"]).read_text()), 3
+            ),
+        }
+        shards13 = dict(x.split("=", 1) for x in a.learned)
+        learned13 = {k: dict(np.load(f"{v}.npz")) for k, v in shards13.items()}
+        arrays, recs = run_shard13(periods, priors13, c_params, c2, plan["settings"], learned13)
+        extra = {
+            "runner": "run13",
+            "prior_kinds": canonical_json(
+                {
+                    "learned": sorted(shards13),
+                    "v3": sha256_file(plan["prior"]),
+                    "broad": sha256_file(plan["prior_broad"]),
+                }
+            ),
+            "thinning": "none",
+            "condition": str(plan["splits"][a.split].get("condition", "clean")),
+        }
+    elif run12:  # spec 045: ctl with each bearing-error model inside its search
+        from tma2.timelate.run12 import run_shard12
+
+        if a.learned:
+            raise SystemExit("runner run12 takes no --learned")
+        priors12 = {
+            "v3": ManoeuvrePrior.from_ranges(json.loads(Path(plan["prior"]).read_text()), 3),
+            "broad": ManoeuvrePrior.from_ranges(
+                json.loads(Path(plan["prior_broad"]).read_text()), 3
+            ),
+        }
+        variants12 = {k: list(r) for k, r in plan["variants"].items()}
+        arrays, recs = run_shard12(periods, priors12, variants12, c_params, c2, plan["settings"])
+        extra = {
+            "runner": "run12",
+            "prior_kinds": canonical_json(
+                {
+                    "variants": plan["variants"],
+                    "v3": sha256_file(plan["prior"]),
+                    "broad": sha256_file(plan["prior_broad"]),
+                }
+            ),
+            "thinning": "none",
+            "condition": str(plan["splits"][a.split].get("condition", "clean")),
+        }
+    elif run16:  # spec 044 (developed as 042): ctl under each of prior version 4's repairs
+        from tma2.timelate.run16 import run_shard11 as run_shard16
+        from tma2.timelate.run16 import variant_priors
+
+        if a.learned:
+            raise SystemExit("runner run16 takes no --learned")
+        ranges = json.loads(Path(plan["prior"]).read_text())
+        broad = json.loads(Path(plan["prior_broad"]).read_text())
+        variants = {k: variant_priors(ranges, broad, list(r)) for k, r in plan["variants"].items()}
+        arrays, recs = run_shard16(periods, variants, c_params, c2, plan["settings"])
+        extra = {
+            "runner": "run16",
+            "prior_kinds": canonical_json(
+                {
+                    "variants": plan["variants"],
+                    "v3": sha256_file(plan["prior"]),
+                    "broad": sha256_file(plan["prior_broad"]),
+                }
+            ),
+            "thinning": "none",
+            "condition": str(plan["splits"][a.split].get("condition", "clean")),
+        }
+    elif run4:
         from tma2.timelate.run4 import run_shard4
 
         priors = {
@@ -302,7 +425,17 @@ def main(argv: list[str] | None = None) -> int:
         ordinal_count=len(periods),
         c_code_sha256=str(c2.get("code_sha256", "")),
         search_code_sha256=search_code_digest(
-            (
+            ADVICE_FILES
+            if run15
+            else STATEMENT_FILES
+            if run14
+            else PROPOSER_FILES
+            if run13
+            else ROBUST_FILES
+            if run12
+            else REPAIR4_FILES
+            if run16
+            else (
                 WANDER_FILES
                 if run11
                 else CPRIOR_FILES

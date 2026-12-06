@@ -1,0 +1,5999 @@
+{
+ "script": "scripts/research/margin_read.py",
+ "git_commit": "f51524bb2280fe1e4f6520cc651d515ee3bae1ba",
+ "git_dirty": true,
+ "standing": [
+  1.0,
+  0.01
+ ],
+ "records": {
+  "tl-s-tune-46594881207": {
+   "seed": 340,
+   "plan": "configs/timelate/tl-s-dev.json",
+   "splits": {
+    "man2": {
+     "periods": 48,
+     "manoeuvring": 48,
+     "settings": {
+      "ctl@1/0.01": {
+       "margin": 1.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.15789473684210525,
+        "lo": 0.05520471638534141,
+        "hi": 0.37565475270329074,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6666666666666666,
+        "lo": 0.5254010970594798,
+        "hi": 0.7832321930518142,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5208333333333333
+      },
+      "ctl@2/0.01": {
+       "margin": 2.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9922936205317882,
+         "lo": 0.9770585687802323,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0,
+         "lo": 1.0,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9999355078597947,
+         "lo": 0.9998065360568242,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.01": {
+       "margin": 3.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9922936205317882,
+         "lo": 0.9770585687802323,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0,
+         "lo": 1.0,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9999355078597947,
+         "lo": 0.9998065360568242,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@5/0.01": {
+       "margin": 5.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.625,
+        "lo": 0.4836276351921527,
+        "hi": 0.747847332391318,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.4791666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9986052105861468,
+         "lo": 0.9770585687802323,
+         "hi": 1.0192034512329013,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0082621978817277,
+         "lo": 1.0,
+         "hi": 1.0249919493966575,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.04294742464651,
+         "lo": 0.9998065360568242,
+         "hi": 1.1346744521055048,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@2/0.05": {
+       "margin": 2.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9922936205317882,
+         "lo": 0.9770585687802323,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0,
+         "lo": 1.0,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9999355078597947,
+         "lo": 0.9998065360568242,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.05": {
+       "margin": 3.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9922936205317882,
+         "lo": 0.9770585687802323,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0,
+         "lo": 1.0,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9999355078597947,
+         "lo": 0.9998065360568242,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@5/0.05": {
+       "margin": 5.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.625,
+        "lo": 0.4836276351921527,
+        "hi": 0.747847332391318,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.4791666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9986052105861468,
+         "lo": 0.9770585687802323,
+         "hi": 1.0192034512329013,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0082621978817277,
+         "lo": 1.0,
+         "hi": 1.0249919493966575,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.04294742464651,
+         "lo": 0.9998065360568242,
+         "hi": 1.1346744521055048,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.001": {
+       "margin": 3.0,
+       "quiet": 0.001,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9922936205317882,
+         "lo": 0.9770585687802323,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0,
+         "lo": 1.0,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9999355078597947,
+         "lo": 0.9998065360568242,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      }
+     }
+    },
+    "quiet": {
+     "periods": 48,
+     "manoeuvring": 0,
+     "settings": {
+      "ctl@1/0.01": {
+       "margin": 1.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.041666666666666664,
+        "lo": 0.011501893489386586,
+        "hi": 0.13975655870455445,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 0.9583333333333334,
+        "lo": 0.8602434412954456,
+        "hi": 0.9884981065106133,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.041666666666666664
+      },
+      "ctl@2/0.01": {
+       "margin": 2.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.020833333333333332,
+        "lo": 0.003687110977510649,
+        "hi": 0.10899217995251861,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 0.9791666666666666,
+        "lo": 0.8910078200474814,
+        "hi": 0.9963128890224893,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.020833333333333332,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0004868380345648,
+         "lo": 1.0,
+         "hi": 1.001461225252896,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9426115775428726,
+         "lo": 0.8375260209135663,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0193672186857263,
+         "lo": 1.0,
+         "hi": 1.0592341879698224,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.01": {
+       "margin": 3.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.020833333333333332,
+        "lo": 0.003687110977510649,
+        "hi": 0.10899217995251861,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 0.9791666666666666,
+        "lo": 0.8910078200474814,
+        "hi": 0.9963128890224893,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.020833333333333332,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0004868380345648,
+         "lo": 1.0,
+         "hi": 1.001461225252896,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9426115775428726,
+         "lo": 0.8375260209135663,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0193672186857263,
+         "lo": 1.0,
+         "hi": 1.0592341879698224,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@5/0.01": {
+       "margin": 5.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 6.938893903907228e-18,
+        "hi": 0.07410012966611748,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 1.0,
+        "lo": 0.9258998703338824,
+        "hi": 0.9999999999999999,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.0,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0416286748160433,
+         "lo": 1.0,
+         "hi": 1.1296070687328856,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9600962073702721,
+         "lo": 0.8375260209135663,
+         "hi": 1.056685999832862,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.02686457096535,
+         "lo": 1.0,
+         "hi": 1.0797486081276317,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@2/0.05": {
+       "margin": 2.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.020833333333333332,
+        "lo": 0.003687110977510649,
+        "hi": 0.10899217995251861,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 0.9791666666666666,
+        "lo": 0.8910078200474814,
+        "hi": 0.9963128890224893,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.020833333333333332,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0004868380345648,
+         "lo": 1.0,
+         "hi": 1.001461225252896,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9426115775428726,
+         "lo": 0.8375260209135663,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0193672186857263,
+         "lo": 1.0,
+         "hi": 1.0592341879698224,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.05": {
+       "margin": 3.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.020833333333333332,
+        "lo": 0.003687110977510649,
+        "hi": 0.10899217995251861,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 0.9791666666666666,
+        "lo": 0.8910078200474814,
+        "hi": 0.9963128890224893,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.020833333333333332,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0004868380345648,
+         "lo": 1.0,
+         "hi": 1.001461225252896,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9426115775428726,
+         "lo": 0.8375260209135663,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0193672186857263,
+         "lo": 1.0,
+         "hi": 1.0592341879698224,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@5/0.05": {
+       "margin": 5.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 6.938893903907228e-18,
+        "hi": 0.07410012966611748,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 1.0,
+        "lo": 0.9258998703338824,
+        "hi": 0.9999999999999999,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.0,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0416286748160433,
+         "lo": 1.0,
+         "hi": 1.1296070687328856,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9600962073702721,
+         "lo": 0.8375260209135663,
+         "hi": 1.056685999832862,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.02686457096535,
+         "lo": 1.0,
+         "hi": 1.0797486081276317,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.001": {
+       "margin": 3.0,
+       "quiet": 0.001,
+       "false_on_quiet": {
+        "rate": 0.020833333333333332,
+        "lo": 0.003687110977510649,
+        "hi": 0.10899217995251861,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 0.9791666666666666,
+        "lo": 0.8910078200474814,
+        "hi": 0.9963128890224893,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.020833333333333332,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0004868380345648,
+         "lo": 1.0,
+         "hi": 1.001461225252896,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9426115775428726,
+         "lo": 0.8375260209135663,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0193672186857263,
+         "lo": 1.0,
+         "hi": 1.0592341879698224,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      }
+     }
+    },
+    "man2-corr": {
+     "periods": 48,
+     "manoeuvring": 48,
+     "settings": {
+      "ctl@1/0.01": {
+       "margin": 1.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.2631578947368421,
+        "lo": 0.11806412346782508,
+        "hi": 0.487915508978151,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.3541666666666667,
+        "lo": 0.23433644125604858,
+        "hi": 0.4956094298965691,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.2708333333333333
+      },
+      "ctl@2/0.01": {
+       "margin": 2.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.3157894736842105,
+        "lo": 0.1536437908779228,
+        "hi": 0.5398959232467253,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.3333333333333333,
+        "lo": 0.21676780694818568,
+        "hi": 0.4745989029405201,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.2291666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0026561196787025,
+         "lo": 0.9517310331917233,
+         "hi": 1.0591117737432685,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.021739130434782608,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.00174015599436,
+         "lo": 1.0,
+         "hi": 1.0052295576811747,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9955221438871307,
+         "lo": 0.9396852127487834,
+         "hi": 1.0499542634868437,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.021739130434782608,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.01": {
+       "margin": 3.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.3684210526315789,
+        "lo": 0.19149512745135072,
+        "hi": 0.5896046683519693,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.3125,
+        "lo": 0.19945683446587817,
+        "hi": 0.4533307141589159,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.1041666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.002315561519531,
+         "lo": 0.9235501593303838,
+         "hi": 1.1058538644554368,
+         "median_ratio": 1.0,
+         "a_better": 0.08695652173913043,
+         "a_twice_as_bad": 0.043478260869565216,
+         "b_twice_as_bad": 0.043478260869565216,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0144720862450611,
+         "lo": 0.9587262318312826,
+         "hi": 1.0870627744396186,
+         "median_ratio": 1.0,
+         "a_better": 0.043478260869565216,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9206088166403443,
+         "lo": 0.7603925857907666,
+         "hi": 1.0754550699346785,
+         "median_ratio": 1.0,
+         "a_better": 0.10869565217391304,
+         "a_twice_as_bad": 0.043478260869565216,
+         "b_twice_as_bad": 0.06521739130434782,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 0.9971133852485985,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@5/0.01": {
+       "margin": 5.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.42105263157894735,
+        "lo": 0.23141891282454238,
+        "hi": 0.6372409646574496,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.2916666666666667,
+        "lo": 0.18241578926516536,
+        "hi": 0.431792598095717,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.0625,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9868575750163906,
+         "lo": 0.8977177186171297,
+         "hi": 1.0961783940286278,
+         "median_ratio": 1.0,
+         "a_better": 0.10869565217391304,
+         "a_twice_as_bad": 0.043478260869565216,
+         "b_twice_as_bad": 0.06521739130434782,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 0.9939320110809801,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9861824895549736,
+         "lo": 0.9085281170537078,
+         "hi": 1.070811777351571,
+         "median_ratio": 1.0,
+         "a_better": 0.06521739130434782,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.021739130434782608,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 0.9990680589050565,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9139957847322918,
+         "lo": 0.7405024024806457,
+         "hi": 1.0867372661960117,
+         "median_ratio": 1.0,
+         "a_better": 0.13043478260869565,
+         "a_twice_as_bad": 0.06521739130434782,
+         "b_twice_as_bad": 0.08695652173913043,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 0.988620078788608,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@2/0.05": {
+       "margin": 2.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.3684210526315789,
+        "lo": 0.19149512745135072,
+        "hi": 0.5896046683519693,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.3333333333333333,
+        "lo": 0.21676780694818568,
+        "hi": 0.4745989029405201,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.2083333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9976274605919507,
+         "lo": 0.9517310331917233,
+         "hi": 1.0485148077111703,
+         "median_ratio": 1.0,
+         "a_better": 0.043478260869565216,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.021739130434782608,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.00174015599436,
+         "lo": 1.0,
+         "hi": 1.0052295576811747,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9230911391923655,
+         "lo": 0.7808634645588103,
+         "hi": 1.0330315547964224,
+         "median_ratio": 1.0,
+         "a_better": 0.043478260869565216,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.043478260869565216,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.05": {
+       "margin": 3.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.42105263157894735,
+        "lo": 0.23141891282454238,
+        "hi": 0.6372409646574496,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.2916666666666667,
+        "lo": 0.18241578926516536,
+        "hi": 0.431792598095717,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.0833333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9812253467162627,
+         "lo": 0.8946699501862176,
+         "hi": 1.0896705329228082,
+         "median_ratio": 1.0,
+         "a_better": 0.10869565217391304,
+         "a_twice_as_bad": 0.043478260869565216,
+         "b_twice_as_bad": 0.06521739130434782,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 0.9939320110809801,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9861824895549736,
+         "lo": 0.9085281170537078,
+         "hi": 1.070811777351571,
+         "median_ratio": 1.0,
+         "a_better": 0.06521739130434782,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.021739130434782608,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.8934523462328882,
+         "lo": 0.7346405053487038,
+         "hi": 1.053333809142312,
+         "median_ratio": 1.0,
+         "a_better": 0.13043478260869565,
+         "a_twice_as_bad": 0.043478260869565216,
+         "b_twice_as_bad": 0.08695652173913043,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 0.988620078788608,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@5/0.05": {
+       "margin": 5.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.42105263157894735,
+        "lo": 0.23141891282454238,
+        "hi": 0.6372409646574496,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.2916666666666667,
+        "lo": 0.18241578926516536,
+        "hi": 0.431792598095717,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.0625,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9868575750163906,
+         "lo": 0.8977177186171297,
+         "hi": 1.0961783940286278,
+         "median_ratio": 1.0,
+         "a_better": 0.10869565217391304,
+         "a_twice_as_bad": 0.043478260869565216,
+         "b_twice_as_bad": 0.06521739130434782,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 0.9939320110809801,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9861824895549736,
+         "lo": 0.9085281170537078,
+         "hi": 1.070811777351571,
+         "median_ratio": 1.0,
+         "a_better": 0.06521739130434782,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.021739130434782608,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 0.9990680589050565,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9139957847322918,
+         "lo": 0.7405024024806457,
+         "hi": 1.0867372661960117,
+         "median_ratio": 1.0,
+         "a_better": 0.13043478260869565,
+         "a_twice_as_bad": 0.06521739130434782,
+         "b_twice_as_bad": 0.08695652173913043,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 0.988620078788608,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.001": {
+       "margin": 3.0,
+       "quiet": 0.001,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.3684210526315789,
+        "lo": 0.19149512745135072,
+        "hi": 0.5896046683519693,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.3125,
+        "lo": 0.19945683446587817,
+        "hi": 0.4533307141589159,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.125,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9833101930237687,
+         "lo": 0.9140200297382882,
+         "hi": 1.07396493589706,
+         "median_ratio": 1.0,
+         "a_better": 0.08695652173913043,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.043478260869565216,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.012709813193086,
+         "lo": 0.9570607967488532,
+         "hi": 1.0870623404665365,
+         "median_ratio": 1.0,
+         "a_better": 0.043478260869565216,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9057708419174261,
+         "lo": 0.7510752375382055,
+         "hi": 1.0516930700680702,
+         "median_ratio": 1.0,
+         "a_better": 0.10869565217391304,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.06521739130434782,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 0.9971133852485985,
+          "periods": 38
+         }
+        }
+       }
+      }
+     }
+    },
+    "man2-out": {
+     "periods": 48,
+     "manoeuvring": 48,
+     "settings": {
+      "ctl@1/0.01": {
+       "margin": 1.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.15789473684210525,
+        "lo": 0.05520471638534141,
+        "hi": 0.37565475270329074,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5625
+      },
+      "ctl@2/0.01": {
+       "margin": 2.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.15789473684210525,
+        "lo": 0.05520471638534141,
+        "hi": 0.37565475270329074,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5625,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0,
+         "lo": 1.0,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0,
+         "lo": 1.0,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0,
+         "lo": 1.0,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.01": {
+       "margin": 3.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.625,
+        "lo": 0.4836276351921527,
+        "hi": 0.747847332391318,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5208333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0817467564051575,
+         "lo": 0.9688887112769916,
+         "hi": 1.3064804309938907,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.1154247924252974,
+         "lo": 0.9993598445121903,
+         "hi": 1.3886697809470856,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.1365668966847522,
+         "lo": 1.0,
+         "hi": 1.4266012866541584,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.043478260869565216,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@5/0.01": {
+       "margin": 5.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.087723988501816,
+         "lo": 0.9791500804199154,
+         "hi": 1.3136994374014013,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.088450103043467,
+         "lo": 0.9291903580723972,
+         "hi": 1.3886697809470856,
+         "median_ratio": 1.0,
+         "a_better": 0.043478260869565216,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.021739130434782608,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.156895756591474,
+         "lo": 1.0,
+         "hi": 1.4780906238493712,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.06521739130434782,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@2/0.05": {
+       "margin": 2.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.625,
+        "lo": 0.4836276351921527,
+        "hi": 0.747847332391318,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5416666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9895201263339293,
+         "lo": 0.9688887112769916,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9997865692879687,
+         "lo": 0.9993598445121903,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0291588118310995,
+         "lo": 1.0,
+         "hi": 1.090051936296002,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.05": {
+       "margin": 3.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.625,
+        "lo": 0.4836276351921527,
+        "hi": 0.747847332391318,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5208333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0817467564051575,
+         "lo": 0.9688887112769916,
+         "hi": 1.3064804309938907,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.1154247924252974,
+         "lo": 0.9993598445121903,
+         "hi": 1.3886697809470856,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.1365668966847522,
+         "lo": 1.0,
+         "hi": 1.4266012866541584,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.043478260869565216,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@5/0.05": {
+       "margin": 5.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.087723988501816,
+         "lo": 0.9791500804199154,
+         "hi": 1.3136994374014013,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.088450103043467,
+         "lo": 0.9291903580723972,
+         "hi": 1.3886697809470856,
+         "median_ratio": 1.0,
+         "a_better": 0.043478260869565216,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.021739130434782608,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.156895756591474,
+         "lo": 1.0,
+         "hi": 1.4780906238493712,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.06521739130434782,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.001": {
+       "margin": 3.0,
+       "quiet": 0.001,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.625,
+        "lo": 0.4836276351921527,
+        "hi": 0.747847332391318,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5208333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0817467564051575,
+         "lo": 0.9688887112769916,
+         "hi": 1.3064804309938907,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.1154247924252974,
+         "lo": 0.9993598445121903,
+         "hi": 1.3886697809470856,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.1365668966847522,
+         "lo": 1.0,
+         "hi": 1.4266012866541584,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.043478260869565216,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      }
+     }
+    },
+    "man2-out-harsh": {
+     "periods": 48,
+     "manoeuvring": 48,
+     "settings": {
+      "ctl@1/0.01": {
+       "margin": 1.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.15789473684210525,
+        "lo": 0.05520471638534141,
+        "hi": 0.37565475270329074,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5416666666666667
+      },
+      "ctl@2/0.01": {
+       "margin": 2.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.15789473684210525,
+        "lo": 0.05520471638534141,
+        "hi": 0.37565475270329074,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.625,
+        "lo": 0.4836276351921527,
+        "hi": 0.747847332391318,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5208333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0133394877800803,
+         "lo": 1.0,
+         "hi": 1.040554662797203,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0250294005772906,
+         "lo": 1.0,
+         "hi": 1.0769832946025848,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0101543687505437,
+         "lo": 1.0,
+         "hi": 1.0307734868949923,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.01": {
+       "margin": 3.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6041666666666666,
+        "lo": 0.4631040849254725,
+        "hi": 0.7297917213940862,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0039806665909181,
+         "lo": 0.9725482342737651,
+         "hi": 1.040554662797203,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0248820707771076,
+         "lo": 0.9995688651708864,
+         "hi": 1.0769832946025848,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0546342462479912,
+         "lo": 1.0,
+         "hi": 1.1495559568714886,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@5/0.01": {
+       "margin": 5.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6041666666666666,
+        "lo": 0.4631040849254725,
+        "hi": 0.7297917213940862,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0039806665909181,
+         "lo": 0.9725482342737651,
+         "hi": 1.040554662797203,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0248820707771076,
+         "lo": 0.9995688651708864,
+         "hi": 1.0769832946025848,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0546342462479912,
+         "lo": 1.0,
+         "hi": 1.1495559568714886,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@2/0.05": {
+       "margin": 2.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6041666666666666,
+        "lo": 0.4631040849254725,
+        "hi": 0.7297917213940862,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0039806665909181,
+         "lo": 0.9725482342737651,
+         "hi": 1.040554662797203,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0248820707771076,
+         "lo": 0.9995688651708864,
+         "hi": 1.0769832946025848,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0546342462479912,
+         "lo": 1.0,
+         "hi": 1.1495559568714886,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.05": {
+       "margin": 3.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6041666666666666,
+        "lo": 0.4631040849254725,
+        "hi": 0.7297917213940862,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0039806665909181,
+         "lo": 0.9725482342737651,
+         "hi": 1.040554662797203,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0248820707771076,
+         "lo": 0.9995688651708864,
+         "hi": 1.0769832946025848,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0546342462479912,
+         "lo": 1.0,
+         "hi": 1.1495559568714886,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@5/0.05": {
+       "margin": 5.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6041666666666666,
+        "lo": 0.4631040849254725,
+        "hi": 0.7297917213940862,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0039806665909181,
+         "lo": 0.9725482342737651,
+         "hi": 1.040554662797203,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0248820707771076,
+         "lo": 0.9995688651708864,
+         "hi": 1.0769832946025848,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0546342462479912,
+         "lo": 1.0,
+         "hi": 1.1495559568714886,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.001": {
+       "margin": 3.0,
+       "quiet": 0.001,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.21052631578947367,
+        "lo": 0.08507676632916253,
+        "hi": 0.43334278443814167,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.6041666666666666,
+        "lo": 0.4631040849254725,
+        "hi": 0.7297917213940862,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0039806665909181,
+         "lo": 0.9725482342737651,
+         "hi": 1.040554662797203,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0248820707771076,
+         "lo": 0.9995688651708864,
+         "hi": 1.0769832946025848,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0546342462479912,
+         "lo": 1.0,
+         "hi": 1.1495559568714886,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      }
+     }
+    },
+    "man2-bias": {
+     "periods": 48,
+     "manoeuvring": 48,
+     "settings": {
+      "ctl@1/0.01": {
+       "margin": 1.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.05263157894736842,
+        "lo": 0.009351994062300362,
+        "hi": 0.24638731166898786,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.5416666666666666,
+        "lo": 0.40291074545649797,
+        "hi": 0.6742475770713254,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.6041666666666667
+      },
+      "ctl@2/0.01": {
+       "margin": 2.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.10526315789473684,
+        "lo": 0.02935856029887013,
+        "hi": 0.31394082711109006,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.5416666666666666,
+        "lo": 0.40291074545649797,
+        "hi": 0.6742475770713254,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5208333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9987571535586024,
+         "lo": 0.9609104211691564,
+         "hi": 1.036804337646445,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.028165848605625,
+         "lo": 0.9906285190245543,
+         "hi": 1.0971820560557937,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9444787272751608,
+         "lo": 0.8537720773296223,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.043478260869565216,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.021739130434782608,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.01": {
+       "margin": 3.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.15789473684210525,
+        "lo": 0.05520471638534141,
+        "hi": 0.37565475270329074,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.5416666666666666,
+        "lo": 0.40291074545649797,
+        "hi": 0.6742475770713254,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9948625466501855,
+         "lo": 0.9571633958273892,
+         "hi": 1.0327613675193354,
+         "median_ratio": 1.0,
+         "a_better": 0.043478260869565216,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.028165848605625,
+         "lo": 0.9906285190245543,
+         "hi": 1.0971820560557937,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9269162532545344,
+         "lo": 0.8333049964831863,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.06521739130434782,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.043478260869565216,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@5/0.01": {
+       "margin": 5.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.15789473684210525,
+        "lo": 0.05520471638534141,
+        "hi": 0.37565475270329074,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.5416666666666666,
+        "lo": 0.40291074545649797,
+        "hi": 0.6742475770713254,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.4791666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9952326396973533,
+         "lo": 0.9582230913236532,
+         "hi": 1.0327613675193354,
+         "median_ratio": 1.0,
+         "a_better": 0.043478260869565216,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0961893192007517,
+         "lo": 0.9937425468534062,
+         "hi": 1.2880315754661973,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.043478260869565216,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9279538002088077,
+         "lo": 0.8342377593493527,
+         "hi": 1.0011193535021425,
+         "median_ratio": 1.0,
+         "a_better": 0.06521739130434782,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.043478260869565216,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@2/0.05": {
+       "margin": 2.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.15789473684210525,
+        "lo": 0.05520471638534141,
+        "hi": 0.37565475270329074,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.5416666666666666,
+        "lo": 0.40291074545649797,
+        "hi": 0.6742475770713254,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9948625466501855,
+         "lo": 0.9571633958273892,
+         "hi": 1.0327613675193354,
+         "median_ratio": 1.0,
+         "a_better": 0.043478260869565216,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.028165848605625,
+         "lo": 0.9906285190245543,
+         "hi": 1.0971820560557937,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9269162532545344,
+         "lo": 0.8333049964831863,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.06521739130434782,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.043478260869565216,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.05": {
+       "margin": 3.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.15789473684210525,
+        "lo": 0.05520471638534141,
+        "hi": 0.37565475270329074,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.5416666666666666,
+        "lo": 0.40291074545649797,
+        "hi": 0.6742475770713254,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9948625466501855,
+         "lo": 0.9571633958273892,
+         "hi": 1.0327613675193354,
+         "median_ratio": 1.0,
+         "a_better": 0.043478260869565216,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.028165848605625,
+         "lo": 0.9906285190245543,
+         "hi": 1.0971820560557937,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9269162532545344,
+         "lo": 0.8333049964831863,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.06521739130434782,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.043478260869565216,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@5/0.05": {
+       "margin": 5.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.15789473684210525,
+        "lo": 0.05520471638534141,
+        "hi": 0.37565475270329074,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.5416666666666666,
+        "lo": 0.40291074545649797,
+        "hi": 0.6742475770713254,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.4791666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9952326396973533,
+         "lo": 0.9582230913236532,
+         "hi": 1.0327613675193354,
+         "median_ratio": 1.0,
+         "a_better": 0.043478260869565216,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0961893192007517,
+         "lo": 0.9937425468534062,
+         "hi": 1.2880315754661973,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.043478260869565216,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9279538002088077,
+         "lo": 0.8342377593493527,
+         "hi": 1.0011193535021425,
+         "median_ratio": 1.0,
+         "a_better": 0.06521739130434782,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.043478260869565216,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      },
+      "ctl@3/0.001": {
+       "margin": 3.0,
+       "quiet": 0.001,
+       "false_on_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "one_called_quiet": {
+        "rate": 0.15789473684210525,
+        "lo": 0.05520471638534141,
+        "hi": 0.37565475270329074,
+        "n": 19
+       },
+       "declared_right": {
+        "rate": 0.5416666666666666,
+        "lo": 0.40291074545649797,
+        "hi": 0.6742475770713254,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9948625466501855,
+         "lo": 0.9571633958273892,
+         "hi": 1.0327613675193354,
+         "median_ratio": 1.0,
+         "a_better": 0.043478260869565216,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "course": {
+         "geometric_mean": 1.028165848605625,
+         "lo": 0.9906285190245543,
+         "hi": 1.0971820560557937,
+         "median_ratio": 1.0,
+         "a_better": 0.021739130434782608,
+         "a_twice_as_bad": 0.021739130434782608,
+         "b_twice_as_bad": 0.0,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9269162532545344,
+         "lo": 0.8333049964831863,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.06521739130434782,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.043478260869565216,
+         "periods": 46,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 38
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "tl-s-dev-46594893540": {
+   "seed": 341,
+   "plan": "configs/timelate/tl-s-dev.json",
+   "splits": {
+    "man2": {
+     "periods": 48,
+     "manoeuvring": 46,
+     "settings": {
+      "ctl@1/0.01": {
+       "margin": 1.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.6666666666666666,
+        "lo": 0.5254010970594798,
+        "hi": 0.7832321930518142,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5416666666666667
+      },
+      "ctl@2/0.01": {
+       "margin": 2.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.6875,
+        "lo": 0.5466692858410841,
+        "hi": 0.8005431655341219,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5208333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0375652318393687,
+         "lo": 1.0,
+         "hi": 1.1169821454983517,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0405066809655792,
+         "lo": 1.0,
+         "hi": 1.1265088795110643,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.089742501985351,
+         "lo": 1.0,
+         "hi": 1.2941114166274073,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.01": {
+       "margin": 3.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.4791666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.042291427718202,
+         "lo": 1.0,
+         "hi": 1.126567333936133,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0121660435235647,
+         "lo": 0.9200005228248374,
+         "hi": 1.1271123694144796,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0243600865802533,
+         "lo": 0.8292457851691329,
+         "hi": 1.2962079229478505,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@5/0.01": {
+       "margin": 5.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4,
+        "lo": 0.1982449614134158,
+        "hi": 0.6425316987937539,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.4166666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9876576067201506,
+         "lo": 0.8989174991591392,
+         "hi": 1.0956942894158666,
+         "median_ratio": 1.0,
+         "a_better": 0.06976744186046512,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.046511627906976744,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9626892523172415,
+         "lo": 0.8502826909378778,
+         "hi": 1.085503764872961,
+         "median_ratio": 1.0,
+         "a_better": 0.09302325581395349,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.046511627906976744,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.085914008674165,
+         "lo": 0.8623518680018623,
+         "hi": 1.43380250093735,
+         "median_ratio": 1.0,
+         "a_better": 0.046511627906976744,
+         "a_twice_as_bad": 0.046511627906976744,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@2/0.05": {
+       "margin": 2.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.6875,
+        "lo": 0.5466692858410841,
+        "hi": 0.8005431655341219,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5208333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0375652318393687,
+         "lo": 1.0,
+         "hi": 1.1169821454983517,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0405066809655792,
+         "lo": 1.0,
+         "hi": 1.1265088795110643,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.089742501985351,
+         "lo": 1.0,
+         "hi": 1.2941114166274073,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.05": {
+       "margin": 3.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4,
+        "lo": 0.1982449614134158,
+        "hi": 0.6425316987937539,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.4583333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0151847776392215,
+         "lo": 0.9281999673919495,
+         "hi": 1.1226972084978801,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.977275768204953,
+         "lo": 0.863167615972469,
+         "hi": 1.0970001900596935,
+         "median_ratio": 1.0,
+         "a_better": 0.046511627906976744,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.046511627906976744,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0940887036890705,
+         "lo": 0.8807476863509209,
+         "hi": 1.4469297181912129,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.046511627906976744,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@5/0.05": {
+       "margin": 5.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4,
+        "lo": 0.1982449614134158,
+        "hi": 0.6425316987937539,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.4166666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9876576067201506,
+         "lo": 0.8989174991591392,
+         "hi": 1.0956942894158666,
+         "median_ratio": 1.0,
+         "a_better": 0.06976744186046512,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.046511627906976744,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9626892523172415,
+         "lo": 0.8502826909378778,
+         "hi": 1.085503764872961,
+         "median_ratio": 1.0,
+         "a_better": 0.09302325581395349,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.046511627906976744,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.085914008674165,
+         "lo": 0.8623518680018623,
+         "hi": 1.43380250093735,
+         "median_ratio": 1.0,
+         "a_better": 0.046511627906976744,
+         "a_twice_as_bad": 0.046511627906976744,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.001": {
+       "margin": 3.0,
+       "quiet": 0.001,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.6458333333333334,
+        "lo": 0.504390570103431,
+        "hi": 0.7656635587439515,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.4791666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.042291427718202,
+         "lo": 1.0,
+         "hi": 1.126567333936133,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0121660435235647,
+         "lo": 0.9200005228248374,
+         "hi": 1.1271123694144796,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0243600865802533,
+         "lo": 0.8292457851691329,
+         "hi": 1.2962079229478505,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      }
+     }
+    },
+    "quiet": {
+     "periods": 48,
+     "manoeuvring": 0,
+     "settings": {
+      "ctl@1/0.01": {
+       "margin": 1.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0625,
+        "lo": 0.021483232908389285,
+        "hi": 0.1683543805494635,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 0.9375,
+        "lo": 0.8316456194505365,
+        "hi": 0.9785167670916107,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.08333333333333333
+      },
+      "ctl@2/0.01": {
+       "margin": 2.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.020833333333333332,
+        "lo": 0.003687110977510649,
+        "hi": 0.10899217995251861,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 0.9791666666666666,
+        "lo": 0.8910078200474814,
+        "hi": 0.9963128890224893,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.041666666666666664,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9989148782987831,
+         "lo": 0.9533133247280177,
+         "hi": 1.045561978660399,
+         "median_ratio": 1.0,
+         "a_better": 0.024390243902439025,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        },
+        "course": {
+         "geometric_mean": 0.986347008833753,
+         "lo": 0.9558254249332049,
+         "hi": 1.0039466088665916,
+         "median_ratio": 1.0,
+         "a_better": 0.024390243902439025,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0452472314430425,
+         "lo": 1.0,
+         "hi": 1.125179875484085,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.024390243902439025,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        }
+       }
+      },
+      "ctl@3/0.01": {
+       "margin": 3.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.020833333333333332,
+        "lo": 0.003687110977510649,
+        "hi": 0.10899217995251861,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 0.9791666666666666,
+        "lo": 0.8910078200474814,
+        "hi": 0.9963128890224893,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.041666666666666664,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9989148782987831,
+         "lo": 0.9533133247280177,
+         "hi": 1.045561978660399,
+         "median_ratio": 1.0,
+         "a_better": 0.024390243902439025,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        },
+        "course": {
+         "geometric_mean": 0.986347008833753,
+         "lo": 0.9558254249332049,
+         "hi": 1.0039466088665916,
+         "median_ratio": 1.0,
+         "a_better": 0.024390243902439025,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0452472314430425,
+         "lo": 1.0,
+         "hi": 1.125179875484085,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.024390243902439025,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        }
+       }
+      },
+      "ctl@5/0.01": {
+       "margin": 5.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 6.938893903907228e-18,
+        "hi": 0.07410012966611748,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 1.0,
+        "lo": 0.9258998703338824,
+        "hi": 0.9999999999999999,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.0,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0413153143580043,
+         "lo": 0.9686282004991399,
+         "hi": 1.1534011167050908,
+         "median_ratio": 1.0,
+         "a_better": 0.024390243902439025,
+         "a_twice_as_bad": 0.024390243902439025,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0237346875386066,
+         "lo": 0.9583386197070715,
+         "hi": 1.1195494132449293,
+         "median_ratio": 1.0,
+         "a_better": 0.024390243902439025,
+         "a_twice_as_bad": 0.024390243902439025,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.133173708877981,
+         "lo": 1.0,
+         "hi": 1.3816308224003542,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.04878048780487805,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        }
+       }
+      },
+      "ctl@2/0.05": {
+       "margin": 2.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.020833333333333332,
+        "lo": 0.003687110977510649,
+        "hi": 0.10899217995251861,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 0.9791666666666666,
+        "lo": 0.8910078200474814,
+        "hi": 0.9963128890224893,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.041666666666666664,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9989148782987831,
+         "lo": 0.9533133247280177,
+         "hi": 1.045561978660399,
+         "median_ratio": 1.0,
+         "a_better": 0.024390243902439025,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        },
+        "course": {
+         "geometric_mean": 0.986347008833753,
+         "lo": 0.9558254249332049,
+         "hi": 1.0039466088665916,
+         "median_ratio": 1.0,
+         "a_better": 0.024390243902439025,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0452472314430425,
+         "lo": 1.0,
+         "hi": 1.125179875484085,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.024390243902439025,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        }
+       }
+      },
+      "ctl@3/0.05": {
+       "margin": 3.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.020833333333333332,
+        "lo": 0.003687110977510649,
+        "hi": 0.10899217995251861,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 0.9791666666666666,
+        "lo": 0.8910078200474814,
+        "hi": 0.9963128890224893,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.041666666666666664,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9989148782987831,
+         "lo": 0.9533133247280177,
+         "hi": 1.045561978660399,
+         "median_ratio": 1.0,
+         "a_better": 0.024390243902439025,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        },
+        "course": {
+         "geometric_mean": 0.986347008833753,
+         "lo": 0.9558254249332049,
+         "hi": 1.0039466088665916,
+         "median_ratio": 1.0,
+         "a_better": 0.024390243902439025,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0452472314430425,
+         "lo": 1.0,
+         "hi": 1.125179875484085,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.024390243902439025,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        }
+       }
+      },
+      "ctl@5/0.05": {
+       "margin": 5.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 6.938893903907228e-18,
+        "hi": 0.07410012966611748,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 1.0,
+        "lo": 0.9258998703338824,
+        "hi": 0.9999999999999999,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.0,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0413153143580043,
+         "lo": 0.9686282004991399,
+         "hi": 1.1534011167050908,
+         "median_ratio": 1.0,
+         "a_better": 0.024390243902439025,
+         "a_twice_as_bad": 0.024390243902439025,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0237346875386066,
+         "lo": 0.9583386197070715,
+         "hi": 1.1195494132449293,
+         "median_ratio": 1.0,
+         "a_better": 0.024390243902439025,
+         "a_twice_as_bad": 0.024390243902439025,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.133173708877981,
+         "lo": 1.0,
+         "hi": 1.3816308224003542,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.04878048780487805,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        }
+       }
+      },
+      "ctl@3/0.001": {
+       "margin": 3.0,
+       "quiet": 0.001,
+       "false_on_quiet": {
+        "rate": 0.020833333333333332,
+        "lo": 0.003687110977510649,
+        "hi": 0.10899217995251861,
+        "n": 48
+       },
+       "one_called_quiet": {
+        "rate": NaN,
+        "lo": NaN,
+        "hi": NaN,
+        "n": 0
+       },
+       "declared_right": {
+        "rate": 0.9791666666666666,
+        "lo": 0.8910078200474814,
+        "hi": 0.9963128890224893,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.041666666666666664,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9989148782987831,
+         "lo": 0.9533133247280177,
+         "hi": 1.045561978660399,
+         "median_ratio": 1.0,
+         "a_better": 0.024390243902439025,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        },
+        "course": {
+         "geometric_mean": 0.986347008833753,
+         "lo": 0.9558254249332049,
+         "hi": 1.0039466088665916,
+         "median_ratio": 1.0,
+         "a_better": 0.024390243902439025,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0452472314430425,
+         "lo": 1.0,
+         "hi": 1.125179875484085,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.024390243902439025,
+         "b_twice_as_bad": 0.0,
+         "periods": 41,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 33
+         }
+        }
+       }
+      }
+     }
+    },
+    "man2-corr": {
+     "periods": 48,
+     "manoeuvring": 46,
+     "settings": {
+      "ctl@1/0.01": {
+       "margin": 1.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4,
+        "lo": 0.1982449614134158,
+        "hi": 0.6425316987937539,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.4583333333333333,
+        "lo": 0.32575242292867446,
+        "hi": 0.5970892545435019,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.2916666666666667
+      },
+      "ctl@2/0.01": {
+       "margin": 2.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4666666666666667,
+        "lo": 0.24809535365737387,
+        "hi": 0.698830199745016,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.4375,
+        "lo": 0.30701269040654244,
+        "hi": 0.5772498258017222,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.2083333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9763074210493614,
+         "lo": 0.9139776139006827,
+         "hi": 1.0181518440776625,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9906677655463368,
+         "lo": 0.9712685459792914,
+         "hi": 1.0006829829807993,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9848717007076125,
+         "lo": 0.9229800971620808,
+         "hi": 1.0349319874003582,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.01": {
+       "margin": 3.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4666666666666667,
+        "lo": 0.24809535365737387,
+        "hi": 0.698830199745016,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.4375,
+        "lo": 0.30701269040654244,
+        "hi": 0.5772498258017222,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.2083333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9763074210493614,
+         "lo": 0.9139776139006827,
+         "hi": 1.0181518440776625,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9906677655463368,
+         "lo": 0.9712685459792914,
+         "hi": 1.0006829829807993,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9848717007076125,
+         "lo": 0.9229800971620808,
+         "hi": 1.0349319874003582,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@5/0.01": {
+       "margin": 5.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4666666666666667,
+        "lo": 0.24809535365737387,
+        "hi": 0.698830199745016,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.4375,
+        "lo": 0.30701269040654244,
+        "hi": 0.5772498258017222,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.9791666666666666,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.7889895272836948,
+         "lo": 0.6134593441429542,
+         "hi": 0.9685780970196657,
+         "median_ratio": 1.0,
+         "a_better": 0.18604651162790697,
+         "a_twice_as_bad": 0.046511627906976744,
+         "b_twice_as_bad": 0.13953488372093023,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 0.9240769321426424,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.8927351458790246,
+         "lo": 0.7194261120837724,
+         "hi": 1.0990456861307223,
+         "median_ratio": 1.0,
+         "a_better": 0.16279069767441862,
+         "a_twice_as_bad": 0.046511627906976744,
+         "b_twice_as_bad": 0.09302325581395349,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 0.955381073612177,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.8477307590164767,
+         "lo": 0.6399789523020606,
+         "hi": 1.1318118967985609,
+         "median_ratio": 1.0,
+         "a_better": 0.18604651162790697,
+         "a_twice_as_bad": 0.046511627906976744,
+         "b_twice_as_bad": 0.13953488372093023,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 0.9279807944661299,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@2/0.05": {
+       "margin": 2.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4666666666666667,
+        "lo": 0.24809535365737387,
+        "hi": 0.698830199745016,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.4375,
+        "lo": 0.30701269040654244,
+        "hi": 0.5772498258017222,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.2083333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9763074210493614,
+         "lo": 0.9139776139006827,
+         "hi": 1.0181518440776625,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9906677655463368,
+         "lo": 0.9712685459792914,
+         "hi": 1.0006829829807993,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9848717007076125,
+         "lo": 0.9229800971620808,
+         "hi": 1.0349319874003582,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.05": {
+       "margin": 3.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4666666666666667,
+        "lo": 0.24809535365737387,
+        "hi": 0.698830199745016,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.4375,
+        "lo": 0.30701269040654244,
+        "hi": 0.5772498258017222,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.1875,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9503017484595812,
+         "lo": 0.868524057727494,
+         "hi": 1.0120694405923691,
+         "median_ratio": 1.0,
+         "a_better": 0.046511627906976744,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.046511627906976744,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9310963507322579,
+         "lo": 0.814252924255662,
+         "hi": 1.0006829829807993,
+         "median_ratio": 1.0,
+         "a_better": 0.046511627906976744,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9640636786648465,
+         "lo": 0.8891459977562747,
+         "hi": 1.0231681479009764,
+         "median_ratio": 1.0,
+         "a_better": 0.046511627906976744,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.046511627906976744,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@5/0.05": {
+       "margin": 5.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4666666666666667,
+        "lo": 0.24809535365737387,
+        "hi": 0.698830199745016,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.4375,
+        "lo": 0.30701269040654244,
+        "hi": 0.5772498258017222,
+        "n": 48
+       },
+       "manoeuvres_declared": 0.9791666666666666,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.7889895272836948,
+         "lo": 0.6134593441429542,
+         "hi": 0.9685780970196657,
+         "median_ratio": 1.0,
+         "a_better": 0.18604651162790697,
+         "a_twice_as_bad": 0.046511627906976744,
+         "b_twice_as_bad": 0.13953488372093023,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 0.9240769321426424,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.8927351458790246,
+         "lo": 0.7194261120837724,
+         "hi": 1.0990456861307223,
+         "median_ratio": 1.0,
+         "a_better": 0.16279069767441862,
+         "a_twice_as_bad": 0.046511627906976744,
+         "b_twice_as_bad": 0.09302325581395349,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 0.955381073612177,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.8477307590164767,
+         "lo": 0.6399789523020606,
+         "hi": 1.1318118967985609,
+         "median_ratio": 1.0,
+         "a_better": 0.18604651162790697,
+         "a_twice_as_bad": 0.046511627906976744,
+         "b_twice_as_bad": 0.13953488372093023,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 0.9279807944661299,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.001": {
+       "margin": 3.0,
+       "quiet": 0.001,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4666666666666667,
+        "lo": 0.24809535365737387,
+        "hi": 0.698830199745016,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.4375,
+        "lo": 0.30701269040654244,
+        "hi": 0.5772498258017222,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.2083333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9763074210493614,
+         "lo": 0.9139776139006827,
+         "hi": 1.0181518440776625,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9906677655463368,
+         "lo": 0.9712685459792914,
+         "hi": 1.0006829829807993,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9848717007076125,
+         "lo": 0.9229800971620808,
+         "hi": 1.0349319874003582,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      }
+     }
+    },
+    "man2-out": {
+     "periods": 48,
+     "manoeuvring": 46,
+     "settings": {
+      "ctl@1/0.01": {
+       "margin": 1.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.5,
+        "lo": 0.09453120573423074,
+        "hi": 0.9054687942657693,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5416666666666666,
+        "lo": 0.40291074545649797,
+        "hi": 0.6742475770713254,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.6041666666666667
+      },
+      "ctl@2/0.01": {
+       "margin": 2.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.6041666666666666,
+        "lo": 0.4631040849254725,
+        "hi": 0.7297917213940862,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5416666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0417699318451576,
+         "lo": 0.9811223704013554,
+         "hi": 1.177035779818875,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0120827547139517,
+         "lo": 0.9858549946807657,
+         "hi": 1.0516292532567981,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.056159018897412,
+         "lo": 0.9841906435004634,
+         "hi": 1.2433031872202445,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.01": {
+       "margin": 3.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5833333333333334,
+        "lo": 0.4428133228397628,
+        "hi": 0.7115033222158844,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5208333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0512505462761468,
+         "lo": 0.9870054539057528,
+         "hi": 1.1875625402872847,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9993358349564735,
+         "lo": 0.9583389379620035,
+         "hi": 1.0440399168773777,
+         "median_ratio": 1.0,
+         "a_better": 0.046511627906976744,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.042850595815255,
+         "lo": 0.9589593213264415,
+         "hi": 1.208081837187109,
+         "median_ratio": 1.0,
+         "a_better": 0.046511627906976744,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@5/0.01": {
+       "margin": 5.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4,
+        "lo": 0.1982449614134158,
+        "hi": 0.6425316987937539,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5833333333333334,
+        "lo": 0.4428133228397628,
+        "hi": 0.7115033222158844,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.4583333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0225772738586578,
+         "lo": 0.9415856366912391,
+         "hi": 1.1625362258476066,
+         "median_ratio": 1.0,
+         "a_better": 0.09302325581395349,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0346619737781821,
+         "lo": 0.9506304144088498,
+         "hi": 1.1677504173283149,
+         "median_ratio": 1.0,
+         "a_better": 0.09302325581395349,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.1546513302693588,
+         "lo": 0.9698162204705393,
+         "hi": 1.4830367312956452,
+         "median_ratio": 1.0,
+         "a_better": 0.06976744186046512,
+         "a_twice_as_bad": 0.06976744186046512,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@2/0.05": {
+       "margin": 2.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.6041666666666666,
+        "lo": 0.4631040849254725,
+        "hi": 0.7297917213940862,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5416666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0417699318451576,
+         "lo": 0.9811223704013554,
+         "hi": 1.177035779818875,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0120827547139517,
+         "lo": 0.9858549946807657,
+         "hi": 1.0516292532567981,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.056159018897412,
+         "lo": 0.9841906435004634,
+         "hi": 1.2433031872202445,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.05": {
+       "margin": 3.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4,
+        "lo": 0.1982449614134158,
+        "hi": 0.6425316987937539,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5833333333333334,
+        "lo": 0.4428133228397628,
+        "hi": 0.7115033222158844,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0503743903089908,
+         "lo": 0.9861828424729995,
+         "hi": 1.1865727762298683,
+         "median_ratio": 1.0,
+         "a_better": 0.046511627906976744,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.993894269405761,
+         "lo": 0.9517240646221493,
+         "hi": 1.0390082800372362,
+         "median_ratio": 1.0,
+         "a_better": 0.06976744186046512,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.1454424009319872,
+         "lo": 0.9704743144672524,
+         "hi": 1.475739728978457,
+         "median_ratio": 1.0,
+         "a_better": 0.046511627906976744,
+         "a_twice_as_bad": 0.046511627906976744,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@5/0.05": {
+       "margin": 5.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4,
+        "lo": 0.1982449614134158,
+        "hi": 0.6425316987937539,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5833333333333334,
+        "lo": 0.4428133228397628,
+        "hi": 0.7115033222158844,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.4583333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0225772738586578,
+         "lo": 0.9415856366912391,
+         "hi": 1.1625362258476066,
+         "median_ratio": 1.0,
+         "a_better": 0.09302325581395349,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0346619737781821,
+         "lo": 0.9506304144088498,
+         "hi": 1.1677504173283149,
+         "median_ratio": 1.0,
+         "a_better": 0.09302325581395349,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.1546513302693588,
+         "lo": 0.9698162204705393,
+         "hi": 1.4830367312956452,
+         "median_ratio": 1.0,
+         "a_better": 0.06976744186046512,
+         "a_twice_as_bad": 0.06976744186046512,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.001": {
+       "margin": 3.0,
+       "quiet": 0.001,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5833333333333334,
+        "lo": 0.4428133228397628,
+        "hi": 0.7115033222158844,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5208333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0512505462761468,
+         "lo": 0.9870054539057528,
+         "hi": 1.1875625402872847,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9993358349564735,
+         "lo": 0.9583389379620035,
+         "hi": 1.0440399168773777,
+         "median_ratio": 1.0,
+         "a_better": 0.046511627906976744,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.042850595815255,
+         "lo": 0.9589593213264415,
+         "hi": 1.208081837187109,
+         "median_ratio": 1.0,
+         "a_better": 0.046511627906976744,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      }
+     }
+    },
+    "man2-out-harsh": {
+     "periods": 48,
+     "manoeuvring": 46,
+     "settings": {
+      "ctl@1/0.01": {
+       "margin": 1.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.6041666666666666,
+        "lo": 0.4631040849254725,
+        "hi": 0.7297917213940862,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5833333333333333
+      },
+      "ctl@2/0.01": {
+       "margin": 2.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5833333333333334,
+        "lo": 0.4428133228397628,
+        "hi": 0.7115033222158844,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5625,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0009293041746161,
+         "lo": 1.0,
+         "hi": 1.0027905041451481,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9551107488746393,
+         "lo": 0.8712869273686595,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9708036749129108,
+         "lo": 0.9149434132454557,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.01": {
+       "margin": 3.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.6041666666666666,
+        "lo": 0.4631040849254725,
+        "hi": 0.7297917213940862,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5416666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0024885233814451,
+         "lo": 1.0,
+         "hi": 1.0062532391061416,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9567753961158687,
+         "lo": 0.8712869273686595,
+         "hi": 1.0052377702243538,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9722755325095956,
+         "lo": 0.9149434132454557,
+         "hi": 1.0045552678035918,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@5/0.01": {
+       "margin": 5.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5833333333333334,
+        "lo": 0.4428133228397628,
+        "hi": 0.7115033222158844,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9806864478004199,
+         "lo": 0.9324243928359055,
+         "hi": 1.0078765134849212,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.009222466929767,
+         "lo": 0.8789919344694477,
+         "hi": 1.1646749691753164,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.995809995877576,
+         "lo": 0.9200282345754265,
+         "hi": 1.063095776112888,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@2/0.05": {
+       "margin": 2.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5833333333333334,
+        "lo": 0.4428133228397628,
+        "hi": 0.7115033222158844,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5625,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0009293041746161,
+         "lo": 1.0,
+         "hi": 1.0027905041451481,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9551107488746393,
+         "lo": 0.8712869273686595,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9708036749129108,
+         "lo": 0.9149434132454557,
+         "hi": 1.0,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.05": {
+       "margin": 3.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.6041666666666666,
+        "lo": 0.4631040849254725,
+        "hi": 0.7297917213940862,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5416666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0024885233814451,
+         "lo": 1.0,
+         "hi": 1.0062532391061416,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9567753961158687,
+         "lo": 0.8712869273686595,
+         "hi": 1.0052377702243538,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9722755325095956,
+         "lo": 0.9149434132454557,
+         "hi": 1.0045552678035918,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@5/0.05": {
+       "margin": 5.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.4,
+        "lo": 0.1982449614134158,
+        "hi": 0.6425316987937539,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5833333333333334,
+        "lo": 0.4428133228397628,
+        "hi": 0.7115033222158844,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.4791666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 0.9978599680403013,
+         "lo": 0.9354135469980196,
+         "hi": 1.0560844273112304,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0086269873801508,
+         "lo": 0.8779553162040397,
+         "hi": 1.1642383053263488,
+         "median_ratio": 1.0,
+         "a_better": 0.046511627906976744,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0348681152902575,
+         "lo": 0.9438886599882227,
+         "hi": 1.1527647092948945,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.046511627906976744,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.001": {
+       "margin": 3.0,
+       "quiet": 0.001,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.6041666666666666,
+        "lo": 0.4631040849254725,
+        "hi": 0.7297917213940862,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5416666666666667,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0024885233814451,
+         "lo": 1.0,
+         "hi": 1.0062532391061416,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 0.9567753961158687,
+         "lo": 0.8712869273686595,
+         "hi": 1.0052377702243538,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 0.9722755325095956,
+         "lo": 0.9149434132454557,
+         "hi": 1.0045552678035918,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.023255813953488372,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      }
+     }
+    },
+    "man2-bias": {
+     "periods": 48,
+     "manoeuvring": 46,
+     "settings": {
+      "ctl@1/0.01": {
+       "margin": 1.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5208333333333334,
+        "lo": 0.3832923230334281,
+        "hi": 0.6552868382304838,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.625
+      },
+      "ctl@2/0.01": {
+       "margin": 2.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5625,
+        "lo": 0.42275017419827776,
+        "hi": 0.6929873095934576,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5833333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0078360098232597,
+         "lo": 0.9981431387490435,
+         "hi": 1.0255971113096165,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.014764592374695,
+         "lo": 1.0,
+         "hi": 1.0419722397863638,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0073596588741098,
+         "lo": 1.0,
+         "hi": 1.0219417569981404,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.01": {
+       "margin": 3.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5625,
+        "lo": 0.42275017419827776,
+        "hi": 0.6929873095934576,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5625,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0317859967895693,
+         "lo": 0.9987617090791097,
+         "hi": 1.0911582567388456,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0140980986916461,
+         "lo": 0.9986868386761902,
+         "hi": 1.041287876219731,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0233158333884065,
+         "lo": 1.0,
+         "hi": 1.063449831540988,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@5/0.01": {
+       "margin": 5.0,
+       "quiet": 0.01,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5625,
+        "lo": 0.42275017419827776,
+        "hi": 0.6929873095934576,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5625,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0317859967895693,
+         "lo": 0.9987617090791097,
+         "hi": 1.0911582567388456,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0140980986916461,
+         "lo": 0.9986868386761902,
+         "hi": 1.041287876219731,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0233158333884065,
+         "lo": 1.0,
+         "hi": 1.063449831540988,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@2/0.05": {
+       "margin": 2.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5625,
+        "lo": 0.42275017419827776,
+        "hi": 0.6929873095934576,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5625,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0317859967895693,
+         "lo": 0.9987617090791097,
+         "hi": 1.0911582567388456,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0140980986916461,
+         "lo": 0.9986868386761902,
+         "hi": 1.041287876219731,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0233158333884065,
+         "lo": 1.0,
+         "hi": 1.063449831540988,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.05": {
+       "margin": 3.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5625,
+        "lo": 0.42275017419827776,
+        "hi": 0.6929873095934576,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5625,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0317859967895693,
+         "lo": 0.9987617090791097,
+         "hi": 1.0911582567388456,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0140980986916461,
+         "lo": 0.9986868386761902,
+         "hi": 1.041287876219731,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0233158333884065,
+         "lo": 1.0,
+         "hi": 1.063449831540988,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@5/0.05": {
+       "margin": 5.0,
+       "quiet": 0.05,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5625,
+        "lo": 0.42275017419827776,
+        "hi": 0.6929873095934576,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5625,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0317859967895693,
+         "lo": 0.9987617090791097,
+         "hi": 1.0911582567388456,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.023255813953488372,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.0140980986916461,
+         "lo": 0.9986868386761902,
+         "hi": 1.041287876219731,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0233158333884065,
+         "lo": 1.0,
+         "hi": 1.063449831540988,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      },
+      "ctl@3/0.001": {
+       "margin": 3.0,
+       "quiet": 0.001,
+       "false_on_quiet": {
+        "rate": 0.0,
+        "lo": 0.0,
+        "hi": 0.6576197724933469,
+        "n": 2
+       },
+       "one_called_quiet": {
+        "rate": 0.3333333333333333,
+        "lo": 0.1517632443971473,
+        "hi": 0.5828645226148023,
+        "n": 15
+       },
+       "declared_right": {
+        "rate": 0.5625,
+        "lo": 0.42275017419827776,
+        "hi": 0.6929873095934576,
+        "n": 48
+       },
+       "manoeuvres_declared": 1.5833333333333333,
+       "standing_over_setting": {
+        "range": {
+         "geometric_mean": 1.0078360098232597,
+         "lo": 0.9981431387490435,
+         "hi": 1.0255971113096165,
+         "median_ratio": 1.0,
+         "a_better": 0.023255813953488372,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "course": {
+         "geometric_mean": 1.014764592374695,
+         "lo": 1.0,
+         "hi": 1.0419722397863638,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        },
+        "speed": {
+         "geometric_mean": 1.0073596588741098,
+         "lo": 1.0,
+         "hi": 1.0219417569981404,
+         "median_ratio": 1.0,
+         "a_better": 0.0,
+         "a_twice_as_bad": 0.0,
+         "b_twice_as_bad": 0.0,
+         "periods": 43,
+         "trimmed": {
+          "geometric_mean": 1.0,
+          "periods": 35
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

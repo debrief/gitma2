@@ -1,0 +1,36 @@
+{
+ "plan": "configs/timelate/tl-p-dev.json",
+ "seed": 341,
+ "count": 1350,
+ "splits": {
+  "man2": {
+   "start": 96,
+   "periods": 48
+  },
+  "quiet": {
+   "start": 96,
+   "periods": 48
+  },
+  "man2-corr": {
+   "start": 96,
+   "periods": 48
+  },
+  "man2-out": {
+   "start": 96,
+   "periods": 48
+  },
+  "shift": {
+   "start": 96,
+   "periods": 48
+  }
+ },
+ "shard_size": 8,
+ "what": "learned-proposer development: spent seed 341 (spec 016's test seed), periods 96 to 143 (specs 044 and 045 read 0 to 95); spec 016's seed-1 model as a third start.",
+ "learned": {
+  "s1": {
+   "branch": "results/gputrain-tlm-s1-43507401545",
+   "dir": "experiments/gputrain-runs/tlm-s1-43507401545",
+   "config": "configs/regress/tlm-s1.json"
+  }
+ }
+}

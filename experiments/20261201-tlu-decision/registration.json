@@ -1,0 +1,396 @@
+{
+ "spec": "046",
+ "plan": "configs/timelate/tl-u.json",
+ "seeds": {
+  "validation": 380,
+  "test": 381
+ },
+ "unit": "period",
+ "chained": false,
+ "systems": [
+  "ctl-statement",
+  "constant-width"
+ ],
+ "reported_beside": [
+  "raw-laplace"
+ ],
+ "estimands": [
+  {
+   "statistic": "coverage",
+   "of": [
+    "ctl-statement"
+   ],
+   "reports": [
+    "unit_count",
+    "bound_thirds",
+    "median_nse",
+    "declared_right_wrong"
+   ],
+   "tuning": {
+    "point": 0.876,
+    "sd_log_unit": 0.35,
+    "n_units": 96,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none",
+   "name": "CR-lo",
+   "higher_is": "better",
+   "rule": {
+    "kind": "cost",
+    "line": 0.85,
+    "require": "lower_above"
+   }
+  },
+  {
+   "statistic": "coverage",
+   "of": [
+    "ctl-statement"
+   ],
+   "reports": [
+    "unit_count",
+    "bound_thirds",
+    "median_nse",
+    "declared_right_wrong"
+   ],
+   "tuning": {
+    "point": 0.876,
+    "sd_log_unit": 0.35,
+    "n_units": 96,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none",
+   "name": "CR-hi",
+   "higher_is": "worse",
+   "rule": {
+    "kind": "cost",
+    "line": 0.95,
+    "require": "upper_below"
+   }
+  },
+  {
+   "statistic": "coverage",
+   "of": [
+    "ctl-statement"
+   ],
+   "reports": [
+    "unit_count",
+    "bound_thirds",
+    "median_nse",
+    "declared_right_wrong"
+   ],
+   "tuning": {
+    "point": 0.88,
+    "sd_log_unit": 0.41,
+    "n_units": 96,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none",
+   "name": "CC-lo",
+   "higher_is": "better",
+   "rule": {
+    "kind": "cost",
+    "line": 0.85,
+    "require": "lower_above"
+   }
+  },
+  {
+   "statistic": "coverage",
+   "of": [
+    "ctl-statement"
+   ],
+   "reports": [
+    "unit_count",
+    "bound_thirds",
+    "median_nse",
+    "declared_right_wrong"
+   ],
+   "tuning": {
+    "point": 0.88,
+    "sd_log_unit": 0.41,
+    "n_units": 96,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none",
+   "name": "CC-hi",
+   "higher_is": "worse",
+   "rule": {
+    "kind": "cost",
+    "line": 0.95,
+    "require": "upper_below"
+   }
+  },
+  {
+   "statistic": "coverage",
+   "of": [
+    "ctl-statement"
+   ],
+   "reports": [
+    "unit_count",
+    "bound_thirds",
+    "median_nse",
+    "declared_right_wrong"
+   ],
+   "tuning": {
+    "point": 0.879,
+    "sd_log_unit": 0.32,
+    "n_units": 96,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none",
+   "name": "CS-lo",
+   "higher_is": "better",
+   "rule": {
+    "kind": "cost",
+    "line": 0.85,
+    "require": "lower_above"
+   }
+  },
+  {
+   "statistic": "coverage",
+   "of": [
+    "ctl-statement"
+   ],
+   "reports": [
+    "unit_count",
+    "bound_thirds",
+    "median_nse",
+    "declared_right_wrong"
+   ],
+   "tuning": {
+    "point": 0.879,
+    "sd_log_unit": 0.32,
+    "n_units": 96,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none",
+   "name": "CS-hi",
+   "higher_is": "worse",
+   "rule": {
+    "kind": "cost",
+    "line": 0.95,
+    "require": "upper_below"
+   }
+  },
+  {
+   "name": "IR",
+   "statistic": "ratio",
+   "of": [
+    "constant-width",
+    "ctl-statement"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds"
+   ],
+   "rule": {
+    "kind": "gain",
+    "line": 1.0,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.88,
+    "sd_log_unit": 0.95,
+    "n_units": 96,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "IC",
+   "statistic": "ratio",
+   "of": [
+    "constant-width",
+    "ctl-statement"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds"
+   ],
+   "rule": {
+    "kind": "gain",
+    "line": 1.0,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.87,
+    "sd_log_unit": 0.95,
+    "n_units": 96,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "IS",
+   "statistic": "ratio",
+   "of": [
+    "constant-width",
+    "ctl-statement"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds"
+   ],
+   "rule": {
+    "kind": "gain",
+    "line": 1.0,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.79,
+    "sd_log_unit": 0.95,
+    "n_units": 96,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none"
+  },
+  {
+   "statistic": "ratio",
+   "of": [
+    "ctl-statement"
+   ],
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "bins",
+    "slope",
+    "by_true_manoeuvres"
+   ],
+   "bound_thirds_na": "a per-period statement",
+   "tuning": {
+    "point": 0.99,
+    "sd_log_unit": 0.69,
+    "n_units": 96,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none",
+   "name": "H-lo",
+   "higher_is": "better",
+   "rule": {
+    "kind": "cost",
+    "line": 0.8,
+    "require": "lower_above"
+   }
+  },
+  {
+   "statistic": "ratio",
+   "of": [
+    "ctl-statement"
+   ],
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "bins",
+    "slope",
+    "by_true_manoeuvres"
+   ],
+   "bound_thirds_na": "a per-period statement",
+   "tuning": {
+    "point": 0.99,
+    "sd_log_unit": 0.69,
+    "n_units": 96,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none",
+   "name": "H-hi",
+   "higher_is": "worse",
+   "rule": {
+    "kind": "cost",
+    "line": 1.25,
+    "require": "upper_below"
+   }
+  }
+ ],
+ "soundness": [
+  {
+   "name": "V1",
+   "unit": "period",
+   "expected_under_own_model": 0.9,
+   "fault_tested": true
+  }
+ ],
+ "forecasts": [
+  {
+   "estimand": "CR-lo",
+   "value": "coin's toss",
+   "written": "2026-12-01",
+   "source_run_date": "2026-12-01"
+  },
+  {
+   "estimand": "CS-lo",
+   "value": "coin's toss",
+   "written": "2026-12-01",
+   "source_run_date": "2026-12-01"
+  },
+  {
+   "estimand": "CC-lo",
+   "value": "coin's toss",
+   "written": "2026-12-01",
+   "source_run_date": "2026-12-01"
+  },
+  {
+   "estimand": "IR",
+   "value": "pass",
+   "written": "2026-12-01",
+   "source_run_date": "2026-12-01"
+  },
+  {
+   "estimand": "IC",
+   "value": "pass",
+   "written": "2026-12-01",
+   "source_run_date": "2026-12-01"
+  },
+  {
+   "estimand": "IS",
+   "value": "pass",
+   "written": "2026-12-01",
+   "source_run_date": "2026-12-01"
+  },
+  {
+   "estimand": "H-lo",
+   "value": "pass",
+   "written": "2026-12-01",
+   "source_run_date": "2026-12-01"
+  },
+  {
+   "estimand": "H-hi",
+   "value": "pass",
+   "written": "2026-12-01",
+   "source_run_date": "2026-12-01"
+  }
+ ]
+}

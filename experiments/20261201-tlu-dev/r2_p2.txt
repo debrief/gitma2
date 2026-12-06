@@ -1,0 +1,31 @@
+declared count dist (check) by split:
+   man2 [ 9 15 19  5  0  0] right 0.65
+   man2-bias [ 7 18 17  5  1  0] right 0.65
+   man2-corr [ 9 19 17  3  0  0] right 0.42
+   man2-out [ 8 16 18  6  0  0] right 0.56
+   quiet [46  2  0  0  0  0] right 0.98
+   shift [ 5 15 18  4  6  0] right 0.23
+temperature only (recalibrated) w [0.13 1.3 ] check logloss 0.605 brier 0.206
+     man2 stated 0.652 right 0.646
+     man2-bias stated 0.605 right 0.646
+     man2-corr stated 0.452 right 0.417
+     man2-out stated 0.592 right 0.562
+     quiet stated 0.577 right 0.979
+     shift stated 0.583 right 0.229
+     by count [(0, 84, 0.51, 0.63), (1, 85, 0.56, 0.53), (2, 89, 0.66, 0.65), (3, 23, 0.61, 0.39), (4, 7, 0.44, 0.29)]
++ declared quiet w [-0.24  1.46  1.5 ] check logloss 0.603 brier 0.207
+     man2 stated 0.654 right 0.646
+     man2-bias stated 0.586 right 0.646
+     man2-corr stated 0.429 right 0.417
+     man2-out stated 0.578 right 0.562
+     quiet stated 0.759 right 0.979
+     shift stated 0.55 right 0.229
+     by count [(0, 84, 0.72, 0.63), (1, 85, 0.49, 0.53), (2, 89, 0.6, 0.65), (3, 23, 0.55, 0.39), (4, 7, 0.37, 0.29)]
++ quiet + count w [ 0.48  1.5   0.79 -0.4 ] check logloss 0.6 brier 0.205
+     man2 stated 0.659 right 0.646
+     man2-bias stated 0.597 right 0.646
+     man2-corr stated 0.439 right 0.417
+     man2-out stated 0.582 right 0.562
+     quiet stated 0.763 right 0.979
+     shift stated 0.539 right 0.229
+     by count [(0, 84, 0.73, 0.63), (1, 85, 0.55, 0.53), (2, 89, 0.59, 0.65), (3, 23, 0.47, 0.39), (4, 7, 0.22, 0.29)]
