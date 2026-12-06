@@ -4,10 +4,111 @@
         <title>TMA via ML, second attempt Blog</title>
         <link>https://debrief.github.io/gitma2/pr/75/blog</link>
         <description>TMA via ML, second attempt Blog</description>
-        <lastBuildDate>Sat, 05 Dec 2026 20:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Mon, 07 Dec 2026 13:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
+        <item>
+            <title><![CDATA[Slides: calibrating the wander twin]]></title>
+            <link>https://debrief.github.io/gitma2/pr/75/blog/2026/12/07/wander-calibration-slides</link>
+            <guid>https://debrief.github.io/gitma2/pr/75/blog/2026/12/07/wander-calibration-slides</guid>
+            <pubDate>Mon, 07 Dec 2026 13:00:00 GMT</pubDate>
+            <description><![CDATA[The calibrated twin (wander bank version 3 plus a manoeuvre plan fitted to real tracks) stands]]></description>
+            <content:encoded><![CDATA[<p>The calibrated twin (wander bank version 3 plus a manoeuvre plan fitted to real tracks) stands
+in for real targets for <code>ctl</code> on a registered test: real ÷ twin 0.97 [0.84, 1.14] on 577 fresh
+periods. The critical account is the <a class="" href="https://debrief.github.io/gitma2/pr/75/blog/2026/12/07/wander-calibration">write-up</a>. This post
+is its illustrated companion.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/75/slides/2026-12-07-wander-calibration/index.html" title="Slides: 2026-12-07-wander-calibration" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/75/slides/2026-12-07-wander-calibration/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/12/07/wander-calibration-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Steps</strong>: real ÷ twin in range for <code>ctl</code>, C″, the IMM and the EKF, for each twin tried on
+development periods and for the calibrated twin on the test. The shaded band is the
+registered [0.67, 1.5]. Points are geometric means, and bars are 95% day-bootstrap intervals.</li>
+<li class=""><strong>Ranges</strong>: course range over 15-minute windows by quantile, for real targets and for twins
+with the fitted manoeuvre plan and wander banks versions 2 and 3, on development days.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/12/07/wander-calibration-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/calib_charts.py --out-dir site/static/img/2026-12-07-wander-calibration</span><br></div></code></pre></div></div>
+<p>The sidecar beside each SVG names the records it reads, with their digests and the commit.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/12/07/wander-calibration-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">The EKF's twin: outside the band by 0.03, and harder than real in course and speed.</li>
+<li class="">A twin that matches period by period, or across thirds of the bound.</li>
+<li class="">A stable direction: validation read above 1, and the test at or below.</li>
+<li class="">Track plots of matched real and twin periods.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/12/07/wander-calibration-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<p>Later time-late simulation studies may score <code>ctl</code> on the calibrated twin beside Annex B. The
+owner chooses what follows.</p>]]></content:encoded>
+            <category>slides</category>
+            <category>spec-052</category>
+        </item>
+        <item>
+            <title><![CDATA[A calibrated twin stands in for real targets for the time-late control]]></title>
+            <link>https://debrief.github.io/gitma2/pr/75/blog/2026/12/07/wander-calibration</link>
+            <guid>https://debrief.github.io/gitma2/pr/75/blog/2026/12/07/wander-calibration</guid>
+            <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+            <description><![CDATA[Spec 049 found the time-late control ctl 2.14 times worse on real AIS tracks than on their]]></description>
+            <content:encoded><![CDATA[<p>Spec 049 found the time-late control <code>ctl</code> 2.14 times worse on real AIS tracks than on their
+Annex B twins. Spec 052 then found that real wander alone overshoots the gap. The owner chose to
+calibrate the twin and register whether it stands in for real targets. It does for <code>ctl</code>: on 577
+fresh test periods, real ÷ calibrated twin in range is 0.97 [0.84, 1.14] (the registered band is
+[0.67, 1.5]). C″ and the IMM are also inside the band. The EKF misses it by 0.03, so the
+registered outcome is "stands in for <code>ctl</code>, not shown for all four". It matches in distribution
+only: about two thirds of periods differ from their twin by more than a factor of 2.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-calibrated">What was calibrated<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/12/07/wander-calibration#what-was-calibrated" class="hash-link" aria-label="Direct link to What was calibrated" title="Direct link to What was calibrated" translate="no">​</a></h2>
+<p>Two changes to spec 049's twin, both chosen on development data (spec 049's spent validation
+days, seed 382, 97 periods):</p>
+<ul>
+<li class=""><strong>Wander bank version 3.</strong> Version 2 flattened each development period's derived manoeuvres
+and kept the rest. Windows that crossed a flattened manoeuvre carried its residue, and the
+bank overshot real wander from the median up. Version 3 splices only each period's quiet
+stretches (at least 15 minutes). On held-out validation days its 15-minute course ranges match
+real ones within about 20% at the upper quartile. Version 2 was more than twice as far off.</li>
+<li class=""><strong>A fitted manoeuvre plan.</strong> The twin draws its manoeuvres from spec 049's statistics fitted
+to development tracks, not from Annex B's. That is about 0.7 manoeuvres a period against 4.1.
+The real engagement, the ownship and the bearing noise are unchanged.</li>
+</ul>
+<p>Each change alone moves the twin too far (see the chart in the slides). The fitted plan without
+wander makes real ÷ twin 8.5 for <code>ctl</code>. Together they bring all four systems to within 0.98 to
+1.16 on development periods.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-registered-test">The registered test<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/12/07/wander-calibration#the-registered-test" class="hash-link" aria-label="Direct link to The registered test" title="Direct link to The registered test" translate="no">​</a></h2>
+<p>The decision record is <code>experiments/20261206-wander-calib-decision/</code>. It was written before
+seeds 396 and 397 were generated, on spec 052's fresh AIS pool: 26 days, with vessels from spec
+049's test bucket only, never solved before. The rule: a system's twin stands in if its range
+interval lies inside [1/1.5, 1.5], the band spec 052 fixed before any result. Test record
+<code>experiments/20261207-wander-calib-test/</code> (seed 397, 21 days, 577 periods, scored once):</p>
+<table><thead><tr><th>Real ÷ calibrated twin</th><th>Range</th><th>Course</th><th>Speed</th></tr></thead><tbody><tr><td><code>ctl</code></td><td><strong>0.973 [0.842, 1.138]</strong>, median 0.88</td><td>0.93 [0.79, 1.10]</td><td>0.97 [0.83, 1.14]</td></tr><tr><td>C″</td><td><strong>0.933 [0.773, 1.143]</strong>, median 0.93</td><td>0.89 [0.73, 1.10]</td><td>0.91 [0.76, 1.11]</td></tr><tr><td>IMM</td><td><strong>1.005 [0.926, 1.083]</strong>, median 1.02</td><td>0.92 [0.87, 0.98]</td><td>1.01 [0.95, 1.06]</td></tr><tr><td>EKF</td><td><strong>0.757 [0.637, 0.922]</strong>, median 0.70</td><td>0.65 [0.54, 0.79]</td><td>0.75 [0.63, 0.90]</td></tr></tbody></table>
+<p>Below 1 means the twin is harder than the real track for that system.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-it-does-not-show">What it does not show<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/12/07/wander-calibration#what-it-does-not-show" class="hash-link" aria-label="Direct link to What it does not show" title="Direct link to What it does not show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Not unbiased, only bounded, and for this pool.</strong> Validation (5 days, 130 periods) put every point above 1
+(<code>ctl</code> 1.22, C″ 1.32, IMM 1.01, EKF 1.17). The test puts every point at or below 1. The bias
+changes sign between pools, so the honest claim is "within about ±15% for <code>ctl</code>", not "equal".</li>
+<li class=""><strong>Not period by period.</strong> In range, about a third of periods are twice as bad one way and a
+third the other (IMM 15% each way): 69% differ by more than 2× for <code>ctl</code>. A twin period says nothing about its own real period.</li>
+<li class=""><strong>Not uniform over geometry.</strong> By thirds of the bound, <code>ctl</code> reads 0.85, 0.86 and 1.26
+[0.99, 1.57]; within a third the band would not hold. The
+twin is harder where range is well determined and easier where it is loose, and these cancel
+in the pooled figure. C″ and the EKF show the same pattern.</li>
+<li class=""><strong>Not for the EKF.</strong> Its interval misses the band by 0.03, but the point is 0.76 and the
+median 0.70, with course 0.65: the twin is materially harder for it. A band of 1.6 would
+pass it; that is a sensitivity, not a mitigation.</li>
+<li class=""><strong>Not a prior.</strong> <code>ctl</code> used Annex B's prior on both kinds. That the twin stands in says
+nothing about which manoeuvre prior <code>ctl</code> should use on real tracks.</li>
+<li class=""><strong>The design saw spec 049's validation days twice</strong> (bank choice and plan choice). The test
+pool was untouched, which is why the test decides.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-follows">What follows<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/12/07/wander-calibration#what-follows" class="hash-link" aria-label="Direct link to What follows" title="Direct link to What follows" translate="no">​</a></h2>
+<p>A critical review reproduced every ratio and approved with findings, all taken in
+(<code>review.md</code> in the test record). The registered outcome allows later time-late simulation studies to score <code>ctl</code> on the
+calibrated twin beside Annex B. The point of doing so is a simulated split whose difficulty
+matches real targets. Seeds 396 and 397 are used, and the next fresh seed is 398. What follows
+is the owner's choice.</p>
+<p>Slides: <a class="" href="https://debrief.github.io/gitma2/pr/75/blog/2026/12/07/wander-calibration-slides">the illustrated companion</a>.</p>]]></content:encoded>
+            <category>write-up</category>
+            <category>spec-052</category>
+        </item>
         <item>
             <title><![CDATA[Slides: slow course wander]]></title>
             <link>https://debrief.github.io/gitma2/pr/75/blog/2026/12/05/course-wander-slides</link>
@@ -1488,168 +1589,6 @@ beside each SVG name the inputs' digests and the commit.</p>
 <p>The owner's choice: harden the cut control on held course (recommended), the joined-leg splitter
 as its own spec, or stop here.</p>]]></content:encoded>
             <category>slides</category>
-            <category>spec-040</category>
-        </item>
-        <item>
-            <title><![CDATA[What a better steady-leg detector has to deliver: fewer false transitions under bearing errors, and the changes C″ could have found]]></title>
-            <link>https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom</link>
-            <guid>https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom</guid>
-            <pubDate>Sun, 29 Nov 2026 15:00:00 GMT</pubDate>
-            <description><![CDATA[Spec 040 ran the owner's work order: three measurements on repository data to say where the gap]]></description>
-            <content:encoded><![CDATA[<p>Spec 040 ran the owner's work order: three measurements on repository data to say where the gap
-between our real-time segmenter and a solve told the true manoeuvre times lies, before anyone
-builds a new detector. Nothing was trained and no detector was built. Of the five hypotheses
-from the stand-alone investigation, one holds, one is revised, one is undecided and two fail.
-One of the two failed in my first record for the wrong reason: a sign error of mine, which the
-review panel found.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-measured">What was measured<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom#what-was-measured" class="hash-link" aria-label="Direct link to What was measured" title="Direct link to What was measured" translate="no">​</a></h2>
-<p>All on fresh seed 374, scored once, with the estimands and rules fixed beforehand
-(<code>experiments/20261129-headroom-decision/</code>). A rule fires only when its 95% interval lies wholly
-beyond its line.</p>
-<ul>
-<li class=""><strong>E1, omission cost.</strong> For each of 1,185 true target changes in 500 engagements: how much the
-solve's cost rises when that change is left out of the true structure, using only the bearings
-up to the scored moment. A change is called detectable when the rise is at least 25 in units
-of the bearing variance (115 under the primary bearing-error condition). This is joined to
-whether C″, C with wild bearings edited out, and the cut control of spec 039 had declared it.</li>
-<li class=""><strong>E2, the null of a split test.</strong> A scan for one split on targets that hold their course, 300
-engagements under each of six bearing-error conditions, over the whole history and over the
-last 40, 20 and 12 minutes. It turns a threshold into a false-alarm rate. Beside it, how often
-the scored systems declare a transition on the same quiet targets.</li>
-<li class=""><strong>E3, what the solve needs.</strong> The solve told the true structure (T0, an oracle), and the same
-solve with that structure shifted in time, given other transition lengths, jittered, stripped
-of its undetectable changes, or given limits on speed and initial range.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-rules-returned">What the rules returned<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom#what-the-rules-returned" class="hash-link" aria-label="Direct link to What the rules returned" title="Direct link to What the rules returned" translate="no">​</a></h2>
-<table><thead><tr><th></th><th>Hypothesis</th><th>Outcome</th><th>Figure</th></tr></thead><tbody><tr><td>H1</td><td>Most of C″'s missed changes are undetectable</td><td>Undecided</td><td>0.627 [0.581, 0.670] of its misses are under the threshold; the line is two thirds</td></tr><tr><td>H2</td><td>25 is safe on white noise and far too low under bearing errors; a short window removes bias</td><td>Holds</td><td>95th percentile of the null: 10 clean, 57 correlated, 113 primary; bias 60 on the whole history, 8 on 12 minutes</td></tr><tr><td>H3</td><td>The estimate is very sensitive to transition timing and length</td><td>Revised</td><td>a minute costs 8%, two minutes 35 to 50%, four minutes late 2.3 times; length is free up to two minutes</td></tr><tr><td>H4</td><td>Limits on speed and initial range improve the told-truth solve</td><td>Not tested by the quoted run; corrected afterwards: no gain</td><td>1.03 clean, 0.97 primary</td></tr><tr><td>H5</td><td>Undetectable changes can be left out at little cost</td><td>Rejected on this seed</td><td>1.206 [1.151, 1.266]</td></tr></tbody></table>
-<p>"Holds" and "revised" are my judgements. "Undecided" and "rejected" are the rules' outputs.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reading-them">Reading them<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom#reading-them" class="hash-link" aria-label="Direct link to Reading them" title="Direct link to Reading them" translate="no">​</a></h2>
-<p><strong>H1 is undecided, and softer than the headline number.</strong> C″ misses 36% of changes on clean
-data. By the registered reading 63% of those misses are under the threshold at the scored row.
-But that reading mixes "not yet" with "never": 98 of the 432 misses were still in progress or
-under five minutes old. Setting those aside the share is 54%, and on the whole window 46%. It
-also runs from 43% to 71% as the threshold goes from 10 to 50. What is firm is the other side:
-C″ misses 18% of the changes that are detectable at the row, where the cut control misses 7%.</p>
-<p><strong>H2 holds.</strong> On white noise no held-course engagement exceeds 25. Under the primary condition
-68% do, even with wild bearings edited out. Editing removes the outliers' part almost entirely
-(53 to 12), and a 12-minute window removes the bias part (60 to 8) and about two thirds of the
-correlated part (57 to 21). The scored systems show the same thing from the other side: on
-held-course targets C″ declares a false transition on 1% of engagements with clean bearings and
-94% under the primary condition. The cut control declares on 15% and 62%.</p>
-<p><strong>H3 is milder than the stand-alone note said.</strong> The note had the true structure declared two
-minutes late at 3.5 times the error. Here it is 1.35 (1.14 under the primary condition). Within
-a minute the cost is 8%, and jitter of a minute costs 9%. Transition length does not matter up
-to two minutes. A uniform shift is not what a real detector does, and the solve fits a chord
-across each transition, which absorbs some timing error; so this is a property of this solve.</p>
-<p><strong>H4 was not tested by the quoted run.</strong> I had added the limits as penalty rows, and the
-derivative on the lower limit had the wrong sign. Once an iterate fell under a floor the solver
-pushed it further under. The symptoms looked like a stiff penalty trapping the solve, and I
-recorded that diagnosis in the decision record. A reviewer checked the derivative against
-automatic differentiation and found the error. With the sign corrected and both floors tested,
-the limits change nothing that matters: 1.03 [1.01, 1.06] on clean data, 0.97 [0.94, 1.01] under
-the primary condition. That re-run is on the spent seed, after the fact.</p>
-<p><strong>H5 fails, as a tail.</strong> Leaving out every change under the threshold costs 21% on average,
-nothing in the typical engagement, and doubles the error in 13%. Development on another seed
-gave 1.135, straddling the line. And the cut control omits most weak changes yet is no worse, so
-this is no floor for a detector.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-cs-gap-sits">Where C″'s gap sits<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom#where-cs-gap-sits" class="hash-link" aria-label="Direct link to Where C″'s gap sits" title="Direct link to Where C″'s gap sits" translate="no">​</a></h2>
-<p>C″ with the robust solve is 1.71 times T0 on clean data and 1.98 under the primary condition. My
-first summary said the detectable misses were where that gap "mostly sits". No table showed it.
-Two checks made after the panel, both post hoc:</p>
-<table><thead><tr><th></th><th>clean</th><th>primary</th></tr></thead><tbody><tr><td>T0 without the detectable changes C″ missed</td><td>1.34</td><td>1.24</td></tr><tr><td>T0 without every change C″ missed</td><td>1.53</td><td>1.34</td></tr><tr><td>Share of the log gap C″'s misses reproduce (detectable; all)</td><td>0.54; 0.79</td><td>0.31; 0.43</td></tr><tr><td>C″ ÷ T0 where C″ found every change begun</td><td>1.29</td><td>1.90</td></tr></tbody></table>
-<p>On clean data misses are about four fifths of the gap and the detectable ones more than half.
-Under bearing errors misses are under half: C″ is at 1.9 even where it found everything, because
-it is also declaring transitions that are not there.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-panel-changed">What the panel changed<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom#what-the-panel-changed" class="hash-link" aria-label="Direct link to What the panel changed" title="Direct link to What the panel changed" translate="no">​</a></h2>
-<p>Three reviewers approved with findings. Every number reproduced and the rule outputs stand. What
-they changed:</p>
-<ul>
-<li class="">H4's outcome withdrawn, as above.</li>
-<li class="">"Leaning yes" on H1 removed: the point estimate is below the line.</li>
-<li class="">Two of my conclusions withdrawn. "A detector that declares only what it can prove sits at 1.2
-at best" is contradicted by the cut control. "A stated false-alarm rate needs an error model"
-is contradicted by E2's own rule: a threshold of 180 on edited bearings gives a 1% first-split
-rate. That costs about half the changes, and whether an error model does better was not tested.</li>
-<li class="">The primary-condition figures in E1 are weaker than the clean ones: the threshold comes from
-the edited scan while the costs are on unedited bearings, and with three false transitions a
-row, C″ "finds" some changes by chance.</li>
-<li class="">The recommendation. I had proposed going straight to the joined-leg splitter. The evidence
-does not single it out.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-not-done">What was not done<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom#what-was-not-done" class="hash-link" aria-label="Direct link to What was not done" title="Direct link to What was not done" translate="no">​</a></h2>
-<p>One-at-a-time omission of weak changes; the scan's power on short windows and its null when run
-at every row; one-to-one matching of declared and true transitions; C″'s transitions with the
-true times substituted, which would isolate timing. Every reference is an oracle told the true
-times, not a bound. One generator, one family of bearing errors.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-next">What next<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom#what-next" class="hash-link" aria-label="Direct link to What next" title="Direct link to What next" translate="no">​</a></h2>
-<p>Recommended, for the owner to decide: harden the cut control on held course. It is the best
-real-time segmenter we have measured (1.17 times T0 on clean data, 1.33 under the primary
-condition), and its faults are now specific: false declarations on quiet targets and 13 seconds
-an estimate. The alternatives are the joined-leg splitter as its own spec, or stopping here.</p>
-<p>Records: <code>experiments/20261129-headroom-e1/</code>, <code>-e2/</code>, <code>-e3/</code>, <code>-summary/</code> (the one page for the
-owner and the panel's reviews). The illustrated companion is the
-<a class="" href="https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom-slides">slides post</a>.</p>]]></content:encoded>
-            <category>write-up</category>
-            <category>spec-040</category>
-        </item>
-        <item>
-            <title><![CDATA[Kickoff: what a better steady-leg detector has to deliver]]></title>
-            <link>https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom-kickoff</link>
-            <guid>https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom-kickoff</guid>
-            <pubDate>Sun, 29 Nov 2026 14:00:00 GMT</pubDate>
-            <description><![CDATA[A stand-alone investigation of the steady-leg problem produced five hypotheses about why our]]></description>
-            <content:encoded><![CDATA[<p>A stand-alone investigation of the steady-leg problem produced five hypotheses about why our
-real-time system falls short of a solve told the true manoeuvre times. They came from a cruder
-simulator and a cruder solve than ours. This task measures them here, with oracles only, before
-any new detector is built. Spec: <code>specs/040-steady-leg-headroom/</code>, from the owner's work order.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
-<ul>
-<li class=""><a class="" href="https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/prior-informed-control">Spec 039</a>: a classical system that searches over
-manoeuvre histories is 1.2 to 1.4 times better than C″-robust in range, by repairing C″'s
-failures. Whether the learned regressor's edge is prior knowledge is still open. Three
-reviewers approved with findings.</li>
-<li class="">The gap that matters: C″-robust is 1.65 times the solve told the true manoeuvre times on clean
-bearings and 1.89 times under the primary mismatch.</li>
-<li class="">Research notes 14 and 15 hold the brief and the stand-alone findings. One question is already
-answered from the code: the told-truth solve does not bound speed or range, and it fits a
-chord across each change.</li>
-<li class="">Standing: C″ for real-time estimates, C frozen.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
-<ul>
-<li class="">SRD §5 and §7, Annexes A and B. Measurement experiments with decision rules written first; not
-a gate. No detector is built.</li>
-<li class="">Plan:<!-- -->
-<ol>
-<li class=""><strong>E1</strong>: for every true change, the cost of leaving it out of the solve, against whether C″
-found it. Are C″'s misses detectable at all?</li>
-<li class=""><strong>E2</strong>: the null distribution of a split statistic on held-course targets, by bearing-error
-condition and window length. What threshold means a false-alarm rate?</li>
-<li class=""><strong>E3</strong>: the true structure, altered: transitions shifted, lengths fixed, undetectable
-changes left out, hard limits on speed and range added. What does the solve need?</li>
-<li class="">Develop on spent seed 321; quote one run on fresh seed 374; three reviewers.</li>
-</ol>
-</li>
-<li class="">Decision rules, read on intervals:<!-- -->
-<ul>
-<li class="">over two thirds of C″'s misses undetectable closes "fewer misses" as having no headroom;</li>
-<li class="">a shift of a minute costing over 1.3 makes timing the main requirement;</li>
-<li class="">bounds worth under 0.85 go into every system;</li>
-<li class="">a detectable-only reference within 1.1 replaces told-truth as the ceiling.</li>
-</ul>
-</li>
-<li class="">Risks: the stand-alone solve's sensitivities may not carry over to a chord fit; omission cost
-is not additive; held-course targets need their own ranges file.</li>
-<li class="">Stop rule: none; every outcome, including "undecided", is a result.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/pr/75/blog/2026/11/29/steady-leg-headroom-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
-<ul>
-<li class="">Omission cost against C″'s outcome, as a cross-tabulation and a chart by kind of change.</li>
-<li class="">The threshold table by condition and window.</li>
-<li class="">Each oracle variant against the told-truth solve, with intervals and by how tight the bound is.</li>
-<li class="">One page: which of the five hypotheses held.</li>
-</ul>]]></content:encoded>
-            <category>kickoff</category>
             <category>spec-040</category>
         </item>
     </channel>
