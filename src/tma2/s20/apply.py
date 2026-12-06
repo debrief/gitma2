@@ -91,7 +91,7 @@ def main(argv: list[str] | None = None) -> None:
     z = np.load(a.record)
     per, truth, base = z["trk_period"], z["trk_truth"].astype(np.float64), z[f"trk_{a.base}"]
     gen = torch.Generator(device=a.device).manual_seed(cfg.seed + 11)
-    err = {k: np.full((len(per), 4), np.nan, np.float32) for k in ("max", "mean")}
+    err = {k: np.full((len(per), 4), np.nan, np.float32) for k in ("max", "mean", "base_fd")}
     cbest = []
     for p in np.unique(per):
         rows = np.flatnonzero(per == p)
@@ -102,9 +102,13 @@ def main(argv: list[str] | None = None) -> None:
         res = judge_period(model, own, bt[:, :2], a.draws, gen, a.device)
         for k in ("max", "mean"):
             err[k][rows] = row_errors(states(res[k]), truth[rows])
+        # the base track's positions read out the same way (velocity by differences): the fair
+        # control for course and speed
+        err["base_fd"][rows] = row_errors(states(bt[:, :2]), truth[rows])
         cbest.append(float(res["c_best"]))
     np.savez(a.out, period=per, err_max=err["max"], err_mean=err["mean"],
              err_base=row_errors(base.astype(np.float64), truth).astype(np.float32),
+             err_base_fd=err["base_fd"],
              c_best=np.array(cbest))  # fmt: skip
     print(f"{a.out}: {len(np.unique(per))} periods")
 

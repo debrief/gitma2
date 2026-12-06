@@ -42,3 +42,24 @@ three times too broad (SlotFlow). Its only escape is to polish each sample by a 
 which turns it into `ctl` with a learned proposer, already measured (spec 045's proposer check:
 equal accuracy, faster). Held behind A: it inherits `ctl`'s prior and cannot help on real
 tracks, where the largest gap is.
+
+## A, a learned judge of bearing-equivalent tracks: pilot trained, first development read
+
+Reshaped from the trawl's diffusion prior to a cheaper judge with the same job: every track
+O + r(t) e^{g(t)} u(t) on a track's own bearing lines reproduces its bearings, so a network that
+ranks such tracks by plausibility can re-rank `ctl`'s track without any bearing model. Trained
+contrastively (`src/tma2/s20/`): the truth against 15 deformations of it (constant λ, trends,
+smooth bumps), on 39,025 periods (generator Annex B, quiet, held course, shifted 2; real AIS
+targets of the sprint pool's 51 training days; their calibrated wander twins). No range
+features (the real-engagement ownship is steered on the true target). Pilot on Modal
+(`configs/s20/a-pilot.json`, run 47711195825, T4, stopped by its 50-minute limit at 11,283
+updates, $0.73): validation picks the truth first among 16 in 0.87 (0.80 to 0.89 on real
+sources).
+
+First read, on spec 016's stored tracks (spent seed 341, 20 periods a split; `tma2.s20.apply`):
+the judge returns `ctl`'s own track in all 60 periods (best constant λ = 1 every time; ctl ÷
+judge 1.00 in range, course and speed). Asked directly, it prefers the truth to `ctl`'s track in
+0.50 of Annex B periods, 0.05 of shifted periods and 0.55 of quiet ones. It has learned to spot
+artificial deformations (ghost kinks at ownship turns, added wiggles), which `ctl`'s prior
+already rules out; `ctl`'s errors are other smooth, plausible histories, which it does not
+separate from the truth. Real-track read pending (`timelate/s20-dev`).
