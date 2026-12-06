@@ -1468,6 +1468,8 @@ owner 2026-12-04 "yes - please try option 1"; a registered study; in progress).
   clean data the cap is worse than the control at matched misses on quiet periods. No classical
   control for the probability was run. Nothing adopted; what follows is the owner's choice.
 - Seeds: 392 test, 393 stream, 394 validation, 395 test (all used); the next fresh seed is 396.
+- **Owner 2026-12-06: "follow recommendation. slides not necessary"**: no further judge training,
+  and no slides posts for specs 050 and 051.
 
 052 (slow course wander, `specs/052-course-wander/`; owner 2026-12-05 "Model slow course wander"
 after spec 049; **stopped at development by its rule; no registration, no fresh seed**; nothing
