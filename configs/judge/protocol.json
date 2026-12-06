@@ -1,0 +1,42 @@
+{
+ "description": "Spec 051, registered 2026-12-04 before seed 392 was generated: a trained model's manoeuvre probability as a cap on the standing control's declaration, on fresh periods with fresh searches. Nothing is trained for this run.",
+ "seed": 392,
+ "count": 1350,
+ "splits": {
+  "quiet": {"ranges": "configs/timelate/tl-quiet-ranges.json", "periods": 300, "conditions": ["off", "sigma-central", "corr-central", "all-central"]},
+  "man2": {"ranges": "configs/timelate/tl-ranges.json", "periods": 400, "conditions": ["off", "sigma-central", "all-central"]}
+ },
+ "heldout_ranges": "configs/timelate/tl-heldout.json",
+ "conditions_file": "configs/gateh/conditions.json",
+ "control": "the standing control's pipeline started from nothing, as scripts/research/nullscan_fresh.py runs it (unchanged): wild bearings edited, an effective sd where a correlation is estimated, searches under Annex B's and the broadened prior pooled, the best history's elimination path; declared at margin 1 with quiet probability 0.01. Its start from C'' is left out, as in note 16's follow-on B.",
+ "models": {
+  "s1b": {"branch": "results/gputrain-rf-s1b-geo-47295797999", "dir": "experiments/gputrain-runs/rf-s1b-geo-47295797999", "config": "configs/regress/rf-s1b-geo.json", "checkpoint_sha256": "9e875ff73a72eea0c62868446b358efd93983a616c5d9558ed26120d6ee0bb09"},
+  "tlm-s1": {"branch": "results/gputrain-tlm-s1-43507401545", "dir": "experiments/gputrain-runs/tlm-s1-43507401545", "config": "configs/regress/tlm-s1.json"}
+ },
+ "candidate": "s1b, cap at 0.3: the declared history is the entry of the control's path with at most as many manoeuvres as the model has runs of manoeuvre probability above 0.3 (timelate.learned.spans_from_logit defaults), and no more than the control declares at margin 1",
+ "matched_margin": "for a condition, the smallest of the control's margins 1, 2, 3, 4, 5, 7, 10 at which the control misses at least as many true manoeuvres on the Annex B periods as the candidate does (10 if none): the control is allowed at least the candidate's misses",
+ "estimands": {
+  "E1": "all four errors: quiet periods given a manoeuvre, control at the matched margin / candidate (counts over the 300 quiet periods, 0.5 added to each; period bootstrap, 2,000 draws, the matched margin held)",
+  "E2": "all four errors: manoeuvres invented on the Annex B periods, control at the matched margin / candidate (the same form over the 400 periods)",
+  "C1": "each of clean, sd not told, all four errors: median range error of a period, control at margin 1 / candidate, paired per Annex B period (geometric mean, period bootstrap), with the median ratio, shares better, worse, twice as good, twice as bad, both-end trim and the count"
+ },
+ "rule": {
+  "holds": "E1's interval wholly above 1 AND E2's interval wholly above 1 AND C1's interval wholly above 0.95 under each of the three conditions",
+  "harm": "C1's interval wholly below 1 under any condition, or the candidate giving a manoeuvre to more quiet periods than the control at margin 1 under any condition (it cannot: the cap only removes)",
+  "otherwise": "not shown"
+ },
+ "what_follows": {
+  "holds": "look for the classical rule the model might be and register it as a control; train a judge for the job within the owner's 5 dollars; a panel reads the result before anything is carried",
+  "not_shown": "option 1 stops; nothing is spent"
+ },
+ "reported_beside": ["the control at every margin", "note 16's null rule at every level", "the cap at 0.1, 0.2, 0.5, 0.7, 0.9", "tlm-s1 as the judge", "E1 against the control at margin 1", "C1 against the control at the matched margin", "correlated errors, quiet periods only"],
+ "not_read": "thirds of the bound: the stored path records carry a period's median range error only",
+ "limits": [
+  "the conditions are the same periods under other errors: not independent samples",
+  "15% of the model's training periods were quiet targets and the control's quiet probability is 0.01: part of any gain on quiet periods is prior knowledge of how often targets are quiet; E2 is the reading that does not depend on it",
+  "correlated errors and outliers lie inside the model's training ranges; a slow bias and an untold sd do not",
+  "two detectors that must agree have fewer false alarms by construction: the matched margin is the guard, and it compares at matched misses only",
+  "manoeuvres are matched within 120 s by ghost_audit._match, as in note 16's follow-on B",
+  "one model, one training seed (tlm-s1 beside is a second model, not a second seed of the first)"
+ ]
+}

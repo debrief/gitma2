@@ -41,11 +41,12 @@ LADDER_FILES = (*CONTROL_FILES, "adapt.py", "run7.py")  # spec 019
 JOIN_FILES = (*CONTROL_FILES, "layout.py", "run8.py")  # spec 025
 CARRY_FILES = (*JOIN_FILES, "carry.py", "run9.py")  # spec 026
 CPRIOR_FILES = (*CARRY_FILES, "cprior.py", "run10.py")  # spec 028
-REPAIR4_FILES = (*CONTROL_FILES, "carry.py", "ctl2.py", "evidence4.py", "run11.py")  # spec 042
+REPAIR4_FILES = (*CONTROL_FILES, "carry.py", "ctl2.py", "evidence4.py", "run16.py")  # spec 044
 ROBUST_FILES = (*CONTROL_FILES, "carry.py", "ctlr.py", "robust.py", "run12.py")  # spec 045
 PROPOSER_FILES = (*CONTROL_FILES, "carry.py", "run13.py")  # learned proposer, development
 STATEMENT_FILES = (*CONTROL_FILES, "carry.py", "unc.py", "run14.py")  # spec 046
 ADVICE_FILES = (*CONTROL_FILES, "carry.py", "unc.py", "advice.py", "run15.py")  # spec 047
+WANDER_FILES = (*CONTROL_FILES, "carry.py", "wander.py", "run11.py")  # spec 052
 
 
 def search_code_digest(extra: tuple[str, ...] = ()) -> str:
@@ -60,7 +61,9 @@ def search_code_digest(extra: tuple[str, ...] = ()) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="tma2-tlsolve", description=__doc__)
-    ap.add_argument("--in", dest="inp", required=True, help="the split's f32pack")
+    ap.add_argument(
+        "--in", dest="inp", required=True, help="the split's f32pack (unused for a real split)"
+    )
     ap.add_argument("--plan", required=True)
     ap.add_argument("--split", required=True, help="the plan's split name (for the header)")
     ap.add_argument("--start", type=int, default=0, help="first σ = 1° ordinal")
@@ -107,7 +110,23 @@ def main(argv: list[str] | None = None) -> int:
         "run10",
     )
     long_cfg = plan["splits"][a.split].get("long")
-    if long_cfg:  # whole engagements from the long simulator (its config names the seed)
+    real_cfg = plan["splits"][a.split].get("real")  # spec 049: real AIS targets or twins
+    if real_cfg:
+        from tma2.real.split import periods as real_periods
+
+        ecfg = json.loads(Path(real_cfg["engage"]).read_text())
+        rng_r = json.loads(Path(ecfg["target_ranges"]).read_text())
+        periods = real_periods(
+            real_cfg["split"],
+            real_cfg["kind"],
+            a.start,
+            a.count,
+            ecfg,
+            rng_r,
+            int(real_cfg.get("stride", 1)),
+            str(real_cfg.get("source", "049")),
+        )
+    elif long_cfg:  # whole engagements from the long simulator (its config names the seed)
         from tma2.long.sim import generate as long_generate
         from tma2.long.timelate import period_of
 
@@ -125,18 +144,19 @@ def main(argv: list[str] | None = None) -> int:
     refs = plan.get("references") or {}
     imm = parse_imm_name(refs["imm"]) if refs.get("imm") else None
     ekf = parse_ekf_name(refs["ekf"]) if refs.get("ekf") else None
-    run11 = plan.get("runner") == "run11"
+    run16 = plan.get("runner") == "run16"
     run12 = plan.get("runner") == "run12"
     run13 = plan.get("runner") == "run13"
     run14 = plan.get("runner") == "run14"
     run15 = plan.get("runner") == "run15"
     run5 = plan.get("runner") == "run5"
+    run11 = plan.get("runner") == "run11"
     run6 = plan.get("runner") == "run6"
     run7 = plan.get("runner") == "run7"
     run10 = plan.get("runner") == "run10"
     run9 = plan.get("runner") == "run9" or run10
     run8 = plan.get("runner") == "run8" or run9
-    run4 = plan.get("runner") == "run4" or run5 or run6 or run7 or run8
+    run4 = plan.get("runner") == "run4" or run5 or run6 or run7 or run8 or run11
     run3 = plan.get("runner") == "run3"
     run2 = plan.get("runner") == "run2" or run3
     if run4 and plan["splits"][a.split].get("systems"):  # a split's own controls
@@ -237,17 +257,17 @@ def main(argv: list[str] | None = None) -> int:
             "thinning": "none",
             "condition": str(plan["splits"][a.split].get("condition", "clean")),
         }
-    elif run11:  # spec 042: ctl under each of prior version 4's repairs
-        from tma2.timelate.run11 import run_shard11, variant_priors
+    elif run16:  # spec 044 (developed as 042): ctl under each of prior version 4's repairs
+        from tma2.timelate.run16 import run_shard11, variant_priors
 
         if a.learned:
-            raise SystemExit("runner run11 takes no --learned")
+            raise SystemExit("runner run16 takes no --learned")
         ranges = json.loads(Path(plan["prior"]).read_text())
         broad = json.loads(Path(plan["prior_broad"]).read_text())
         variants = {k: variant_priors(ranges, broad, list(r)) for k, r in plan["variants"].items()}
         arrays, recs = run_shard11(periods, variants, c_params, c2, plan["settings"])
         extra = {
-            "runner": "run11",
+            "runner": "run16",
             "prior_kinds": canonical_json(
                 {
                     "variants": plan["variants"],
@@ -280,6 +300,16 @@ def main(argv: list[str] | None = None) -> int:
             )
             settings = {**plan["settings"], "edited_reference": bool(sp.get("edited_reference"))}
             arrays, recs = run_shard5(periods, priors, c_params, c2, settings, imm, ekf)
+        elif run11:
+            from tma2.timelate.run11 import run_shard11
+            from tma2.timelate.wander import WanderModel
+
+            if imm is None or ekf is None or learned:
+                raise SystemExit("runner run11 needs the plan's IMM and EKF and takes no --learned")
+            model = WanderModel.from_bank(plan["wander"]["bank_json"])
+            arrays, recs = run_shard11(
+                periods, priors, c_params, c2, plan["settings"], imm, ekf, model
+            )
         elif run8:
             from tma2.timelate.run8 import run_shard8
             from tma2.timelate.run9 import run_shard9
@@ -376,14 +406,20 @@ def main(argv: list[str] | None = None) -> int:
         }
     else:
         arrays, recs = run_shard(periods, prior, c_params, c2, plan["settings"], imm, ekf)
-    head = read_pack_header(a.inp)
+    if real_cfg:  # no pack: the committed raw subset and the engagement seed
+        from tma2.real.split import manifest_digest
+
+        data_seed = int(ecfg["seed"])
+        data_digest = manifest_digest(source=str(real_cfg.get("source", "049")))
+    else:
+        data_seed, data_digest = int(read_pack_header(a.inp).dataset_seed), sha256_file(a.inp)
     header = TimeLateShardHeader(
         record=RecordKind.header,
         schema_version=SCHEMA_VERSION,
         plan_sha256=sha256_file(a.plan),
         split=a.split,
-        dataset_digest=sha256_file(a.inp),
-        seed=int(head.dataset_seed),
+        dataset_digest=data_digest,
+        seed=data_seed,
         ordinal_start=a.start,
         ordinal_count=len(periods),
         c_code_sha256=str(c2.get("code_sha256", "")),
@@ -397,9 +433,11 @@ def main(argv: list[str] | None = None) -> int:
             else ROBUST_FILES
             if run12
             else REPAIR4_FILES
-            if run11
+            if run16
             else (
-                CPRIOR_FILES
+                WANDER_FILES
+                if run11
+                else CPRIOR_FILES
                 if run10
                 else CARRY_FILES
                 if run9

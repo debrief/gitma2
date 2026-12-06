@@ -1,0 +1,26 @@
+{
+ "description": "Spec 052 wander bank, version 2: every development period of spec 049 with at most 10 derived manoeuvres (tma2.real.segment.derive), each manoeuvre taken out (a straight line across its span, its net change removed after it); course deviation c(t) - c(0) (rad, unwrapped) and speed ratio v(t)/v(0), 30 s rows over 2 h. Built by scripts/research/wander_bank.py.",
+ "version": 2,
+ "shape": [
+  1090,
+  241,
+  2
+ ],
+ "step_s": 30.0,
+ "array_sha256": "7ec8139010487dec723a246c0fa2f3568ec3141a263a228a7b1955d654980ef8",
+ "built_at_commit": "d5e7ffb53cd94d95d1fe27bdcd8c2ed515b5862b",
+ "course_process": {
+  "kind": "OU-mix",
+  "sd_rad": 0.21805715623854133,
+  "T_s": 6627.501874964618,
+  "log_intensity_sd": 1.1308436976028082,
+  "source": "experiments/20261205-wander-dev/summary.json fits.OU-mix"
+ },
+ "speed_process": {
+  "kind": "OU-mix on ln v",
+  "sd": 0.08012007387752378,
+  "T_s": 5607.272374966783,
+  "nugget": 0.004281152764335983,
+  "log_intensity_sd": 0.9391601678107513
+ }
+}

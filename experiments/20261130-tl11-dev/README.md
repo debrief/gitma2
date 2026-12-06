@@ -54,3 +54,9 @@ forecast from this record is "keep ctl", decided by held course and wild bearing
 A more correct evidence with an unchanged declaration (margin 1, quiet probability 0.01,
 chosen for version 3 in spec 016) does not make a better declared track; the declaration was
 tuned against version 3's errors. The choice of what to register is the owner's.
+
+Note (2026-12-06, merging main): main's spec 052 and spec 049 had since taken the runner name
+`run11` and the plan name `configs/timelate/tl-r-dev.json`. This study's runner is now
+`timelate/run16.py` (runner key `run16`) and its plan `configs/timelate/tl-v2-dev.json`, same
+content apart from the runner key; `run.json` and `summary.json` here keep the names they were
+run under.

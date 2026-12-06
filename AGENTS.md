@@ -1260,8 +1260,9 @@ oracle; within 0.5 nat of it on every test history, version 3 off by +1.1 at the
 −1 beyond the angle edge), "both" (combined duration = the longer, acceleration bounded), "speed"
 (sign by the generator's rule), "tail" (closed form), "short" (two residuals per interior leg),
 "start" (`timelate/ctl2.py`: best-start quiet history). `ctl v2` = `solve_ctl2` with version 4.
-Runner `run11`, `study11` (`tma2-tlscore` branch `_repairs`, `rule_output`), plan
-`configs/timelate/tl-r-dev.json`, tables `scripts/research/tl11_tables.py`, charts
+Runner `run16`, `study11` (`tma2-tlscore` branch `_repairs`, `rule_output`), plan
+`configs/timelate/tl-v2-dev.json` (developed as runner `run11` and plan `tl-r-dev.json`; renamed on
+merging main, where spec 052 and spec 049 had taken those names; the record keeps the old ones), tables `scripts/research/tl11_tables.py`, charts
 `tl11_charts.py`. **Development record `experiments/20261130-tl11-dev/`** (spent seed 341, 48
 periods a split, CI run 46503891303): with `ctl`'s declaration unchanged, `ctl` ÷ `ctl v2` is
 1.11 [0.84, 1.40] range Annex B and 1.18 [0.93, 1.53] busier (not separated), course 0.64
@@ -1343,7 +1344,130 @@ summary, reviewers' `review.md`), charts `tl_programme_charts.py`, write-up
 nothing is shown to an operator; search is not the limit, the likelihoods and advice show no gain
 at their size (would have seen about 1.3 to 1.5). Open (owner's choice): a margin above 1 scored
 on accuracy as well as false rate; a roll-out advisor; a bound-conditioned uncertainty map.
-The next fresh seed is 382.
+Owner 2026-12-05 took the margin option: read offline from spec 045's stored paths on spent seeds
+340 and 341 (`experiments/20261205-margin-dev/`, `scripts/research/margin_read.py`), margins 2 and
+3 are level in accuracy (every median per-period ratio 1.00), held-course false manoeuvres fall
+from 2 or 3 of 48 to 1, single manoeuvres called quiet rise, and margin 5 harms under correlated
+errors (range 0.79 [0.61, 0.97]); not registered; the untold-sd condition was not among the splits.
+049 (the time-late control on real AIS target tracks, `specs/049-real-tracks/`; owner 2026-12-03
+"Real AIS tracks", raw public-domain data committed; constitution 1.4.0; a registered study, not a
+gate; nothing trained; done). NOAA OCM Nationwide AIS 2025 (CC0), 52 days fetched on CI
+(`ais-fetch.yml`, `src/tma2/real/ais.py`) into `real/ais/`; days and vessels split by hash
+(`configs/real/selection.json`). `real/track.py` (2-hour underway periods, Whittaker smoother),
+`real/segment.py` (derived manoeuvres), `real/engage.py` (simulated ownship and bearings around a
+real track, an Annex B twin from the same draws; manoeuvre tables under
+`parameters.target_manoeuvres`, where the bound reads them), `real/split.py` (`stride`;
+`MAX_DERIVED` 10), `real/study.py` (R1–R4, day bootstrap); `tma2-tlsolve` split key `real`;
+`tlmerge.yml` scores one plan from several runs' shards. Development (seed 348 reused):
+`experiments/20261204-real-{fr003,dev,dev-run,dev-run2,prior}/`; prior fitted to development
+tracks `configs/real/real-ranges.json`. Decision `experiments/20261204-real-decision/` (plan
+`configs/timelate/tl-r-a.json`, addendum 1: periods over 10 derived manoeuvres left out, test in
+shards of five), validation seed 382 (`20261204-real-val/`, S1 1.08), **test record
+`experiments/20261205-real-test/` (seed 383, 395 periods, 29 days, scored once): R1 `ctl` real ÷
+twin 2.14 [1.81, 2.51] (simulation does not stand in); R2 C″ ÷ `ctl` 1.17 [1.05, 1.31] (`ctl`
+stays); R3 `ctl` ÷ fitted-prior search 1.16 [1.08, 1.25] (adopt, provisionally). Panel round 1
+(`review.md`): three approve with findings.** Narrowed: R1 is `ctl`'s mismatch, not real
+targets being harder (every other system is better on the real tracks; the real bound is half the
+twins'; quiet real 1.32, manoeuvring 4.31); the derived table misses turns under about 0.12 °/s
+or 25°, "quiet" real tracks drift a median 19° in two hours, so R4's false manoeuvres are not
+false and the real bound is optimistic; R2 median 1.05; R3 median 1.00, a rate correction, and
+`ctl` with the fitted prior in its pool is unscored. Write-up `site/blog/2026-12-05-real-tracks.md`,
+slides `2026-12-05-real-tracks-slides.md` (figures `scripts/research/real_charts.py`). Next
+(owner's choice): model slow course wander before any further prior. Seeds 376 to 381 are PR 69's
+(specs 044 to 046), recorded here to keep the registry whole; 382 validation, 383 test (used).
+The next fresh seed is 384.
+
+050 (a whole-period model that refines its track against the bearing geometry,
+`specs/050-refining-model/`; owner 2026-12-03 "Free check, then stage 1 (about $6)" after
+research note 17, `docs/research/17-ml-experiment-proposal.md`; in progress; stage 2 not
+approved).
+- **Why:** spec 016's own track is about 2.8 times behind `ctl` where the bound is tight and
+  level on the shifted split; data alone does not close it (error as data to the power −0.3).
+- **Code:** `regress/refine.py` (what an estimate implies against the bearings: residuals of the
+  state carried to tokens 1, 4, 16, 64 either side, in units of the stated sd);
+  `Regressor.forward_passes` (configuration `passes`, `refine_layers`, `geometry`,
+  `pass_decay`; old digests unchanged); the twin without geometry is the control. Launcher GPU
+  `T4-4C`; the ledger counts by month (`--since`), December's cap $8 in `gputrain.yml`.
+- **Stage 0** (`experiments/20261203-rf-stage0/`, spent seed 341, stored errors): the model's
+  rows where the bound is 0.05 or more and `ctl`'s elsewhere give 1.17 to 1.22 over `ctl` on
+  the shifted split, 1.12 correlated, nothing on Annex B; an oracle's choice, median ratio 1.00.
+- **Stage 1** (protocol `configs/rf/stage1.json`): plans `configs/regress/rf-*.json`, stream
+  seed 390; read on seed 341's held-course periods against the stored control; stop unless
+  `ctl` ÷ model reaches 0.80 (spec 016's model: 0.62).
+- **Stage 1 passed its stop line** (`experiments/20261204-rf-stage1/`, pilot
+  `20261203-rf-pilot/`; 14,000 updates, 3.6 million periods an arm, $6.16 by the ledger with the pilot;
+  one training seed, spent periods, a development reading): control ÷ refining model on held
+  course 0.88 [0.77, 0.99] (line 0.80), Annex B 0.79 [0.71, 0.89]; the twin 0.41 and 0.43;
+  twin ÷ refining 2.14 and 1.82. Passes 1 to 4: 0.46, 0.75, 0.85, 0.88. Still behind `ctl`
+  (twice as bad in 17% and 33% of periods); stage 2's S1 would fail today. Untested: the full
+  mix, bearing errors, the shifted split, more data. Stage 2 is the owner's decision.
+- **Stage 1b** (owner 2026-12-04, "One seed on the full mix (about $7)"; protocol
+  `configs/rf/stage1b.json`, plan `configs/regress/rf-s1b-geo.json`): the refining model on spec
+  016's mix, 32,000 updates, read on every split of seed 341's record. December's cap $13.
+- **Stage 1b read: mixed** (`experiments/20261204-rf-stage1b/`; run 47295797999 stopped by its
+  time limit at 29,759 of 32,000 updates, 7.6 million periods, $6.53; December's total $12.69 of
+  the $13 approved). Control ÷ model in range: held course 0.83 [0.73, 0.93], Annex B 0.85
+  [0.76, 0.95], shifted 1.10 [0.99, 1.23], shifted 2 0.76, correlated 1.03, outliers 0.85, bias
+  1.03; ahead of spec 016's model on every split with six tenths of the data. But course and
+  speed are behind everywhere (shifted 0.86 and 0.84, wholly below 1), the shifted figure is
+  0.74 where the bound is tight, and 1.10 is within what knowing the simulator explains
+  (true-prior search 1.15 to 1.17). It beats `ctl` nowhere; stage 2's S1 would fail. Three
+  seeds are not recommended as configured; the owner decides what follows.
+- `scripts/research/rf_stage1.py --splits all` scores a model on every split of spec 016's
+  record (course, speed, thirds of the bound beside range).
+- **Read-outs** (owner 2026-12-04, "Free classical read-outs first"; protocol
+  `configs/rf/readout.json`, `scripts/research/rf_readout.py`, workflow `rf/**` →
+  `.github/workflows/rf.yml`): the arc fit at the model's manoeuvres and the control's search
+  started from the model, on seed 341's splits.
+- **Read-outs read: mixed** (`experiments/20261204-rf-readout/`, run 47401522960; spent seed
+  341, nothing trained): the arc fit at the model's manoeuvres repairs course and speed and
+  loses the shifted range gain (control ÷ system 0.82 [0.74, 0.92] shifted, 0.87 Annex B; held
+  course 1.05 [1.01, 1.11], the model declaring fewer manoeuvres on quiet targets); the control's
+  search started from the model is the control (0.96 to 1.07, median 1.00; harsh outliers 1.13
+  [1.03, 1.23], one of nine). The model's track is not carried; stage 2 not recommended.
+- Seeds: 384 to 389 skipped (376 to 381 are PR 69's, 382 and 383 spec 049's), 390 stream, 391 stage 1b stream.
+
+051 (a learned judge of manoeuvres on top of the classical control, `specs/051-manoeuvre-judge/`;
+owner 2026-12-04 "yes - please try option 1"; a registered study; in progress).
+- **Step 0** (`experiments/20261204-judge-step0/`, `scripts/research/judge_step0.py`; spent seed
+  341, the stored paths of `experiments/20261201-nullscan-dev/`; nothing trained): the count of
+  runs of a trained model's manoeuvre probability above a threshold, as a cap on what the control
+  declares. Under all four errors: quiet periods given a manoeuvre 0.093 (cap at 0.3) against the
+  control's 0.387 at margin 1 and 0.267 at margin 3, invented 26 against 53 to 58, missed 104
+  against 101 to 109; on the control's curve on clean data. Spec 016's model does the same.
+  A lead: 150 quiet and 100 Annex B periods, threshold read afterwards.
+- **Registered** (`experiments/20261204-judge-decision/`, `configs/judge/protocol.json`):
+  `scripts/research/judge_fresh.py` (`nullscan_fresh.py` unchanged for the control's paths),
+  workflow `judge/**` → `.github/workflows/judge.yml`; candidate `s1b` cap at 0.3; E1 and E2
+  against the control at matched misses, C1 a range cost bounded at 5%. Test seed 392.
+- **Test record `experiments/20261204-judge/` (seed 392, 300 quiet and 400 Annex B periods,
+  scored once): by the rule, harm.** Under all four errors E1 3.78 [2.74, 5.58] and E2 1.77
+  [1.56, 2.02] hold (quiet periods given a manoeuvre 0.473 at margin 1, 0.307 at matched misses,
+  0.080 capped; invented 352 / 302 / 170) with range error 1.048 [0.988, 1.113]; but C1 is 0.929
+  [0.886, 0.973] clean and 0.917 [0.876, 0.952] with an untold sd (a tail: the cap removes real
+  manoeuvres; median 1.00). By the registration option 1 stops and nothing is spent; a trained
+  judge would be a departure, the owner's. No classical control for the probability was run.
+- **The trained judge** (owner 2026-12-05, "Train a judge for the job (about $5)": a departure
+  from the stop rule, the owner's): registered `experiments/20261205-judge2-decision/`
+  (`configs/judge/protocol-2.json`). One fine-tune of the stage 1b model
+  (`configs/regress/judge-ft.json`: manoeuvre loss weighted 1.0, mix `judge-mix.json` adds an
+  untold sd and a slow bias through `overlay.extra` in `regress/period_data.py`, at most $4.06;
+  December's cap $18). Scorer `scripts/research/judge2.py` (`shard`, `validate`, `test`; finer
+  thresholds); `judge.yml` run files take `script` and `override`. Threshold per model by rule on
+  validation seed 394; test seed 395 scored once against the control and the null rule at matched
+  misses and the untrained model; harm is read against the matched margin (changed, stated in the
+  record). Post-hoc curve on seed 392: `experiments/20261204-judge/posthoc/`.
+- **Trained judge read** (training run 47506111751, $3.43, December's Modal total $16.12 of
+  $18; validation `experiments/20261205-judge2-val/`: thresholds `ft` 0.15, `s1b` 0.1; **test
+  record `experiments/20261205-judge2/`, seed 395, 300 quiet and 528 Annex B periods (600
+  registered; the pack holds 528), scored once): trained judge not shown** (C1 clean 0.974
+  [0.948, 0.995] against 0.95), **the untrained model's cap at 0.1 holds** (all four errors:
+  quiet periods given a manoeuvre 0.513 at margin 1, 0.413 at matched misses, 0.250 capped; E1
+  1.65 [1.39, 1.96], E2 1.17 [1.10, 1.25]), **training not shown**. At equal thresholds the two
+  models are the same judge; the verdicts differ by a threshold step inside bootstrap noise. On
+  clean data the cap is worse than the control at matched misses on quiet periods. No classical
+  control for the probability was run. Nothing adopted; what follows is the owner's choice.
+- Seeds: 392 test, 393 stream, 394 validation, 395 test (all used); the next fresh seed is 396.
 
 ## Stack (owner decisions, 2026-10-31)
 
@@ -1942,3 +2066,9 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   and lost to lead-lag. Score advice by the control's own outcome on simulated continuations with
   common noise, and compare at the same turn size as well as the same count (side and size are
   separate choices). An ambiguity flag must beat the evidence gap alone at the same share flagged.
+- Spec 049 panel: a twin matched in start and draws is not matched in difficulty; read every
+  system's real ÷ twin before saying real targets are harder (only `ctl` was worse). A derived
+  "truth" from smoothed tracks inherits the detector's blind spots: test it on slow and small
+  turns, not only on the simulator's own manoeuvres, before calling declarations false. A run's
+  slowest period sets the shard: one real period with 17 manoeuvres did not finish in six hours.
+  GitHub artifact blobs are not reachable from the session; merge runs on CI (`tlmerge.yml`).

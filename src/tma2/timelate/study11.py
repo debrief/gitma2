@@ -1,5 +1,5 @@
-"""Readings of spec 042 from ``run11`` shards: what each of prior version 4's repairs, alone
-and together, changes in ``ctl``, on the same periods.
+"""Readings of spec 042 from ``run16`` shards (developed as ``run11``): what each of prior
+version 4's repairs, alone and together, changes in ``ctl``, on the same periods.
 
 For each system against ``ctl`` (the variant with no repairs):
 

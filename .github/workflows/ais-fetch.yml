@@ -1,0 +1,93 @@
+name: ais-fetch
+# Spec 049 (T004): fetch the NOAA OCM Nationwide AIS days named in configs/real/selection.json
+# (CC0 public domain), keep the raw rows of the drawn vessels (tma2.real.ais, standard library
+# only), and push them with a manifest to an orphan branch results/ais-<run id>
+# (real/ais/<day>.csv.gz, real/ais/<day>.json). Runs when the selection file changes on a branch.
+on:
+  push:
+    paths: ["configs/real/selection.json"]
+  workflow_call:  # spec 052 (ais052.yml): another selection file and output folder
+    inputs:
+      selection:
+        type: string
+        default: configs/real/selection.json
+      outdir:
+        type: string
+        default: real/ais
+permissions:
+  contents: write
+env:
+  SEL: ${{ inputs.selection || 'configs/real/selection.json' }}
+  OUTDIR: ${{ inputs.outdir || 'real/ais' }}
+jobs:
+  days:
+    runs-on: ubuntu-latest
+    outputs:
+      days: ${{ steps.d.outputs.days }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: d
+        run: echo "days=$(python3 -c 'import json,os;print(json.dumps(json.load(open(os.environ["SEL"]))["days"]))')" >> "$GITHUB_OUTPUT"
+  fetch:
+    needs: days
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        day: ${{ fromJson(needs.days.outputs.days) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and select
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq zstd >/dev/null
+          DAY="${{ matrix.day }}"
+          URL=$(python3 -c "import json;print(json.load(open('$SEL'))['source'].format(day='$DAY'))")
+          SRC="$RUNNER_TEMP/src.zst"
+          for i in 1 2 3; do curl -sS -fL -m 1200 -o "$SRC" "$URL" && break; sleep $((i * 30)); done
+          SHA=$(sha256sum "$SRC" | cut -d' ' -f1)
+          mkdir -p "$RUNNER_TEMP/out/$OUTDIR"
+          zstd -dc "$SRC" | PYTHONPATH=src python3 -m tma2.real.ais \
+            --config "$SEL" --day "$DAY" \
+            --out "$RUNNER_TEMP/out/$OUTDIR/$DAY.csv.gz" \
+            --summary "$RUNNER_TEMP/out/$OUTDIR/$DAY.json" \
+            --source-sha256 "$SHA" --source-url "$URL"
+          ls -l "$RUNNER_TEMP/out/$OUTDIR/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: day-${{ matrix.day }}
+          path: ${{ runner.temp }}/out/
+  collect:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: day-*
+          path: ${{ runner.temp }}/out
+          merge-multiple: true
+      - name: Push the results branch
+        run: |
+          set -euo pipefail
+          BRANCH="results/ais-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "$SEL" "$RUNNER_TEMP/out/$OUTDIR/selection.json"
+          python3 - <<'PY'
+          import json, os, glob
+          d = os.path.join(os.environ["RUNNER_TEMP"], "out", os.environ["OUTDIR"])
+          days = [json.load(open(f)) for f in sorted(glob.glob(d + "/2*.json"))]
+          m = {"run_id": os.environ["GITHUB_RUN_ID"], "commit": os.environ["GITHUB_SHA"], "days": days}
+          json.dump(m, open(d + "/manifest.json", "w"), indent=1)
+          print(len(days), "days;", sum(x["rows_kept"] for x in days), "rows")
+          PY
+          git checkout --orphan "$BRANCH"
+          git rm -rq --cached .
+          rm -rf real && cp -r "$RUNNER_TEMP/out/real" real
+          git add -f real
+          git commit -qm "AIS selection run $GITHUB_RUN_ID"
+          git push origin "$BRANCH"

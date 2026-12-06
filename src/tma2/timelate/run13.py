@@ -11,7 +11,7 @@ answer only where it leads to a history the two classical starts did not reach.
 
 Systems per period: ``ctl`` (the two classical starts; equals ``carry.solve_ctl``), and per
 model ``u-<model>`` (all three starts pooled: what a proposer can add in accuracy) and
-``m-<model>`` (the model's start alone: what it can save in time). Records follow ``run11`` so
+``m-<model>`` (the model's start alone: what it can save in time). Records follow ``run16`` so
 ``study11`` reads them; each system also stores the best evidence it found, and the union
 whether its first candidate came from the model's start.
 """

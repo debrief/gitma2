@@ -45,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     any_learned = False
     if plan.get("runner") in ("run8", "run9", "run10"):
         return _joined(a, plan, digest, g, out)
-    if plan.get("runner") in ("run11", "run13"):
+    if plan.get("runner") in ("run16", "run13"):
         return _repairs(a, plan, digest, g, out)
     if plan.get("runner") == "run12":
         return _robust(a, plan, digest, g, out)
@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     shifted = plan.get("runner") == "run5"
     adaptive = plan.get("runner") == "run6"
     laddered = plan.get("runner") == "run7"
-    controls = plan.get("runner") == "run4" or shifted or adaptive or laddered
+    controls = plan.get("runner") in ("run4", "run11") or shifted or adaptive or laddered
     repair = plan.get("runner") == "run3" or controls
     study = plan.get("runner") == "run2" or repair
     for split in plan["splits"]:
@@ -251,8 +251,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _repairs(a: argparse.Namespace, plan: dict[str, Any], digest: str, g: Any, out: Path) -> int:
-    """Spec 042 (runner run11): per split, ``ctl`` against each of prior version 4's repairs
-    (``study11``); where the plan registers a rule, its output."""
+    """Spec 042 (runner run16, developed as run11): per split, ``ctl`` against each of prior
+    version 4's repairs (``study11``); where the plan registers a rule, its output."""
     import numpy as np
 
     from tma2.timelate.study11 import study_split11

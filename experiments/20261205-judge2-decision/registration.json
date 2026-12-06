@@ -1,0 +1,267 @@
+{
+  "spec": "051",
+  "plan": "configs/judge/protocol-2.json",
+  "seeds": {
+    "stream": 393,
+    "validation": 394,
+    "test": 395,
+    "development": 392
+  },
+  "unit": "period",
+  "chained": false,
+  "systems": [
+    "control-margin1",
+    "control-matched",
+    "null-rule-matched",
+    "cap-ft",
+    "cap-s1b"
+  ],
+  "reported_beside": [
+    "every threshold of both models",
+    "control at every margin",
+    "null rule at every level",
+    "E1 against control-margin1",
+    "C1 against margin 1 wholly below 1 (the first registration's harm clause)",
+    "correlated errors (quiet only)",
+    "direct untrained / trained"
+  ],
+  "estimands": [
+    {
+      "name": "E1",
+      "statistic": "rate_ratio",
+      "of": [
+        "control-matched",
+        "cap-ft"
+      ],
+      "higher_is": "better",
+      "reports": [
+        "counts",
+        "unit_count"
+      ],
+      "rule": {
+        "kind": "gain",
+        "line": 1.0,
+        "require": "lower_above"
+      },
+      "tuning": {
+        "point": 1.49,
+        "sd_log_unit": 3.5,
+        "n_units": 300,
+        "fires": true
+      },
+      "planned_units": 300,
+      "constructed_ties": "none",
+      "thresholds": [
+        "model threshold chosen on validation",
+        "match tolerance 120 s"
+      ],
+      "sensitivities": [
+        "every threshold of the grid",
+        "control at margin 1"
+      ]
+    },
+    {
+      "name": "E2",
+      "statistic": "rate_ratio",
+      "of": [
+        "control-matched",
+        "cap-ft"
+      ],
+      "higher_is": "better",
+      "reports": [
+        "counts",
+        "unit_count"
+      ],
+      "rule": {
+        "kind": "gain",
+        "line": 1.0,
+        "require": "lower_above"
+      },
+      "tuning": {
+        "point": 1.105,
+        "sd_log_unit": 0.75,
+        "n_units": 400,
+        "fires": true
+      },
+      "planned_units": 600,
+      "constructed_ties": "none",
+      "thresholds": [
+        "model threshold chosen on validation",
+        "match tolerance 120 s"
+      ],
+      "sensitivities": [
+        "every threshold of the grid",
+        "control at margin 1"
+      ]
+    },
+    {
+      "name": "E1_null",
+      "statistic": "rate_ratio",
+      "of": [
+        "null-rule-matched",
+        "cap-ft"
+      ],
+      "higher_is": "better",
+      "reports": [
+        "counts",
+        "unit_count"
+      ],
+      "rule": {
+        "kind": "gain",
+        "line": 1.0,
+        "require": "lower_above"
+      },
+      "tuning": {
+        "point": 1.909,
+        "sd_log_unit": 3.5,
+        "n_units": 300,
+        "fires": true
+      },
+      "planned_units": 300,
+      "constructed_ties": "none",
+      "thresholds": [
+        "model threshold chosen on validation",
+        "match tolerance 120 s"
+      ],
+      "sensitivities": [
+        "every threshold of the grid",
+        "control at margin 1"
+      ]
+    },
+    {
+      "name": "E2_null",
+      "statistic": "rate_ratio",
+      "of": [
+        "null-rule-matched",
+        "cap-ft"
+      ],
+      "higher_is": "better",
+      "reports": [
+        "counts",
+        "unit_count"
+      ],
+      "rule": {
+        "kind": "gain",
+        "line": 1.0,
+        "require": "lower_above"
+      },
+      "tuning": {
+        "point": 1.206,
+        "sd_log_unit": 0.75,
+        "n_units": 400,
+        "fires": true
+      },
+      "planned_units": 600,
+      "constructed_ties": "none",
+      "thresholds": [
+        "model threshold chosen on validation",
+        "match tolerance 120 s"
+      ],
+      "sensitivities": [
+        "every threshold of the grid",
+        "control at margin 1"
+      ]
+    },
+    {
+      "name": "C1",
+      "statistic": "ratio",
+      "of": [
+        "control-margin1",
+        "cap-ft"
+      ],
+      "higher_is": "better",
+      "reports": [
+        "median_unit_ratio",
+        "share_better",
+        "share_2x_better",
+        "share_2x_worse",
+        "unit_count",
+        "trim_both"
+      ],
+      "bound_thirds_na": "the stored path records carry a period's median range error only",
+      "rule": {
+        "kind": "cost",
+        "line": 0.95,
+        "require": "lower_above"
+      },
+      "tuning": {
+        "point": 0.966,
+        "sd_log_unit": 0.27,
+        "n_units": 400,
+        "fires": true
+      },
+      "planned_units": 600,
+      "constructed_ties": "none"
+    },
+    {
+      "name": "C1_matched",
+      "statistic": "ratio",
+      "of": [
+        "control-matched",
+        "cap-ft"
+      ],
+      "higher_is": "better",
+      "reports": [
+        "median_unit_ratio",
+        "share_better",
+        "share_2x_better",
+        "share_2x_worse",
+        "unit_count",
+        "trim_both"
+      ],
+      "bound_thirds_na": "the stored path records carry a period's median range error only",
+      "rule": {
+        "kind": "harm",
+        "line": 1.0,
+        "require": "upper_below"
+      },
+      "tuning": {
+        "point": 0.981,
+        "sd_log_unit": 0.4,
+        "n_units": 400,
+        "fires": true
+      },
+      "planned_units": 600,
+      "constructed_ties": "none"
+    }
+  ],
+  "soundness": [],
+  "forecasts": [
+    {
+      "estimand": "E1",
+      "value": "holds, about 1.5 at a low threshold",
+      "written": "2026-12-05",
+      "source_run_date": "2026-12-04"
+    },
+    {
+      "estimand": "E2",
+      "value": "holds, about 1.1; the closest of the gains",
+      "written": "2026-12-05",
+      "source_run_date": "2026-12-04"
+    },
+    {
+      "estimand": "E1_null",
+      "value": "holds, about 1.9",
+      "written": "2026-12-05",
+      "source_run_date": "2026-12-04"
+    },
+    {
+      "estimand": "E2_null",
+      "value": "holds, about 1.2",
+      "written": "2026-12-05",
+      "source_run_date": "2026-12-04"
+    },
+    {
+      "estimand": "C1",
+      "value": "about even odds on clean data (untrained at 0.1 on seed 392: 0.966 [0.939, 0.990])",
+      "written": "2026-12-05",
+      "source_run_date": "2026-12-04"
+    },
+    {
+      "estimand": "C1_matched",
+      "value": "no harm at a low threshold (untrained at 0.1: 0.981 [0.943, 1.022] clean)",
+      "written": "2026-12-05",
+      "source_run_date": "2026-12-04"
+    }
+  ]
+}

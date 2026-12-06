@@ -481,3 +481,31 @@ def test_tlpredict_writes_tracks_without_errors_or_truth(man2_pack: Path, tmp_pa
     assert head["weights_sha256"] == _sha(w) and head["config_sha256"] == config_digest(cfg)
     assert head["dataset_digest"] == _sha(man2_pack) and head["ordinal_count"] == 3
     assert head["kind"] == "learned-period-tracks" and len(head["git_commit"]) == 40
+
+
+def test_extra_overlays_leave_older_mixes_and_the_first_draws_alone() -> None:
+    """Spec 051: a mix with ``overlay.extra`` adds an untold sd and a slow bias from draws of
+    their own; the families, the overlay kinds and their parameters are those of the same
+    engagements under spec 016's mix, and that mix still never has either."""
+    old = pdata.load_mix(MIX)
+    new = pdata.load_mix(str(ROOT / "configs/regress/judge-mix.json"))
+    n = 2000
+    _seeds, u = pdata._draws(np.uint64(339), np.arange(n, dtype=np.int64))
+    fa, oa, Ra, Ma = pdata.assign(old, u)
+    fb, ob, Rb, Mb = pdata.assign(new, u)
+    assert (
+        np.array_equal(fa, fb) and np.array_equal(oa, ob) and np.array_equal(Ra, Rb, equal_nan=True)
+    )
+    same = [mm.M_CORR_TAU, mm.M_CORR_SHARE, mm.M_OUT_RATE, mm.M_OUT_SPREAD]
+    assert np.array_equal(Ma[:, same], Mb[:, same], equal_nan=True)
+    sig = ~np.isnan(Mb[:, mm.M_SIGMA_K])
+    bias = ~np.isnan(Mb[:, mm.M_BIAS_SD])
+    assert abs(sig.mean() - 0.3) < 0.05 and abs(bias.mean() - 0.2) < 0.04
+    assert (Mb[sig, mm.M_SIGMA_K] >= 1.0).all() and (Mb[sig, mm.M_SIGMA_K] <= 2.0).all()
+    assert np.array_equal(bias, ~np.isnan(Mb[:, mm.M_BIAS_TAU]))
+    assert (Mb[bias, mm.M_BIAS_TAU] >= 600).all() and (Mb[bias, mm.M_BIAS_TAU] <= 3600).all()
+    # the committed plan starts from the stage 1b weights and fits its approval
+    plan = json.loads((ROOT / "configs/regress/judge-ft.json").read_text())
+    cfg = RegressorConfig(**plan["config"])
+    assert cfg.init_sha256 == plan["init_from"]["sha256"] and cfg.manoeuvre_weight == 1.0
+    assert plan["segments"] == 1 and plan["segment_limit_seconds"] <= 16200
