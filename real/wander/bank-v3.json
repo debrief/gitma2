@@ -1,0 +1,26 @@
+{
+ "description": "Spec 052 wander bank, version 3 (calibrated): version 2's development periods, with every row outside the period's quiet stretches flattened (derived manoeuvres with 60-s margins, and stretches under 15 minutes), so each row is its quiet stretches spliced end to end. Version 2's windows that crossed a flattened manoeuvre carried its residue and overshot real wander. Built by scripts/research/wander_bank.py --version 3; chosen in experiments/20261206-wander-calib/.",
+ "version": 3,
+ "shape": [
+  1090,
+  241,
+  2
+ ],
+ "step_s": 30.0,
+ "array_sha256": "9bdb882cb0625a57456c034c7bb6aa1342adc090ecb5ede12affb7b8c051516b",
+ "built_at_commit": "c3e90e02f615244193280eb7f9f67504dcb9beec",
+ "course_process": {
+  "kind": "OU-mix",
+  "sd_rad": 0.21805715623854133,
+  "T_s": 6627.501874964618,
+  "log_intensity_sd": 1.1308436976028082,
+  "source": "experiments/20261205-wander-dev/summary.json fits.OU-mix"
+ },
+ "speed_process": {
+  "kind": "OU-mix on ln v",
+  "sd": 0.08012007387752378,
+  "T_s": 5607.272374966783,
+  "nugget": 0.004281152764335983,
+  "log_intensity_sd": 0.9391601678107513
+ }
+}

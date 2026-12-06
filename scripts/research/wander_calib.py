@@ -123,14 +123,13 @@ def main() -> None:
     seed = int(cfg["seed"])
     v2 = bank_pad(recs, 0)
     cands_q = {"quiet": bank_quiet(recs)} if a.quiet else {}
-    cands: dict[str, np.ndarray] = {f"pad{p}": bank_pad(recs, p) for p in [int(x) for x in a.pads.split(",") if x]}
+    cands: dict[str, np.ndarray] = {
+        f"pad{p}": bank_pad(recs, p) for p in [int(x) for x in a.pads.split(",") if x]
+    }
     cands.update(cands_q)
     for s in [float(x) for x in a.scales.split(",") if x]:
         cands[f"scale{s}"] = scaled(v2, s)
-    periods = [
-        (o, tp)
-        for o, tp in split.track_periods(a.split, 0, a.count, stride=a.stride)
-    ]
+    periods = [(o, tp) for o, tp in split.track_periods(a.split, 0, a.count, stride=a.stride)]
     real_recs, twin_recs = [], []
     keep = []
     for o, tp in periods:
