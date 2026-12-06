@@ -10,7 +10,7 @@ calibrate the twin and register whether it stands in for real targets. It does f
 fresh test periods, real ÷ calibrated twin in range is 0.97 [0.84, 1.14] (the registered band is
 [0.67, 1.5]). C″ and the IMM are also inside the band. The EKF misses it by 0.03, so the
 registered outcome is "stands in for `ctl`, not shown for all four". It matches in distribution
-only: about a third of periods are twice as bad on one side or the other.
+only: about two thirds of periods differ from their twin by more than a factor of 2.
 
 <!-- truncate -->
 
@@ -51,16 +51,18 @@ Below 1 means the twin is harder than the real track for that system.
 
 ## What it does not show
 
-- **Not unbiased, only bounded.** Validation (5 days, 130 periods) put every point above 1
+- **Not unbiased, only bounded, and for this pool.** Validation (5 days, 130 periods) put every point above 1
   (`ctl` 1.22, C″ 1.32, IMM 1.01, EKF 1.17). The test puts every point at or below 1. The bias
   changes sign between pools, so the honest claim is "within about ±15% for `ctl`", not "equal".
 - **Not period by period.** In range, about a third of periods are twice as bad one way and a
-  third the other (IMM 15% each way). A twin period says nothing about its own real period.
-- **Not uniform over geometry.** By thirds of the bound, `ctl` reads 0.85, 0.86 and 1.26. The
+  third the other (IMM 15% each way): 69% differ by more than 2× for `ctl`. A twin period says nothing about its own real period.
+- **Not uniform over geometry.** By thirds of the bound, `ctl` reads 0.85, 0.86 and 1.26
+  [0.99, 1.57]; within a third the band would not hold. The
   twin is harder where range is well determined and easier where it is loose, and these cancel
   in the pooled figure. C″ and the EKF show the same pattern.
-- **Not for the EKF.** It misses the band by 0.03, and the twin is harder for it in course
-  (0.65) and speed. At a band of 1.6 it would pass, but the band was fixed first.
+- **Not for the EKF.** Its interval misses the band by 0.03, but the point is 0.76 and the
+  median 0.70, with course 0.65: the twin is materially harder for it. A band of 1.6 would
+  pass it; that is a sensitivity, not a mitigation.
 - **Not a prior.** `ctl` used Annex B's prior on both kinds. That the twin stands in says
   nothing about which manoeuvre prior `ctl` should use on real tracks.
 - **The design saw spec 049's validation days twice** (bank choice and plan choice). The test
@@ -68,7 +70,8 @@ Below 1 means the twin is harder than the real track for that system.
 
 ## What follows
 
-The registered outcome allows later time-late simulation studies to score `ctl` on the
+A critical review reproduced every ratio and approved with findings, all taken in
+(`review.md` in the test record). The registered outcome allows later time-late simulation studies to score `ctl` on the
 calibrated twin beside Annex B. The point of doing so is a simulated split whose difficulty
 matches real targets. Seeds 396 and 397 are used, and the next fresh seed is 398. What follows
 is the owner's choice.
