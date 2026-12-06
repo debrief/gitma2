@@ -50,6 +50,8 @@ digests and the commit.
 
 ## Next
 
-The owner's choice: re-run `ctl-w` on the same spent days with the wander's posterior mean in
-its reported track (the review's untested variant); calibrate the bank and register the wander
-twin as the simulation stand-in; or stop the real-track line here.
+Step 2 (the wander's posterior mean in the track) stopped by its rule, and a confirming read on
+spec 049's spent test days did not confirm its real-track gain (1.06 [0.99, 1.14]; records
+`experiments/20261205-wander-ctlw-dev2/` and `-confirm/`). The owner's choice: stop the
+real-track line here, or calibrate the bank and register the wander twin as the simulation
+stand-in.

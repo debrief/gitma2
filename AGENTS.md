@@ -1298,9 +1298,15 @@ the Annex B clause decided the rule by construction; `ctl-w`'s track omits the w
 mean, which alone predicts the loss on wander twins; the singular-value evidence for "range
 information removed" was wrong (the leading mode is a course offset the fit absorbs). Write-up
 `site/blog/2026-12-05-course-wander.md`, slides `2026-12-05-course-wander-slides.md` (figures
-`scripts/research/wander_charts.py`). `ctl` stands. Next (owner's choice): `ctl-w` with the
-posterior mean in its track on the same spent days; a calibrated bank as the simulation
-stand-in; or stop. Seeds: none claimed (PR 73, unmerged, claims 393–395); the next fresh seed is 384.
+`scripts/research/wander_charts.py`). Owner 2026-12-05: step 2, `ctl-w` with the wander's
+posterior mean in its track (`timelate.wander.wander_mean`, systems `ctl-w-k<K>-m`, settings
+`wander_mean`; `experiments/20261205-wander-ctlw-dev2/`, same 97 periods): the read-out helps
+everywhere; `ctl-w-k0.25-m` real 1.26 [1.09, 1.39], Annex B twins 0.77 (median 0.87 against the
+0.95 line: stop), wander twins 0.88. Confirming read, a declared departure registering nothing
+(`experiments/20261205-wander-ctlw-confirm/`, spec 049's spent test days, seed 383, 395
+periods): real 1.06 [0.99, 1.14], median 1.05: **not confirmed** (selection on the 97 periods);
+twins 0.89 [0.80, 1.00] in range, about 0.7 in course and speed. `ctl` stands. Next (owner's
+choice): stop the real-track line, or a calibrated bank as the simulation stand-in. Seeds: none claimed (PR 73, unmerged, claims 393–395); the next fresh seed is 384.
 
 ## Stack (owner decisions, 2026-10-31)
 
@@ -1887,3 +1893,5 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   the nuisance's posterior mean when the truth contains it, or its track cannot follow the truth
   and loses by construction. Before citing a covariance mode's size as lost information, project
   it on the fit's own Jacobian (the largest wander mode was a course offset the fit absorbs).
+  A development gain on periods that chose the design twice is a forecast at best: spec 052's
+  1.26 on 97 periods read 1.06 [0.99, 1.14] on 395 others.

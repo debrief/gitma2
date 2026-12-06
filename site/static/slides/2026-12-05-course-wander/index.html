@@ -72,12 +72,21 @@
         </section>
 
         <section>
+          <h2>Step 2: the wander's mean in the track</h2>
+          <table>
+            <tr><th>ctl ÷ ctl-w-k0.25-m, range</th><th>Real</th><th>Annex B twins</th></tr>
+            <tr><td>Development (97 periods, spent validation days)</td><td>1.26 [1.09, 1.39]</td><td>0.77 [0.62, 0.95]</td></tr>
+            <tr><td>Confirming read (395 periods, spent test days)</td><td>1.06 [0.99, 1.14]</td><td>0.89 [0.80, 1.00]</td></tr>
+          </table>
+          <p class="small">The posterior-mean read-out beats the legs alone everywhere. Step 2's rule stopped on the twin cost; the confirming read (a declared departure, protocol written first) does not confirm the real-track gain: it shrank as selection on 97 periods predicts. Course 0.97, speed 1.01 on real tracks; about 0.7 on twins.</p>
+        </section>
+
+        <section>
           <h2>Not achieved</h2>
           <ul>
-            <li>No k for registration: the stop line fired. No fresh seed; the 26 fresh AIS days are committed and unused.</li>
+            <li>No k for registration: both rules stopped and the confirming read did not confirm. No fresh seed; the 26 fresh AIS days are committed and unused.</li>
             <li>How much of the gap wander explains: the bank is too strong to say.</li>
-            <li>The obvious variant: the wander's posterior mean added to the reported track. Also wander states in the fit, or an intensity per period.</li>
-            <li>k below 0.5, and the plan's confirming days (spec 049's test days).</li>
+            <li>Wander states in the fit, or an intensity per period.</li>
             <li>A working soundness check: the planned one reads 7.1 on wander twins, because the bound does not know the wander.</li>
           </ul>
         </section>
@@ -86,7 +95,8 @@
           <h2>What comes next</h2>
           <ul>
             <li><code>ctl</code> stays the standing time-late system.</li>
-            <li>Options: re-run <code>ctl-w</code> on the same spent days with the wander's posterior mean in its track; calibrate the bank and register the wander twin as the simulation stand-in; or stop the real-track line here.</li>
+            <li>A wander allowance is not shown to help on real tracks and costs on wander-free targets.</li>
+            <li>Options: stop the real-track line here; or calibrate the bank and register the wander twin as the simulation stand-in.</li>
             <li>The owner decides.</li>
           </ul>
         </section>

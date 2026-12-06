@@ -96,11 +96,29 @@ them, and before anyone could say how much of R1 wander explains.
   efficiency on wander twins, reads 7.1 here because the bound does not know the wander. It
   would have needed redefining before registration.
 
+## Step 2 and a confirming read
+
+The owner chose the first option: `ctl-w` with the wander's posterior mean added to its reported
+track, on the same spent days. The read-out helped at every k and on every kind of target, and
+`ctl-w-k0.25-m` beat `ctl` on real tracks, 1.26 [1.09, 1.39] in range. Its rule still stopped:
+on Annex B twins it cost 0.87 in median against a line of 0.95, and on wander twins it did not
+help (0.88). Those 97 periods had now chosen the design twice, so before anything was registered
+I read the same system on spec 049's spent test days (395 periods, 29 days), under a protocol
+written first. This departed from step 2's stop and registered nothing.
+
+It was **not confirmed**. On real tracks `ctl` ÷ `ctl-w-k0.25-m` is 1.06 [0.99, 1.14] in range
+(median 1.05; better in 53% of periods, twice as bad in 13%), with course 0.97 and speed 1.01.
+On Annex B twins it costs 0.89 [0.80, 1.00] in range and about 30% in course and speed. The
+development gain shrank as selection on the 97 periods predicts. The only separated slice is the
+loosest third of the bound (1.18 [1.03, 1.33]), a reported reading, not a decided one. Records:
+`experiments/20261205-wander-ctlw-dev2/` and `experiments/20261205-wander-ctlw-confirm/`.
+
 ## Where this leaves the real-track line
 
-`ctl` stays the standing time-late system. The owner's choice comes next: re-run `ctl-w` on the
-same spent days with the wander's posterior mean in its track; calibrate the bank and register
-the wander twin as the simulation stand-in; or stop the real-track line here. The fresh AIS days fetched for the test are
+`ctl` stays the standing time-late system. A wander allowance in `ctl` is not shown to help on
+real tracks and costs on wander-free targets. What remains is the owner's choice: stop the
+real-track line here; or calibrate the bank and register the wander twin as the simulation
+stand-in. The fresh AIS days fetched for the test are
 committed and unused (`real/ais-052/`: 26 days, 402 validation and 2,897 test periods, vessels
 in spec 049's test bucket only), so a later study can still claim them fresh. Record:
 `experiments/20261205-wander-ctlw-dev/`, with its review in `review.md`. Slides:
