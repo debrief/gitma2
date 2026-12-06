@@ -66,8 +66,12 @@ def array_digest(a: np.ndarray) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default="")
+    ap.add_argument("--version", type=int, default=2)
     a = ap.parse_args()
     recs = wc.load(Path(a.cache)) if a.cache else wc.load(Path("/nonexistent/none.npz"))
+    if a.version == 3:
+        main_v3(recs)
+        return
     bank = bank_from(recs)
     OUT.mkdir(parents=True, exist_ok=True)
     np.save(OUT / "bank.npy", bank)
@@ -112,6 +116,39 @@ def main() -> None:
         },
     }
     (OUT / "bank.json").write_text(json.dumps(info, indent=1) + "\n")
+    print(json.dumps(info, indent=1))
+
+
+def main_v3(recs: list[dict]) -> None:
+    """Version 3, the calibrated bank (spec 052 calibration, owner 2026-12-06): each development
+    period's quiet stretches only (``wander_calib.bank_quiet``), so its windows are drawn from
+    what the real-track measure reads. Writes ``bank-v3.npy`` and ``bank-v3.json``."""
+    import wander_calib
+
+    bank = wander_calib.bank_quiet(recs)
+    np.save(OUT / "bank-v3.npy", bank)
+    v2 = json.loads((OUT / "bank.json").read_text())
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    info = {
+        "description": (
+            "Spec 052 wander bank, version 3 (calibrated): version 2's development periods, with "
+            "every row outside the period's quiet stretches flattened (derived manoeuvres with "
+            "60-s margins, and stretches under 15 minutes), so each row is its quiet stretches "
+            "spliced end to end. Version 2's windows that crossed a flattened manoeuvre carried "
+            "its residue and overshot real wander. Built by scripts/research/wander_bank.py "
+            "--version 3; chosen in experiments/20261206-wander-calib/."
+        ),
+        "version": 3,
+        "shape": list(bank.shape),
+        "step_s": wc.STEP_S,
+        "array_sha256": array_digest(bank),
+        "built_at_commit": commit,
+        "course_process": v2["course_process"],
+        "speed_process": v2["speed_process"],
+    }
+    (OUT / "bank-v3.json").write_text(json.dumps(info, indent=1) + "\n")
     print(json.dumps(info, indent=1))
 
 

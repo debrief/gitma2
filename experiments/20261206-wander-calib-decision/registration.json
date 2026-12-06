@@ -1,0 +1,330 @@
+{
+ "spec": "052",
+ "plan": "configs/timelate/tl-wcal-a.json",
+ "seeds": {
+  "validation": 396,
+  "test": 397
+ },
+ "unit": "period",
+ "chained": false,
+ "systems": [
+  "ctl-real",
+  "ctl-cal",
+  "c2-real",
+  "c2-cal",
+  "imm-real",
+  "imm-cal",
+  "ekf-real",
+  "ekf-cal"
+ ],
+ "reported_beside": [],
+ "estimands": [
+  {
+   "name": "T1-lo",
+   "statistic": "ratio",
+   "of": [
+    "ctl-real",
+    "ctl-cal"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.6667,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.161,
+    "sd_log_unit": 1.88,
+    "n_units": 97,
+    "fires": true
+   },
+   "planned_units": 550,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "T1-hi",
+   "statistic": "ratio",
+   "of": [
+    "ctl-cal",
+    "ctl-real"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.6667,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 0.861,
+    "sd_log_unit": 1.88,
+    "n_units": 97,
+    "fires": true
+   },
+   "planned_units": 550,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "T2-lo",
+   "statistic": "ratio",
+   "of": [
+    "c2-real",
+    "c2-cal"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.6667,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.064,
+    "sd_log_unit": 1.97,
+    "n_units": 97,
+    "fires": true
+   },
+   "planned_units": 550,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "T2-hi",
+   "statistic": "ratio",
+   "of": [
+    "c2-cal",
+    "c2-real"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.6667,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 0.94,
+    "sd_log_unit": 1.97,
+    "n_units": 97,
+    "fires": true
+   },
+   "planned_units": 550,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "T3-lo",
+   "statistic": "ratio",
+   "of": [
+    "imm-real",
+    "imm-cal"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.6667,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.057,
+    "sd_log_unit": 0.75,
+    "n_units": 97,
+    "fires": true
+   },
+   "planned_units": 550,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "T3-hi",
+   "statistic": "ratio",
+   "of": [
+    "imm-cal",
+    "imm-real"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.6667,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 0.946,
+    "sd_log_unit": 0.75,
+    "n_units": 97,
+    "fires": true
+   },
+   "planned_units": 550,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "T4-lo",
+   "statistic": "ratio",
+   "of": [
+    "ekf-real",
+    "ekf-cal"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.6667,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 0.976,
+    "sd_log_unit": 1.95,
+    "n_units": 97,
+    "fires": true
+   },
+   "planned_units": 550,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "T4-hi",
+   "statistic": "ratio",
+   "of": [
+    "ekf-cal",
+    "ekf-real"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.6667,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.025,
+    "sd_log_unit": 1.95,
+    "n_units": 97,
+    "fires": true
+   },
+   "planned_units": 550,
+   "constructed_ties": "none"
+  }
+ ],
+ "soundness": [],
+ "forecasts": [
+  {
+   "estimand": "T1-lo",
+   "value": "inside the band",
+   "written": "2026-12-06",
+   "source_run_date": "2026-12-06"
+  },
+  {
+   "estimand": "T1-hi",
+   "value": "inside the band",
+   "written": "2026-12-06",
+   "source_run_date": "2026-12-06"
+  },
+  {
+   "estimand": "T2-lo",
+   "value": "inside the band",
+   "written": "2026-12-06",
+   "source_run_date": "2026-12-06"
+  },
+  {
+   "estimand": "T2-hi",
+   "value": "inside the band",
+   "written": "2026-12-06",
+   "source_run_date": "2026-12-06"
+  },
+  {
+   "estimand": "T3-lo",
+   "value": "inside the band",
+   "written": "2026-12-06",
+   "source_run_date": "2026-12-06"
+  },
+  {
+   "estimand": "T3-hi",
+   "value": "inside the band",
+   "written": "2026-12-06",
+   "source_run_date": "2026-12-06"
+  },
+  {
+   "estimand": "T4-lo",
+   "value": "inside the band",
+   "written": "2026-12-06",
+   "source_run_date": "2026-12-06"
+  },
+  {
+   "estimand": "T4-hi",
+   "value": "inside the band",
+   "written": "2026-12-06",
+   "source_run_date": "2026-12-06"
+  }
+ ]
+}

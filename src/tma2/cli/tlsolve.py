@@ -125,6 +125,8 @@ def main(argv: list[str] | None = None) -> int:
             rng_r,
             int(real_cfg.get("stride", 1)),
             str(real_cfg.get("source", "049")),
+            real_cfg.get("bank"),
+            real_cfg.get("twin_ranges"),
         )
     elif long_cfg:  # whole engagements from the long simulator (its config names the seed)
         from tma2.long.sim import generate as long_generate

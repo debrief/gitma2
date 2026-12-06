@@ -103,11 +103,56 @@ def bearing_maps(pb: Problem, ref: np.ndarray) -> tuple[np.ndarray, np.ndarray, 
 
 def bearing_factor(pb: Problem, ref: np.ndarray, model: WanderModel) -> np.ndarray:
     """[valid rows, r]: B with Σ_w = B Bᵀ for the bearings of ``pb``."""
+    return factors(pb, ref, model)[0]
+
+
+def factors(
+    pb: Problem, ref: np.ndarray, model: WanderModel
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """(B, k F_c, k F_s, grid): B as ``bearing_factor``; k F_c [m, r_c] and k F_s [m, r_s] map
+    the latent unit variables to course and relative speed deviations on the grid."""
     wc, ws, grid = bearing_maps(pb, ref)
-    fc = _factor(model.course_sd_rad, model.course_t_s, grid)
-    fs = _factor(model.speed_sd, model.speed_t_s, grid)
-    out: np.ndarray = model.k * np.concatenate([wc @ fc, ws @ fs], axis=1)
-    return out
+    fc = model.k * _factor(model.course_sd_rad, model.course_t_s, grid)
+    fs = model.k * _factor(model.speed_sd, model.speed_t_s, grid)
+    out: np.ndarray = np.concatenate([wc @ fc, ws @ fs], axis=1)
+    return out, fc, fs, grid
+
+
+def wander_mean(
+    pb: Problem, ref: np.ndarray, model: WanderModel, states: np.ndarray
+) -> tuple[np.ndarray, dict[str, float]]:
+    """``states`` [rows, 4] (x, y, vx, vy) with the wander's posterior mean added.
+
+    The latent variables u ~ N(0, I) move the bearings by B u. Given the residuals r of the
+    fitted track's bearings, their posterior mean is û = (σ² I + Bᵀ B)⁻¹ Bᵀ r. Course and
+    relative speed deviations on the grid are k F û; positions move by the same integral the
+    bearing map linearises, along the reference track, and velocities by the deviation in the
+    current grid cell. The reported track then follows the wander the bearings show."""
+    t, ox, oy, z, v, sigma = pb
+    valid = v.astype(bool)
+    b, fc, fs, grid = factors(pb, ref, model)
+    zhat = np.arctan2(states[valid, 0] - ox[valid], states[valid, 1] - oy[valid])
+    r = np.angle(np.exp(1j * (z[valid] - zhat)))
+    u = np.linalg.solve(sigma * sigma * np.eye(b.shape[1]) + b.T @ b, b.T @ r)
+    dc = fc @ u[: fc.shape[1]]
+    ds = fs @ u[fc.shape[1] :]
+    gx = np.interp(grid, t, ref[:, 2])
+    gy = np.interp(grid, t, ref[:, 3])
+    vbar, cbar = np.hypot(gx, gy), np.arctan2(gx, gy)
+    ex = vbar * (dc * np.cos(cbar) + ds * np.sin(cbar))  # velocity change, east
+    ey = vbar * (-dc * np.sin(cbar) + ds * np.cos(cbar))  # velocity change, north
+    a = np.clip(t[:, None] - grid[None, :], 0.0, GRID_S)
+    out = np.array(states, dtype=np.float64, copy=True)
+    out[:, 0] += a @ ex
+    out[:, 1] += a @ ey
+    cell = np.clip((t // GRID_S).astype(int), 0, grid.size - 1)
+    out[:, 2] += ex[cell]
+    out[:, 3] += ey[cell]
+    shift = np.hypot(a @ ex, a @ ey)
+    return out, {
+        "max_shift_m": float(shift.max(initial=0.0)),
+        "course_dev_sd_rad": float(np.std(dc)),
+    }
 
 
 @dataclass
@@ -195,7 +240,7 @@ def solve_ctl_w(
     ref = reference_track(px, c_states)
     b = bearing_factor(px, ref, model)
     w = Whitener.of(b, float(px[5]))
-    note = {
+    note: dict[str, Any] = {
         "k": model.k,
         "rank": int(w.sv.size),
         "largest_sv": float(w.sv.max(initial=0.0)),
@@ -206,4 +251,8 @@ def solve_ctl_w(
     }
     with whitened(w):
         out = solve_ctl(pb, priors, c_states, spc, settings)
+    if out is not None:
+        mean, info = wander_mean(px, ref, model, out[0])
+        note["mean"] = info
+        note["_mean_track"] = mean  # popped by the runner: the posterior-mean read-out
     return out, note

@@ -1469,6 +1469,54 @@ owner 2026-12-04 "yes - please try option 1"; a registered study; in progress).
   control for the probability was run. Nothing adopted; what follows is the owner's choice.
 - Seeds: 392 test, 393 stream, 394 validation, 395 test (all used); the next fresh seed is 396.
 
+052 (slow course wander, `specs/052-course-wander/`; owner 2026-12-05 "Model slow course wander"
+after spec 049; **stopped at development by its rule; no registration, no fresh seed**; nothing
+trained). US1 (`experiments/20261205-wander-dev/`, `scripts/research/wander_char.py`): real quiet
+course drifts a median 10° in 2 h (52° at the 90th percentile); no parametric process reproduces
+the spread (vessel halves differ 39% at p90); best held-out OU-mix (sd 12.5°, T 110 min). Code:
+the wander bank (`scripts/research/wander_bank.py` → `real/wander/bank.npy`, version 2: every
+development period, derived manoeuvres flattened); `real/wander.py` (`wander_twin`, own stream,
+split kind `wander`); `timelate/wander.py` (`ctl-w`: OU wander covariance on the bearings,
+low-rank whitening swapped into `retest._resid`; k = 0 is `ctl`); `timelate/run11.py` (plan key
+`runner: run11`, `settings.wander_k`); `real/study52.py` (W1–W5, unused); fresh AIS pool
+`configs/real/selection-052.json` → `real/ais-052/` (26 days, vessels in spec 049's test bucket
+only; 402 validation and 2,897 test periods; unused, still fresh); `ais-fetch.yml` reusable,
+`ais052.yml`. Development (`experiments/20261205-wander-ctlw-dev/`, 97 periods of spec 049's
+validation days, spent seed 382): `ctl` ÷ `ctl-w` in range on real tracks 0.82 / 0.63 / 0.40
+(medians 0.97 / 0.61 / 0.37) at k 0.5 / 1 / 2, worse still on Annex B twins and on wander twins;
+no k eligible, stop. `ctl` real ÷ wander twin 0.70 [0.53, 1.13] in range, 0.46 in course: the v2
+bank's wander is stronger than real and more than closes R1 (2.49 here). Review (`review.md`):
+the Annex B clause decided the rule by construction; `ctl-w`'s track omits the wander's posterior
+mean, which alone predicts the loss on wander twins; the singular-value evidence for "range
+information removed" was wrong (the leading mode is a course offset the fit absorbs). Write-up
+`site/blog/2026-12-05-course-wander.md`, slides `2026-12-05-course-wander-slides.md` (figures
+`scripts/research/wander_charts.py`). Owner 2026-12-05: step 2, `ctl-w` with the wander's
+posterior mean in its track (`timelate.wander.wander_mean`, systems `ctl-w-k<K>-m`, settings
+`wander_mean`; `experiments/20261205-wander-ctlw-dev2/`, same 97 periods): the read-out helps
+everywhere; `ctl-w-k0.25-m` real 1.26 [1.09, 1.39], Annex B twins 0.77 (median 0.87 against the
+0.95 line: stop), wander twins 0.88. Confirming read, a declared departure registering nothing
+(`experiments/20261205-wander-ctlw-confirm/`, spec 049's spent test days, seed 383, 395
+periods): real 1.06 [0.99, 1.14], median 1.05: **not confirmed** (selection on the 97 periods);
+twins 0.89 [0.80, 1.00] in range, about 0.7 in course and speed. `ctl` stands. Next (owner's
+choice): stop the real-track line, or a calibrated bank as the simulation stand-in. **Owner
+2026-12-06: "Calibrate the wander twin"** (`experiments/20261206-wander-calib/`, development on
+spent seeds): the v2 bank's overshoot was flattening residue; bank v3
+(`real/wander/bank-v3.npy`, each development period's quiet stretches spliced) plus a twin
+manoeuvre plan from `configs/real/real-ranges.json` (split keys `bank`, `twin_ranges`) brings
+real ÷ twin to 1.16 / 1.06 / 1.06 / 0.98 for `ctl` / C″ / IMM / EKF on spec 049's validation days.
+Registered (`experiments/20261206-wander-calib-decision/`, plan `configs/timelate/tl-wcal-a.json`,
+scorer `scripts/research/wander_calib_score.py`): band [1/1.5, 1.5] per system on the fresh pool.
+Validation seed 396 (`experiments/20261206-wander-calib-val/`, 130 periods; every point above 1,
+`ctl` 1.22). **Test record `experiments/20261207-wander-calib-test/` (seed 397, 577 periods, 21
+days, scored once): the calibrated twin stands in for `ctl`, not shown for all four**: real ÷ twin
+in range `ctl` 0.973 [0.842, 1.138], C″ 0.933, IMM 1.005, EKF 0.757 [0.637, 0.922] (outside by
+0.03). Narrowed: distribution only (a third of periods twice as bad each way), the sign flips
+between validation and test, twin harder where the bound is tight (0.85) and easier where loose
+(1.26). Later time-late simulation studies may score `ctl` on it beside Annex B. Write-up
+`site/blog/2026-12-07-wander-calibration.md`, slides `...-slides.md` (figures
+`scripts/research/calib_charts.py`). Seeds 396 validation, 397 test (used).
+The next fresh seed is 398.
+
 ## Stack (owner decisions, 2026-10-31)
 
 Python 3.12 throughout: PyTorch models (from spec 003), NumPy/numba generator and reference
@@ -2072,3 +2120,15 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   turns, not only on the simulator's own manoeuvres, before calling declarations false. A run's
   slowest period sets the shard: one real period with 17 manoeuvres did not finish in six hours.
   GitHub artifact blobs are not reachable from the session; merge runs on CI (`tlmerge.yml`).
+- Spec 052 review: a decision clause that asks a model of a nuisance to cost nothing where the
+  nuisance is absent cannot pass for any non-zero strength; check each clause can fire before
+  the run, as the plan promised. A likelihood that integrates a nuisance out must also report
+  the nuisance's posterior mean when the truth contains it, or its track cannot follow the truth
+  and loses by construction. Before citing a covariance mode's size as lost information, project
+  it on the fit's own Jacobian (the largest wander mode was a course offset the fit absorbs).
+  A development gain on periods that chose the design twice is a forecast at best: spec 052's
+  1.26 on 97 periods read 1.06 [0.99, 1.14] on 395 others.
+- Spec 052 calibration: GitHub refuses a job matrix over 256 entries and the run then creates no
+  jobs at all, silently: split large runs and merge them with `tlmerge.yml`. A run's last shard past
+  the end of the period pool is empty and fails, which skips scoring: size runs to the pool, or
+  score through `tlmerge.yml`.

@@ -1,0 +1,101 @@
+{
+ "description": "Spec 052 calibration, development run 2: as tl-wcal-dev.json, with the twins' manoeuvre plan drawn from spec 049's statistics fitted to development tracks (configs/real/real-ranges.json; only target_* keys differ, so the real engagements and the draws before the plan are unchanged): fitted twins without wander, and with the calibrated version 3 bank. Same 97 periods of spec 049's validation days (spent seed 382).",
+ "data_split": "validation",
+ "splits": {
+  "real-val": {
+   "ranges": "configs/real/real-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "real AIS targets, spec 049 validation days (spent seed 382)",
+   "real": {
+    "split": "validation",
+    "kind": "real",
+    "engage": "configs/real/engage-val.json",
+    "stride": 12
+   }
+  },
+  "fitted-val": {
+   "ranges": "configs/real/real-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "twins with the fitted manoeuvre plan, no wander",
+   "real": {
+    "split": "validation",
+    "kind": "twin",
+    "engage": "configs/real/engage-val.json",
+    "stride": 12,
+    "twin_ranges": "configs/real/real-ranges.json"
+   }
+  },
+  "fitted3-val": {
+   "ranges": "configs/real/real-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "twins with the fitted manoeuvre plan and the calibrated version 3 wander",
+   "real": {
+    "split": "validation",
+    "kind": "wander",
+    "engage": "configs/real/engage-val.json",
+    "stride": 12,
+    "bank": "real/wander/bank-v3.npy",
+    "twin_ranges": "configs/real/real-ranges.json"
+   }
+  }
+ },
+ "prior": "configs/timelate/tl-ranges.json",
+ "prior_broad": "configs/timelate/tl-broad.json",
+ "gh_plan": "configs/gateh/gh-a.json",
+ "references": {
+  "imm": "imm-cv0.03-ct1-w0.01-s0.0003-p4-r2",
+  "ekf": "ekf-sa0.00003-p4-r0.5"
+ },
+ "wander": {
+  "bank_json": "real/wander/bank.json"
+ },
+ "settings": {
+  "steps": 12,
+  "max_manoeuvres": 10,
+  "candidates": 10,
+  "score_every": 6,
+  "systems": [
+   "ctl"
+  ],
+  "temperatures": [
+   1
+  ],
+  "margins": [
+   1
+  ],
+  "quiets": [
+   0.01
+  ],
+  "store_tracks": 20,
+  "wander_k": [],
+  "wander_mean": false
+ },
+ "runner": "run11",
+ "reference": {
+  "sound": "history-fixed",
+  "tight_bound": 0.05
+ },
+ "study": {
+  "match_tolerance_s": 120.0,
+  "soundness_band": [
+   0.8,
+   1.3
+  ],
+  "convergence_min": 0.9,
+  "reference_flagged_max": 0.25
+ },
+ "comparisons": [
+  [
+   "c2",
+   "ctl-d1-q0.01"
+  ],
+  [
+   "imm",
+   "ctl-d1-q0.01"
+  ],
+  [
+   "ekf",
+   "ctl-d1-q0.01"
+  ]
+ ]
+}
