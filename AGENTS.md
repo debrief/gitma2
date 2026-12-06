@@ -1406,7 +1406,16 @@ manoeuvre plan from `configs/real/real-ranges.json` (split keys `bank`, `twin_ra
 real ÷ twin to 1.16 / 1.06 / 1.06 / 0.98 for `ctl` / C″ / IMM / EKF on spec 049's validation days.
 Registered (`experiments/20261206-wander-calib-decision/`, plan `configs/timelate/tl-wcal-a.json`,
 scorer `scripts/research/wander_calib_score.py`): band [1/1.5, 1.5] per system on the fresh pool.
-Seeds 396 validation, 397 test; the next fresh seed is 398.
+Validation seed 396 (`experiments/20261206-wander-calib-val/`, 130 periods; every point above 1,
+`ctl` 1.22). **Test record `experiments/20261207-wander-calib-test/` (seed 397, 577 periods, 21
+days, scored once): the calibrated twin stands in for `ctl`, not shown for all four**: real ÷ twin
+in range `ctl` 0.973 [0.842, 1.138], C″ 0.933, IMM 1.005, EKF 0.757 [0.637, 0.922] (outside by
+0.03). Narrowed: distribution only (a third of periods twice as bad each way), the sign flips
+between validation and test, twin harder where the bound is tight (0.85) and easier where loose
+(1.26). Later time-late simulation studies may score `ctl` on it beside Annex B. Write-up
+`site/blog/2026-12-07-wander-calibration.md`, slides `...-slides.md` (figures
+`scripts/research/calib_charts.py`). Seeds 396 validation, 397 test (used).
+The next fresh seed is 398.
 
 ## Stack (owner decisions, 2026-10-31)
 
@@ -1995,3 +2004,7 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   it on the fit's own Jacobian (the largest wander mode was a course offset the fit absorbs).
   A development gain on periods that chose the design twice is a forecast at best: spec 052's
   1.26 on 97 periods read 1.06 [0.99, 1.14] on 395 others.
+- Spec 052 calibration: GitHub refuses a job matrix over 256 entries and the run then creates no
+  jobs at all, silently: split large runs and merge them with `tlmerge.yml`. A run's last shard past
+  the end of the period pool is empty and fails, which skips scoring: size runs to the pool, or
+  score through `tlmerge.yml`.
