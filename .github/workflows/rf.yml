@@ -1,0 +1,98 @@
+# Spec 050: classical read-outs of a trained refining model (scripts/research/rf_readout.py), in
+# shards, CPU only. Push `rf/<name>` with configs/rf/runs/<name>.json:
+#   branch, dir, config   the model's results branch, its folder there and its training plan
+#   splits                split of spec 016's test run (seed 341) -> periods
+#   shard_size
+# Results to the orphan branch results/rf-<name>-<run id>.
+name: Refining model read-outs (spec 050)
+
+on:
+  push:
+    branches: ["rf/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.plan.outputs.name }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          NAME="${GITHUB_REF_NAME#rf/}"
+          test -f "configs/rf/runs/$NAME.json"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          python3 - "configs/rf/runs/$NAME.json" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          p = json.load(open(sys.argv[1]))
+          sz = p["shard_size"]
+          m = [{"split": k, "start": s, "count": min(sz, n - s)}
+               for k, n in p["splits"].items() for s in range(0, n, sz)]
+          print("matrix=" + json.dumps({"include": m}))
+          PY
+
+  run:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      OMP_NUM_THREADS: "1"
+      RUNF: configs/rf/runs/${{ needs.setup.outputs.name }}.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: Read-outs
+        run: |
+          read -r LBRANCH LDIR LCONFIG <<< "$(python3 -c "
+          import json, sys; p = json.load(open(sys.argv[1]))
+          print(p['branch'], p['dir'], p['config'])" "$RUNF")"
+          mkdir -p "$RUNNER_TEMP/ckpt" "$RUNNER_TEMP/out" "$RUNNER_TEMP/data"
+          git fetch -q --depth 1 origin "$LBRANCH"
+          git show "FETCH_HEAD:$LDIR/checkpoint.safetensors" > "$RUNNER_TEMP/ckpt/model.safetensors"
+          sha256sum "$RUNNER_TEMP/ckpt/model.safetensors"
+          uv run python scripts/research/rf_readout.py shard --data "$RUNNER_TEMP/data" \
+            --split "${{ matrix.split }}" --start "${{ matrix.start }}" --count "${{ matrix.count }}" \
+            --weights "$RUNNER_TEMP/ckpt/model.safetensors" --config "$LCONFIG" \
+            --out "$RUNNER_TEMP/out/${{ matrix.split }}.$(printf '%05d' "${{ matrix.start }}")"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rf-${{ matrix.split }}-${{ matrix.start }}
+          path: ${{ runner.temp }}/out/*
+
+  collect:
+    needs: [setup, run]
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      NAME: ${{ needs.setup.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rf-*
+          path: ${{ runner.temp }}/rf
+          merge-multiple: true
+      - name: Push the results branch
+        run: |
+          DEST="experiments/rf-runs/$NAME-$GITHUB_RUN_ID"
+          BRANCH="results/rf-$NAME-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "configs/rf/runs/$NAME.json" "$RUNNER_TEMP/run.json"
+          git checkout --orphan "$BRANCH"
+          git rm -rqf .
+          mkdir -p "$DEST"
+          cp -r "$RUNNER_TEMP/rf/." "$DEST/"
+          cp "$RUNNER_TEMP/run.json" "$DEST/run.json"
+          echo "{\"run_id\": \"$GITHUB_RUN_ID\", \"commit\": \"$GITHUB_SHA\", \"cpu_model\": \"$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs)\"}" > "$DEST/ci.json"
+          git add -f "$DEST"
+          git commit -m "Refining model read-outs $NAME ($GITHUB_RUN_ID)"
+          git push origin "$BRANCH"

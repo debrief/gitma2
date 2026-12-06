@@ -1,0 +1,22 @@
+{
+ "description": "Spec 050 stage 1, fixed on 2026-12-03 before either model was trained. A development reading on spent seed 341 with a stop rule; not a registered result.",
+ "models": {"geo": "configs/regress/rf-s1-geo.json", "twin": "configs/regress/rf-s1-twin.json"},
+ "reference_model": "learned-s1 (spec 016, seed 1): 0.62 [0.54, 0.71] on the quiet split",
+ "record": "experiments/20261114-tl4 (results branch results/timelate-tl-e-test-43563825793)",
+ "control": "ctl-d1-q0.01",
+ "splits": ["quiet", "man2"],
+ "statistic": "control / model: geometric mean over periods of the ratio of per-period median relative range error on determined rows (timelate.study.paired), period bootstrap",
+ "stop_rule": "stop unless the geo model's point value on the quiet split is at least 0.80",
+ "reported": [
+  "the twin's value and geo / twin paired",
+  "the first pass's value for both models",
+  "median per-period ratio and the share of periods where the model is over twice as bad",
+  "range, course and speed efficiency against the bound, and range efficiency on tight rows",
+  "the same on man2 (Annex B), which the stop rule does not read",
+  "learned-s1 recomputed through this path against its stored errors"
+ ],
+ "caveats": [
+  "the stage 1 models are trained on held course and Annex B only; spec 016's model on a wider mix: 0.62 is a reference, not a control",
+  "the twin controls for passes, size, stream and updates, not for mixed precision"
+ ]
+}

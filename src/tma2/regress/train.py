@@ -87,6 +87,22 @@ def period_loss(
     f = torch.from_numpy(x.f).to(device)
     mask = torch.from_numpy(x.mask).to(device)
     y, w = torch.from_numpy(y_np).to(device), torch.from_numpy(w_np).to(device)
+    if cfg.passes > 1:  # spec 050: every pass is trained, later passes weighted more
+        label = torch.from_numpy(label_np).to(device)
+        with torch.autocast(device.type, enabled=amp):
+            passes = model.forward_passes(f, mask)
+        total = torch.zeros((), device=device)
+        norm = 0.0
+        parts = {}
+        for k, (mean, logvar, logit) in enumerate(passes):
+            wk = cfg.pass_decay ** (len(passes) - 1 - k)
+            state = beta_nll(mean, logvar, y, w, cfg.beta)
+            man = manoeuvre_bce(logit, label, w)
+            total = total + wk * (state + cfg.manoeuvre_weight * man)
+            norm += wk
+            parts = {"state": state, "manoeuvre": man, "mean": mean, "y": y, "w": w}
+        parts["first_mean"] = passes[0][0]
+        return total / norm, parts
     with torch.autocast(device.type, enabled=amp):
         if cfg.manoeuvre_head:
             mean, logvar, logit = model.forward_all(f, 0, mask)
@@ -109,6 +125,8 @@ def evaluate_periods(
     n = val.f.shape[0]
     tot = {"loss": 0.0, "state_loss": 0.0, "manoeuvre_loss": 0.0}
     e_r = []
+    e_first: list[torch.Tensor] = []
+    fam: list[torch.Tensor] = []
     with torch.no_grad():
         for s in range(0, n, 128):
             part = pdata.PeriodTensors(*(getattr(val, k)[s : s + 128] for k in pdata.FIELDS))
@@ -117,10 +135,23 @@ def evaluate_periods(
             tot["loss"] += float(loss) * k
             tot["state_loss"] += float(parts["state"]) * k
             tot["manoeuvre_loss"] += float(parts.get("manoeuvre", torch.zeros(()))) * k
-            e_r.append((parts["mean"] - parts["y"])[..., 0][parts["w"] > 0].abs().cpu())
+            sel = parts["w"] > 0
+            e_r.append((parts["mean"] - parts["y"])[..., 0][sel].abs().cpu())
+            fam.append(
+                torch.from_numpy(part.family.astype(np.int64))[:, None].expand(sel.shape)[sel.cpu()]
+            )
+            if "first_mean" in parts:
+                e_first.append((parts["first_mean"] - parts["y"])[..., 0][sel].abs().cpu())
     model.train()
     out = {k: v / n for k, v in tot.items()}
     out["ln_range_abs_median"] = float(torch.cat(e_r).median()) if e_r else math.nan
+    if e_r:  # by family of the mix (spec 050 reads the held-course periods on their own)
+        e, fm = torch.cat(e_r), torch.cat(fam)
+        for i, name in enumerate(pdata.FAMILIES):
+            if bool((fm == i).any()):
+                out[f"ln_range_abs_median_{name}"] = float(e[fm == i].median())
+    if e_first:
+        out["ln_range_abs_median_first_pass"] = float(torch.cat(e_first).median())
     return out
 
 

@@ -1277,6 +1277,98 @@ slides `2026-12-05-real-tracks-slides.md` (figures `scripts/research/real_charts
 (specs 044 to 046), recorded here to keep the registry whole; 382 validation, 383 test (used).
 The next fresh seed is 384.
 
+050 (a whole-period model that refines its track against the bearing geometry,
+`specs/050-refining-model/`; owner 2026-12-03 "Free check, then stage 1 (about $6)" after
+research note 17, `docs/research/17-ml-experiment-proposal.md`; in progress; stage 2 not
+approved).
+- **Why:** spec 016's own track is about 2.8 times behind `ctl` where the bound is tight and
+  level on the shifted split; data alone does not close it (error as data to the power −0.3).
+- **Code:** `regress/refine.py` (what an estimate implies against the bearings: residuals of the
+  state carried to tokens 1, 4, 16, 64 either side, in units of the stated sd);
+  `Regressor.forward_passes` (configuration `passes`, `refine_layers`, `geometry`,
+  `pass_decay`; old digests unchanged); the twin without geometry is the control. Launcher GPU
+  `T4-4C`; the ledger counts by month (`--since`), December's cap $8 in `gputrain.yml`.
+- **Stage 0** (`experiments/20261203-rf-stage0/`, spent seed 341, stored errors): the model's
+  rows where the bound is 0.05 or more and `ctl`'s elsewhere give 1.17 to 1.22 over `ctl` on
+  the shifted split, 1.12 correlated, nothing on Annex B; an oracle's choice, median ratio 1.00.
+- **Stage 1** (protocol `configs/rf/stage1.json`): plans `configs/regress/rf-*.json`, stream
+  seed 390; read on seed 341's held-course periods against the stored control; stop unless
+  `ctl` ÷ model reaches 0.80 (spec 016's model: 0.62).
+- **Stage 1 passed its stop line** (`experiments/20261204-rf-stage1/`, pilot
+  `20261203-rf-pilot/`; 14,000 updates, 3.6 million periods an arm, $6.16 by the ledger with the pilot;
+  one training seed, spent periods, a development reading): control ÷ refining model on held
+  course 0.88 [0.77, 0.99] (line 0.80), Annex B 0.79 [0.71, 0.89]; the twin 0.41 and 0.43;
+  twin ÷ refining 2.14 and 1.82. Passes 1 to 4: 0.46, 0.75, 0.85, 0.88. Still behind `ctl`
+  (twice as bad in 17% and 33% of periods); stage 2's S1 would fail today. Untested: the full
+  mix, bearing errors, the shifted split, more data. Stage 2 is the owner's decision.
+- **Stage 1b** (owner 2026-12-04, "One seed on the full mix (about $7)"; protocol
+  `configs/rf/stage1b.json`, plan `configs/regress/rf-s1b-geo.json`): the refining model on spec
+  016's mix, 32,000 updates, read on every split of seed 341's record. December's cap $13.
+- **Stage 1b read: mixed** (`experiments/20261204-rf-stage1b/`; run 47295797999 stopped by its
+  time limit at 29,759 of 32,000 updates, 7.6 million periods, $6.53; December's total $12.69 of
+  the $13 approved). Control ÷ model in range: held course 0.83 [0.73, 0.93], Annex B 0.85
+  [0.76, 0.95], shifted 1.10 [0.99, 1.23], shifted 2 0.76, correlated 1.03, outliers 0.85, bias
+  1.03; ahead of spec 016's model on every split with six tenths of the data. But course and
+  speed are behind everywhere (shifted 0.86 and 0.84, wholly below 1), the shifted figure is
+  0.74 where the bound is tight, and 1.10 is within what knowing the simulator explains
+  (true-prior search 1.15 to 1.17). It beats `ctl` nowhere; stage 2's S1 would fail. Three
+  seeds are not recommended as configured; the owner decides what follows.
+- `scripts/research/rf_stage1.py --splits all` scores a model on every split of spec 016's
+  record (course, speed, thirds of the bound beside range).
+- **Read-outs** (owner 2026-12-04, "Free classical read-outs first"; protocol
+  `configs/rf/readout.json`, `scripts/research/rf_readout.py`, workflow `rf/**` →
+  `.github/workflows/rf.yml`): the arc fit at the model's manoeuvres and the control's search
+  started from the model, on seed 341's splits.
+- **Read-outs read: mixed** (`experiments/20261204-rf-readout/`, run 47401522960; spent seed
+  341, nothing trained): the arc fit at the model's manoeuvres repairs course and speed and
+  loses the shifted range gain (control ÷ system 0.82 [0.74, 0.92] shifted, 0.87 Annex B; held
+  course 1.05 [1.01, 1.11], the model declaring fewer manoeuvres on quiet targets); the control's
+  search started from the model is the control (0.96 to 1.07, median 1.00; harsh outliers 1.13
+  [1.03, 1.23], one of nine). The model's track is not carried; stage 2 not recommended.
+- Seeds: 384 to 389 skipped (376 to 381 are PR 69's, 382 and 383 spec 049's), 390 stream, 391 stage 1b stream.
+
+051 (a learned judge of manoeuvres on top of the classical control, `specs/051-manoeuvre-judge/`;
+owner 2026-12-04 "yes - please try option 1"; a registered study; in progress).
+- **Step 0** (`experiments/20261204-judge-step0/`, `scripts/research/judge_step0.py`; spent seed
+  341, the stored paths of `experiments/20261201-nullscan-dev/`; nothing trained): the count of
+  runs of a trained model's manoeuvre probability above a threshold, as a cap on what the control
+  declares. Under all four errors: quiet periods given a manoeuvre 0.093 (cap at 0.3) against the
+  control's 0.387 at margin 1 and 0.267 at margin 3, invented 26 against 53 to 58, missed 104
+  against 101 to 109; on the control's curve on clean data. Spec 016's model does the same.
+  A lead: 150 quiet and 100 Annex B periods, threshold read afterwards.
+- **Registered** (`experiments/20261204-judge-decision/`, `configs/judge/protocol.json`):
+  `scripts/research/judge_fresh.py` (`nullscan_fresh.py` unchanged for the control's paths),
+  workflow `judge/**` → `.github/workflows/judge.yml`; candidate `s1b` cap at 0.3; E1 and E2
+  against the control at matched misses, C1 a range cost bounded at 5%. Test seed 392.
+- **Test record `experiments/20261204-judge/` (seed 392, 300 quiet and 400 Annex B periods,
+  scored once): by the rule, harm.** Under all four errors E1 3.78 [2.74, 5.58] and E2 1.77
+  [1.56, 2.02] hold (quiet periods given a manoeuvre 0.473 at margin 1, 0.307 at matched misses,
+  0.080 capped; invented 352 / 302 / 170) with range error 1.048 [0.988, 1.113]; but C1 is 0.929
+  [0.886, 0.973] clean and 0.917 [0.876, 0.952] with an untold sd (a tail: the cap removes real
+  manoeuvres; median 1.00). By the registration option 1 stops and nothing is spent; a trained
+  judge would be a departure, the owner's. No classical control for the probability was run.
+- **The trained judge** (owner 2026-12-05, "Train a judge for the job (about $5)": a departure
+  from the stop rule, the owner's): registered `experiments/20261205-judge2-decision/`
+  (`configs/judge/protocol-2.json`). One fine-tune of the stage 1b model
+  (`configs/regress/judge-ft.json`: manoeuvre loss weighted 1.0, mix `judge-mix.json` adds an
+  untold sd and a slow bias through `overlay.extra` in `regress/period_data.py`, at most $4.06;
+  December's cap $18). Scorer `scripts/research/judge2.py` (`shard`, `validate`, `test`; finer
+  thresholds); `judge.yml` run files take `script` and `override`. Threshold per model by rule on
+  validation seed 394; test seed 395 scored once against the control and the null rule at matched
+  misses and the untrained model; harm is read against the matched margin (changed, stated in the
+  record). Post-hoc curve on seed 392: `experiments/20261204-judge/posthoc/`.
+- **Trained judge read** (training run 47506111751, $3.43, December's Modal total $16.12 of
+  $18; validation `experiments/20261205-judge2-val/`: thresholds `ft` 0.15, `s1b` 0.1; **test
+  record `experiments/20261205-judge2/`, seed 395, 300 quiet and 528 Annex B periods (600
+  registered; the pack holds 528), scored once): trained judge not shown** (C1 clean 0.974
+  [0.948, 0.995] against 0.95), **the untrained model's cap at 0.1 holds** (all four errors:
+  quiet periods given a manoeuvre 0.513 at margin 1, 0.413 at matched misses, 0.250 capped; E1
+  1.65 [1.39, 1.96], E2 1.17 [1.10, 1.25]), **training not shown**. At equal thresholds the two
+  models are the same judge; the verdicts differ by a threshold step inside bootstrap noise. On
+  clean data the cap is worse than the control at matched misses on quiet periods. No classical
+  control for the probability was run. Nothing adopted; what follows is the owner's choice.
+- Seeds: 392 test, 393 stream, 394 validation, 395 test (all used); the next fresh seed is 396.
+
 052 (slow course wander, `specs/052-course-wander/`; owner 2026-12-05 "Model slow course wander"
 after spec 049; **stopped at development by its rule; no registration, no fresh seed**; nothing
 trained). US1 (`experiments/20261205-wander-dev/`, `scripts/research/wander_char.py`): real quiet
@@ -1306,7 +1398,7 @@ everywhere; `ctl-w-k0.25-m` real 1.26 [1.09, 1.39], Annex B twins 0.77 (median 0
 (`experiments/20261205-wander-ctlw-confirm/`, spec 049's spent test days, seed 383, 395
 periods): real 1.06 [0.99, 1.14], median 1.05: **not confirmed** (selection on the 97 periods);
 twins 0.89 [0.80, 1.00] in range, about 0.7 in course and speed. `ctl` stands. Next (owner's
-choice): stop the real-track line, or a calibrated bank as the simulation stand-in. Seeds: none claimed (PR 73, unmerged, claims 393–395); the next fresh seed is 384.
+choice): stop the real-track line, or a calibrated bank as the simulation stand-in. Seeds: none claimed; the next fresh seed is 396.
 
 ## Stack (owner decisions, 2026-10-31)
 

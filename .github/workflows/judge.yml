@@ -1,0 +1,120 @@
+# Spec 051: the model's cap on the control's declaration on fresh periods
+# (scripts/research/judge_fresh.py), in shards, CPU only. Push `judge/<name>` with
+# configs/judge/runs/<name>.json: {protocol, shard_size}; the protocol names the seed, the
+# splits and conditions and the models' results branches.
+# Results to the orphan branch results/judge-<name>-<run id>.
+name: Manoeuvre judge (spec 051)
+
+on:
+  push:
+    branches: ["judge/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.plan.outputs.name }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          NAME="${GITHUB_REF_NAME#judge/}"
+          test -f "configs/judge/runs/$NAME.json"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          python3 - "configs/judge/runs/$NAME.json" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          p = {**json.load(open(r["protocol"])), **r.get("override", {})}
+          sz = r["shard_size"]
+          m = [{"split": k, "condition": c, "start": s, "n": min(sz, v["periods"] - s)}
+               for k, v in p["splits"].items() for c in v["conditions"]
+               for s in range(0, v["periods"], sz)]
+          print("matrix=" + json.dumps({"include": m}))
+          PY
+
+  run:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      OMP_NUM_THREADS: "1"
+      RUNF: configs/judge/runs/${{ needs.setup.outputs.name }}.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: Paths and counts
+        run: |
+          mkdir -p "$RUNNER_TEMP/ckpt" "$RUNNER_TEMP/out" "$RUNNER_TEMP/data"
+          PROTO=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['protocol'])" "$RUNF")
+          # the run file's `override` replaces keys of the protocol (the trained judge: the split's
+          # seed and sizes, and the models once their weights exist); `script` names the scorer
+          python3 - "$PROTO" "$RUNF" > "$RUNNER_TEMP/plan.json" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[2]))
+          print(json.dumps({**json.load(open(sys.argv[1])), **r.get("override", {}),
+                            "script": r.get("script", "judge_fresh.py")}))
+          PY
+          PROTO="$RUNNER_TEMP/plan.json"
+          SCRIPT=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['script'])" "$PROTO")
+          read -r SEED COUNT <<< "$(python3 -c "
+          import json, sys; p = json.load(open(sys.argv[1])); print(p['seed'], p['count'])" "$PROTO")"
+          python3 - "$PROTO" > "$RUNNER_TEMP/models" <<'PY'
+          import json, sys
+          for name, v in json.load(open(sys.argv[1]))["models"].items():
+              print(name, v["branch"], v["dir"], v["config"], v.get("checkpoint_sha256", "-"))
+          PY
+          MODELS=()
+          while read -r MNAME MBRANCH MDIR MCONFIG MSHA; do
+            git fetch -q --depth 1 origin "$MBRANCH"
+            git show "FETCH_HEAD:$MDIR/checkpoint.safetensors" > "$RUNNER_TEMP/ckpt/$MNAME.safetensors"
+            sha256sum "$RUNNER_TEMP/ckpt/$MNAME.safetensors"
+            if [ "$MSHA" != "-" ]; then echo "$MSHA  $RUNNER_TEMP/ckpt/$MNAME.safetensors" | sha256sum -c -; fi
+            MODELS+=(--model "$MNAME=$RUNNER_TEMP/ckpt/$MNAME.safetensors,$MCONFIG")
+          done < "$RUNNER_TEMP/models"
+          uv run python "scripts/research/$SCRIPT" shard --seed "$SEED" --count "$COUNT" \
+            --split "${{ matrix.split }}" --condition "${{ matrix.condition }}" \
+            --start "${{ matrix.start }}" --n "${{ matrix.n }}" --data "$RUNNER_TEMP/data" \
+            "${MODELS[@]}" \
+            --out "$RUNNER_TEMP/out/${{ matrix.split }}.${{ matrix.condition }}.$(printf '%05d' "${{ matrix.start }}")"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: judge-${{ matrix.split }}-${{ matrix.condition }}-${{ matrix.start }}
+          path: ${{ runner.temp }}/out/*
+
+  collect:
+    needs: [setup, run]
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      NAME: ${{ needs.setup.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: judge-*
+          path: ${{ runner.temp }}/judge
+          merge-multiple: true
+      - name: Push the results branch
+        run: |
+          DEST="experiments/judge-runs/$NAME-$GITHUB_RUN_ID"
+          BRANCH="results/judge-$NAME-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "configs/judge/runs/$NAME.json" "$RUNNER_TEMP/run.json"
+          git checkout --orphan "$BRANCH"
+          git rm -rqf .
+          mkdir -p "$DEST"
+          cp -r "$RUNNER_TEMP/judge/." "$DEST/"
+          cp "$RUNNER_TEMP/run.json" "$DEST/run.json"
+          echo "{\"run_id\": \"$GITHUB_RUN_ID\", \"commit\": \"$GITHUB_SHA\", \"cpu_model\": \"$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs)\"}" > "$DEST/ci.json"
+          git add -f "$DEST"
+          git commit -m "Manoeuvre judge $NAME ($GITHUB_RUN_ID)"
+          git push origin "$BRANCH"

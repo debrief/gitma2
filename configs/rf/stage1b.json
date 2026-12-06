@@ -1,0 +1,22 @@
+{
+ "description": "Spec 050 stage 1b, fixed on 2026-12-04 before the model was trained. One training seed of the refining model on spec 016's full training mix; a development reading on spent seed 341's splits against the stored control and spec 016's stored models. Not a registered result.",
+ "model": "configs/regress/rf-s1b-geo.json",
+ "record": "experiments/20261114-tl4 (results branch results/timelate-tl-e-test-43563825793)",
+ "control": "ctl-d1-q0.01",
+ "references": [
+  "learned-s1 own track (spec 016: the same mix, 12.5 million periods, one pass)",
+  "the stage 1 model on quiet and man2 (trained on those two families only)"
+ ],
+ "splits": "every split of the record: Annex B, held course, shifted, shifted 2, correlated, outliers, bias",
+ "statistic": "control / model in range, paired per period, period bootstrap (as stage 1); course and speed beside; median ratio, share twice as bad, efficiencies, and the ratio by thirds of the bound",
+ "reading": {
+  "continue_to_stage_2": "held course at least 0.80 AND Annex B at least 0.75 (the precision gain survives the full mix) AND shifted at least 1.00 in range with course and speed not wholly below 1",
+  "stop": "held course under 0.80: the precision gain did not survive the mix",
+  "otherwise": "reported to the owner as mixed, with no recommendation for three seeds"
+ },
+ "caveats": [
+  "one training seed; spent periods; no twin at this mix (stage 1's twin is the control for the mechanism)",
+  "the model has met the shifted split's kind of target (randomised statistics) in training and the control has not: a win there no larger than the true-prior search's 1.15 to 1.17 reads as knowing the simulator",
+  "the bearing-error conditions lie inside the training ranges; bias is absent from training"
+ ]
+}
