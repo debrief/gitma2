@@ -1,0 +1,623 @@
+{
+ "bank": "/vol/s20/a-pilot-47711195825.npz",
+ "commit": "b5331627cf6d0618ed66188ef3e7477c18854865",
+ "config": {
+  "batch": 64,
+  "blocks": 7,
+  "channels": 96,
+  "k": 16,
+  "kernel": 5,
+  "lr": 0.001,
+  "seed": 398,
+  "small_share": 0.3,
+  "updates": 20000,
+  "weight_decay": 0.0001
+ },
+ "device": "cuda",
+ "gpu_seconds": 3001.8942291736603,
+ "log": [
+  {
+   "first": 0.3576158940397351,
+   "first_by_source": {
+    "0": 0.3174311926605505,
+    "1": 0.3037300177619893,
+    "10": 0.40476190476190477,
+    "11": 0.35714285714285715,
+    "12": 0.2889733840304182,
+    "13": 0.38285714285714284,
+    "14": 0.30111524163568776,
+    "15": 0.43119266055045874,
+    "16": 0.41605839416058393,
+    "17": 0.4144144144144144,
+    "18": 0.4142857142857143,
+    "19": 0.36153846153846153,
+    "2": 0.40601503759398494,
+    "3": 0.42201834862385323,
+    "4": 0.40707964601769914,
+    "5": 0.34146341463414637,
+    "6": 0.4233576642335766,
+    "7": 0.416,
+    "8": 0.43119266055045874,
+    "9": 0.5
+   },
+   "loss": 1.308252542527792,
+   "mean_rank": 1.1533367294956698,
+   "seconds": 273.7581698894501,
+   "train_loss": 1.4138060808181763,
+   "update": 1000
+  },
+  {
+   "first": 0.5802343352012226,
+   "first_by_source": {
+    "0": 0.5100917431192661,
+    "1": 0.5630550621669627,
+    "10": 0.6507936507936508,
+    "11": 0.6339285714285714,
+    "12": 0.5931558935361216,
+    "13": 0.6457142857142857,
+    "14": 0.5185873605947955,
+    "15": 0.6513761467889908,
+    "16": 0.5620437956204379,
+    "17": 0.6666666666666666,
+    "18": 0.5642857142857143,
+    "19": 0.5538461538461539,
+    "2": 0.6616541353383458,
+    "3": 0.6055045871559633,
+    "4": 0.6017699115044248,
+    "5": 0.5853658536585366,
+    "6": 0.6204379562043796,
+    "7": 0.624,
+    "8": 0.6055045871559633,
+    "9": 0.671875
+   },
+   "loss": 0.8882852837071392,
+   "mean_rank": 0.6327050433010698,
+   "seconds": 542.2976977825165,
+   "train_loss": 1.0324766635894775,
+   "update": 2000
+  },
+  {
+   "first": 0.7424859908303617,
+   "first_by_source": {
+    "0": 0.6697247706422018,
+    "1": 0.6447602131438721,
+    "10": 0.7619047619047619,
+    "11": 0.7946428571428571,
+    "12": 0.8326996197718631,
+    "13": 0.84,
+    "14": 0.6802973977695167,
+    "15": 0.7431192660550459,
+    "16": 0.7883211678832117,
+    "17": 0.8288288288288288,
+    "18": 0.7928571428571428,
+    "19": 0.8,
+    "2": 0.7969924812030075,
+    "3": 0.7706422018348624,
+    "4": 0.7168141592920354,
+    "5": 0.7804878048780488,
+    "6": 0.8321167883211679,
+    "7": 0.8,
+    "8": 0.7798165137614679,
+    "9": 0.84375
+   },
+   "loss": 0.5642100784527181,
+   "mean_rank": 0.3624554253693327,
+   "seconds": 808.8859660625458,
+   "train_loss": 0.524881899356842,
+   "update": 3000
+  },
+  {
+   "first": 0.8155883851248089,
+   "first_by_source": {
+    "0": 0.7853211009174312,
+    "1": 0.7619893428063943,
+    "10": 0.8492063492063492,
+    "11": 0.875,
+    "12": 0.908745247148289,
+    "13": 0.9657142857142857,
+    "14": 0.775092936802974,
+    "15": 0.7889908256880734,
+    "16": 0.781021897810219,
+    "17": 0.8648648648648649,
+    "18": 0.8285714285714286,
+    "19": 0.8153846153846154,
+    "2": 0.8120300751879699,
+    "3": 0.7798165137614679,
+    "4": 0.7876106194690266,
+    "5": 0.8455284552845529,
+    "6": 0.8467153284671532,
+    "7": 0.8,
+    "8": 0.8348623853211009,
+    "9": 0.8671875
+   },
+   "loss": 0.4413765265027054,
+   "mean_rank": 0.2595517065715741,
+   "seconds": 1074.5340206623077,
+   "train_loss": 0.4767146706581116,
+   "update": 4000
+  },
+  {
+   "first": 0.8211920529801324,
+   "first_by_source": {
+    "0": 0.7908256880733945,
+    "1": 0.7779751332149201,
+    "10": 0.8015873015873016,
+    "11": 0.8482142857142857,
+    "12": 0.8973384030418251,
+    "13": 0.9657142857142857,
+    "14": 0.828996282527881,
+    "15": 0.8348623853211009,
+    "16": 0.781021897810219,
+    "17": 0.8108108108108109,
+    "18": 0.7928571428571428,
+    "19": 0.8461538461538461,
+    "2": 0.8045112781954887,
+    "3": 0.7614678899082569,
+    "4": 0.7787610619469026,
+    "5": 0.8130081300813008,
+    "6": 0.8759124087591241,
+    "7": 0.808,
+    "8": 0.8165137614678899,
+    "9": 0.8671875
+   },
+   "loss": 0.4321992274637558,
+   "mean_rank": 0.24375955170657157,
+   "seconds": 1339.831687450409,
+   "train_loss": 0.6288179159164429,
+   "update": 5000
+  },
+  {
+   "first": 0.8423331635252165,
+   "first_by_source": {
+    "0": 0.8201834862385321,
+    "1": 0.8383658969804618,
+    "10": 0.8253968253968254,
+    "11": 0.8214285714285714,
+    "12": 0.9277566539923955,
+    "13": 0.9885714285714285,
+    "14": 0.8327137546468402,
+    "15": 0.8440366972477065,
+    "16": 0.7591240875912408,
+    "17": 0.8288288288288288,
+    "18": 0.8214285714285714,
+    "19": 0.8384615384615385,
+    "2": 0.8045112781954887,
+    "3": 0.8348623853211009,
+    "4": 0.7876106194690266,
+    "5": 0.8455284552845529,
+    "6": 0.8905109489051095,
+    "7": 0.824,
+    "8": 0.8165137614678899,
+    "9": 0.859375
+   },
+   "loss": 0.3697092043642966,
+   "mean_rank": 0.20580743759551706,
+   "seconds": 1604.4060189723969,
+   "train_loss": 0.32289043068885803,
+   "update": 6000
+  },
+  {
+   "first": 0.8418237391747325,
+   "first_by_source": {
+    "0": 0.8,
+    "1": 0.8472468916518651,
+    "10": 0.8015873015873016,
+    "11": 0.8303571428571429,
+    "12": 0.9391634980988594,
+    "13": 0.9942857142857143,
+    "14": 0.845724907063197,
+    "15": 0.8440366972477065,
+    "16": 0.781021897810219,
+    "17": 0.8558558558558559,
+    "18": 0.85,
+    "19": 0.823076923076923,
+    "2": 0.8045112781954887,
+    "3": 0.7981651376146789,
+    "4": 0.8230088495575221,
+    "5": 0.8373983739837398,
+    "6": 0.8540145985401459,
+    "7": 0.816,
+    "8": 0.7431192660550459,
+    "9": 0.875
+   },
+   "loss": 0.41443991491033055,
+   "mean_rank": 0.2119205298013245,
+   "seconds": 1869.4814903736115,
+   "train_loss": 0.27784454822540283,
+   "update": 7000
+  },
+  {
+   "first": 0.8545593479368314,
+   "first_by_source": {
+    "0": 0.8366972477064221,
+    "1": 0.8543516873889876,
+    "10": 0.8253968253968254,
+    "11": 0.8571428571428571,
+    "12": 0.9581749049429658,
+    "13": 0.9771428571428571,
+    "14": 0.8661710037174721,
+    "15": 0.8348623853211009,
+    "16": 0.8248175182481752,
+    "17": 0.8468468468468469,
+    "18": 0.7857142857142857,
+    "19": 0.8461538461538461,
+    "2": 0.8195488721804511,
+    "3": 0.8073394495412844,
+    "4": 0.7787610619469026,
+    "5": 0.8617886178861789,
+    "6": 0.8394160583941606,
+    "7": 0.8,
+    "8": 0.8165137614678899,
+    "9": 0.90625
+   },
+   "loss": 0.3706562795386409,
+   "mean_rank": 0.1999490575649516,
+   "seconds": 2134.007938146591,
+   "train_loss": 0.48450934886932373,
+   "update": 8000
+  },
+  {
+   "first": 0.8741721854304636,
+   "first_by_source": {
+    "0": 0.8807339449541285,
+    "1": 0.9023090586145648,
+    "10": 0.8412698412698413,
+    "11": 0.8928571428571429,
+    "12": 0.9771863117870723,
+    "13": 1.0,
+    "14": 0.9070631970260223,
+    "15": 0.8256880733944955,
+    "16": 0.7518248175182481,
+    "17": 0.8648648648648649,
+    "18": 0.7928571428571428,
+    "19": 0.8461538461538461,
+    "2": 0.8045112781954887,
+    "3": 0.8256880733944955,
+    "4": 0.7610619469026548,
+    "5": 0.8536585365853658,
+    "6": 0.8540145985401459,
+    "7": 0.824,
+    "8": 0.8073394495412844,
+    "9": 0.875
+   },
+   "loss": 0.30655104981595865,
+   "mean_rank": 0.16225165562913907,
+   "seconds": 2398.5229830741882,
+   "train_loss": 0.3495047092437744,
+   "update": 9000
+  },
+  {
+   "first": 0.8851248089658685,
+   "first_by_source": {
+    "0": 0.9100917431192661,
+    "1": 0.9005328596802842,
+    "10": 0.8412698412698413,
+    "11": 0.875,
+    "12": 0.973384030418251,
+    "13": 1.0,
+    "14": 0.9349442379182156,
+    "15": 0.8256880733944955,
+    "16": 0.7664233576642335,
+    "17": 0.8468468468468469,
+    "18": 0.8285714285714286,
+    "19": 0.8153846153846154,
+    "2": 0.8195488721804511,
+    "3": 0.7889908256880734,
+    "4": 0.7787610619469026,
+    "5": 0.8861788617886179,
+    "6": 0.8832116788321168,
+    "7": 0.84,
+    "8": 0.8073394495412844,
+    "9": 0.9140625
+   },
+   "loss": 0.27291795969677407,
+   "mean_rank": 0.15588385124808965,
+   "seconds": 2662.974797487259,
+   "train_loss": 0.20566149055957794,
+   "update": 10000
+  },
+  {
+   "first": 0.8688232297503821,
+   "first_by_source": {
+    "0": 0.8752293577981651,
+    "1": 0.8898756660746003,
+    "10": 0.8333333333333334,
+    "11": 0.875,
+    "12": 0.9429657794676806,
+    "13": 0.9828571428571429,
+    "14": 0.8717472118959108,
+    "15": 0.8807339449541285,
+    "16": 0.8102189781021898,
+    "17": 0.8648648648648649,
+    "18": 0.8357142857142857,
+    "19": 0.8461538461538461,
+    "2": 0.8120300751879699,
+    "3": 0.8073394495412844,
+    "4": 0.7699115044247787,
+    "5": 0.8373983739837398,
+    "6": 0.8905109489051095,
+    "7": 0.816,
+    "8": 0.8256880733944955,
+    "9": 0.8671875
+   },
+   "loss": 0.37673922084268113,
+   "mean_rank": 0.16938359653591442,
+   "seconds": 2927.1688454151154,
+   "train_loss": 0.33911600708961487,
+   "update": 11000
+  }
+ ],
+ "periods": 39025,
+ "plan": {
+  "ais_branch": "results/ais-47708696021",
+  "bank_chunks": [
+   [
+    {
+     "count": 7000,
+     "kind": "gen",
+     "ranges": "configs/timelate/tl-ranges.json",
+     "start": 0,
+     "stream": 1
+    }
+   ],
+   [
+    {
+     "count": 7000,
+     "kind": "gen",
+     "ranges": "configs/timelate/tl-ranges.json",
+     "start": 7000,
+     "stream": 2
+    }
+   ],
+   [
+    {
+     "count": 3000,
+     "kind": "gen",
+     "ranges": "configs/timelate/tl-quiet-ranges.json",
+     "start": 0,
+     "stream": 3
+    }
+   ],
+   [
+    {
+     "count": 2000,
+     "kind": "gen",
+     "ranges": "configs/timelate/tl-held-ranges.json",
+     "start": 0,
+     "stream": 4
+    }
+   ],
+   [
+    {
+     "count": 6000,
+     "kind": "gen",
+     "ranges": "configs/timelate/tl-shift2-ranges.json",
+     "start": 0,
+     "stream": 5
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "real",
+     "source": "sprint",
+     "split": "train",
+     "start": 0,
+     "stream": 6,
+     "stride": 3
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "real",
+     "source": "sprint",
+     "split": "train",
+     "start": 1200,
+     "stream": 7,
+     "stride": 3
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "real",
+     "source": "sprint",
+     "split": "train",
+     "start": 2400,
+     "stream": 8,
+     "stride": 3
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "real",
+     "source": "sprint",
+     "split": "train",
+     "start": 3600,
+     "stream": 9,
+     "stride": 3
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "real",
+     "source": "sprint",
+     "split": "train",
+     "start": 4800,
+     "stream": 10,
+     "stride": 3
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "real",
+     "source": "sprint",
+     "split": "train",
+     "start": 6000,
+     "stream": 11,
+     "stride": 3
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "real",
+     "source": "sprint",
+     "split": "train",
+     "start": 7200,
+     "stream": 12,
+     "stride": 3
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "real",
+     "source": "sprint",
+     "split": "train",
+     "start": 8400,
+     "stream": 13,
+     "stride": 3
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "real",
+     "source": "sprint",
+     "split": "train",
+     "start": 9600,
+     "stream": 14,
+     "stride": 3
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "real",
+     "source": "sprint",
+     "split": "train",
+     "start": 10800,
+     "stream": 15,
+     "stride": 3
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "wander",
+     "source": "sprint",
+     "split": "train",
+     "start": 0,
+     "stream": 16,
+     "stride": 7
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "wander",
+     "source": "sprint",
+     "split": "train",
+     "start": 1200,
+     "stream": 17,
+     "stride": 7
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "wander",
+     "source": "sprint",
+     "split": "train",
+     "start": 2400,
+     "stream": 18,
+     "stride": 7
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "wander",
+     "source": "sprint",
+     "split": "train",
+     "start": 3600,
+     "stream": 19,
+     "stride": 7
+    }
+   ],
+   [
+    {
+     "count": 1200,
+     "engage": "configs/real/engage-sprint.json",
+     "kind": "wander",
+     "source": "sprint",
+     "split": "train",
+     "start": 4800,
+     "stream": 20,
+     "stride": 7
+    }
+   ]
+  ],
+  "config": {
+   "batch": 64,
+   "k": 16,
+   "seed": 398,
+   "updates": 20000
+  },
+  "description": "Note 20, design A pilot: the range-function judge trained on generator periods (Annex B, quiet, held, shifted 2; spec 013's shifted split left out) and real AIS target tracks of the sprint pool's training days with their calibrated wander twins. Seed 398 (spec 053 stream). Ledger cap $48 since 2026-12-01 (owner: $18 approved earlier plus $30 for the sprint).",
+  "gpu": "T4-4C",
+  "seed": 398,
+  "segment_limit_seconds": 3000,
+  "segments": 1
+ },
+ "run_name": "s20-a-pilot-47711195825",
+ "seconds": 3000.3248081207275,
+ "segments": [
+  {
+   "started": 1796597268.082124
+  }
+ ],
+ "source_names": [
+  "{\"count\": 7000, \"kind\": \"gen\", \"ranges\": \"configs/timelate/tl-ranges.json\", \"start\": 0, \"stream\": 1}",
+  "{\"count\": 7000, \"kind\": \"gen\", \"ranges\": \"configs/timelate/tl-ranges.json\", \"start\": 7000, \"stream\": 2}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"real\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 6000, \"stream\": 11, \"stride\": 3}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"real\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 7200, \"stream\": 12, \"stride\": 3}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"real\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 8400, \"stream\": 13, \"stride\": 3}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"real\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 9600, \"stream\": 14, \"stride\": 3}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"real\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 10800, \"stream\": 15, \"stride\": 3}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"wander\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 0, \"stream\": 16, \"stride\": 7}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"wander\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 1200, \"stream\": 17, \"stride\": 7}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"wander\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 2400, \"stream\": 18, \"stride\": 7}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"wander\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 3600, \"stream\": 19, \"stride\": 7}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"wander\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 4800, \"stream\": 20, \"stride\": 7}",
+  "{\"count\": 3000, \"kind\": \"gen\", \"ranges\": \"configs/timelate/tl-quiet-ranges.json\", \"start\": 0, \"stream\": 3}",
+  "{\"count\": 2000, \"kind\": \"gen\", \"ranges\": \"configs/timelate/tl-held-ranges.json\", \"start\": 0, \"stream\": 4}",
+  "{\"count\": 6000, \"kind\": \"gen\", \"ranges\": \"configs/timelate/tl-shift2-ranges.json\", \"start\": 0, \"stream\": 5}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"real\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 0, \"stream\": 6, \"stride\": 3}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"real\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 1200, \"stream\": 7, \"stride\": 3}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"real\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 2400, \"stream\": 8, \"stride\": 3}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"real\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 3600, \"stream\": 9, \"stride\": 3}",
+  "{\"count\": 1200, \"engage\": \"configs/real/engage-sprint.json\", \"kind\": \"real\", \"source\": \"sprint\", \"split\": \"train\", \"start\": 4800, \"stream\": 10, \"stride\": 3}"
+ ],
+ "stopped": "time",
+ "updates": 11283
+}

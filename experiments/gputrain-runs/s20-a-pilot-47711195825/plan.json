@@ -1,0 +1,241 @@
+{
+ "description": "Note 20, design A pilot: the range-function judge trained on generator periods (Annex B, quiet, held, shifted 2; spec 013's shifted split left out) and real AIS target tracks of the sprint pool's training days with their calibrated wander twins. Seed 398 (spec 053 stream). Ledger cap $48 since 2026-12-01 (owner: $18 approved earlier plus $30 for the sprint).",
+ "gpu": "T4-4C",
+ "segments": 1,
+ "segment_limit_seconds": 3000,
+ "seed": 398,
+ "ais_branch": "results/ais-47708696021",
+ "bank_chunks": [
+  [
+   {
+    "kind": "gen",
+    "ranges": "configs/timelate/tl-ranges.json",
+    "start": 0,
+    "count": 7000,
+    "stream": 1
+   }
+  ],
+  [
+   {
+    "kind": "gen",
+    "ranges": "configs/timelate/tl-ranges.json",
+    "start": 7000,
+    "count": 7000,
+    "stream": 2
+   }
+  ],
+  [
+   {
+    "kind": "gen",
+    "ranges": "configs/timelate/tl-quiet-ranges.json",
+    "start": 0,
+    "count": 3000,
+    "stream": 3
+   }
+  ],
+  [
+   {
+    "kind": "gen",
+    "ranges": "configs/timelate/tl-held-ranges.json",
+    "start": 0,
+    "count": 2000,
+    "stream": 4
+   }
+  ],
+  [
+   {
+    "kind": "gen",
+    "ranges": "configs/timelate/tl-shift2-ranges.json",
+    "start": 0,
+    "count": 6000,
+    "stream": 5
+   }
+  ],
+  [
+   {
+    "kind": "real",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 0,
+    "count": 1200,
+    "stream": 6,
+    "stride": 3
+   }
+  ],
+  [
+   {
+    "kind": "real",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 1200,
+    "count": 1200,
+    "stream": 7,
+    "stride": 3
+   }
+  ],
+  [
+   {
+    "kind": "real",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 2400,
+    "count": 1200,
+    "stream": 8,
+    "stride": 3
+   }
+  ],
+  [
+   {
+    "kind": "real",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 3600,
+    "count": 1200,
+    "stream": 9,
+    "stride": 3
+   }
+  ],
+  [
+   {
+    "kind": "real",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 4800,
+    "count": 1200,
+    "stream": 10,
+    "stride": 3
+   }
+  ],
+  [
+   {
+    "kind": "real",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 6000,
+    "count": 1200,
+    "stream": 11,
+    "stride": 3
+   }
+  ],
+  [
+   {
+    "kind": "real",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 7200,
+    "count": 1200,
+    "stream": 12,
+    "stride": 3
+   }
+  ],
+  [
+   {
+    "kind": "real",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 8400,
+    "count": 1200,
+    "stream": 13,
+    "stride": 3
+   }
+  ],
+  [
+   {
+    "kind": "real",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 9600,
+    "count": 1200,
+    "stream": 14,
+    "stride": 3
+   }
+  ],
+  [
+   {
+    "kind": "real",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 10800,
+    "count": 1200,
+    "stream": 15,
+    "stride": 3
+   }
+  ],
+  [
+   {
+    "kind": "wander",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 0,
+    "count": 1200,
+    "stream": 16,
+    "stride": 7
+   }
+  ],
+  [
+   {
+    "kind": "wander",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 1200,
+    "count": 1200,
+    "stream": 17,
+    "stride": 7
+   }
+  ],
+  [
+   {
+    "kind": "wander",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 2400,
+    "count": 1200,
+    "stream": 18,
+    "stride": 7
+   }
+  ],
+  [
+   {
+    "kind": "wander",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 3600,
+    "count": 1200,
+    "stream": 19,
+    "stride": 7
+   }
+  ],
+  [
+   {
+    "kind": "wander",
+    "split": "train",
+    "source": "sprint",
+    "engage": "configs/real/engage-sprint.json",
+    "start": 4800,
+    "count": 1200,
+    "stream": 20,
+    "stride": 7
+   }
+  ]
+ ],
+ "config": {
+  "updates": 20000,
+  "batch": 64,
+  "k": 16,
+  "seed": 398
+ }
+}
