@@ -1398,7 +1398,15 @@ everywhere; `ctl-w-k0.25-m` real 1.26 [1.09, 1.39], Annex B twins 0.77 (median 0
 (`experiments/20261205-wander-ctlw-confirm/`, spec 049's spent test days, seed 383, 395
 periods): real 1.06 [0.99, 1.14], median 1.05: **not confirmed** (selection on the 97 periods);
 twins 0.89 [0.80, 1.00] in range, about 0.7 in course and speed. `ctl` stands. Next (owner's
-choice): stop the real-track line, or a calibrated bank as the simulation stand-in. Seeds: none claimed; the next fresh seed is 396.
+choice): stop the real-track line, or a calibrated bank as the simulation stand-in. **Owner
+2026-12-06: "Calibrate the wander twin"** (`experiments/20261206-wander-calib/`, development on
+spent seeds): the v2 bank's overshoot was flattening residue; bank v3
+(`real/wander/bank-v3.npy`, each development period's quiet stretches spliced) plus a twin
+manoeuvre plan from `configs/real/real-ranges.json` (split keys `bank`, `twin_ranges`) brings
+real ÷ twin to 1.16 / 1.06 / 1.06 / 0.98 for `ctl` / C″ / IMM / EKF on spec 049's validation days.
+Registered (`experiments/20261206-wander-calib-decision/`, plan `configs/timelate/tl-wcal-a.json`,
+scorer `scripts/research/wander_calib_score.py`): band [1/1.5, 1.5] per system on the fresh pool.
+Seeds 396 validation, 397 test; the next fresh seed is 398.
 
 ## Stack (owner decisions, 2026-10-31)
 
