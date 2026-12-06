@@ -1,0 +1,126 @@
+name: Sprint 20 judge training (note 20)
+
+# Design A of docs/research/20-model-trawl.md on a Modal GPU. Push `s20train/<name>` with a plan
+# configs/s20/<name>.json: {gpu, segments: 1, segment_limit_seconds, seed, ais_branch,
+# bank_chunks: [[bank spec, ...], ...], config}. The ledger runs first (every results/gputrain-*
+# branch since SINCE, against CAP_USD), then the bank is built in parallel chunks on Actions
+# (real AIS tracks from the plan's results branch: training days only are read), merged, put on
+# the Modal volume, and the judge trained. Results: results/gputrain-s20-<name>-<run id>, where
+# the ledger counts them.
+
+on:
+  push:
+    branches: ["s20train/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: s20train-${{ github.ref }}
+  cancel-in-progress: false
+
+# Owner 2026-12-06: $30 of Modal for the research sprint, on top of December's $18 approved
+# before it ($16.12 spent). Raise CAP_USD only with a new approval.
+env:
+  CAP_USD: "48"
+  SINCE: "2026-12-01"
+
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.plan.outputs.name }}
+      chunks: ${{ steps.plan.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - id: plan
+        run: |
+          NAME="${GITHUB_REF_NAME#s20train/}"
+          test -f "configs/s20/$NAME.json"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "chunks=$(python3 -c "import json; print(json.dumps(list(range(len(json.load(open('configs/s20/$NAME.json'))['bank_chunks'])))))")" >> "$GITHUB_OUTPUT"
+      - name: Ledger
+        run: uv run python -m tma2.regress.ledger --cap-usd "$CAP_USD" --since "$SINCE" --plan "configs/s20/${{ steps.plan.outputs.name }}.json"
+  bank:
+    needs: ledger
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      matrix:
+        chunk: ${{ fromJSON(needs.ledger.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: Build the chunk
+        run: |
+          set -euo pipefail
+          PLAN="configs/s20/${{ needs.ledger.outputs.name }}.json"
+          python3 -c "import json,sys; p=json.load(open('$PLAN')); print(json.dumps(p['bank_chunks'][${{ matrix.chunk }}]))" > "$RUNNER_TEMP/spec.json"
+          if grep -q '"source": "sprint"' "$RUNNER_TEMP/spec.json"; then
+            BR=$(python3 -c "import json; print(json.load(open('$PLAN'))['ais_branch'])")
+            git fetch -q --depth 1 origin "$BR"
+            git checkout FETCH_HEAD -- real/ais-sprint
+          fi
+          SEED=$(python3 -c "import json; print(json.load(open('$PLAN'))['seed'])")
+          mkdir -p "$RUNNER_TEMP/bank"
+          uv run python -m tma2.s20.bank --seed "$SEED" --spec "$(cat "$RUNNER_TEMP/spec.json")" \
+            --out "$RUNNER_TEMP/bank/part-${{ matrix.chunk }}.npz" --work "$RUNNER_TEMP/work"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bank-${{ matrix.chunk }}
+          path: ${{ runner.temp }}/bank
+          retention-days: 3
+  train:
+    needs: [ledger, bank]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bank-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/parts
+      - name: Merge and put the bank on the volume
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$MODAL_TOKEN_ID" || { echo "MODAL_TOKEN_ID is not set (owner-only)"; exit 1; }
+          uv run python -m tma2.s20.bank --out "$RUNNER_TEMP/bank.npz" --merge "$RUNNER_TEMP"/parts/*.npz
+          sha256sum "$RUNNER_TEMP/bank.npz"
+          uv run --with modal modal volume put gitma2-regress "$RUNNER_TEMP/bank.npz" \
+            "s20/${{ needs.ledger.outputs.name }}-${{ github.run_id }}.npz"
+      - name: Train
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: |
+          set -euo pipefail
+          PLAN="configs/s20/${{ needs.ledger.outputs.name }}.json"
+          LIMIT=$(python3 -c "import json; print(json.load(open('$PLAN'))['segment_limit_seconds'] + 1500)")
+          timeout "$LIMIT" uv run --with modal modal run scripts/modal_s20.py --plan "$PLAN" \
+            --bank "${{ needs.ledger.outputs.name }}-${{ github.run_id }}.npz" --out "$RUNNER_TEMP/out" \
+            --run-name "s20-${{ needs.ledger.outputs.name }}-${{ github.run_id }}" --commit "${{ github.sha }}"
+      - name: Push the results branch
+        run: |
+          NAME="s20-${{ needs.ledger.outputs.name }}"
+          OUT="experiments/gputrain-runs/$NAME-${{ github.run_id }}"
+          mkdir -p "$OUT"
+          cp "$RUNNER_TEMP/out/"* "$OUT/"
+          cp "configs/s20/${{ needs.ledger.outputs.name }}.json" "$OUT/plan.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BR="results/gputrain-$NAME-${{ github.run_id }}"
+          git checkout --orphan "$BR"
+          git rm -rq --cached .
+          git add -f "$OUT"
+          git commit -qm "experiments: sprint 20 judge $NAME (run ${{ github.run_id }}, ${{ github.sha }})"
+          git push origin "$BR"

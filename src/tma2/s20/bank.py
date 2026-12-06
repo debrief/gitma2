@@ -62,14 +62,14 @@ def gen_periods(seed: int, ranges: str, start: int, count: int, work: Path) -> l
 
 
 def real_periods(kind: str, split: str, source: str, start: int, count: int,
-                 engage_cfg: dict[str, Any]) -> list[Any]:  # fmt: skip
+                 engage_cfg: dict[str, Any], stride: int = 1) -> list[Any]:  # fmt: skip
     from tma2.real.split import periods
 
     R = json.loads(Path(engage_cfg["target_ranges"]).read_text())
     kw: dict[str, Any] = {}
     if kind == "wander":
         kw = {"bank": "real/wander/bank-v3.npy", "twin_ranges": "configs/real/real-ranges.json"}
-    return periods(split, kind, start, count, engage_cfg, R, stride=1, source=source, **kw)
+    return periods(split, kind, start, count, engage_cfg, R, stride=stride, source=source, **kw)
 
 
 def build(seed: int, specs: list[dict[str, Any]], work: Path) -> dict[str, Any]:
@@ -89,7 +89,8 @@ def build(seed: int, specs: list[dict[str, Any]], work: Path) -> dict[str, Any]:
             cfg = json.loads(Path(spec["engage"]).read_text())
             cfg["seed"] = sub
             ps = real_periods(spec["kind"], spec["split"], spec.get("source", "sprint"),
-                              int(spec.get("start", 0)), int(spec["count"]), cfg)  # fmt: skip
+                              int(spec.get("start", 0)), int(spec["count"]), cfg,
+                              int(spec.get("stride", 1)))  # fmt: skip
         else:
             raise SystemExit(f"kind {spec['kind']!r}: one of {SOURCES}")
         before = len(src)
