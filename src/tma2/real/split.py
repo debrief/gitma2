@@ -31,6 +31,8 @@ MAX_DERIVED = 10
 SOURCES = {  # spec 052: a fresh pool of days beside spec 049's
     "049": (Path("configs/real/selection.json"), AIS),
     "052": (Path("configs/real/selection-052.json"), Path("real/ais-052")),
+    # note 20 (research sprint): a larger pool, raw rows on the results branch only
+    "sprint": (Path("configs/real/selection-sprint.json"), Path("real/ais-sprint")),
 }
 
 
