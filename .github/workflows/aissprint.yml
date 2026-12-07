@@ -1,0 +1,15 @@
+name: ais-fetch-sprint
+# Note 20 (research sprint, 2026-12-06): fetch the AIS days named in
+# configs/real/selection-sprint.json with ais-fetch.yml's jobs; the raw subset lands in
+# real/ais-sprint/ on results/ais-<run id> (never on main). Push a branch aissprint/<name>.
+on:
+  push:
+    branches: ["aissprint/**"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    uses: ./.github/workflows/ais-fetch.yml
+    with:
+      selection: configs/real/selection-sprint.json
+      outdir: real/ais-sprint

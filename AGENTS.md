@@ -1468,6 +1468,8 @@ owner 2026-12-04 "yes - please try option 1"; a registered study; in progress).
   clean data the cap is worse than the control at matched misses on quiet periods. No classical
   control for the probability was run. Nothing adopted; what follows is the owner's choice.
 - Seeds: 392 test, 393 stream, 394 validation, 395 test (all used); the next fresh seed is 396.
+- **Owner 2026-12-06: "follow recommendation. slides not necessary"**: no further judge training,
+  and no slides posts for specs 050 and 051.
 
 052 (slow course wander, `specs/052-course-wander/`; owner 2026-12-05 "Model slow course wander"
 after spec 049; **stopped at development by its rule; no registration, no fresh seed**; nothing
@@ -1515,7 +1517,23 @@ between validation and test, twin harder where the bound is tight (0.85) and eas
 (1.26). Later time-late simulation studies may score `ctl` on it beside Annex B. Write-up
 `site/blog/2026-12-07-wander-calibration.md`, slides `...-slides.md` (figures
 `scripts/research/calib_charts.py`). Seeds 396 validation, 397 test (used).
+**Owner 2026-12-06: "Close the real-track line"**; later time-late simulation studies may score
+`ctl` on the calibrated twin beside Annex B.
 The next fresh seed is 398.
+
+Research note 20 (research sprint, owner 2026-12-06: three radically different learned
+time-late designs, Modal up to $30, train and test on AIS; `docs/research/20-model-trawl.md`;
+development only, nothing registered). A larger AIS pool `configs/real/selection-sprint.json`
+(78 days: 51 training, 13 validation, 14 test, still sealed; raw rows on
+`results/ais-47708696021`, workflow `aissprint.yml`, split source `sprint`). B (range cost
+volume) stopped at its free kill test; C (amortised posterior with importance weights) held
+untrained; A, a contrastive judge of tracks on the same bearing lines (`src/tma2/s20/`,
+`s20train.yml`, `s20alt.yml`, `scripts/research/s20_*.py`; $0.73 on Modal), gains nothing:
+re-ranking `ctl`'s track 1.00 everywhere (by construction), choosing among `ctl`'s own
+histories 1.07 [0.94, 1.21] real and 0.89 twin with the evidence, a constant rule alone
+(`experiments/20261206-s20-killtests/`, `experiments/20261207-s20-a-dev/`, with `review.md`).
+The best of `ctl`'s top three histories by evidence is about 1.2 better than its declaration
+(hindsight). Seed 398 claimed (spec 053 stream); the next fresh seed is 399.
 
 ## Stack (owner decisions, 2026-10-31)
 
