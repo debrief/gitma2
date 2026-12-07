@@ -1,0 +1,85 @@
+name: Sprint 20 ctl alternatives (note 20)
+
+# Design A, step 2: store ctl's runner-up histories (scripts/research/s20_alt.py) in shards, CPU
+# only. Push `s20alt/<name>` with configs/s20/alt-<name>.json:
+# {plan, splits: {name: periods}, shard_size}. Results: results/s20alt-<name>-<run id>.
+
+on:
+  push:
+    branches: ["s20alt/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.p.outputs.name }}
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          NAME="${GITHUB_REF_NAME#s20alt/}"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          python3 - "configs/s20/alt-$NAME.json" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          sz = r["shard_size"]
+          m = [{"split": k, "start": s, "n": min(sz, n - s)}
+               for k, n in r["splits"].items() for s in range(0, n, sz)]
+          print("matrix=" + json.dumps({"include": m}))
+          PY
+  run:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: Solve
+        run: |
+          set -euo pipefail
+          PLAN=$(python3 -c "import json; print(json.load(open('configs/s20/alt-${{ needs.setup.outputs.name }}.json'))['plan'])")
+          mkdir -p "$RUNNER_TEMP/out"
+          uv run python scripts/research/s20_alt.py --plan "$PLAN" --split "${{ matrix.split }}" \
+            --start "${{ matrix.start }}" --count "${{ matrix.n }}" \
+            --out "$RUNNER_TEMP/out/${{ matrix.split }}.${{ matrix.start }}.npz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alt-${{ matrix.split }}-${{ matrix.start }}
+          path: ${{ runner.temp }}/out
+          retention-days: 3
+  collect:
+    needs: [setup, run]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: alt-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/out
+      - name: Push the results branch
+        run: |
+          NAME="${{ needs.setup.outputs.name }}"
+          OUT="experiments/s20alt-runs/$NAME-${{ github.run_id }}"
+          mkdir -p "$OUT"
+          cp "$RUNNER_TEMP/out/"*.npz "$OUT/"
+          cp "configs/s20/alt-$NAME.json" "$OUT/run.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BR="results/s20alt-$NAME-${{ github.run_id }}"
+          git checkout --orphan "$BR"
+          git rm -rq --cached .
+          git add -f "$OUT"
+          git commit -qm "experiments: sprint 20 ctl alternatives $NAME (run ${{ github.run_id }}, ${{ github.sha }})"
+          git push origin "$BR"
