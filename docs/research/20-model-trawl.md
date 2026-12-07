@@ -147,6 +147,40 @@ allowance; December spend before this sprint $16.12). Development readings on sp
 (341, 383 and spec 049's validation days); a survivor is registered and scored once on fresh
 seeds and fresh AIS days, with a critical review.
 
+## Outcome (2026-12-07): none of the three solves the problem
+
+Development data only; nothing registered, no fresh seed or AIS test day opened. Modal spend
+$0.73 of the sprint's $30.
+
+- **B, range cost volume: stopped at its free kill test.** A hand-cost path through the lattice
+  is 6 to 11 times worse than `ctl` (`experiments/20261206-s20-killtests/`): in a 20-minute
+  window range rate is set by the bearings' curvature alone, so range information is not local
+  and these two hand-tuned cost forms (20 periods) cannot hold it.
+- **C, amortised posterior with importance weights: held, not trained.** Its idealised check
+  passes (0.70% effective on Annex B, 0.13% shifted), but its weights carry `ctl`'s own prior and
+  likelihood, so at best it returns `ctl`'s posterior, and it cannot reach the real-track gap.
+- **A, reshaped as a learned judge of tracks on the same bearing lines** (cheaper than the
+  diffusion prior, same job; `src/tma2/s20/`). Trained contrastively on 39,025 periods (generator
+  tracks, real AIS targets of 51 training days, wander twins; no range features). It finds the
+  truth among 16 deformations in 0.87 of held-out periods, yet:
+  - re-ranking `ctl`'s track along its bearing lines changes nothing (ctl ÷ judge 1.00 on 130
+    real, 130 calibrated-twin, 58 Annex B and 59 shifted periods), by construction: its
+    negatives all kink at the ownship's turns, so it learned that shortcut;
+  - shown the truth beside `ctl`'s track, it prefers the truth on real targets in 0.59 (about
+    two standard errors from a coin) and not on simulated ones (0.43 Annex B, 0.16 shifted);
+  - choosing among `ctl`'s own histories (owner 2026-12-07): alone a constant rule (always no
+    manoeuvre, 0.46 real), added to the evidence 1.07 [0.94, 1.21] real and 0.89 [0.79, 1.00]
+    twin, and no weight rescues it. By the owner's rule
+    nothing more was spent (`experiments/20261207-s20-a-dev/`).
+
+What the sprint adds to the record: the best of `ctl`'s top three histories by evidence is
+about 1.2 times better in range than its declaration on real and twin periods (best of all
+refits in hindsight 2.4, an upper limit scored on its own selection error), so choosing among
+histories still leaves something; a plausibility judge that does not see the bearings cannot choose, because the
+histories it would prefer fit the bearings worse. A learned chooser would have to be trained on
+`ctl`'s own candidate sets (hard negatives, with the bearings' fit as an input): that is a
+learned evidence, close to specs 016 and 051, which did not beat `ctl`.
+
 ## Sources from the literature pass
 
 Opened: DPS (arXiv 2209.14687); deep equilibrium inverse problems (2102.07944); DiffuTraj

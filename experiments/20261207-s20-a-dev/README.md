@@ -19,10 +19,12 @@ within 0.95 to 1.003.
 | Annex B | 60 | 0.43 | 0.43 |
 | Shifted | 62 | 0.16 | 0.13 |
 
-Reading: scaling ctl's track along its own bearing lines puts kinks at the ownship's turns,
-which the judge rightly rejects, so the class around ctl never holds a truth-like candidate.
-The signal on real tracks would need other smooth candidates (ctl's alternative histories,
-refitted) to act on. Development data only; the preference is computed with the truth.
+Reading (corrected by review): the null is by construction. Every training negative kinks at
+the ownship's turns and the features include the ownship's velocity change, so the judge learned
+that shortcut and λ = 1 wins for any base track; the 0.87 measures it. The class around `ctl`
+does hold g = log(r_true / r_ctl), but 57 constants and 255 random draws do not search for it.
+The preference figures are weak: 0.59 of 130 is about two standard errors from 0.5, and 0.77 is
+conditioned on a quantity defined from the truth. Development data only.
 
 ## Step 2: the judge chooses among ctl's own histories (owner 2026-12-07)
 
@@ -39,9 +41,13 @@ stored run by up to about 0.8 km on another CPU family, so it is the base here).
 | Judge + evidence (equal weight, not tuned) | 1.069 [0.944, 1.206], median 1.00 | 0.887 [0.788, 0.997] |
 | Best in hindsight (oracle) | 2.376 [2.102, 2.708], median 1.94 | 2.164 [1.934, 2.424] |
 
-The judge alone leaves `ctl`'s choice in 95% of periods and is twice as bad: it cannot see the
-bearings, so it prefers smooth histories that fit them badly. Added to the evidence it is not
-separated from `ctl` on real tracks and harms on the twin. By the owner's rule (retrain only
-if the pick helps on real tracks with no loss on the twin) nothing more is spent. The headroom
-among `ctl`'s own histories is large (about 2.4 in range), so choosing is the limit, as specs
-013 to 016 found for the evidence; a judge trained on deformations does not supply it.
+The judge alone is a constant rule: it picks the no-manoeuvre history in 130 of 130 real and
+128 of 130 twin periods (it keeps `ctl`'s choice in about 5%); it cannot see the bearings, and
+the truth never outscores every candidate (0 of 130). Added to the evidence it is not
+separated from `ctl` on real tracks and harms on the twin; no weight rescues it (over 0.01 to 3,
+real peaks at 1.063 [0.96, 1.17], twin at most 0.99; restricted to the declared count 1.09
+[0.97, 1.22] and 0.92). By the owner's rule (retrain only
+if the pick helps on real tracks with no loss on the twin) nothing more is spent. The best-in-hindsight 2.4 is an upper limit that picks among about 14 refits by the error it is
+scored on (it is about 4 times better than the record's true-history reference); the best of
+`ctl`'s top three by evidence is 1.19 [1.10, 1.29] real and 1.18 twin, a random pick 0.83 and
+0.76: about 1.2 is the usable figure. Review: `review.md`.
