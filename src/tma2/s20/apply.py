@@ -7,7 +7,8 @@ deformations around the best constant. The judged track is the best candidate (`
 the energy-weighted mean of g at temperature 1 (``-mean``). Errors are the scorer's
 (``row_errors``) against ``trk_truth``.
 
-    python -m tma2.s20.apply --record <dir>/<split>.errors.npz --weights judge.pt --config cfg.json \
+    python -m tma2.s20.apply --record <dir>/<split>.errors.npz --weights judge.pt \
+        --config cfg.json \
         --base ctl-d1-q0.01 --out <dir>/<split>.judge.npz
 """
 
@@ -40,14 +41,15 @@ def judge_period(model: Judge, own: np.ndarray, base: np.ndarray, draws: int, ge
     """own, base [n, 2] positions -> judged positions [n, 2] (max and mean) and stage-1 curve."""
     o, n = _pad(own)
     b, _ = _pad(base)
-    O = torch.from_numpy(o).double()[None].to(device)
+    O = torch.from_numpy(o).double()[None].to(device)  # noqa: E741
     B = torch.from_numpy(b).double()[None].to(device)
     mask = (torch.arange(T, device=device) < n)[None]
     rel = B - O
 
     def score(g: torch.Tensor) -> torch.Tensor:  # g [K, T]
         cand = (O[:, None] + rel[:, None] * torch.exp(g)[None, ..., None]).float()
-        return model(features(O.float(), cand, mask), mask[:, 1:])[0].double()
+        e: torch.Tensor = model(features(O.float(), cand, mask), mask[:, 1:])[0].double()
+        return e
 
     consts = torch.linspace(-0.7, 0.7, 57, device=device, dtype=torch.float64)
     g1 = consts[:, None].expand(-1, T)

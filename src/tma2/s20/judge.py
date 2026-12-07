@@ -133,7 +133,8 @@ class Judge(nn.Module):
             x = x + conv(torch.nn.functional.silu(norm(x))) * m
         mean = (x * m).sum(-1) / m.sum(-1).clamp_min(1)
         mx = (x + (m - 1) * 1e4).amax(-1)
-        return self.head(torch.cat([mean, mx], -1)).view(b, k)
+        out: Tensor = self.head(torch.cat([mean, mx], -1)).view(b, k)
+        return out
 
 
 def batch_from(bank: dict[str, np.ndarray], idx: np.ndarray, device: Any) -> tuple[Tensor, ...]:
@@ -155,4 +156,6 @@ def candidates(own: Tensor, tgt: Tensor, g: Tensor) -> Tensor:
 def class_loss(model: Judge, own: Tensor, tgt: Tensor, mask: Tensor, g: Tensor) -> Tensor:
     cand = candidates(own, tgt, g)
     e = model(features(own, cand, mask), mask[:, 1:])
-    return nn.functional.cross_entropy(e, torch.zeros(e.shape[0], dtype=torch.long, device=e.device))
+    return nn.functional.cross_entropy(
+        e, torch.zeros(e.shape[0], dtype=torch.long, device=e.device)
+    )

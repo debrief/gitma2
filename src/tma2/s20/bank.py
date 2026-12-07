@@ -79,12 +79,18 @@ def build(seed: int, specs: list[dict[str, Any]], work: Path) -> dict[str, Any]:
     ``derive_seed(seed, stream)``: the engagements for ``gen``, the ownships for the others."""
     from tma2.sim.prng import derive_seed
 
-    ov, tv, off, n, src = [], [], [], [], []
-    names = []
+    ov: list[Any] = []
+    tv: list[Any] = []
+    off: list[Any] = []
+    n: list[int] = []
+    src: list[int] = []
+    names: list[str] = []
     for k, spec in enumerate(specs):
         sub = int(derive_seed(np.uint64(seed), int(spec.get("stream", k)))) % (2**53)
         if spec["kind"] == "gen":
-            ps = gen_periods(sub, spec["ranges"], int(spec.get("start", 0)), int(spec["count"]), work)
+            ps = gen_periods(
+                sub, spec["ranges"], int(spec.get("start", 0)), int(spec["count"]), work
+            )
         elif spec["kind"] in ("real", "wander", "twin"):
             cfg = json.loads(Path(spec["engage"]).read_text())
             cfg["seed"] = sub
@@ -132,7 +138,7 @@ def merge(paths: list[str], out: str) -> None:
     res["source"] = np.concatenate(src)
     res["source_names"] = np.array(names)
     res["seed"] = parts[0]["seed"]
-    np.savez(out, **res)
+    np.savez(out, **res)  # type: ignore[arg-type]
     print(f"{out}: {len(res['points'])} periods from {len(paths)} parts")
 
 

@@ -1,6 +1,7 @@
 """Train the range-function judge (note 20, design A) on a bank (``tma2.s20.bank``).
 
-    python -m tma2.s20.train --bank bank.npz --config '{"updates": 2000}' --out <dir> [--device cuda]
+    python -m tma2.s20.train --bank bank.npz --config '{"updates": 2000}' --out <dir> \
+        [--device cuda]
 
 Validation: a held-out tenth of the bank (by index hash), the share of classes whose truth is
 ranked first among K and the mean rank, read every ``every`` updates; the last weights and a
@@ -13,6 +14,7 @@ import argparse
 import json
 import time
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import torch
@@ -27,10 +29,15 @@ def split_index(n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
 
 
 @torch.no_grad()
-def evaluate(model: Judge, bank: dict, idx: np.ndarray, cfg: JudgeConfig, device: str) -> dict:
+def evaluate(
+    model: Judge, bank: dict[str, Any], idx: np.ndarray, cfg: JudgeConfig, device: str
+) -> dict[str, Any]:
     model.eval()
     gen = torch.Generator(device=device).manual_seed(cfg.seed + 7)
-    first, ranks, losses, by_src = [], [], [], {}
+    first: list[bool] = []
+    ranks: list[int] = []
+    losses: list[float] = []
+    by_src: dict[str, list[bool]] = {}
     for s in range(0, len(idx), cfg.batch):
         part = idx[s : s + cfg.batch]
         own, tgt, mask = batch_from(bank, part, device)
@@ -39,8 +46,9 @@ def evaluate(model: Judge, bank: dict, idx: np.ndarray, cfg: JudgeConfig, device
 
         e = model(features(own, candidates(own, tgt, g), mask), mask[:, 1:])
         r = (e[:, 1:] >= e[:, :1]).sum(1)
-        losses.append(float(torch.nn.functional.cross_entropy(
-            e, torch.zeros(len(part), dtype=torch.long, device=device), reduction="sum")))  # fmt: skip
+        zero = torch.zeros(len(part), dtype=torch.long, device=device)
+        ce = torch.nn.functional.cross_entropy(e, zero, reduction="sum")
+        losses.append(float(ce))
         first += (r == 0).tolist()
         ranks += r.tolist()
         for src, ok in zip(bank["source"][part].tolist(), (r == 0).tolist(), strict=True):
@@ -54,7 +62,9 @@ def evaluate(model: Judge, bank: dict, idx: np.ndarray, cfg: JudgeConfig, device
     }
 
 
-def train(bank_path: str, cfg: JudgeConfig, out: Path, device: str, limit_s: float) -> dict:
+def train(
+    bank_path: str, cfg: JudgeConfig, out: Path, device: str, limit_s: float
+) -> dict[str, Any]:
     t0 = time.time()
     z = np.load(bank_path)
     bank = {k: z[k] for k in z.files}
@@ -62,7 +72,9 @@ def train(bank_path: str, cfg: JudgeConfig, out: Path, device: str, limit_s: flo
     torch.manual_seed(cfg.seed)
     model = Judge(cfg).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, cfg.lr, total_steps=cfg.updates, pct_start=0.05)
+    sched = torch.optim.lr_scheduler.OneCycleLR(
+        opt, cfg.lr, total_steps=cfg.updates, pct_start=0.05
+    )
     gen = torch.Generator(device=device).manual_seed(cfg.seed)
     rng = np.random.default_rng(cfg.seed)
     log = []
@@ -79,13 +91,15 @@ def train(bank_path: str, cfg: JudgeConfig, out: Path, device: str, limit_s: flo
         g = deformations(cfg.batch, cfg.k, own.shape[1], gen, cfg.small_share, device)
         loss = class_loss(model, own, tgt, mask, g)
         opt.zero_grad()
-        loss.backward()
+        loss.backward()  # type: ignore[no-untyped-call]
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
         sched.step()
         if (u + 1) % every == 0 or u + 1 == cfg.updates:
             ev = evaluate(model, bank, va[:4096], cfg, device)
-            log.append({"update": u + 1, "train_loss": float(loss), **ev, "seconds": time.time() - t0})
+            log.append(
+                {"update": u + 1, "train_loss": float(loss), **ev, "seconds": time.time() - t0}
+            )
             print(json.dumps(log[-1]), flush=True)
         if time.time() - t0 > limit_s:
             stopped = "time"

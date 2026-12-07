@@ -85,10 +85,10 @@ def nodes(t, z, v, ox, oy, anchors, half, sigma, iters=3):
         lam = np.full(nb, 1e-2)
 
         def resid(thv, vx, vy):
-            px_, py_ = ox[k] + R * np.sin(thv), oy[k] + R * np.cos(thv)
-            X = px_[:, None] + vx[:, None] * tt[None] - ox_[None]
-            Y = py_[:, None] + vy[:, None] * tt[None] - oy_[None]
-            return X, Y, wrap(zz[None] - np.arctan2(X, Y)) / sigma
+            px_, py_ = ox[k] + R * np.sin(thv), oy[k] + R * np.cos(thv)  # noqa: B023
+            X = px_[:, None] + vx[:, None] * tt[None] - ox_[None]  # noqa: B023
+            Y = py_[:, None] + vy[:, None] * tt[None] - oy_[None]  # noqa: B023
+            return X, Y, wrap(zz[None] - np.arctan2(X, Y)) / sigma  # noqa: B023
 
         def total(res, vx, vy):
             return (res**2).sum(1) + (vx**2 + vy**2) / 15.0**2
@@ -194,9 +194,7 @@ def dp_var(cost, pos, vel, dtv, unary_w, sp, sv, cap):
         mid = 0.5 * (vel[i][:, None] + vel[i + 1][None])
         d = pos[i + 1][None] - pos[i][:, None] - mid * dtv[i]
         dv = vel[i + 1][None] - vel[i][:, None]
-        pair.append(
-            (d**2).sum(-1) / (2 * sp**2) + np.minimum((dv**2).sum(-1) / (2 * sv**2), cap)
-        )
+        pair.append((d**2).sum(-1) / (2 * sp**2) + np.minimum((dv**2).sum(-1) / (2 * sv**2), cap))
     u = unary_w * cost
     f = np.zeros((na, nb))
     f[0] = u[0]
@@ -243,9 +241,11 @@ def main() -> None:
         if isinstance(v, dict) and "control_over_model" in v:
             c = v["control_over_model"]
             th = " ".join(f"{x['ratio']:.2f}" for x in v["thirds"])
-            print(f"{k}: {c['ratio']:.2f} [{c['lo']:.2f},{c['hi']:.2f}] med {c['median']:.2f} "
-                  f"thirds {th} course {v['control_over_model_course']['ratio']:.2f} "
-                  f"eff {v['efficiency']['range']:.2f} tight {v['efficiency']['range_tight']:.2f}")
+            print(
+                f"{k}: {c['ratio']:.2f} [{c['lo']:.2f},{c['hi']:.2f}] med {c['median']:.2f} "
+                f"thirds {th} course {v['control_over_model_course']['ratio']:.2f} "
+                f"eff {v['efficiency']['range']:.2f} tight {v['efficiency']['range_tight']:.2f}"
+            )
 
 
 if __name__ == "__main__":

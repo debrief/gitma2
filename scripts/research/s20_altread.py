@@ -34,7 +34,7 @@ from tma2.timelate.score import row_errors  # noqa: E402
 def energies(model: Judge, own: np.ndarray, tracks: list[np.ndarray]) -> np.ndarray:
     o, n = _pad(own)
     cs = np.stack([_pad(t)[0] for t in tracks])
-    O = torch.from_numpy(o).float()[None]
+    O = torch.from_numpy(o).float()[None]  # noqa: E741
     mask = (torch.arange(T) < n)[None]
     return model(features(O, torch.from_numpy(cs).float()[None], mask), mask[:, 1:])[0].numpy()
 
@@ -94,7 +94,9 @@ def main() -> None:
     res = {s: one(s, Path(a.alt), Path(a.record), model) for s in a.splits}
     Path(a.out).write_text(json.dumps(res, indent=1) + "\n")
     for s, r in res.items():
-        print(f"{s}: {r['periods']} periods, judge keeps ctl's choice in {r['judge_keeps_declared']:.2f}")
+        print(
+            f"{s}: {r['periods']} periods, judge keeps ctl's choice in {r['judge_keeps_declared']:.2f}"
+        )
         for k in ("judge", "judge+ev", "best"):
             c = r[k]["control_over_model"]
             print(f"  ctl ÷ {k:9s} range {c['ratio']:.3f} [{c['lo']:.3f}, {c['hi']:.3f}] med "
