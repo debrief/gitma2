@@ -77,6 +77,7 @@ class RegressorConfig:
     # that build the next updates' period batches while the GPU trains (the batches are the same
     # pure function of the update, so a run's stream does not depend on it).
     prefetch_workers: int = 0
+    velocity_weight: float = 1.0  # loss weight of the velocity components beside ln range
 
     def __post_init__(self) -> None:
         if self.error_mix and self.data != "scenarios":
@@ -124,6 +125,7 @@ PERIOD_FIELDS = (
     "geometry",
     "pass_decay",
     "prefetch_workers",
+    "velocity_weight",
 )
 """Spec 016's additions to the configuration (to enter ``schema/tma.yaml`` with that spec's
 schema change)."""
@@ -253,12 +255,19 @@ class Regressor(nn.Module):
         return res
 
 
-def beta_nll(mean: Tensor, logvar: Tensor, y: Tensor, w: Tensor, beta: float) -> Tensor:
-    """β-weighted Gaussian negative log-likelihood over supervised tokens (w [B, T] in {0, 1})."""
+def beta_nll(
+    mean: Tensor, logvar: Tensor, y: Tensor, w: Tensor, beta: float, velocity_weight: float = 1.0
+) -> Tensor:
+    """β-weighted Gaussian negative log-likelihood over supervised tokens (w [B, T] in {0, 1}).
+    ``velocity_weight`` scales the two velocity components' terms (range stays at 1)."""
     var = logvar.exp()
     nll = 0.5 * (logvar + (y - mean) ** 2 / var)
     if beta > 0:
         nll = nll * var.detach() ** beta
+    if velocity_weight != 1.0:
+        k = torch.ones(nll.shape[-1], device=nll.device, dtype=nll.dtype)
+        k[1:] = velocity_weight
+        nll = nll * k
     return (nll.sum(dim=-1) * w).sum() / w.sum().clamp_min(1.0)
 
 

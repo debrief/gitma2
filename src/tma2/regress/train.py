@@ -96,7 +96,7 @@ def period_loss(
         parts = {}
         for k, (mean, logvar, logit) in enumerate(passes):
             wk = cfg.pass_decay ** (len(passes) - 1 - k)
-            state = beta_nll(mean, logvar, y, w, cfg.beta)
+            state = beta_nll(mean, logvar, y, w, cfg.beta, cfg.velocity_weight)
             man = manoeuvre_bce(logit, label, w)
             total = total + wk * (state + cfg.manoeuvre_weight * man)
             norm += wk
@@ -109,7 +109,7 @@ def period_loss(
         else:
             mean, logvar = model(f, 0, mask)
     mean, logvar = mean.float(), logvar.float()
-    state = beta_nll(mean, logvar, y, w, cfg.beta)
+    state = beta_nll(mean, logvar, y, w, cfg.beta, cfg.velocity_weight)
     parts = {"state": state, "mean": mean, "y": y, "w": w}
     if not cfg.manoeuvre_head:
         return state, parts
