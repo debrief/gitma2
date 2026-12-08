@@ -28,6 +28,8 @@ image = (
     .uv_pip_install("torch==2.15.0", "numpy", "numba", "safetensors", "pydantic>=2")
     .add_local_python_source("tma2")
     .add_local_dir(str(ROOT / "configs"), remote_path="/root/configs")
+    # overnight AIS model (2026-12-08): the calibrated wander bank (spec 052) the AIS mix reads
+    .add_local_dir(str(ROOT / "real" / "wander"), remote_path="/root/real/wander")
 )
 app = modal.App("gitma2-regress", image=image)
 volume = modal.Volume.from_name("gitma2-regress", create_if_missing=True)
@@ -46,6 +48,7 @@ def _segment(plan_json: str, run_name: str, commit: str, init: bytes = b"") -> t
     if not torch.cuda.is_available():
         raise RuntimeError("no GPU in the container")
     os.chdir("/root")  # the plan's ranges path is relative to the repository root
+    os.environ.setdefault("TMA2_BANK_DIR", "/vol/banks")  # banks put there by aisbank.yml
     work = Path("/vol") / run_name
     init_path = None
     if init:  # spec 037: the checkpoint a fine-tune starts from (checked by digest in train)
@@ -103,6 +106,25 @@ def segment_a100(
     return _segment(plan_json, run_name, commit, init)
 
 
+# Overnight AIS model (2026-12-08): eight reserved cores and 16 GiB for the prefetch workers that
+# build the AIS engagements (real.tengage, about 6 ms each in Python) while the GPU trains.
+_OPTS8 = {**_OPTS, "cpu": 8.0, "memory": 16384}
+
+
+@app.function(gpu="T4", **_OPTS8)
+def segment_t4c8(
+    plan_json: str, run_name: str, commit: str, init: bytes = b""
+) -> tuple[str, bytes]:
+    return _segment(plan_json, run_name, commit, init)
+
+
+@app.function(gpu="L4", **_OPTS8)
+def segment_l4c8(
+    plan_json: str, run_name: str, commit: str, init: bytes = b""
+) -> tuple[str, bytes]:
+    return _segment(plan_json, run_name, commit, init)
+
+
 SEGMENTS = {
     "T4": segment_t4,
     "T4-4C": segment_t4c4,
@@ -110,6 +132,8 @@ SEGMENTS = {
     "A10": segment_a10,
     "L40S": segment_l40s,
     "A100-40GB": segment_a100,
+    "T4-8C": segment_t4c8,
+    "L4-8C": segment_l4c8,
 }
 GPUS = tuple(SEGMENTS)  # a plan's "gpu" (default T4)
 
