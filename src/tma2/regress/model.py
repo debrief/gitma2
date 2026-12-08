@@ -73,6 +73,10 @@ class RegressorConfig:
     refine_layers: int = 0
     geometry: bool = True
     pass_decay: float = 0.8  # loss weight of pass k of K: pass_decay ** (K − k)
+    # Overnight AIS model (2026-12-08; omitted from ``to_json`` at its default): worker processes
+    # that build the next updates' period batches while the GPU trains (the batches are the same
+    # pure function of the update, so a run's stream does not depend on it).
+    prefetch_workers: int = 0
 
     def __post_init__(self) -> None:
         if self.error_mix and self.data != "scenarios":
@@ -119,6 +123,7 @@ PERIOD_FIELDS = (
     "refine_layers",
     "geometry",
     "pass_decay",
+    "prefetch_workers",
 )
 """Spec 016's additions to the configuration (to enter ``schema/tma.yaml`` with that spec's
 schema change)."""
