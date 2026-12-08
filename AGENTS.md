@@ -2150,3 +2150,15 @@ seeds per carried configuration; nothing above OFFICIAL, mock data only.
   jobs at all, silently: split large runs and merge them with `tlmerge.yml`. A run's last shard past
   the end of the period pool is empty and fails, which skips scoring: size runs to the pool, or
   score through `tlmerge.yml`.
+
+054 (the overnight AIS model, owner 2026-12-08: "a large model trained on AIS overnight"; choices
+by card: A, spec 050's refining whole-period model scaled up; training mix in thirds, real AIS
+targets of the sprint pool's training days, their calibrated wander twins, spec 016's mix; a
+large model, 8 layers x 384, about 21 million parameters, on an L4 with eight cores, beside a
+control of stage 1b's size warm-started from stage 1b on the same mix, at most about $21).
+Code: `real/tbank.py` (bank of training-day target tracks, `aisbank.yml` puts it on the Modal
+volume at `banks/`), `real/tengage.py` (engagements around a banked track; the ownship plans its
+legs on the bearing alone, `configs/regress/ais-engage.json`, because the long simulator's ownship
+reacts to the true range, which a network reading the ownship track could learn), `sources` in a
+period mix (`configs/regress/ais-mix.json`, families `ais` and `wander`), `prefetch_workers`
+(identical stream). Seeds 399 and 400 streams, 401 test; the next fresh seed is 402.
