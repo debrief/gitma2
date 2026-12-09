@@ -24,7 +24,13 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from rf_stage1 import CONTROL, UNDETERMINED, efficiency, reading  # noqa: E402
+from rf_stage1 import CONTROL, UNDETERMINED, efficiency, medians, paired, reading  # noqa: E402
+
+OTHERS = (
+    "c2",
+    "history-fixed",
+    "ctl",
+)  # C'' as a track, the true-structure reference, ctl undeclared
 
 from tma2.regress.model import RegressorConfig  # noqa: E402
 from tma2.regress.period_data import inputs_of  # noqa: E402
@@ -95,11 +101,12 @@ def main() -> None:
     ap.add_argument("--model", action="append", default=[])
     ap.add_argument("--out", required=True)
     ap.add_argument("--splits", default="")
+    ap.add_argument("--run", default="", help="the run file (a merged record has none)")
     a = ap.parse_args()
     torch.set_num_threads(4)
     rec = Path(a.record)
     plan = json.loads((rec / "plan.json").read_text())
-    run = json.loads((rec / "run.json").read_text())
+    run = json.loads((Path(a.run) if a.run else rec / "run.json").read_text())
 
     def load(spec: str) -> tuple[str, torch.nn.Module]:
         name, rest = spec.split("=", 1)
@@ -126,7 +133,14 @@ def main() -> None:
                 e = np.concatenate(
                     [row_errors(t, tr)[::EVERY] for t, tr in zip(trk, truth, strict=True)]
                 )
-                r[f"{name}/pass{k + 1}"] = reading(e, ctl, period, bound, det)
+                rd = reading(e, ctl, period, bound, det)
+                mm = medians(e[:, 0], period, det)
+                rd["others_over_model"] = {
+                    o: paired(medians(z[f"err_{o}"][:, 0].astype(np.float64), period, det), mm)
+                    for o in OTHERS
+                    if f"err_{o}" in z.files
+                }
+                r[f"{name}/pass{k + 1}"] = rd
         res[split] = r
         print(split, {k: round(v["control_over_model"]["ratio"], 3) for k, v in r.items()
                       if "control_over_model" in v}, flush=True)  # fmt: skip
