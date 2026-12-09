@@ -1,8 +1,8 @@
 # Spec 054 decision record: the overnight AIS models on the sealed test days
 
-**DRAFT, not binding.** It binds when the owner has answered
-how Annex B harm counts, and the digests below are filled and committed. Nothing on the sprint
-pool's test days has been read.
+**Binding** from the commit that adds this line (2026-12-09 23:00 UTC). Owner's card, 2026-12-09
+22:53 UTC: "Real AIS decides, Annex B reported". Nothing on the sprint pool's test days had been
+read before it bound.
 
 ## What is decided
 
@@ -14,8 +14,8 @@ range error on real AIS target tracks of the sprint pool's 14 sealed test days (
 - **G1 to G3** (real-test, 180 periods planned): `ctl` ÷ ais-big-sK, period bootstrap. Gain for
   a seed if the lower limit is above 1. **The configuration shows a gain if all three seeds do.**
 - **H1 to H3** (Annex B, seed 401, 200 periods planned): `ctl` ÷ ais-big-sK. Harm for a seed if
-  the upper limit is below 1. How harm counts is the owner's (card of 2026-12-09); recommended:
-  reported beside, not blocking.
+  the upper limit is below 1. By the owner's choice, harm is reported beside the
+  decision and does not block it.
 - Reported beside, no rule: on real-test, wander-test and Annex B, `ctl` ÷ ais-ctl (stage 1b's
   size warm-started, one seed), `ctl` ÷ s1b (simulation only), `ctl` ÷ ais-smooth (classical
   AIS-fitted smoother, `src/tma2/timelate/aissmooth.py` sha256 0a464fc3...,
@@ -35,12 +35,14 @@ H 0.72 / 0.80 / 0.73. The forecasts are restatements of that read.
 2. `scripts/research/ais054_smooth.py` (ais-smooth from `ctl`'s stored track) and
    `scripts/research/ais054_read.py` (models on CPU, pass 4 read) on the record, once.
 
-## Binds (to fill)
+## Binds
 
-- plan `configs/timelate/tl-054-test.json` sha256: TBD
+- plan `configs/timelate/tl-054-test.json` sha256: de23aa54726b83289b22c3e2bd52cd800bab8f270765df5d37e56c95ae25cf0f
+- run `configs/timelate/runs/ais054-test.json` sha256: 765f7d9b321dbc3edb96987783b327deda6fe4e0d676ccde77140360f8635804
 - checkpoints: ais-big-s1 d2347915..., ais-big-s2 891f0179..., ais-big-s3 d8fd65f6..., ais-ctl
   968a963f..., s1b 9e875ff7...
-- reader and smoother scripts at commit: TBD
+- reader `scripts/research/ais054_read.py` sha256 17ee6f0f0eb370d83a1ea264bf67caad505522cbd970507433050acda78430ee; smoother runner
+  `scripts/research/ais054_smooth.py` sha256 ebbe016762afa3db962d701c3b3b512ca04a79d8e5719deacef227bebd436a25; code at commit cccf5b055b3ea773153707f3ceca04770b049343
 
 ## Limits stated now
 
