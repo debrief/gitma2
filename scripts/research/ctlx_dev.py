@@ -50,11 +50,21 @@ def _setup() -> None:
 
 
 def build(kind: str, start: int, count: int) -> list:
+    """``realnf``: the real periods with the same noise draws times 0 (the solver's stated
+    sigma unchanged)."""
     from tma2.real.split import periods as real_periods
 
     ecfg = json.loads(Path(ENGAGE).read_text())
+    sigma = float(ecfg["noise_sigma_rad"])
     rr = json.loads(Path(ecfg["target_ranges"]).read_text())
-    return real_periods("validation", kind, start, count, ecfg, rr, 12)
+    if kind == "realnf":
+        ecfg = {**ecfg, "noise_sigma_rad": 0.0}
+    ps = real_periods(
+        "validation", "twin" if kind == "twin" else "real", start, count, ecfg, rr, 12
+    )
+    for p in ps:
+        p.meta["parameters"]["noise_sigma_rad"] = sigma
+    return ps
 
 
 def _task(args: tuple) -> dict:
@@ -65,7 +75,11 @@ def _task(args: tuple) -> dict:
 
     if not _G:
         _setup()
-    name, pb, c_states, spc, truth, pick = args
+    name, pb, c_states, spc, truth, pick, forced = args
+    if forced is not None:  # noise-free kind: ctl's correlation decision is the noisy run's
+        from tma2.timelate import carry, cwander
+
+        carry.estimate = cwander.estimate = lambda _pb: forced
     t0 = time.perf_counter()
     out: dict = {"system": name}
     if name == "ctl":
@@ -104,7 +118,10 @@ def main() -> None:
     every = int(settings["score_every"])
     ecfg = json.loads(Path(ENGAGE).read_text())
     sigma = float(ecfg["noise_sigma_rad"])
-    ps = build(kind, 10 * job, int(os.environ.get("CTLX_COUNT", "10")))
+    count = int(os.environ.get("CTLX_COUNT", "10"))
+    ps = build(kind, 10 * job, count)
+    noisy = build("real", 10 * job, count) if kind == "realnf" else None
+    systems = ["ctl", "x3600", "x7200"] if kind == "realnf" else ["ctl", *WANDERS]
     c_params, c2 = c_parameters(_G["plan"]["gh_plan"])
     t0 = time.perf_counter()
     res = solve_systems(ps, ["c2-end-nofade"], c_params, c2)["c2-end-nofade"]
@@ -132,12 +149,19 @@ def main() -> None:
                 .tolist(),
             }
         )
-        for name in ["ctl", *WANDERS]:
-            tasks.append((name, pb, cc.states, spc, tr, pick))
+        forced = None
+        if noisy is not None:
+            from tma2.timelate.corr import edited, estimate
+
+            xn = noisy[i]
+            pbn = (t, ox, oy, xn.obs[a:b, 1].astype(np.float64), xn.obs[a:b, 2] != 0, sigma)
+            forced = tuple(float(u) for u in estimate(edited(pbn)[0]))
+        for name in systems:
+            tasks.append((name, pb, cc.states, spc, tr, pick, forced))
     workers = int(os.environ.get("CTLX_WORKERS", os.cpu_count() or 1))
     with get_context("spawn").Pool(workers, initializer=_setup) as pool:
         outs = pool.map(_task, tasks, chunksize=1)
-    n_sys = 1 + len(WANDERS)
+    n_sys = len(systems)
     periods = []
     for i, m in enumerate(meta):
         m["systems"] = {o["system"]: o for o in outs[i * n_sys : (i + 1) * n_sys]}
