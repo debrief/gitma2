@@ -24,3 +24,13 @@ Readings (pass 4; tables.md):
 - Mixing in AIS is what helps: stage 1b reads 0.92 on real.
 - The true-history reference on real tracks uses manoeuvres derived from smoothed AIS (blind to
   slow turns; spec 049), so it is no ceiling there.
+
+## The classical AIS-fitted smoother (`ais-smooth`)
+
+`src/tma2/timelate/aissmooth.py` and `configs/timelate/aissmooth.json` copied unchanged from
+branch claude/project-thread-w0aefx at 87c39abb (sha256 0a464fc3... and 8b684858...), run by
+`scripts/research/ais054_smooth.py` from `ctl`'s stored declared track (every sixth row,
+interpolated to every row; the start's errors match the record to 6e-5). ctl ÷ ais-smooth:
+real 1.08 [0.96, 1.20] (course 1.12, speed 1.19), wander 1.03, **Annex B 0.37 [0.27, 0.51]**
+(a motion prior fitted to real ships smooths through Annex B's sharp manoeuvres). The AIS models
+beat it on real tracks by about 1.4 (median per period 1.16).

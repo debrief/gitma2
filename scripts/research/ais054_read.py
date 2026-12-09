@@ -30,7 +30,8 @@ OTHERS = (
     "c2",
     "history-fixed",
     "ctl",
-)  # C'' as a track, the true-structure reference, ctl undeclared
+    "ais-smooth",
+)  # C'' as a track, the true-structure reference, ctl undeclared, the AIS-fitted smoother
 
 from tma2.regress.model import RegressorConfig  # noqa: E402
 from tma2.regress.period_data import inputs_of  # noqa: E402
@@ -102,6 +103,7 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--splits", default="")
     ap.add_argument("--run", default="", help="the run file (a merged record has none)")
+    ap.add_argument("--extra", default="", help="a folder of <split>.npz with more err_ arrays")
     a = ap.parse_args()
     torch.set_num_threads(4)
     rec = Path(a.record)
@@ -115,9 +117,15 @@ def main() -> None:
         return name, load_model(RegressorConfig(**raw.get("config", raw)), Path(weights))
 
     models = [load(s) for s in a.model]
+    Path(a.out).mkdir(parents=True, exist_ok=True)
     res: dict[str, dict] = {}
     for split in a.splits.split(",") if a.splits else list(run["splits"]):
-        z = np.load(rec / f"{split}.errors.npz")
+        z = dict(np.load(rec / f"{split}.errors.npz"))
+        if a.extra:
+            x = np.load(Path(a.extra) / f"{split}.npz")
+            if not np.array_equal(x["period"], z["period"]):
+                raise SystemExit(f"{split}: the extra errors are not the record's rows")
+            z.update({k: x[k] for k in x.files if k.startswith("err_")})
         period, bound = z["period"], z["bound"].astype(np.float64)
         det = np.isfinite(bound[:, 0]) & (bound[:, 0] < UNDETERMINED)
         periods = split_periods(plan, run, split, Path(a.data))
@@ -128,6 +136,10 @@ def main() -> None:
             raise SystemExit(f"{split}: the periods built here are not the record's")
         ctl = z[f"err_{CONTROL}"].astype(np.float64)
         r: dict[str, dict] = {CONTROL: {"efficiency": efficiency(ctl, bound, det)}}
+        if "err_ais-smooth" in z:
+            r["ais-smooth"] = reading(
+                z["err_ais-smooth"].astype(np.float64), ctl, period, bound, det
+            )
         for name, model in models:
             for k, trk in enumerate(tracks(model, periods)):
                 e = np.concatenate(
@@ -138,9 +150,10 @@ def main() -> None:
                 rd["others_over_model"] = {
                     o: paired(medians(z[f"err_{o}"][:, 0].astype(np.float64), period, det), mm)
                     for o in OTHERS
-                    if f"err_{o}" in z.files
+                    if f"err_{o}" in z
                 }
                 r[f"{name}/pass{k + 1}"] = rd
+                np.save(Path(a.out) / f"{split}.{name}.pass{k + 1}.npy", e.astype(np.float32))
         res[split] = r
         print(split, {k: round(v["control_over_model"]["ratio"], 3) for k, v in r.items()
                       if "control_over_model" in v}, flush=True)  # fmt: skip
