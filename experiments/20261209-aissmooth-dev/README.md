@@ -23,7 +23,7 @@ training days (every 6th vessel; `configs/real/selection-sprint.json`). Result i
 
 `scripts/research/aissmooth_val.py`: `tengage` engagements around 63 validation-day tracks
 (61 scored), `ctl` from nothing, smoother at q_scale 0.25 / 1 / 4. Reader
-`scripts/research/aissmooth_read.py`, output `read.txt`. Rule (fixed before reading): q_scale
+`scripts/research/aissmooth_read.py`, output `read.txt`. Choice: q_scale
 with the best all-engagement range geometric mean.
 
 ctl ÷ smoother at the chosen q_scale 1 (fitted values unscaled):
