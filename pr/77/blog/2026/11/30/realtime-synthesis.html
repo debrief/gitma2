@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="blog-wrapper blog-post-page plugin-blog plugin-id-default" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.10.2">
+<title data-rh="true">The real-time segmenter track as a whole: a better control than C″, and what keeps it from being a candidate | TMA via ML, second attempt</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="robots" content="noindex, nofollow"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://debrief.github.io/gitma2/pr/77/blog/2026/11/30/realtime-synthesis"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docusaurus_tag" content="default"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docsearch:docusaurus_tag" content="default"><meta data-rh="true" property="og:title" content="The real-time segmenter track as a whole: a better control than C″, and what keeps it from being a candidate | TMA via ML, second attempt"><meta data-rh="true" name="description" content="Specs 039 to 042 built a classical real-time system, the cut control, to stand beside C″, our"><meta data-rh="true" property="og:description" content="Specs 039 to 042 built a classical real-time system, the cut control, to stand beside C″, our"><meta data-rh="true" property="og:type" content="article"><meta data-rh="true" property="article:published_time" content="2026-11-30T18:00:00.000Z"><meta data-rh="true" property="article:tag" content="write-up,spec-043"><link data-rh="true" rel="canonical" href="https://debrief.github.io/gitma2/pr/77/blog/2026/11/30/realtime-synthesis"><link data-rh="true" rel="alternate" href="https://debrief.github.io/gitma2/pr/77/blog/2026/11/30/realtime-synthesis" hreflang="en"><link data-rh="true" rel="alternate" href="https://debrief.github.io/gitma2/pr/77/blog/2026/11/30/realtime-synthesis" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://debrief.github.io/gitma2/pr/77/blog/2026/11/30/realtime-synthesis","mainEntityOfPage":"https://debrief.github.io/gitma2/pr/77/blog/2026/11/30/realtime-synthesis","url":"https://debrief.github.io/gitma2/pr/77/blog/2026/11/30/realtime-synthesis","headline":"The real-time segmenter track as a whole: a better control than C″, and what keeps it from being a candidate","name":"The real-time segmenter track as a whole: a better control than C″, and what keeps it from being a candidate","description":"Specs 039 to 042 built a classical real-time system, the cut control, to stand beside C″, our","datePublished":"2026-11-30T18:00:00.000Z","author":[],"keywords":[],"isPartOf":{"@type":"Blog","@id":"https://debrief.github.io/gitma2/pr/77/blog","name":"Blog"}}</script><link rel="alternate" type="application/rss+xml" href="/gitma2/pr/77/blog/rss.xml" title="TMA via ML, second attempt RSS Feed">
+<link rel="alternate" type="application/atom+xml" href="/gitma2/pr/77/blog/atom.xml" title="TMA via ML, second attempt Atom Feed"><link rel="stylesheet" href="/gitma2/pr/77/assets/css/styles.9e6642dd.css">
+<script src="/gitma2/pr/77/assets/js/runtime~main.3a288ecf.js" defer="defer"></script>
+<script src="/gitma2/pr/77/assets/js/main.3e779066.js" defer="defer"></script>
+</head>
+<body>
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||"light"),document.documentElement.setAttribute("data-theme-choice",t||"light")}(),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><div role="region" aria-label="Skip to main content"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Skip to main content</a></div><nav aria-label="Main" class="theme-layout-navbar navbar navbar--fixed-top"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="/gitma2/pr/77/"><b class="navbar__title text--truncate">gitma2</b></a><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="/gitma2/pr/77/">Welcome</a><a class="navbar__item navbar__link" href="/gitma2/pr/77/glossary">Glossary</a><a class="navbar__item navbar__link" href="/gitma2/pr/77/data-dictionary">Data dictionary</a><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="/gitma2/pr/77/blog">Blog</a><a class="navbar__item navbar__link" href="/gitma2/pr/77/viewer">Viewer</a><a class="navbar__item navbar__link" href="/gitma2/pr/77/demo">Demonstrator</a><a class="navbar__item navbar__link" href="/gitma2/pr/77/timelate">Time-late</a><a class="navbar__item navbar__link" href="/gitma2/pr/77/previews">PR previews</a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><a href="https://github.com/debrief/gitma2" target="_blank" rel="noopener noreferrer" class="navbar__item navbar__link">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS" type="button" disabled="" title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill="currentColor" d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"></path></svg></button></div><div class="navbarSearchContainer_Bca1"></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="container margin-vert--lg"><div class="row"><aside class="col col--3"><nav class="sidebar_re4s thin-scrollbar" aria-label="Blog recent posts navigation"><div class="sidebarItemTitle_pO2u margin-bottom--md">Recent posts</div><div role="group"><h3 class="yearGroupHeading_rMGB">2026</h3><ul class="sidebarItemList_Yudw clean-list"><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/07/wander-calibration-slides">Slides: calibrating the wander twin</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/07/wander-calibration">A calibrated twin stands in for real targets for the time-late control</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/05/course-wander-slides">Slides: slow course wander</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/05/course-wander">Slow course wander: a control that integrates it out loses, and a twin that carries it overshoots</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/05/course-wander-kickoff">Kickoff: slow course wander, in the simulator and in the control</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/05/real-tracks-slides">Slides: the time-late control on real ship tracks</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/05/real-tracks">The time-late control on real ship tracks: simulation flatters it</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/04/manoeuvre-judge-kickoff">Kickoff: a learned judge of manoeuvres on top of the classical control</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/03/refining-model-kickoff">Kickoff: a learned model that checks its own track against the bearings</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/03/real-tracks-kickoff">Kickoff: the time-late control on real target tracks</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/02/time-late-programme-slides">Slides: the time-late programme, steps a to d</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/02/time-late-programme">The time-late programme as a whole: four ways to improve the control, and why it stands unchanged</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/02/time-late-programme-kickoff">Kickoff: the time-late programme as a whole</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/02/ambiguity-advice-kickoff">Kickoff: an ambiguity report and ownship advice for the time-late control</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/01/robust-likelihood-kickoff">Kickoff: the time-late control under bearing errors its model does not hold</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/01/ctl-v2-slides">Slides: ctl v2, the evidence repaired and why it declares worse</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/01/robust-likelihood-slides">Slides: the time-late control under bearing errors, and a learned proposer</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/01/showable-uncertainty-kickoff">Kickoff: an uncertainty the time-late control can show</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/12/01/showable-uncertainty-slides">Slides: an uncertainty the time-late control can show, scored</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/30/realtime-synthesis-slides">Slides: the real-time segmenter track</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/30/ctl-v2-kickoff">Kickoff: repairing the time-late control&#x27;s evidence (ctl v2)</a></li><li class="sidebarItem__DBe"><a aria-current="page" class="sidebarItemLink_mo7H sidebarItemLinkActive_I1ZP" href="/gitma2/pr/77/blog/2026/11/30/realtime-synthesis">The real-time segmenter track as a whole: a better control than C″, and what keeps it from being a candidate</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/30/realtime-synthesis-kickoff">Kickoff: the real-time segmenter track as a whole</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/30/following-gate-slides">Slides: a gate that follows the errors</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/30/following-gate">A gate that follows the errors: two development steps, no fresh seed, and a cause I first got wrong</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/29/following-gate-kickoff">Kickoff: a gate that follows the errors it can see</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/29/harden-cut-control-slides">Slides: hardening the cut control on held course</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/29/harden-cut-control">Hardening the cut control: false manoeuvres on quiet targets halved for about 5% in range, and still one quiet target in three under bearing errors</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/29/harden-cut-control-kickoff">Kickoff: fewer false manoeuvres from the cut control</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/29/steady-leg-headroom-slides">Slides: what a better steady-leg detector has to deliver</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/29/steady-leg-headroom">What a better steady-leg detector has to deliver: fewer false transitions under bearing errors, and the changes C″ could have found</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/29/steady-leg-headroom-kickoff">Kickoff: what a better steady-leg detector has to deliver</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/29/prior-informed-control-slides">Slides: a classical system told how targets manoeuvre</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/29/prior-informed-control">A classical system told how targets manoeuvre: better than C″ in range, and the regressor question still open</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/28/prior-informed-control-kickoff">Kickoff: a classical control that is told what the regressor is told</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/28/gain-decomposition-slides">Slides: where the regressor&#x27;s gain comes from</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/28/gain-decomposition">Where the regressor&#x27;s gain comes from: classical hardening closes part of the gap, and the rest is still unexplained</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/27/gain-decomposition-kickoff">Kickoff: where the regressor&#x27;s gain comes from</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/26/regressor-mismatch-slides">Slides: the regressor under bearing-error mismatch</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/26/regressor-mismatch">A learned regressor under bearing errors: twice as good as our classical system, mostly because the classical segmenter breaks</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/22/regressor-mismatch-kickoff">Kickoff: the scaled regressor under bearing-error mismatch</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/21/leg-splitters-slides">Slides: leg splitters in the demonstrator</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/21/leg-splitters-kickoff">Kickoff: leg splitters in the demonstrator</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/21/demonstrator-slides">Slides: an interactive TMA demonstrator</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/21/demonstrator-kickoff">Kickoff: an interactive TMA demonstrator</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/21/long-synthesis-slides">Slides: the long-engagement track as a whole</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/21/long-synthesis">The long-engagement track as a whole: what seven studies established, and what they did not</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/21/long-synthesis-kickoff">Kickoff: the long-engagement track as a whole</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/21/long-gaps-slides">Slides: several periods of one target across long gaps</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/21/long-gaps">Several periods of one target across long gaps: what joining depends on</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/20/long-legs-slides">Slides: the carried prior where the ownship&#x27;s legs outlast the window</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/20/long-legs">Long engagements: the carried prior where the ownship&#x27;s legs outlast the window</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/20/long-legs-kickoff">Kickoff: the carried prior where the ownship&#x27;s legs outlast the 2-hour window</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/20/held-comparators-slides">Slides: the carried prior against longer windows</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/20/held-comparators">Long engagements: the carried prior against longer windows</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/20/carried-prior-slides">Slides: a carried prior across gaps</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/20/carried-prior">A carried prior across gaps: it helps where a period cannot answer alone</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/20/long-gaps-kickoff">Kickoff: several periods of one target across long gaps</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/19/held-comparators-kickoff">Kickoff: the carried prior against longer windows and a joint solve</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/19/held-course-slides">Slides: the carried prior where the ownship holds course</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/19/held-course">Long engagements: the carried prior where the ownship holds course</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/19/held-course-kickoff">Kickoff: the carried prior where the ownship holds course</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/19/carry-prior-slides">Slides: the previous window as a prior</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/19/carry-prior">Long engagements: the previous window as a prior</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/19/carried-prior-kickoff">Kickoff: a carried prior across gaps</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/19/carry-across-gaps-slides">Slides: carrying state across gaps, against joining through them</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/19/carry-across-gaps">Carrying state across gaps: a carried start does not substitute for joining</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/18/carry-prior-kickoff">Kickoff: carrying the previous window as a prior</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/18/long-study-slides">Slides: long engagements, the registered study</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/18/long-study">Long engagements: the registered study</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/18/long-study-kickoff">Kickoff: long engagements, a registered study</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/18/long-engagements-2-slides">Slides: long engagements, carrying state, an incremental C, realism</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/18/carry-across-gaps-kickoff">Kickoff: carrying state across gaps, against joining through them</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/18/joined-periods-slides">Slides: time-late over several periods of one target, joined through the gaps</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/18/joined-periods">Several periods of one target, joined through the gaps: a gain, mostly where a period could not stand alone</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/17/long-engagements-2-kickoff">Kickoff: long engagements, carrying state, an incremental C, realism</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/17/long-engagements-slides">Slides: longer engagements, 6 to 48 hours</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/17/long-engagements-kickoff">Kickoff: longer engagements, 6 to 48 hours</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/17/joined-periods-kickoff">Kickoff: time-late over several periods of one target, joined through the gaps</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/16/site-publishing-slides">Slides: the site, published, with persistent PR previews</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/16/site-publishing-kickoff">Kickoff: publish the site, a time-late page, persistent PR previews</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/16/browser-segmenter-slides">Slides: the carried model end to end in the browser</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/15/browser-segmenter-kickoff">Kickoff: the carried model end to end in the browser</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/15/browser-viewer-slides">Slides: the carried model, running in a browser</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/15/time-late-synthesis-slides">Slides: the time-late track as a whole</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/15/time-late-synthesis">The time-late track as a whole: what six studies established, and what they did not</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/15/browser-viewer-kickoff">Kickoff: the browser viewer on the exported artefact</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/15/time-late-synthesis-kickoff">Kickoff: one last diagnostic, and the time-late track written up as a whole</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/15/adaptive-prior-slides">Slides: a manoeuvre prior that adapts to the period, and a hedged track</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/15/adaptive-prior">A manoeuvre prior that adapts to the period: no gain, and why one period cannot choose its prior</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/14/adaptive-prior-kickoff">Kickoff: a manoeuvre prior that adapts to the period, and a hedged track</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/14/shifted-gap-kickoff">Kickoff: the standing time-late control, and is the shifted-prior gap identifiability?</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/14/shifted-gap-slides">Slides: what the shifted-prior gap is made of</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/14/shifted-gap">Why the time-late control is twice the reference on busier targets: part hidden manoeuvres, part the wrong prior</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/14/time-late-learned-slides">Slides: time-late, classical controls and a learned model</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/14/time-late-learned">Time-late, classical controls and a learned model: the controls stand, and what the learned model&#x27;s loss is made of</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/13/time-late-learned-kickoff">Kickoff: time-late, classical controls and a learned whole-period model</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/13/time-late-classical-slides">Slides: time-late, the classical follow-on</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/13/time-late-classical">Time-late, the classical follow-on: what the search is worth, what it gets wrong, and two faults the panel found</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/13/time-late-repair-kickoff">Kickoff: time-late, repair and re-registration</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/13/time-late-repair-slides">Slides: time-late, repaired and re-registered</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/13/time-late-repair">Time-late, repaired and re-registered: the numbers hold, the rule says no, and the reference turns out to matter most</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/12/gate-t-slides">Slides: Gate T, the track after the fact</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/12/gate-t">Gate T: a classical search over manoeuvre histories halves the track error, and what that does not show</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/12/scaled-regressor-slides">Slides: the scaled regressor</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/12/scaled-regressor">The scaled regressor: a learned control that beat the classical system, and what that does not show</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/12/time-late-classical-kickoff">Kickoff: time-late, the classical follow-on to Gate T</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/11/robust-segmenter-slides">Slides: the robust segmenter study</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/11/robust-segmenter">The robust segmenter: what broke C, and why the fix was a threshold</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/11/time-late-kickoff">Kickoff: time-late TMA, the whole track over a given period</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/10/gate-h-slides">Slides: Gate H, headroom under bearing-error mismatch</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/10/gate-h">Gate H: knowing the bearing-error model is worth almost nothing to this solve</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/10/robust-segmenter-kickoff">Kickoff: a robust classical segmenter, Gate R</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/10/scaled-regressor-kickoff">Kickoff: was it compute? The scaled end-to-end regressor</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/09/gate-4-slides">Slides: Gate 4, usable uncertainty</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/09/gate-4">Gate 4: a course statement that is honest on average, but not yet where it matters</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/09/headroom-mismatch-kickoff">Kickoff: is there anything for learning to win? Gate H</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/08/gate-2">Gate 2: E beats the classical segmenter, mostly by rules a designer could write</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/08/gate-3-slides">Slides: Gate 3, uncertainty calibration</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/08/gate-3">Gate 3: E&#x27;s stated uncertainty can be widened, but not made honest, by a scale</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/08/reporting-kickoff">Kickoff: reporting plans and progress, two posts per task</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/08/reporting-slides">Slides: how progress is now reported, shown on a demo split</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/08/usable-uncertainty-kickoff">Kickoff: usable uncertainty, Gate 4</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/05/gate-s">Gate S: the classical segmenter carries, learning is not shown</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/04/generator-man2">Generator 0.6.0: the owner&#x27;s manoeuvre model, and its pipeline gate</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/02/gate-1">Gate 1: the physics layer survives training, and the network learns nothing</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/02/gate-d">Gate D: the steady-leg detector stops at validation</a></li><li class="sidebarItem__DBe"><a class="sidebarItemLink_mo7H" href="/gitma2/pr/77/blog/2026/11/01/gate-p0">P0: the pipeline reproduces gitma, after three panel rounds</a></li></ul></div></nav></aside><main class="col col--7"><article class=""><header><h1 class="title_f1Hy">The real-time segmenter track as a whole: a better control than C″, and what keeps it from being a candidate</h1><div class="container_mt6G margin-vert--md"><time datetime="2026-11-30T18:00:00.000Z">November 30, 2026</time> · <!-- -->13 min read</div></header><div id="__blog-post-container" class="markdown"><p>Specs 039 to 042 built a classical real-time system, the cut control, to stand beside C″, our
+standing real-time segmenter, and tested it. The cut control searches for the target&#x27;s manoeuvre
+history on the bearings so far and declares one. It and its hardened form are better than C″ with
+the robust solve in range on the three registered seeds. That lead is mostly C″&#x27;s failures
+repaired, and under the primary bearing errors about half of it is wild-bearing editing. The fine-tuned
+regressor is ahead of it in range on clean data and further ahead under the primary errors. It is
+not a candidate to replace C″. Under the primary errors it still declares a manoeuvre on a third
+of targets that never manoeuvred, and an estimate takes about 13 seconds or more. Development data
+on spent seeds place most of those false manoeuvres where the true bearing error is larger than
+the stated one. C″ stands.</p>
+<p>Every figure here comes from <code>experiments/20261130-rt-synthesis/tables.md</code>, generated from the
+committed records by <code>scripts/research/rt_synthesis.py</code>, unless the text names another record.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-to-read-the-figures">How to read the figures<a href="#how-to-read-the-figures" class="hash-link" aria-label="Direct link to How to read the figures" title="Direct link to How to read the figures" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Test</strong>: registered on a fresh seed and scored once.<!-- -->
+<ul>
+<li class="">Seeds 373 (spec 039), 374 (spec 040) and 375 (spec 041).</li>
+<li class="">500 manoeuvring engagements a seed.</li>
+<li class="">On quiet (held-course) targets, 149 engagements a condition on seed 374 and 297 on seed 375.</li>
+</ul>
+</li>
+<li class=""><strong>Post hoc</strong>: computed after a panel on a seed already spent.</li>
+<li class=""><strong>Development</strong>: spec 042, on spent seeds 321 and 375 (297 to 594 engagements a condition), with
+the settings chosen on them. Not results.</li>
+<li class=""><strong>T0</strong> is the robust solve told the true manoeuvre times. It is an oracle, not a bound.</li>
+<li class=""><strong>Ratios</strong> are geometric means over engagements of the ratio of per-engagement median errors;
+above 1 is worse than the comparator. Seed 373&#x27;s ratios over T0 are a quotient of two such
+means, with no interval.</li>
+<li class=""><strong>C″</strong> on manoeuvring targets means C″ with the robust final solve (C″-robust). On quiet targets
+it means C″ as it stands.</li>
+<li class=""><strong>Primary</strong> is the mixed bearing-error condition: correlated error, a slow bias, a true sd drawn
+between 1/1.5 and 1.5 times the stated one, and 2% outliers.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-stands">What stands<a href="#what-stands" class="hash-link" aria-label="Direct link to What stands" title="Direct link to What stands" translate="no">​</a></h2>
+<p><strong>C″</strong> for real-time estimates.</p>
+<ul>
+<li class="">On manoeuvring targets, C″-robust is 1.65 to 1.72 times T0 in range on clean data and 1.89 to
+2.07 under the primary errors (seeds 373 to 375).</li>
+<li class="">On quiet targets C″ invents a manoeuvre on 0.3 to 0.7% with clean bearings and on 94% (seed 374)
+and 95% (seed 375) under the primary errors.</li>
+</ul>
+<p><strong>The hardened cut control</strong> (<code>cut-hard</code>, spec 041) as the preferred cut control: a control, not
+a candidate.</p>
+<ul>
+<li class="">Gains, seed 375, test:<!-- -->
+<ul>
+<li class="">1.18 times T0 in range on clean data and 1.39 under the primary errors.</li>
+<li class="">C″-robust ÷ <code>cut-hard</code>: 1.464 [1.354, 1.588] clean, 1.496 [1.372, 1.634] primary.</li>
+<li class="">On quiet targets it invents a manoeuvre on 0.3% with clean bearings, 2% with outliers, 3%
+with correlated errors and 32% under the primary errors.</li>
+</ul>
+</li>
+<li class="">Known faults:<!-- -->
+<ul>
+<li class=""><strong>Against the fine-tuned regressor</strong> (seed 375, scored beside): <code>cut-hard</code> ÷ regressor is
+1.142 [1.054, 1.240] in range on clean data and 1.482 [1.368, 1.605] under the primary errors.</li>
+<li class=""><strong>Against the unhardened cut control:</strong> about 5% in range (1.049 and 1.064) and 8% in course
+on clean data. The cost is a tail: about one engagement in 25 is twice as bad. Its setting was
+chosen at the edge of a 5% line, and the spent seed&#x27;s post-hoc grid re-reads it at 1.061.</li>
+<li class=""><strong>Its quiet probability of 0.5</strong> says half of targets never manoeuvre: knowledge of this
+evaluation&#x27;s design, not of Annex B.</li>
+<li class=""><strong>Two thirds of its remaining false moments</strong> under the primary errors carry two or more
+manoeuvres, from a greedy walk down the history.</li>
+<li class=""><strong>Under slow bias alone</strong> it gives a false manoeuvre on 11% of quiet targets (development).</li>
+<li class=""><strong>Its lead over C″-robust depends on the seed and the conditions:</strong>
+<ul>
+<li class="">1.27 and 1.29 in spec 041&#x27;s check on spent seed 374, against 1.46 and 1.50 on test seed
+375.</li>
+<li class="">Under the primary errors about half of it is wild-bearing editing: C with edited bearings ÷
+<code>cut-hard</code> is 1.218 [1.115, 1.325], post hoc.</li>
+<li class="">It is 1.1 to 1.2 where C″&#x27;s own segmentation holds.</li>
+</ul>
+</li>
+<li class=""><strong>Cost of an estimate:</strong> about 13 seconds was measured for the unhardened cut control in spec
+039&#x27;s development and 14 to 22 seconds in spec 042&#x27;s. No test run measured it.</li>
+<li class=""><strong>It was built on this generator family,</strong> and no scored split lies outside its prior.</li>
+</ul>
+</li>
+</ul>
+<p><strong>C</strong> stays frozen.</p>
+<p><img decoding="async" loading="lazy" alt="Each system&amp;#39;s range error over the solve told the true manoeuvre times, by seed" src="/gitma2/pr/77/assets/images/vs-t0-ca3d50660753d451e3151c38118882e8.svg" width="960" height="346" class="img_ev3q"></p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-each-study-decided">What each study decided<a href="#what-each-study-decided" class="hash-link" aria-label="Direct link to What each study decided" title="Direct link to What each study decided" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="spec-039-seed-373-test-the-cut-control">Spec 039 (seed 373, test): the cut control<a href="#spec-039-seed-373-test-the-cut-control" class="hash-link" aria-label="Direct link to Spec 039 (seed 373, test): the cut control" title="Direct link to Spec 039 (seed 373, test): the cut control" translate="no">​</a></h3>
+<p>The time-late search run on the bearings so far and read at the last moment.</p>
+<ul>
+<li class="">C″-robust ÷ cut control in range is 1.19 to 1.42 on all six split and condition pairs.</li>
+<li class="">Against the fine-tuned regressors:<!-- -->
+<ul>
+<li class="">not separated on clean data, 1.083 [0.987, 1.180];</li>
+<li class="">the regressor better under the primary errors, 1.487 [1.371, 1.616].</li>
+</ul>
+</li>
+</ul>
+<p>The study&#x27;s question was whether the regressor&#x27;s gain is prior knowledge or reading the bearings.
+That question is still open: the panel found the cut control behaves like a told-truth solve about
+10% worse and does not reproduce the regressor&#x27;s advantage where the bound is loose. Its panel
+also narrowed the result:</p>
+<ul>
+<li class="">&quot;level with the regressor&quot; is a win where the bound is tight cancelling a loss where it is
+loose;</li>
+<li class="">the gain over C″ is C″&#x27;s failures being repaired;</li>
+<li class="">under the primary errors about half of it is wild-bearing editing.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="spec-040-seed-374-test-where-cs-gap-lies">Spec 040 (seed 374, test): where C″&#x27;s gap lies<a href="#spec-040-seed-374-test-where-cs-gap-lies" class="hash-link" aria-label="Direct link to Spec 040 (seed 374, test): where C″&#x27;s gap lies" title="Direct link to Spec 040 (seed 374, test): where C″&#x27;s gap lies" translate="no">​</a></h3>
+<p>C″-robust is 1.71 times T0 in range on clean data and 1.98 under the primary errors.</p>
+<ul>
+<li class=""><strong>On clean data most of the gap is misses.</strong> T0 without the changes C″ missed is at 1.53 (post
+hoc).</li>
+<li class=""><strong>Under the primary errors misses explain under half of the gap</strong> (T0 without C″&#x27;s misses is at
+1.34; post hoc). The rest was not decomposed.<!-- -->
+<ul>
+<li class="">C″ is at 1.9 even where it found every change.</li>
+<li class="">On quiet targets, a separate population, it invents a manoeuvre on 94%.</li>
+</ul>
+</li>
+<li class=""><strong>The five hypotheses</strong> (rule outputs from <code>rules.json</code>; &quot;holds&quot; and &quot;revised&quot; are the README&#x27;s
+judgements):<!-- -->
+<ul>
+<li class=""><strong>H1</strong>, that C″&#x27;s misses are mostly undetectable: undecided. The share of misses under the
+threshold is 0.627 [0.581, 0.670].</li>
+<li class=""><strong>H2</strong>, a threshold safe on edited bearings: achievable (judged &quot;holds&quot;). The split scan&#x27;s
+95th percentile on quiet targets is 10 clean and 113 primary.</li>
+<li class=""><strong>H3</strong>, sensitivity to timing (judged &quot;revised&quot;):<!-- -->
+<ul>
+<li class="">a minute costs 8% on clean data and 4% under the primary errors;</li>
+<li class="">two minutes costs 35 to 50% on clean data and 14 to 20% primary;</li>
+<li class="">four minutes late costs 2.3 times and 1.55 times.</li>
+</ul>
+</li>
+<li class=""><strong>H4</strong>, that limits on speed and range help: not tested by the quoted run, because of a sign
+error of mine. Corrected, post hoc:<!-- -->
+<ul>
+<li class="">hard limits: 1.033 [1.006, 1.063] clean, 0.970 [0.939, 1.008] primary;</li>
+<li class="">soft limits, the variant the rule read: 1.017 and 0.981. No gain either way.</li>
+</ul>
+</li>
+<li class=""><strong>H5</strong>, that weak changes can be left out: rejected on this seed, 1.206 [1.151, 1.266].</li>
+</ul>
+</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="spec-041-seed-375-test-the-hardened-cut-control">Spec 041 (seed 375, test): the hardened cut control<a href="#spec-041-seed-375-test-the-hardened-cut-control" class="hash-link" aria-label="Direct link to Spec 041 (seed 375, test): the hardened cut control" title="Direct link to Spec 041 (seed 375, test): the hardened cut control" translate="no">​</a></h3>
+<p>A stricter declaration. By the registered rule, hardened preferred.</p>
+<ul>
+<li class="">False manoeuvres on quiet targets under the primary errors fell from 0.623 to 0.320, paired
+−0.303 [−0.350, −0.249].</li>
+<li class="">The range cost on manoeuvring targets was 1.049 [1.023, 1.079] clean and 1.064 [1.031, 1.099]
+primary.</li>
+</ul>
+<p>The panel narrowed &quot;accuracy kept&quot; to &quot;a cost above 5% is not shown&quot;. Post hoc:</p>
+<ul>
+<li class="">76% of engagements are unchanged on clean data and 56% under the primary errors;</li>
+<li class="">on quiet targets the hardened control&#x27;s own estimates are better: range 0.870 and course 0.691
+under the primary errors.</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="spec-042-development-only-a-gate-that-follows-the-estimated-errors">Spec 042 (development only): a gate that follows the estimated errors<a href="#spec-042-development-only-a-gate-that-follows-the-estimated-errors" class="hash-link" aria-label="Direct link to Spec 042 (development only): a gate that follows the estimated errors" title="Direct link to Spec 042 (development only): a gate that follows the estimated errors" translate="no">​</a></h3>
+<p>Two development steps on spent seeds both stopped short of the line set for spending a fresh
+seed: half the hardened control&#x27;s false rate under the mixes, 0.151, within a 3% range cost on
+every manoeuvring condition. Step 1 reached 0.247 and step 2 reached 0.168. Seed 376 was not
+generated.</p>
+<p>The stop depends on that 3% line and on the error-size estimate used. With a 4% line, 5 of 30
+settings pass the stop; with 5%, 18 of 61 pass, the best at 0.079. The estimate has a removable
+flaw that was not removed: it reads the bearing&#x27;s own curvature. These figures come from the step
+2 review (<code>experiments/20261130-gc-dev2/review.md</code>). So the record does not show that following
+the errors fails. It shows that this estimate, at this cost line, was not enough. Step 2&#x27;s gate
+is also worse than the hardened control under slow bias alone: 0.209 against 0.111.</p>
+<p>The reviews found where the remaining false manoeuvres sit (quiet targets, primary errors, seeds
+321 and 375 pooled, by the true sd over the stated one):</p>
+<table><thead><tr><th>true ÷ stated sd</th><th>engagements</th><th>cut control</th><th>hardened</th><th>step 2 gate</th></tr></thead><tbody><tr><td>under 0.9</td><td>194</td><td>0.304</td><td>0.021</td><td>0.010</td></tr><tr><td>0.9 to 1.1</td><td>167</td><td>0.467</td><td>0.066</td><td>0.012</td></tr><tr><td>1.1 to 1.3</td><td>143</td><td>0.944</td><td>0.573</td><td>0.378</td></tr><tr><td>over 1.3</td><td>90</td><td>0.989</td><td>0.911</td><td>0.467</td></tr></tbody></table>
+<p>This says where, not why. Its reviewer recorded three things against a simple &quot;untold sd&quot; story:</p>
+<ul>
+<li class="">above 1.3 times the stated sd the correlation estimate reads &quot;uncorrelated&quot; on 91% of moments,
+a larger loss than the untold factor;</li>
+<li class="">the cut control is also worse where the stated sd is too large;</li>
+<li class="">where the stated sd is right, the cut control alone still gives 0.467 and the hardened control
+0.066.</li>
+</ul>
+<p><img decoding="async" loading="lazy" alt="False manoeuvres on quiet targets: registered figures and development figures apart" src="/gitma2/pr/77/assets/images/quiet-defd1e90cb652d154db660fdadd56027.svg" width="1152" height="374" class="img_ev3q"></p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-track-supports-in-one-paragraph">What the track supports, in one paragraph<a href="#what-the-track-supports-in-one-paragraph" class="hash-link" aria-label="Direct link to What the track supports, in one paragraph" title="Direct link to What the track supports, in one paragraph" translate="no">​</a></h2>
+<p>Within this simulator and its error family, the hardened cut control beats C″-robust in range on
+manoeuvring targets: by 1.46 and 1.50 on test seed 375 (1.27 and 1.29 in the check on spent
+seed 374). That is mostly by repairing C″&#x27;s failures, and under the primary errors about half
+of it is wild-bearing editing. The fine-tuned regressor is ahead of it in range on clean data
+(1.14) and under the primary errors (1.48). On quiet targets under the primary errors its false
+manoeuvres sit mostly where the true bearing error exceeds the stated one (development data). No
+setting tried in development brought the rate under the mixes below 0.15 within a 3% cost on every
+condition; at a 5% cost several reached about 0.08. None of them helped under slow bias alone.
+Nothing was trained on this track. The question spec 039 asked of the regressor, whether its gain
+is prior knowledge or reading the bearings, is still open.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-withdrawn-or-narrowed">What was withdrawn or narrowed<a href="#what-was-withdrawn-or-narrowed" class="hash-link" aria-label="Direct link to What was withdrawn or narrowed" title="Direct link to What was withdrawn or narrowed" translate="no">​</a></h2>
+<p>Panels&#x27; and reviewers&#x27; corrections:</p>
+<ul>
+<li class=""><strong>Spec 039:</strong>
+<ul>
+<li class="">&quot;Level with the regressor&quot; became a win where the bound is tight cancelling a loss where it
+is loose.</li>
+<li class="">&quot;Prior or bearings&quot; was left open.</li>
+<li class="">Forecasts written the same day from a development run were found to be restatements.</li>
+</ul>
+</li>
+<li class=""><strong>Spec 040:</strong>
+<ul>
+<li class="">H4&#x27;s first outcome came from a Jacobian sign error of mine, which I had recorded as &quot;a stiff
+penalty traps the solve&quot;.</li>
+<li class="">Withdrawn: &quot;the gap mostly sits in detectable misses&quot;, &quot;a detector that declares only what it
+can prove sits at 1.2&quot;, &quot;false alarms need an error model&quot;, and &quot;leaning yes&quot; on H1.</li>
+</ul>
+</li>
+<li class=""><strong>Spec 041:</strong>
+<ul>
+<li class="">&quot;Accuracy kept&quot; became &quot;a cost above 5% is not shown&quot;.</li>
+<li class="">&quot;Gives up weak changes&quot; was withdrawn: the unhardened control found them only at the
+matching&#x27;s chance rate.</li>
+<li class="">The forecast that the hardened control would beat C″-robust by 1.2 to 1.35 was wrong (1.46
+and 1.50).</li>
+<li class="">The warm start&#x27;s lead changed sign between seeds.</li>
+</ul>
+</li>
+<li class=""><strong>Spec 042:</strong>
+<ul>
+<li class="">Step 1&#x27;s wild-bearing flag looked like the answer in exploration. It was keyed to the mix&#x27;s
+outliers.</li>
+<li class="">Three of my explanations or forecasts were not computed when written:<!-- -->
+<ul>
+<li class="">&quot;nothing sees the slow bias&quot;: the result sits where the sd is untold;</li>
+<li class="">&quot;would probably pass on a fresh seed&quot;: the cost clause passes about one time in four at the
+planned size;</li>
+<li class="">&quot;the search runs at the stated sd, so give it the estimate&quot;: untested.</li>
+</ul>
+</li>
+<li class="">The narrow miss was first quoted from its favourable seed.</li>
+</ul>
+</li>
+</ul>
+<p>My own notes, corrected while writing this:</p>
+<ul>
+<li class="">The hardened control ÷ regressor under the primary errors is 1.482 on all rows, 1.475 on
+common rows (spec 041 README) and 1.496 in the supplement. My notes said 1.48 without saying
+which.</li>
+<li class="">Spec 040&#x27;s quiet-target rates are on 149 engagements a condition, not the 299 I wrote; 299 is
+the scan null&#x27;s count.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-never-tested">What was never tested<a href="#what-was-never-tested" class="hash-link" aria-label="Direct link to What was never tested" title="Direct link to What was never tested" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>The search and the error model:</strong>
+<ul>
+<li class="">a search given the estimated bearing sd, or told the true sd and correlated share (the oracle
+that would size this);</li>
+<li class="">an error-size estimate taken on residuals;</li>
+<li class="">an estimate of slow drift;</li>
+<li class="">a split scan whose power on short windows is measured;</li>
+<li class="">editing and the effective sd switched one at a time;</li>
+<li class="">slow bias inside spec 042&#x27;s decision rule.</li>
+</ul>
+</li>
+<li class=""><strong>The comparisons:</strong>
+<ul>
+<li class="">spec 039&#x27;s three separating controls: the cut control&#x27;s history handed to the chord layer,
+C″&#x27;s transitions refitted with arcs, and a flat-prior cut search;</li>
+<li class="">C″&#x27;s transitions with the true times substituted;</li>
+<li class="">one-at-a-time omission of weak changes;</li>
+<li class="">a split outside the cut control&#x27;s prior.</li>
+</ul>
+</li>
+<li class=""><strong>Other systems:</strong> the joined-leg splitter as a registered study (spec 036 has anecdotal
+readings in the demonstrator), and a learned component inside the cut control.</li>
+<li class=""><strong>What spec 042 did not reach:</strong> its readings by thirds of the bound, the systems beside, and
+the one-to-one matching.</li>
+<li class=""><strong>The operating picture:</strong> the cost of an estimate in a test run, with its cheaper variants
+characterised; bearings lost in ownship&#x27;s turns; a bearing sd that changes within an engagement;
+other error families and severities.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-would-justify-reopening">What would justify reopening<a href="#what-would-justify-reopening" class="hash-link" aria-label="Direct link to What would justify reopening" title="Direct link to What would justify reopening" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>A measured error budget or real data.</strong> It would remove one unknown, though not all: where
+the stated sd is right, the hardened control still gives 7% false under the primary errors, and
+slow bias alone gives 11%.</li>
+<li class=""><strong>A requirement that puts a number on false manoeuvres and on latency</strong>, so a candidate can be
+judged against it.</li>
+<li class=""><strong>The cheap oracle above.</strong> If a search told the true sd and correlated share falls far below
+0.47 false on quiet targets, giving the search an estimate is worth a spec.</li>
+<li class=""><strong>A cheaper search, characterised,</strong> if a latency budget rules out 13 seconds or more an
+estimate.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-next">What next<a href="#what-next" class="hash-link" aria-label="Direct link to What next" title="Direct link to What next" translate="no">​</a></h2>
+<p>The real-time segmenter track is closed unless the owner reopens it. C″ stands, <code>cut-hard</code> is the
+preferred cut control, and C stays frozen. Two reviewers read a first draft of this account
+against the records; their findings are taken in above and listed in
+<code>experiments/20261130-rt-synthesis/review.md</code>. The illustrated companion is the
+<a class="" href="/gitma2/pr/77/blog/2026/11/30/realtime-synthesis-slides">slides post</a>.</p></div><footer class="docusaurus-mt-lg"><div class="row margin-top--sm theme-blog-footer-edit-meta-row"><div class="col"><b>Tags:</b><ul class="tags_jXut padding--none margin-left--sm"><li class="tag_QGVx"><a rel="tag" class="tag_zVej tagRegular_sFm0" href="/gitma2/pr/77/blog/tags/write-up">write-up</a></li><li class="tag_QGVx"><a rel="tag" class="tag_zVej tagRegular_sFm0" href="/gitma2/pr/77/blog/tags/spec-043">spec-043</a></li></ul></div></div></footer></article><nav class="pagination-nav docusaurus-mt-lg" aria-label="Blog post page navigation"><a class="pagination-nav__link pagination-nav__link--prev" href="/gitma2/pr/77/blog/2026/11/30/ctl-v2-kickoff"><div class="pagination-nav__sublabel">Newer post</div><div class="pagination-nav__label">Kickoff: repairing the time-late control&#x27;s evidence (ctl v2)</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/gitma2/pr/77/blog/2026/11/30/realtime-synthesis-kickoff"><div class="pagination-nav__sublabel">Older post</div><div class="pagination-nav__label">Kickoff: the real-time segmenter track as a whole</div></a></nav></main><div class="col col--2"><div class="tableOfContents_bqdL thin-scrollbar"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#how-to-read-the-figures" class="table-of-contents__link toc-highlight">How to read the figures</a></li><li><a href="#what-stands" class="table-of-contents__link toc-highlight">What stands</a></li><li><a href="#what-each-study-decided" class="table-of-contents__link toc-highlight">What each study decided</a><ul><li><a href="#spec-039-seed-373-test-the-cut-control" class="table-of-contents__link toc-highlight">Spec 039 (seed 373, test): the cut control</a></li><li><a href="#spec-040-seed-374-test-where-cs-gap-lies" class="table-of-contents__link toc-highlight">Spec 040 (seed 374, test): where C″&#39;s gap lies</a></li><li><a href="#spec-041-seed-375-test-the-hardened-cut-control" class="table-of-contents__link toc-highlight">Spec 041 (seed 375, test): the hardened cut control</a></li><li><a href="#spec-042-development-only-a-gate-that-follows-the-estimated-errors" class="table-of-contents__link toc-highlight">Spec 042 (development only): a gate that follows the estimated errors</a></li></ul></li><li><a href="#what-the-track-supports-in-one-paragraph" class="table-of-contents__link toc-highlight">What the track supports, in one paragraph</a></li><li><a href="#what-was-withdrawn-or-narrowed" class="table-of-contents__link toc-highlight">What was withdrawn or narrowed</a></li><li><a href="#what-was-never-tested" class="table-of-contents__link toc-highlight">What was never tested</a></li><li><a href="#what-would-justify-reopening" class="table-of-contents__link toc-highlight">What would justify reopening</a></li><li><a href="#what-next" class="table-of-contents__link toc-highlight">What next</a></li></ul></div></div></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="footer__bottom text--center"><div class="footer__copyright">Mock data only; nothing above OFFICIAL. Apache-2.0.</div></div></div></footer></div>
+</body>
+</html>
