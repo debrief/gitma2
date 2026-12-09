@@ -1,6 +1,6 @@
 # Spec 054 decision record: the overnight AIS models on the sealed test days
 
-**DRAFT, not binding.** It binds when seed 3's validation read is in, the owner has answered
+**DRAFT, not binding.** It binds when the owner has answered
 how Annex B harm counts, and the digests below are filled and committed. Nothing on the sprint
 pool's test days has been read.
 
@@ -23,8 +23,8 @@ range error on real AIS target tracks of the sprint pool's 14 sealed test days (
   reference (`history-fixed`) each ÷ ais-big-s1. Course and speed and thirds of the bound beside
   every ratio.
 
-Validation (seed 402, `experiments/20261209-ais054-val/`): G 1.46 / 1.47 (seed 3 pending),
-H 0.72 / 0.80. The forecasts are restatements of that read.
+Validation (seed 402, `experiments/20261209-ais054-val/`): G 1.46 / 1.47 / 1.47,
+H 0.72 / 0.80 / 0.73. The forecasts are restatements of that read.
 
 ## How it runs
 
@@ -38,7 +38,7 @@ H 0.72 / 0.80. The forecasts are restatements of that read.
 ## Binds (to fill)
 
 - plan `configs/timelate/tl-054-test.json` sha256: TBD
-- checkpoints: ais-big-s1 d2347915..., ais-big-s2 891f0179..., ais-big-s3 TBD, ais-ctl
+- checkpoints: ais-big-s1 d2347915..., ais-big-s2 891f0179..., ais-big-s3 d8fd65f6..., ais-ctl
   968a963f..., s1b 9e875ff7...
 - reader and smoother scripts at commit: TBD
 

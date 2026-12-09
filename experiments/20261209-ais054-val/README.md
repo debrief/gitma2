@@ -9,7 +9,7 @@ at constant velocity.
 
 Models: big-s1, big-s2 (8 x 384, AIS thirds mix, 27,000 updates on L4-8C); ctl-arm (stage 1b's
 size, warm-started from stage 1b, same mix, 40,000 updates on T4-4C); s1b (stage 1b, simulation
-only). Seed 3 was still training when this was read.
+only). Seed 3 (run 48182225820, checkpoint d8fd65f6...) was read after it finished: real 1.47 [1.28, 1.69], Annex B 0.73 [0.57, 0.91].
 
 Readings (pass 4; tables.md):
 - Real AIS validation tracks: every AIS-trained model beats ctl by about 1.5 in range (median
