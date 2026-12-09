@@ -1,6 +1,6 @@
 # Spec 054 validation read: pass 4, system ÷ model in median range error (above 1: model better)
 
-Generated from summary.json by the snippet in README.md. Seed 402; periods: real-val 160, wander-val 160, man2 60.
+Generated from summary.json. Seed 402; periods: real-val 160, wander-val 160, man2 60.
 
 ## real-val
 
