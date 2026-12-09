@@ -147,13 +147,13 @@ def explicit(w: Wander) -> Iterator[None]:
 
     retest._resid = r
     retest.log_evidence = ev
-    search.log_evidence = ev
+    setattr(search, "log_evidence", ev)  # noqa: B010 (not exported)
     try:
         yield
     finally:
         retest._resid = _PLAIN
         retest.log_evidence = _PLAIN_EV
-        search.log_evidence = _PLAIN_EV
+        setattr(search, "log_evidence", _PLAIN_EV)  # noqa: B010
 
 
 def control_problem(pb: Problem) -> Problem:
