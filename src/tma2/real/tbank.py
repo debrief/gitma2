@@ -29,7 +29,10 @@ def build(split: str, source: str, day_names: list[str] | None = None) -> dict[s
     from tma2.real import segment, track
     from tma2.real.split import MAX_DERIVED, days
 
-    tgts, cls, spans, keys = [], [], [], []
+    tgts: list[np.ndarray] = []
+    cls: list[int] = []
+    spans: list[Any] = []
+    keys: list[str] = []
     for f in days(split, source=source):
         if day_names and f.name[:10] not in day_names:
             continue
