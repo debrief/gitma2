@@ -1,5 +1,5 @@
 {
- "description": "Spec 054 follow-on (owner card 2026-12-10, 'Fix Annex B cost, then re-test'): seed 2 of the same-size control, to carry it with the classical arc read-out at three seeds; its own stream (seed 403; with the same warm start and no dropout, a training seed alone would replay ais-ctl's batches); validation stream 400 as ais-ctl; otherwise identical to ais-ctl. Original: the same-size control (stage 1b's architecture, warm-started from stage 1b) on the AIS mix, 40,000 updates of 256 periods from stream seed 400, two segments of at most 4 h 43 min on a T4 with four cores; the pilot measured 1.24 updates a second (run 48166536958).",
+ "description": "Spec 054 follow-on (owner card 2026-12-10, 'Fix Annex B cost, then re-test'): seed 2 of the same-size control, to carry it with the classical arc read-out at three seeds; its own stream (seed 403; with the same warm start and no dropout, a training seed alone would replay ais-ctl's batches); its monitor stream from the same seed (the period data require it); otherwise identical to ais-ctl. Original: the same-size control (stage 1b's architecture, warm-started from stage 1b) on the AIS mix, 40,000 updates of 256 periods from stream seed 400, two segments of at most 4 h 43 min on a T4 with four cores; the pilot measured 1.24 updates a second (run 48166536958).",
  "gpu": "T4-4C",
  "config": {
   "id": "ais-ctl-s2",
@@ -27,7 +27,7 @@
   "data": "periods",
   "mix": "configs/regress/ais-mix.json",
   "stream_seed": 403,
-  "val_seed": 400,
+  "val_seed": 403,
   "stream_start": 0,
   "passes": 4,
   "refine_layers": 3,
