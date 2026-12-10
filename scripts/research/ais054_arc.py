@@ -4,6 +4,9 @@ manoeuvre probability (thresholds 0.3/0.5/0.7), started from the model's track, 
 problem; the model's own track where the fit fails or is not acceptable
 (``run3.refit_acceptable``). Same as ``rf_readout.py``'s ``arc-pT``, on this record's periods.
 
+``gate-pT`` (spec 054 re-test): ctl's own stored track where that arc fit is accepted, the model's
+own track where it is refused. The fit's acceptability is the gate; nothing learned decides it.
+
     python scripts/research/ais054_arc.py --record <validation record> --run <run file> \\
         --data <work dir> --model name=<ckpt>,<config> --out <dir> [--splits man2] [--jobs 4]
 """
@@ -103,13 +106,21 @@ def main() -> None:
             got = list(ex.map(one, work, chunksize=1))
         ctl = z[f"err_{CONTROL}"].astype(np.float64)
         r = {}
-        for sysname in ("own", *(f"arc-p{t:g}" for t in THRESHOLDS)):
+        at = np.cumsum([0] + [g["own"].shape[0] for g in got])
+        if at[-1] != ctl.shape[0]:
+            raise SystemExit(f"{split}: {at[-1]} model rows against {ctl.shape[0]} in the record")
+        for g, i, j in zip(got, at[:-1], at[1:], strict=True):
+            for t in THRESHOLDS:  # gate-pT: ctl where the arc fit is accepted, else the model
+                fell = f"arc-p{t:g}" in g["fell"]
+                g[f"gate-p{t:g}"] = g["own"] if fell else ctl[i:j]
+        names = ("own", *(f"arc-p{t:g}" for t in THRESHOLDS), *(f"gate-p{t:g}" for t in THRESHOLDS))
+        for sysname in names:
             e = np.concatenate([g[sysname] for g in got])
             np.save(out / f"{split}.{name}.{sysname}.npy", e.astype(np.float32))
             rd = reading(e, ctl, period, bound, det)
             r[sysname] = {k: rd[k] for k in ("control_over_model", "control_over_model_course",
                                              "control_over_model_speed", "thirds")}  # fmt: skip
-            r[sysname]["fell"] = sum(sysname in g["fell"] for g in got)
+            r[sysname]["fell"] = sum(sysname.replace("gate", "arc") in g["fell"] for g in got)
             print(split, name, sysname, *[round(rd[k]["ratio"], 3) for k in
                   ("control_over_model", "control_over_model_course", "control_over_model_speed")],
                   "fell", r[sysname]["fell"], flush=True)  # fmt: skip
