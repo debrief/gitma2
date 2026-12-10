@@ -68,7 +68,9 @@ def main() -> None:
             period, bound = z["period"], z["bound"].astype(np.float64)
             det = np.isfinite(bound[:, 0]) & (bound[:, 0] < UNDETERMINED)
             keep = set(np.unique(period).tolist())
-            periods = [p for p in split_periods(plan, run, split, Path(a.data)) if p.ordinal in keep]
+            periods = [
+                p for p in split_periods(plan, run, split, Path(a.data)) if p.ordinal in keep
+            ]
             mt = tracks(model, periods)[-1]
             ctrk = z[f"trk_{CONTROL}"].astype(np.float64)
             ctl = z[f"err_{CONTROL}"].astype(np.float64)
