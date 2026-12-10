@@ -1,0 +1,39 @@
+
+=== realnf: 38 periods
+ctl            median range err 0.0211  declared 93 (zero in 6)  median s 95
+x3600          median range err 0.0220  declared 88 (zero in 8)  median s 158
+x7200          median range err 0.0238  declared 96 (zero in 8)  median s 170
+derived manoeuvres 41
+-- ctl ÷ system, range
+  ctl+mean(x3600)      n= 38 gm 1.011 [1.000, 1.029] med 1.000 better 0.58 2x+ 0.00 2x- 0.00
+     ord<20   n= 18 gm 1.006 [1.002, 1.011] med 1.001 better 0.72 2x+ 0.00 2x- 0.00
+     ord>=20  n= 20 gm 1.016 [0.996, 1.047] med 1.000 better 0.45 2x+ 0.00 2x- 0.00
+  ctl+mean(x7200)      n= 38 gm 1.011 [1.001, 1.029] med 1.001 better 0.71 2x+ 0.00 2x- 0.00
+     ord<20   n= 18 gm 1.005 [1.002, 1.009] med 1.001 better 0.78 2x+ 0.00 2x- 0.00
+     ord>=20  n= 20 gm 1.017 [0.998, 1.048] med 1.000 better 0.65 2x+ 0.00 2x- 0.00
+  x3600                n= 38 gm 0.984 [0.767, 1.253] med 0.981 better 0.50 2x+ 0.16 2x- 0.13
+     ord<20   n= 18 gm 0.997 [0.761, 1.325] med 0.836 better 0.44 2x+ 0.11 2x- 0.06
+     ord>=20  n= 20 gm 0.973 [0.661, 1.419] med 1.063 better 0.55 2x+ 0.20 2x- 0.20
+  x3600+mean           n= 38 gm 1.055 [0.817, 1.360] med 1.070 better 0.53 2x+ 0.13 2x- 0.16
+     ord<20   n= 18 gm 1.194 [0.887, 1.681] med 1.225 better 0.61 2x+ 0.11 2x- 0.06
+     ord>=20  n= 20 gm 0.944 [0.644, 1.400] med 0.957 better 0.45 2x+ 0.15 2x- 0.25
+  x7200                n= 38 gm 0.842 [0.611, 1.115] med 0.995 better 0.50 2x+ 0.11 2x- 0.24
+     ord<20   n= 18 gm 0.916 [0.543, 1.405] med 0.995 better 0.50 2x+ 0.17 2x- 0.17
+     ord>=20  n= 20 gm 0.780 [0.541, 1.112] med 1.000 better 0.50 2x+ 0.05 2x- 0.30
+  x7200+mean           n= 38 gm 0.927 [0.696, 1.197] med 1.001 better 0.50 2x+ 0.08 2x- 0.16
+     ord<20   n= 18 gm 1.012 [0.613, 1.533] med 1.026 better 0.56 2x+ 0.11 2x- 0.06
+     ord>=20  n= 20 gm 0.857 [0.631, 1.155] med 0.991 better 0.45 2x+ 0.05 2x- 0.25
+-- ctl ÷ system, course
+  ctl+mean(x3600)      n= 38 gm 1.021 [0.999, 1.049] med 1.001 better 0.66 2x+ 0.00 2x- 0.00
+  ctl+mean(x7200)      n= 38 gm 1.010 [0.994, 1.029] med 1.000 better 0.50 2x+ 0.00 2x- 0.00
+  x3600                n= 38 gm 0.679 [0.560, 0.805] med 0.721 better 0.18 2x+ 0.00 2x- 0.24
+  x3600+mean           n= 38 gm 0.954 [0.805, 1.123] med 0.984 better 0.45 2x+ 0.08 2x- 0.11
+  x7200                n= 38 gm 0.631 [0.497, 0.783] med 0.795 better 0.26 2x+ 0.00 2x- 0.34
+  x7200+mean           n= 38 gm 0.952 [0.795, 1.124] med 0.995 better 0.50 2x+ 0.03 2x- 0.13
+-- ctl ÷ system, speed
+  ctl+mean(x3600)      n= 38 gm 1.000 [1.000, 1.000] med 1.000 better 0.24 2x+ 0.00 2x- 0.00
+  ctl+mean(x7200)      n= 38 gm 1.000 [1.000, 1.000] med 1.000 better 0.13 2x+ 0.00 2x- 0.00
+  x3600                n= 38 gm 0.866 [0.669, 1.114] med 0.974 better 0.37 2x+ 0.05 2x- 0.11
+  x3600+mean           n= 38 gm 0.856 [0.661, 1.104] med 0.963 better 0.34 2x+ 0.05 2x- 0.11
+  x7200                n= 38 gm 0.875 [0.709, 1.075] med 1.019 better 0.55 2x+ 0.05 2x- 0.13
+  x7200+mean           n= 38 gm 0.873 [0.709, 1.068] med 0.999 better 0.50 2x+ 0.05 2x- 0.13

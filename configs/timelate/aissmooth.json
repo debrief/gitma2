@@ -1,0 +1,12 @@
+{
+ "q_quiet": 1.412133932169733e-05,
+ "q_man": 0.002308732269510381,
+ "p_man": 0.2545510770269602,
+ "window_s": 60.0,
+ "q_scale": 1.0,
+ "em_iters": 6,
+ "ieks_iters": 8,
+ "fitted_on": "sprint pool training days 2025-01-10,2025-02-08,2025-02-15,2025-03-24,2025-04-20,2025-05-10,2025-05-25,2025-06-13,2025-07-03,2025-07-17,2025-07-31,2025-08-17,2025-09-10,2025-10-06,2025-10-30,2025-12-13 (every 6th vessel), scripts/research/aissmooth_fit.py",
+ "periods": 2122,
+ "description": "AIS-fitted switching smoother (src/tma2/timelate/aissmooth.py), the classical control that knows how real ships move. q_quiet, q_man, p_man fitted by EM on the sprint pool's training days only (scripts/research/aissmooth_bank.py, aissmooth_fit.py); q_scale 1 chosen on 61 validation-day engagements (experiments/20261209-aissmooth-dev/) among 0.25, 1, 4 by the best all-engagement range geometric mean. Started from ctl's declared track on ctl's own problem (aissmooth.system)."
+}
