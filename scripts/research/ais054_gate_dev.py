@@ -6,15 +6,15 @@ import numpy as np
 
 sys.path.insert(0, "scripts/research")
 sys.path.insert(0, "src")
-import ais054_arc as A
+import ais054_arc as a054  # noqa: E402
 
 R = "/tmp/val/experiments/timelate-runs/ais054-val-48266664376"
 for split in ["real-val", "wander-val", "man2"]:
     z = np.load(f"{R}/{split}.errors.npz")
     period = z["period"]
     bound = z["bound"].astype(float)
-    det = np.isfinite(bound[:, 0]) & (bound[:, 0] < A.UNDETERMINED)
-    ctl = z[f"err_{A.CONTROL}"].astype(float)
+    det = np.isfinite(bound[:, 0]) & (bound[:, 0] < a054.UNDETERMINED)
+    ctl = z[f"err_{a054.CONTROL}"].astype(float)
     for m in ["ctl-arm", "ctl-arm-s2", "ctl-arm-s3"]:
         own = np.load(f"/tmp/arc/{split}.{m}.own.npy").astype(float)
         arc = np.load(f"/tmp/arc/{split}.{m}.arc-p0.3.npy").astype(float)
@@ -23,7 +23,7 @@ for split in ["real-val", "wander-val", "man2"]:
             s = period == p
             fell = np.allclose(np.nan_to_num(arc[s]), np.nan_to_num(own[s]))
             h[s] = own[s] if fell else ctl[s]
-        rd = A.reading(h, ctl, period, bound, det)
+        rd = a054.reading(h, ctl, period, bound, det)
         print(
             split,
             m,
