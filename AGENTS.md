@@ -2161,4 +2161,4 @@ volume at `banks/`), `real/tengage.py` (engagements around a banked track; the o
 legs on the bearing alone, `configs/regress/ais-engage.json`, because the long simulator's ownship
 reacts to the true range, which a network reading the ownship track could learn), `sources` in a
 period mix (`configs/regress/ais-mix.json`, families `ais` and `wander`), `prefetch_workers`
-(identical stream). Seeds 399 and 400 streams, 401 test, 402 validation (also the Annex B split of the validation read); the next fresh seed is 403.
+(identical stream). Seeds 399 and 400 streams, 401 test, 402 validation (also the Annex B split of the validation read); follow-on (owner 2026-12-10): 403 and 404 streams of ais-ctl seeds 2 and 3, 405 test of the arc read-out; the next fresh seed is 406.
