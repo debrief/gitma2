@@ -27,7 +27,8 @@ jobs:
           python3 - "configs/ais054/$NAME.json" >> "$GITHUB_OUTPUT" <<'PY'
           import json, sys
           p = json.load(open(sys.argv[1]))
-          m = [{"model": k, "split": s} for k in [*p["models"], "smooth"] for s in p["splits"]]
+          extra = ["smooth"] if p.get("smooth", True) else []
+          m = [{"model": k, "split": s} for k in [*p["models"], *extra] for s in p["splits"]]
           print("matrix=" + json.dumps({"include": m}))
           PY
 
@@ -55,6 +56,12 @@ jobs:
           git fetch -q --depth 1 origin "$RBRANCH"
           git archive FETCH_HEAD "$RDIR" | tar -x -C "$RUNNER_TEMP/rec"
           REC="$RUNNER_TEMP/rec/$RDIR"
+          # the sprint pool's raw rows live on a results branch only (as timelate.yml)
+          if python3 -c "import json,sys; s=json.load(open(sys.argv[1]))['splits'][sys.argv[2]]; sys.exit(0 if (s.get('real') or {}).get('source') == 'sprint' else 1)" "$REC/plan.json" "${{ matrix.split }}"; then
+            git fetch -q --depth 1 origin results/ais-47708696021
+            git archive FETCH_HEAD real/ais-sprint | tar -x
+            echo "real/ais-sprint/" >> .git/info/exclude
+          fi
           if [ "${{ matrix.model }}" = smooth ]; then
             uv run python scripts/research/ais054_smooth.py --record "$REC" --run "$RUNF" \
               --data "$RUNNER_TEMP/data" --out "$RUNNER_TEMP/out" --splits "${{ matrix.split }}" --jobs 4
