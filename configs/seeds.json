@@ -1,7 +1,7 @@
 {
   "description": "Seed registry: every seed from 314 on, who claimed it and for what. Checked in CI by `tma2-seeds check`; claim a fresh one with `tma2-seeds claim`. Seeds below 314 are development and fixture seeds and are not registered. Roles: tuning, validation, test, stream (a training stream), noise-free, development (reuse of a spent seed, never a fresh claim), unused (claimed and never generated). Simulators: man2 (generator 0.6.x), layout (time-late periods, spec 025 onward), long (long-engagement simulator, spec 023 onward), real (simulated ownship, bearings and Annex B twins around real AIS target tracks, spec 049).",
   "first_registered": 314,
-  "next_fresh": 406,
+  "next_fresh": 410,
   "seeds": [
     {"seed": 314, "uses": [{"spec": "006", "role": "validation", "simulator": "man2"}, {"spec": "006", "role": "tuning", "simulator": "man2", "note": "IMM/EKF re-tune; retired from tuning by spec 010"}]},
     {"seed": 315, "uses": [{"spec": "005", "role": "test", "simulator": "man2"}]},
@@ -94,6 +94,10 @@
     {"seed": 402, "uses": [{"spec": "054", "role": "validation", "simulator": "real"}]},
     {"seed": 403, "uses": [{"spec": "054", "role": "stream", "simulator": "real"}]},
     {"seed": 404, "uses": [{"spec": "054", "role": "stream", "simulator": "real"}]},
-    {"seed": 405, "uses": [{"spec": "054", "role": "test", "simulator": "real"}]}
+    {"seed": 405, "uses": [{"spec": "054", "role": "test", "simulator": "real"}]},
+    {"seed": 406, "uses": [{"spec": "054", "role": "stream", "simulator": "real"}]},
+    {"seed": 407, "uses": [{"spec": "054", "role": "stream", "simulator": "real"}]},
+    {"seed": 408, "uses": [{"spec": "054", "role": "stream", "simulator": "real"}]},
+    {"seed": 409, "uses": [{"spec": "054", "role": "stream", "simulator": "real"}]}
   ]
 }
