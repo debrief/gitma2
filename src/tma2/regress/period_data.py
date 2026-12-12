@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -50,6 +51,12 @@ MIX_STREAM = np.uint64(0x5C1E_A07B_93D2_46F1)  # distinguishes the mix's sub-str
 T_UNIT = 7200.0  # s
 N_PERIOD_FEATURES = N_FEATURES + 2
 FAMILIES = ("annex_b", "randomised", "quiet")
+# Overnight AIS model (2026-12-08): engagements around real target tracks (``sources`` in a mix
+# file), family codes after the generator's three. ``FAMILIES`` stays the generator's (mix
+# files name those only); ``ALL_FAMILIES`` labels every code.
+SOURCES = ("ais", "wander")
+ALL_FAMILIES = FAMILIES + SOURCES
+SOURCE_STREAM = np.uint64(0x0A15_2026_1208_0001)  # source and track draws
 OVERLAYS = ("none", "correlated", "outliers", "both")
 
 # The sub-stream's draws, in order.
@@ -118,6 +125,14 @@ def load_mix(path: str) -> Mix:
     b = extra.get("bias")
     if b and not (float(b["bias_sd_rad"]["min"]) > 0 and float(b["bias_tau_s"]["min"]) > 0):
         raise ValueError("overlay.extra.bias: bias_sd_rad and bias_tau_s must be positive")
+    src = raw.get("sources")
+    if src is not None:
+        if set(src) != {"ais", "wander", "bank", "bank_sha256", "engage", "ais_ranges",
+                        "wander_ranges", "wander_bank"}:  # fmt: skip
+            raise ValueError("sources: ais, wander, bank, bank_sha256, engage, ais_ranges, "
+                             "wander_ranges and wander_bank")  # fmt: skip
+        if float(src["ais"]) < 0 or float(src["wander"]) < 0 or src["ais"] + src["wander"] > 1:
+            raise ValueError("sources: ais and wander are shares summing to at most 1")
     mix = Mix(
         raw,
         base,
@@ -382,6 +397,93 @@ def inputs_of(periods: list[Period], max_rows: int) -> tuple[np.ndarray, np.ndar
     return f, mask, th
 
 
+def source_draws(mix: Mix, seeds: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(source [B]: 0 the generator, 1 a real AIS target, 2 its wander twin; bank row [B]),
+    from each engagement's own sub-stream, so a mix without ``sources`` is unchanged."""
+    n = seeds.shape[0]
+    src = mix.raw.get("sources")
+    source = np.zeros(n, dtype=np.int64)
+    track = np.zeros(n, dtype=np.int64)
+    if src is None:
+        return source, track
+    rows = int(_bank(mix)["tgt"].shape[0])
+    a, w = float(src["ais"]), float(src["wander"])
+    for b in range(n):
+        s = create_rng(np.uint64(mix64(np.uint64(seeds[b]) ^ SOURCE_STREAM)))
+        x = uniform01(s)
+        source[b] = 1 if x < a else (2 if x < a + w else 0)
+        track[b] = min(int(uniform01(s) * rows), rows - 1)
+    return source, track
+
+
+_BANKS: dict[str, dict[str, Any]] = {}
+
+
+def bank_path(name: str) -> Path:
+    """A bank named in a mix file: as given, else in ``$TMA2_BANK_DIR`` (the Modal volume)."""
+    p = Path(name)
+    if p.exists():
+        return p
+    d = os.environ.get("TMA2_BANK_DIR")
+    if d and (Path(d) / p.name).exists():
+        return Path(d) / p.name
+    raise FileNotFoundError(f"bank {name} (set TMA2_BANK_DIR)")
+
+
+def _bank(mix: Mix) -> dict[str, Any]:
+    from tma2.real import tbank
+
+    src = mix.raw["sources"]
+    key = str(src["bank"])
+    if key not in _BANKS:
+        b = tbank.load(str(bank_path(key)))
+        if tbank.digest(b) != src["bank_sha256"]:
+            raise ValueError(f"bank {key}: digest does not match the mix file")
+        starts = np.searchsorted(b["spans"][:, 0], np.arange(b["tgt"].shape[0] + 1))
+        _BANKS[key] = {**b, "span_starts": starts,
+                       "engage": json.loads(Path(src["engage"]).read_text()),
+                       "R": json.loads(Path(src["ais_ranges"]).read_text()),
+                       "Rt": json.loads(Path(src["wander_ranges"]).read_text())}  # fmt: skip
+    return _BANKS[key]
+
+
+def _fill_sources(
+    mix: Mix,
+    stream_seed: uint64,
+    idx: np.ndarray,
+    source: np.ndarray,
+    track: np.ndarray,
+    rmax: int,
+    samples: np.ndarray,
+    sigma: np.ndarray,
+    own: np.ndarray,
+    tgt: np.ndarray,
+    bearing: np.ndarray,
+    valid: np.ndarray,
+    man: np.ndarray,
+) -> None:
+    """The engagements whose source is a banked real track (``real.tengage``), truncated to
+    ``rmax`` rows. The engagement's draws come from ``derive_seed(stream seed, index)`` mixed
+    with the source stream, so they never repeat a generator engagement's."""
+    from tma2.real import tengage
+
+    bk = _bank(mix)
+    src = mix.raw["sources"]
+    for b in np.flatnonzero(source > 0):
+        k = int(track[b])
+        s_eng = int(np.uint64(mix64(np.uint64(stream_seed) ^ SOURCE_STREAM)))
+        if source[b] == 1:
+            sp = bk["spans"][bk["span_starts"][k] : bk["span_starts"][k + 1], 1:]
+            e = tengage.real(bk["tgt"][k], sp, int(idx[b]), s_eng, bk["engage"], bk["R"])
+        else:
+            e = tengage.wander(bk["tgt"][k], int(idx[b]), s_eng, bk["engage"], bk["Rt"],
+                               str(src["wander_bank"]))  # fmt: skip
+        m = min(int(e["samples"]), rmax)
+        samples[b], sigma[b] = m, e["sigma"]
+        own[b, :m], tgt[b, :m] = e["own"][:m], e["tgt"][:m]
+        bearing[b, :m], valid[b, :m], man[b, :m] = e["bearing"][:m], e["valid"][:m], e["man"][:m]
+
+
 def periods_at(cfg: RegressorConfig, mix: Mix, indices: np.ndarray) -> PeriodTensors:
     """The periods of the given engagement indices of the stream."""
     if mix.rmax > cfg.max_rows:
@@ -399,7 +501,25 @@ def periods_at(cfg: RegressorConfig, mix: Mix, indices: np.ndarray) -> PeriodTen
     bearing = np.zeros((n, rmax))
     valid = np.zeros((n, rmax), dtype=np.bool_)
     man = np.zeros((n, rmax), dtype=np.bool_)
-    _fill(seed, idx, R, M, rmax, samples, sigma, redraws, own, tgt, bearing, valid, man)
+    source, track = source_draws(mix, seeds)
+    sim = np.flatnonzero(source == 0)
+    if sim.size == n:
+        _fill(seed, idx, R, M, rmax, samples, sigma, redraws, own, tgt, bearing, valid, man)
+    elif sim.size:
+        parts = (samples[sim], sigma[sim], redraws[sim], own[sim], tgt[sim], bearing[sim],
+                 valid[sim], man[sim])  # fmt: skip
+        _fill(seed, idx[sim], R[sim], M[sim], rmax, *parts)
+        for a, v in zip(
+            (samples, sigma, redraws, own, tgt, bearing, valid, man), parts, strict=True
+        ):
+            a[sim] = v
+    if sim.size < n:
+        _fill_sources(mix, seed, idx, source, track, rmax, samples, sigma, own, tgt, bearing,
+                      valid, man)  # fmt: skip
+        ext = source > 0
+        family[ext] = len(FAMILIES) - 1 + source[ext]
+        overlay[ext] = 0
+        M[ext] = np.nan
     bad = np.flatnonzero(redraws < 0)
     if bad.size:
         raise ValueError(

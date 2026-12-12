@@ -26,9 +26,14 @@ concurrency:
 # month's runs only (SINCE), against what the owner has approved for the month so far: spec 050
 # stage 1, "about $6" (2026-12-03), with its pilot ($6.16 by the ledger), and stage 1b, "One seed on the
 # full mix (about $7)" (2026-12-04), and spec 051's trained judge, "Train a judge for the job
-# (about $5)" (2026-12-05; $12.69 spent before it). Raise CAP_USD only with a new approval.
+# (about $5)" (2026-12-05; $12.69 spent before it). Then the research sprint's $30 (2026-12-06,
+# $0.73 spent), which the owner applied on 2026-12-08 to the overnight AIS model ("Large model
+# plus same-size control", at most about $21): $18 + $30. Owner 2026-12-08 22:56 UTC, decision card
+# "Three large seeds + control, cap $60" (cost not a blocker): $60 for the overnight plan on top of
+# the $16.85 spent before it. Owner 2026-12-10 07:48 UTC, decision card "Fix Annex B cost, then
+# re-test" (about $20): $20 more. Raise CAP_USD only with a new approval.
 env:
-  CAP_USD: "18"
+  CAP_USD: "97"
   SINCE: "2026-12-01"
 
 jobs:

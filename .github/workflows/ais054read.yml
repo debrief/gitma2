@@ -1,0 +1,95 @@
+# Spec 054 re-test: score the AIS models' read-outs on a stored ctl record, one job per model and
+# split (scripts/research/ais054_arc.py; `smooth` runs scripts/research/ais054_smooth.py). CPU only.
+# Push `ais054read/<name>` with configs/ais054/<name>.json. Each job pushes its own orphan branch
+# results/ais054read-<name>-<run id>-<model>-<split> (artifacts are not readable from the session).
+name: AIS model read-outs (spec 054)
+
+on:
+  push:
+    branches: ["ais054read/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.plan.outputs.name }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          NAME="${GITHUB_REF_NAME#ais054read/}"
+          test -f "configs/ais054/$NAME.json"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          python3 - "configs/ais054/$NAME.json" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          p = json.load(open(sys.argv[1]))
+          extra = ["smooth"] if p.get("smooth", True) else []
+          m = [{"model": k, "split": s} for k in [*p["models"], *extra] for s in p["splits"]]
+          print("matrix=" + json.dumps({"include": m}))
+          PY
+
+  run:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      CFG: configs/ais054/${{ needs.setup.outputs.name }}.json
+      NAME: ${{ needs.setup.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: Read-out
+        run: |
+          set -euo pipefail
+          read -r RBRANCH RDIR RUNF <<< "$(python3 -c "
+          import json, sys; p = json.load(open(sys.argv[1]))
+          print(p['record_branch'], p['record_dir'], p['run'])" "$CFG")"
+          mkdir -p "$RUNNER_TEMP/rec" "$RUNNER_TEMP/ckpt" "$RUNNER_TEMP/out" "$RUNNER_TEMP/data"
+          git fetch -q --depth 1 origin "$RBRANCH"
+          git archive FETCH_HEAD "$RDIR" | tar -x -C "$RUNNER_TEMP/rec"
+          REC="$RUNNER_TEMP/rec/$RDIR"
+          # the sprint pool's raw rows live on a results branch only (as timelate.yml)
+          if python3 -c "import json,sys; s=json.load(open(sys.argv[1]))['splits'][sys.argv[2]]; sys.exit(0 if (s.get('real') or {}).get('source') == 'sprint' else 1)" "$REC/plan.json" "${{ matrix.split }}"; then
+            git fetch -q --depth 1 origin results/ais-47708696021
+            git archive FETCH_HEAD real/ais-sprint | tar -x
+            echo "real/ais-sprint/" >> .git/info/exclude
+          fi
+          if [ "${{ matrix.model }}" = smooth ]; then
+            uv run python scripts/research/ais054_smooth.py --record "$REC" --run "$RUNF" \
+              --data "$RUNNER_TEMP/data" --out "$RUNNER_TEMP/out" --splits "${{ matrix.split }}" --jobs 4
+          else
+            read -r MBRANCH MDIR MCONFIG <<< "$(python3 -c "
+          import json, sys; p = json.load(open(sys.argv[1]))
+          print(*p['models'][sys.argv[2]])" "$CFG" "${{ matrix.model }}")"
+            git fetch -q --depth 1 origin "$MBRANCH"
+            git show "FETCH_HEAD:$MDIR/checkpoint.safetensors" > "$RUNNER_TEMP/ckpt/model.safetensors"
+            sha256sum "$RUNNER_TEMP/ckpt/model.safetensors" | tee "$RUNNER_TEMP/out/checkpoint.sha256"
+            uv run python scripts/research/ais054_arc.py --record "$REC" --run "$RUNF" \
+              --data "$RUNNER_TEMP/data" --out "$RUNNER_TEMP/out" --splits "${{ matrix.split }}" --jobs 4 \
+              --model "${{ matrix.model }}=$RUNNER_TEMP/ckpt/model.safetensors,$MCONFIG" \
+              | tee "$RUNNER_TEMP/out/log.txt"
+          fi
+      - name: Push the results branch
+        run: |
+          set -euo pipefail
+          BRANCH="results/ais054read-$NAME-$GITHUB_RUN_ID-${{ matrix.model }}-${{ matrix.split }}"
+          DEST="experiments/ais054read-runs/$NAME-$GITHUB_RUN_ID/${{ matrix.model }}-${{ matrix.split }}"
+          cp "$CFG" "$RUNNER_TEMP/out/config.json"
+          echo "{\"run_id\": \"$GITHUB_RUN_ID\", \"commit\": \"$GITHUB_SHA\", \"cpu_model\": \"$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs)\"}" > "$RUNNER_TEMP/out/ci.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan "$BRANCH"
+          git rm -rqf .
+          mkdir -p "$DEST"
+          cp -r "$RUNNER_TEMP/out/." "$DEST/"
+          git add -f "$DEST"
+          git commit -qm "AIS model read-out $NAME ${{ matrix.model }} ${{ matrix.split }} ($GITHUB_RUN_ID)"
+          for i in 1 2 3 4; do git push -q origin "$BRANCH" && break; sleep $((i * 10)); done

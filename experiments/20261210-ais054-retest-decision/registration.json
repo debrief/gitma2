@@ -1,0 +1,575 @@
+{
+ "spec": "054",
+ "plan": "configs/timelate/tl-054-retest.json",
+ "seeds": {
+  "validation": 402,
+  "test": 405
+ },
+ "unit": "period",
+ "chained": false,
+ "systems": [
+  "ctl-d1-q0.01",
+  "ais-ctl-s1-gate",
+  "ais-ctl-s1-arc",
+  "ais-ctl-s1-own",
+  "ais-ctl-s2-gate",
+  "ais-ctl-s2-arc",
+  "ais-ctl-s2-own",
+  "ais-ctl-s3-gate",
+  "ais-ctl-s3-arc",
+  "ais-ctl-s3-own",
+  "ais-big-s1-gate",
+  "ais-big-s1-arc",
+  "ais-big-s1-own",
+  "ais-big-s2-gate",
+  "ais-big-s2-arc",
+  "ais-big-s2-own",
+  "ais-big-s3-gate",
+  "ais-big-s3-arc",
+  "ais-big-s3-own",
+  "ais-smooth",
+  "c2",
+  "history-fixed"
+ ],
+ "reported_beside": [
+  "B-real-test-ctl-d1-q0.01-over-ais-ctl-s1-arc",
+  "B-real-test-ctl-d1-q0.01-over-ais-ctl-s1-own",
+  "B-real-test-ctl-d1-q0.01-over-ais-big-s1-gate",
+  "B-real-test-ctl-d1-q0.01-over-ais-big-s2-gate",
+  "B-real-test-ctl-d1-q0.01-over-ais-big-s3-gate",
+  "B-real-test-ctl-d1-q0.01-over-ais-smooth",
+  "B-real-test-ctl-d1-q0.01-over-ais-ctl-s1-gate-refused-only",
+  "B-real-test-ctl-d1-q0.01-over-ais-ctl-s2-gate-refused-only",
+  "B-real-test-ctl-d1-q0.01-over-ais-ctl-s3-gate-refused-only",
+  "B-real-test-c2-over-ais-ctl-s1-gate",
+  "B-wander-test-ctl-d1-q0.01-over-ais-ctl-s1-arc",
+  "B-wander-test-ctl-d1-q0.01-over-ais-ctl-s1-own",
+  "B-wander-test-ctl-d1-q0.01-over-ais-big-s1-gate",
+  "B-wander-test-ctl-d1-q0.01-over-ais-big-s2-gate",
+  "B-wander-test-ctl-d1-q0.01-over-ais-big-s3-gate",
+  "B-wander-test-ctl-d1-q0.01-over-ais-smooth",
+  "B-wander-test-ctl-d1-q0.01-over-ais-ctl-s1-gate-refused-only",
+  "B-wander-test-ctl-d1-q0.01-over-ais-ctl-s2-gate-refused-only",
+  "B-wander-test-ctl-d1-q0.01-over-ais-ctl-s3-gate-refused-only",
+  "B-wander-test-c2-over-ais-ctl-s1-gate",
+  "B-man2-ctl-d1-q0.01-over-ais-ctl-s1-arc",
+  "B-man2-ctl-d1-q0.01-over-ais-ctl-s1-own",
+  "B-man2-ctl-d1-q0.01-over-ais-big-s1-gate",
+  "B-man2-ctl-d1-q0.01-over-ais-big-s2-gate",
+  "B-man2-ctl-d1-q0.01-over-ais-big-s3-gate",
+  "B-man2-ctl-d1-q0.01-over-ais-smooth",
+  "B-man2-ctl-d1-q0.01-over-ais-ctl-s1-gate-refused-only",
+  "B-man2-ctl-d1-q0.01-over-ais-ctl-s2-gate-refused-only",
+  "B-man2-ctl-d1-q0.01-over-ais-ctl-s3-gate-refused-only",
+  "B-man2-c2-over-ais-ctl-s1-gate"
+ ],
+ "estimands": [
+  {
+   "name": "G1",
+   "split": "real-test",
+   "quantity": "range",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl-s1-gate"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "gain",
+    "line": 1.0,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.277,
+    "sd_log_unit": 0.681,
+    "n_units": 160,
+    "fires": true,
+    "source": "experiments/20261210-ais054-arc-dev/ (validation seed 402, gate-p0.3)"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none expected on real targets: the gate keeps ctl only where the arc fit is accepted (about half of real periods); those periods are ties by construction and are counted, because that is the system's cost and gain; the ratio on the refused periods is reported beside"
+  },
+  {
+   "name": "G2",
+   "split": "real-test",
+   "quantity": "range",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl-s2-gate"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "gain",
+    "line": 1.0,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.291,
+    "sd_log_unit": 0.698,
+    "n_units": 160,
+    "fires": true,
+    "source": "experiments/20261210-ais054-arc-dev/ (validation seed 402, gate-p0.3)"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none expected on real targets: the gate keeps ctl only where the arc fit is accepted (about half of real periods); those periods are ties by construction and are counted, because that is the system's cost and gain; the ratio on the refused periods is reported beside"
+  },
+  {
+   "name": "G3",
+   "split": "real-test",
+   "quantity": "range",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl-s3-gate"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "gain",
+    "line": 1.0,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.273,
+    "sd_log_unit": 0.681,
+    "n_units": 160,
+    "fires": true,
+    "source": "experiments/20261210-ais054-arc-dev/ (validation seed 402, gate-p0.3)"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none expected on real targets: the gate keeps ctl only where the arc fit is accepted (about half of real periods); those periods are ties by construction and are counted, because that is the system's cost and gain; the ratio on the refused periods is reported beside"
+  },
+  {
+   "name": "N1",
+   "split": "man2",
+   "quantity": "range",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl-s1-gate"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.9,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.0,
+    "sd_log_unit": 0.19,
+    "n_units": 60,
+    "fires": true,
+    "source": "experiments/20261210-ais054-arc-dev/ (validation seed 402, gate-p0.3)"
+   },
+   "planned_units": 320,
+   "constructed_ties": "periods whose arc fit is accepted equal ctl by construction (57 to 60 of 60 on validation); counted, because the cost to Annex B targets is what is decided; the ratio on the refused periods and their count are reported beside"
+  },
+  {
+   "name": "N2",
+   "split": "man2",
+   "quantity": "range",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl-s2-gate"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.9,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 0.968,
+    "sd_log_unit": 0.19,
+    "n_units": 60,
+    "fires": true,
+    "source": "experiments/20261210-ais054-arc-dev/ (validation seed 402, gate-p0.3)"
+   },
+   "planned_units": 320,
+   "constructed_ties": "periods whose arc fit is accepted equal ctl by construction (57 to 60 of 60 on validation); counted, because the cost to Annex B targets is what is decided; the ratio on the refused periods and their count are reported beside"
+  },
+  {
+   "name": "N3",
+   "split": "man2",
+   "quantity": "range",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl-s3-gate"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.9,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 0.966,
+    "sd_log_unit": 0.19,
+    "n_units": 60,
+    "fires": true,
+    "source": "experiments/20261210-ais054-arc-dev/ (validation seed 402, gate-p0.3)"
+   },
+   "planned_units": 320,
+   "constructed_ties": "periods whose arc fit is accepted equal ctl by construction (57 to 60 of 60 on validation); counted, because the cost to Annex B targets is what is decided; the ratio on the refused periods and their count are reported beside"
+  },
+  {
+   "name": "NC1",
+   "split": "man2",
+   "quantity": "course",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl-s1-gate"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.9,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.0,
+    "sd_log_unit": 0.19,
+    "n_units": 60,
+    "fires": true,
+    "source": "experiments/20261210-ais054-arc-dev/ (validation seed 402, gate-p0.3)"
+   },
+   "planned_units": 320,
+   "constructed_ties": "periods whose arc fit is accepted equal ctl by construction (57 to 60 of 60 on validation); counted, because the cost to Annex B targets is what is decided; the ratio on the refused periods and their count are reported beside"
+  },
+  {
+   "name": "NC2",
+   "split": "man2",
+   "quantity": "course",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl-s2-gate"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.9,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 0.97,
+    "sd_log_unit": 0.19,
+    "n_units": 60,
+    "fires": true,
+    "source": "experiments/20261210-ais054-arc-dev/ (validation seed 402, gate-p0.3)"
+   },
+   "planned_units": 320,
+   "constructed_ties": "periods whose arc fit is accepted equal ctl by construction (57 to 60 of 60 on validation); counted, because the cost to Annex B targets is what is decided; the ratio on the refused periods and their count are reported beside"
+  },
+  {
+   "name": "NC3",
+   "split": "man2",
+   "quantity": "course",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl-s3-gate"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.9,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 0.97,
+    "sd_log_unit": 0.19,
+    "n_units": 60,
+    "fires": true,
+    "source": "experiments/20261210-ais054-arc-dev/ (validation seed 402, gate-p0.3)"
+   },
+   "planned_units": 320,
+   "constructed_ties": "periods whose arc fit is accepted equal ctl by construction (57 to 60 of 60 on validation); counted, because the cost to Annex B targets is what is decided; the ratio on the refused periods and their count are reported beside"
+  },
+  {
+   "name": "NS1",
+   "split": "man2",
+   "quantity": "speed",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl-s1-gate"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.9,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.0,
+    "sd_log_unit": 0.19,
+    "n_units": 60,
+    "fires": true,
+    "source": "experiments/20261210-ais054-arc-dev/ (validation seed 402, gate-p0.3)"
+   },
+   "planned_units": 320,
+   "constructed_ties": "periods whose arc fit is accepted equal ctl by construction (57 to 60 of 60 on validation); counted, because the cost to Annex B targets is what is decided; the ratio on the refused periods and their count are reported beside"
+  },
+  {
+   "name": "NS2",
+   "split": "man2",
+   "quantity": "speed",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl-s2-gate"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.9,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 0.949,
+    "sd_log_unit": 0.275,
+    "n_units": 60,
+    "fires": true,
+    "source": "experiments/20261210-ais054-arc-dev/ (validation seed 402, gate-p0.3)"
+   },
+   "planned_units": 320,
+   "constructed_ties": "periods whose arc fit is accepted equal ctl by construction (57 to 60 of 60 on validation); counted, because the cost to Annex B targets is what is decided; the ratio on the refused periods and their count are reported beside"
+  },
+  {
+   "name": "NS3",
+   "split": "man2",
+   "quantity": "speed",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl-s3-gate"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.9,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 0.949,
+    "sd_log_unit": 0.298,
+    "n_units": 60,
+    "fires": true,
+    "source": "experiments/20261210-ais054-arc-dev/ (validation seed 402, gate-p0.3)"
+   },
+   "planned_units": 320,
+   "constructed_ties": "periods whose arc fit is accepted equal ctl by construction (57 to 60 of 60 on validation); counted, because the cost to Annex B targets is what is decided; the ratio on the refused periods and their count are reported beside"
+  }
+ ],
+ "soundness": [],
+ "forecasts": [
+  {
+   "estimand": "G1",
+   "value": "gain (lower limit above 1)",
+   "written": "2026-12-10",
+   "source_run_date": "2026-12-10",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "G2",
+   "value": "gain (lower limit above 1)",
+   "written": "2026-12-10",
+   "source_run_date": "2026-12-10",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "G3",
+   "value": "gain (lower limit above 1)",
+   "written": "2026-12-10",
+   "source_run_date": "2026-12-10",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "N1",
+   "value": "noninferior (lower limit above 0.90); speed the likeliest to miss",
+   "written": "2026-12-10",
+   "source_run_date": "2026-12-10",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "N2",
+   "value": "noninferior (lower limit above 0.90); speed the likeliest to miss",
+   "written": "2026-12-10",
+   "source_run_date": "2026-12-10",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "N3",
+   "value": "noninferior (lower limit above 0.90); speed the likeliest to miss",
+   "written": "2026-12-10",
+   "source_run_date": "2026-12-10",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "NC1",
+   "value": "noninferior (lower limit above 0.90); speed the likeliest to miss",
+   "written": "2026-12-10",
+   "source_run_date": "2026-12-10",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "NC2",
+   "value": "noninferior (lower limit above 0.90); speed the likeliest to miss",
+   "written": "2026-12-10",
+   "source_run_date": "2026-12-10",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "NC3",
+   "value": "noninferior (lower limit above 0.90); speed the likeliest to miss",
+   "written": "2026-12-10",
+   "source_run_date": "2026-12-10",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "NS1",
+   "value": "noninferior (lower limit above 0.90); speed the likeliest to miss",
+   "written": "2026-12-10",
+   "source_run_date": "2026-12-10",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "NS2",
+   "value": "noninferior (lower limit above 0.90); speed the likeliest to miss",
+   "written": "2026-12-10",
+   "source_run_date": "2026-12-10",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "NS3",
+   "value": "noninferior (lower limit above 0.90); speed the likeliest to miss",
+   "written": "2026-12-10",
+   "source_run_date": "2026-12-10",
+   "label": "restatement (from the validation read of the same day)"
+  }
+ ]
+}

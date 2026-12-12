@@ -1,0 +1,96 @@
+{
+ "description": "Spec 054 validation (development, before registration): ctl's declared track stored for every period of the sprint pool's validation days (real targets, engagement seed 402, the training ownship that never keeps range), their calibrated wander twins, and Annex B, so the overnight AIS models are read against ctl paired within one run.",
+ "data_split": "test",
+ "splits": {
+  "real-val": {
+   "ranges": "configs/real/real-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "real": {
+    "split": "validation",
+    "kind": "real",
+    "engage": "configs/real/engage-054-val.json",
+    "stride": 40,
+    "source": "sprint"
+   },
+   "what": "real AIS targets, sprint pool validation days"
+  },
+  "wander-val": {
+   "ranges": "configs/real/real-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "real": {
+    "split": "validation",
+    "kind": "wander",
+    "engage": "configs/real/engage-054-val.json",
+    "stride": 40,
+    "source": "sprint",
+    "bank": "real/wander/bank-v3.npy",
+    "twin_ranges": "configs/real/real-ranges.json"
+   },
+   "what": "calibrated wander twins, sprint pool validation days"
+  },
+  "man2": {
+   "ranges": "configs/timelate/tl-ranges.json",
+   "heldout_ranges": "configs/timelate/tl-heldout.json",
+   "what": "Annex B's manoeuvre statistics, independent Gaussian errors"
+  }
+ },
+ "prior": "configs/timelate/tl-ranges.json",
+ "prior_broad": "configs/timelate/tl-broad.json",
+ "gh_plan": "configs/gateh/gh-a.json",
+ "references": {
+  "imm": "imm-cv0.03-ct1-w0.01-s0.0003-p4-r2",
+  "ekf": "ekf-sa0.00003-p4-r0.5"
+ },
+ "wander": {
+  "bank_json": "real/wander/bank.json"
+ },
+ "settings": {
+  "steps": 12,
+  "max_manoeuvres": 10,
+  "candidates": 10,
+  "score_every": 6,
+  "systems": [
+   "ctl"
+  ],
+  "temperatures": [
+   1
+  ],
+  "margins": [
+   1
+  ],
+  "quiets": [
+   0.01
+  ],
+  "store_tracks": 100000,
+  "wander_k": [],
+  "wander_mean": false
+ },
+ "runner": "run11",
+ "reference": {
+  "sound": "history-fixed",
+  "tight_bound": 0.05
+ },
+ "study": {
+  "match_tolerance_s": 120.0,
+  "soundness_band": [
+   0.8,
+   1.3
+  ],
+  "convergence_min": 0.9,
+  "reference_flagged_max": 0.25
+ },
+ "comparisons": [
+  [
+   "c2",
+   "ctl-d1-q0.01"
+  ],
+  [
+   "imm",
+   "ctl-d1-q0.01"
+  ],
+  [
+   "ekf",
+   "ctl-d1-q0.01"
+  ]
+ ]
+}

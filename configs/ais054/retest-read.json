@@ -1,0 +1,15 @@
+{
+ "description": "Spec 054 re-test scoring, once (experiments/20261210-ais054-retest-decision/): ais054_arc.py for six models and ais054_smooth.py, on the ctl record of timelate run 48617525548 (scored through tlmerge run 48663421975), one job per model and split.",
+ "record_branch": "results/timelate-ais054-retest-48663421975",
+ "record_dir": "experiments/timelate-runs/ais054-retest-48663421975",
+ "run": "configs/timelate/runs/ais054-retest.json",
+ "splits": ["real-test", "wander-test", "man2"],
+ "models": {
+  "ais-ctl-s1": ["results/gputrain-ais-ctl-48182447552", "experiments/gputrain-runs/ais-ctl-48182447552", "configs/regress/ais-ctl.json"],
+  "ais-ctl-s2": ["results/gputrain-ais-ctl-s2-48504129478", "experiments/gputrain-runs/ais-ctl-s2-48504129478", "configs/regress/ais-ctl-s2.json"],
+  "ais-ctl-s3": ["results/gputrain-ais-ctl-s3-48504330793", "experiments/gputrain-runs/ais-ctl-s3-48504330793", "configs/regress/ais-ctl-s3.json"],
+  "ais-big-s1": ["results/gputrain-ais-big-s1-48181839536", "experiments/gputrain-runs/ais-big-s1-48181839536", "configs/regress/ais-big-s1.json"],
+  "ais-big-s2": ["results/gputrain-ais-big-s2-48182034417", "experiments/gputrain-runs/ais-big-s2-48182034417", "configs/regress/ais-big-s2.json"],
+  "ais-big-s3": ["results/gputrain-ais-big-s3-48182225820", "experiments/gputrain-runs/ais-big-s3-48182225820", "configs/regress/ais-big-s3.json"]
+ }
+}

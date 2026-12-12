@@ -1,0 +1,742 @@
+{
+ "spec": "054",
+ "plan": "configs/timelate/tl-054-test.json",
+ "seeds": {
+  "validation": 402,
+  "test": 401
+ },
+ "unit": "period",
+ "chained": false,
+ "systems": [
+  "ctl-d1-q0.01",
+  "ais-big-s1",
+  "ais-big-s2",
+  "ais-big-s3",
+  "ais-ctl",
+  "s1b",
+  "ais-smooth",
+  "c2",
+  "history-fixed"
+ ],
+ "reported_beside": [
+  "B-real-test-ctl-d1-q0.01-over-ais-ctl",
+  "B-real-test-ctl-d1-q0.01-over-s1b",
+  "B-real-test-ctl-d1-q0.01-over-ais-smooth",
+  "B-real-test-ais-smooth-over-ais-big-s1",
+  "B-real-test-c2-over-ais-big-s1",
+  "B-real-test-history-fixed-over-ais-big-s1",
+  "B-wander-test-ctl-d1-q0.01-over-ais-ctl",
+  "B-wander-test-ctl-d1-q0.01-over-s1b",
+  "B-wander-test-ctl-d1-q0.01-over-ais-smooth",
+  "B-wander-test-ais-smooth-over-ais-big-s1",
+  "B-wander-test-c2-over-ais-big-s1",
+  "B-wander-test-history-fixed-over-ais-big-s1",
+  "B-man2-ctl-d1-q0.01-over-ais-ctl",
+  "B-man2-ctl-d1-q0.01-over-s1b",
+  "B-man2-ctl-d1-q0.01-over-ais-smooth",
+  "B-man2-ais-smooth-over-ais-big-s1",
+  "B-man2-c2-over-ais-big-s1",
+  "B-man2-history-fixed-over-ais-big-s1"
+ ],
+ "estimands": [
+  {
+   "name": "G1",
+   "split": "real-test",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-big-s1"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "gain",
+    "line": 1.0,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.463,
+    "sd_log_unit": 0.905,
+    "n_units": 160,
+    "fires": true,
+    "source": "experiments/20261209-ais054-val/ (seed 402)"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "G2",
+   "split": "real-test",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-big-s2"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "gain",
+    "line": 1.0,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.47,
+    "sd_log_unit": 0.862,
+    "n_units": 160,
+    "fires": true,
+    "source": "experiments/20261209-ais054-val/ (seed 402)"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "G3",
+   "split": "real-test",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-big-s3"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "gain",
+    "line": 1.0,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.465,
+    "sd_log_unit": 0.9,
+    "n_units": 160,
+    "fires": true,
+    "source": "experiments/20261209-ais054-val/ (seed 402)"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "H1",
+   "split": "man2",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-big-s1"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "harm",
+    "line": 1.0,
+    "require": "upper_below"
+   },
+   "tuning": {
+    "point": 0.725,
+    "sd_log_unit": 0.946,
+    "n_units": 60,
+    "fires": true,
+    "source": "experiments/20261209-ais054-val/ (seed 402)"
+   },
+   "planned_units": 200,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "H2",
+   "split": "man2",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-big-s2"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "harm",
+    "line": 1.0,
+    "require": "upper_below"
+   },
+   "tuning": {
+    "point": 0.797,
+    "sd_log_unit": 0.951,
+    "n_units": 60,
+    "fires": true,
+    "source": "experiments/20261209-ais054-val/ (seed 402)"
+   },
+   "planned_units": 200,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "H3",
+   "split": "man2",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-big-s3"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "harm",
+    "line": 1.0,
+    "require": "upper_below"
+   },
+   "tuning": {
+    "point": 0.726,
+    "sd_log_unit": 0.958,
+    "n_units": 60,
+    "fires": true,
+    "source": "experiments/20261209-ais054-val/ (seed 402)"
+   },
+   "planned_units": 200,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-real-test-ctl-d1-q0.01-over-ais-ctl",
+   "split": "real-test",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-real-test-ctl-d1-q0.01-over-s1b",
+   "split": "real-test",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "s1b"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-real-test-ctl-d1-q0.01-over-ais-smooth",
+   "split": "real-test",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-smooth"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-real-test-ais-smooth-over-ais-big-s1",
+   "split": "real-test",
+   "statistic": "ratio",
+   "of": [
+    "ais-smooth",
+    "ais-big-s1"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-real-test-c2-over-ais-big-s1",
+   "split": "real-test",
+   "statistic": "ratio",
+   "of": [
+    "c2",
+    "ais-big-s1"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-real-test-history-fixed-over-ais-big-s1",
+   "split": "real-test",
+   "statistic": "ratio",
+   "of": [
+    "history-fixed",
+    "ais-big-s1"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-wander-test-ctl-d1-q0.01-over-ais-ctl",
+   "split": "wander-test",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-wander-test-ctl-d1-q0.01-over-s1b",
+   "split": "wander-test",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "s1b"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-wander-test-ctl-d1-q0.01-over-ais-smooth",
+   "split": "wander-test",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-smooth"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-wander-test-ais-smooth-over-ais-big-s1",
+   "split": "wander-test",
+   "statistic": "ratio",
+   "of": [
+    "ais-smooth",
+    "ais-big-s1"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-wander-test-c2-over-ais-big-s1",
+   "split": "wander-test",
+   "statistic": "ratio",
+   "of": [
+    "c2",
+    "ais-big-s1"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-wander-test-history-fixed-over-ais-big-s1",
+   "split": "wander-test",
+   "statistic": "ratio",
+   "of": [
+    "history-fixed",
+    "ais-big-s1"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 180,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-man2-ctl-d1-q0.01-over-ais-ctl",
+   "split": "man2",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-ctl"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 200,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-man2-ctl-d1-q0.01-over-s1b",
+   "split": "man2",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "s1b"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 200,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-man2-ctl-d1-q0.01-over-ais-smooth",
+   "split": "man2",
+   "statistic": "ratio",
+   "of": [
+    "ctl-d1-q0.01",
+    "ais-smooth"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 200,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-man2-ais-smooth-over-ais-big-s1",
+   "split": "man2",
+   "statistic": "ratio",
+   "of": [
+    "ais-smooth",
+    "ais-big-s1"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 200,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-man2-c2-over-ais-big-s1",
+   "split": "man2",
+   "statistic": "ratio",
+   "of": [
+    "c2",
+    "ais-big-s1"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 200,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "B-man2-history-fixed-over-ais-big-s1",
+   "split": "man2",
+   "statistic": "ratio",
+   "of": [
+    "history-fixed",
+    "ais-big-s1"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "bound_thirds",
+    "course_speed"
+   ],
+   "rule": {
+    "kind": "none"
+   },
+   "planned_units": 200,
+   "constructed_ties": "none"
+  }
+ ],
+ "soundness": [],
+ "forecasts": [
+  {
+   "estimand": "G1",
+   "value": "gain (lower limit above 1)",
+   "written": "2026-12-09",
+   "source_run_date": "2026-12-09",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "G2",
+   "value": "gain (lower limit above 1)",
+   "written": "2026-12-09",
+   "source_run_date": "2026-12-09",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "G3",
+   "value": "gain (lower limit above 1)",
+   "written": "2026-12-09",
+   "source_run_date": "2026-12-09",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "H1",
+   "value": "harm (upper limit below 1)",
+   "written": "2026-12-09",
+   "source_run_date": "2026-12-09",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "H2",
+   "value": "harm (upper limit below 1)",
+   "written": "2026-12-09",
+   "source_run_date": "2026-12-09",
+   "label": "restatement (from the validation read of the same day)"
+  },
+  {
+   "estimand": "H3",
+   "value": "harm (upper limit below 1)",
+   "written": "2026-12-09",
+   "source_run_date": "2026-12-09",
+   "label": "restatement (from the validation read of the same day)"
+  }
+ ]
+}
