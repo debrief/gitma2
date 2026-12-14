@@ -2161,4 +2161,13 @@ volume at `banks/`), `real/tengage.py` (engagements around a banked track; the o
 legs on the bearing alone, `configs/regress/ais-engage.json`, because the long simulator's ownship
 reacts to the true range, which a network reading the ownship track could learn), `sources` in a
 period mix (`configs/regress/ais-mix.json`, families `ais` and `wander`), `prefetch_workers`
-(identical stream). Seeds 399 and 400 streams, 401 test, 402 validation (also the Annex B split of the validation read); follow-on (owner 2026-12-10): 403 and 404 streams of ais-ctl seeds 2 and 3, 405 test of the arc read-out; retraining against the Annex B cost (owner 2026-12-12): 406 pilot stream, 407 to 409 streams; the next fresh seed is 410.
+(identical stream). Seeds 399 and 400 streams, 401 test, 402 validation (also the Annex B split of the validation read); follow-on (owner 2026-12-10): 403 and 404 streams of ais-ctl seeds 2 and 3, 405 test of the arc read-out; retraining against the Annex B cost (owner 2026-12-12): 406 pilot stream, 407 to 409 streams; the next fresh seed is 410. **Outcome:** sealed test `experiments/20261210-ais054-test/` (seed 401): the large models'
+own track beats `ctl` on real AIS 1.51 to 1.54, worse on Annex B in course (0.72 to 0.74) and speed
+(0.52 to 0.54); size buys nothing; the AIS mix is the gain. Re-test of a gate (`ctl` where an arc fit
+to the model's manoeuvres is accepted, the model where refused;
+`experiments/20261210-ais054-retest/`, seed 405, spec 052 pool test days): real 1.17 to 1.21, Annex B
+0.91 to 0.96 (noninferiority at 0.90 fails). Retraining pilots (`experiments/20261212-ais054-ft-pilots/`,
+development) did not move Annex B. Owner 2026-12-14: stop and write up
+(`site/blog/2026-12-14-ais-model.md`, slides `...-slides.md`, figures
+`scripts/research/ais054_charts.py`). Nothing carried; `ctl` stands. Scoring of read-outs on CI:
+`ais054read.yml` (`configs/ais054/`). $55.31 on Modal by the ledger.
