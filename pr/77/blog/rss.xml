@@ -4,10 +4,151 @@
         <title>TMA via ML, second attempt Blog</title>
         <link>https://debrief.github.io/gitma2/pr/77/blog</link>
         <description>TMA via ML, second attempt Blog</description>
-        <lastBuildDate>Mon, 07 Dec 2026 13:00:00 GMT</lastBuildDate>
+        <lastBuildDate>Mon, 14 Dec 2026 17:30:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
+        <item>
+            <title><![CDATA[Slides: a model trained on real AIS tracks]]></title>
+            <link>https://debrief.github.io/gitma2/pr/77/blog/2026/12/14/ais-model-slides</link>
+            <guid>https://debrief.github.io/gitma2/pr/77/blog/2026/12/14/ais-model-slides</guid>
+            <pubDate>Mon, 14 Dec 2026 17:30:00 GMT</pubDate>
+            <description><![CDATA[Spec 054's model, trained with real AIS target tracks in its mix, beats ctl on real targets]]></description>
+            <content:encoded><![CDATA[<p>Spec 054's model, trained with real AIS target tracks in its mix, beats <code>ctl</code> on real targets
+on two registered tests, at a cost on Annex B targets that neither a gate nor retraining removed.
+The critical account is the <a class="" href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/14/ais-model">write-up</a>. This post is its illustrated
+companion.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/77/slides/2026-12-14-ais-model/index.html" title="Slides: 2026-12-14-ais-model" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/77/slides/2026-12-14-ais-model/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/14/ais-model-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Trade</strong>: ctl ÷ system in range on real AIS targets (x) against Annex B targets (y; range
+left, course right). One point per training seed: the large models' own tracks on the sealed
+test (seed 401), and on the re-test (seed 405) the small models' own tracks, arc read-outs and
+gates and the large models' gates. ais-smooth on the sealed test sits at the bottom.</li>
+<li class=""><strong>Pilots</strong>: the three retraining pilots against the small model they started from, on
+validation (seed 402), with 95% period-bootstrap intervals.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/14/ais-model-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">PYTHONPATH=src python scripts/research/ais054_charts.py --out-dir site/static/img/2026-12-14-ais-model</span><br></div></code></pre></div></div>
+<p>The sidecar beside each SVG names the records it reads, with their digests and the commit.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/14/ais-model-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">A read-out or model better than <code>ctl</code> on Annex B and real targets at once.</li>
+<li class="">A gate that is a learned judgement (it is the arc fit's acceptability).</li>
+<li class="">Track plots of single periods.</li>
+</ul>]]></content:encoded>
+            <category>slides</category>
+            <category>spec-054</category>
+        </item>
+        <item>
+            <title><![CDATA[A model trained on real AIS tracks beats ctl on real targets, at a cost on Annex B]]></title>
+            <link>https://debrief.github.io/gitma2/pr/77/blog/2026/12/14/ais-model</link>
+            <guid>https://debrief.github.io/gitma2/pr/77/blog/2026/12/14/ais-model</guid>
+            <pubDate>Mon, 14 Dec 2026 17:00:00 GMT</pubDate>
+            <description><![CDATA[Spec 054 trained spec 050's refining whole-period model with real AIS target tracks in its mix.]]></description>
+            <content:encoded><![CDATA[<p>Spec 054 trained spec 050's refining whole-period model with real AIS target tracks in its mix.
+Three large seeds were trained overnight, and later three small ones. On sealed real AIS test
+days, the model's own track beats the time-late control <code>ctl</code> in range by 1.51 to 1.54 (seed
+401, 180 periods, every lower limit at least 1.34). On Annex B targets it is worse than <code>ctl</code>
+in course (0.72 to 0.74) and speed (0.52 to 0.54). A gate that keeps <code>ctl</code>'s track wherever a
+classical arc fit to the model's manoeuvres is accepted keeps about half the real gain. On a
+registered re-test on unseen days (seed 405) it read 1.17 to 1.21. It removed most of the
+Annex B cost, but not all: 0.91 to 0.96, every upper limit below 1. Three short retraining
+pilots aimed at that cost did not move it. The owner chose to stop here.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-was-built">What was built<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/14/ais-model#what-was-built" class="hash-link" aria-label="Direct link to What was built" title="Direct link to What was built" translate="no">​</a></h2>
+<p>The owner asked for a large model trained overnight on AIS. The design was chosen one card at a
+time (2026-12-08):</p>
+<ul>
+<li class=""><strong>Model</strong>: spec 050's refining model, which looks at its own track's bearing residuals over
+four passes. It was scaled to 8 layers × 384 (about 21 million parameters).</li>
+<li class=""><strong>Mix</strong>: in thirds:<!-- -->
+<ul>
+<li class="">real target tracks from the sprint pool's 51 training days, around a simulated ownship;</li>
+<li class="">their calibrated wander twins;</li>
+<li class="">spec 016's simulated mix.</li>
+</ul>
+</li>
+<li class=""><strong>Ownship</strong>: it plans its legs on the bearing alone. The long simulator's ownship keeps range
+using the true target, and a network reading the ownship track could learn that.</li>
+<li class=""><strong>Arms</strong>: three large seeds on L4s, beside a small arm (stage 1b's size, warm-started from
+stage 1b). Seeds 2 and 3 of the small arm were added for the follow-on.</li>
+<li class=""><strong>Code</strong>: <code>real/tbank.py</code>, <code>real/tengage.py</code>, <code>sources</code> in a period mix, and prefetch workers
+in training.</li>
+</ul>
+<p>Spec 054 cost $55.31 on Modal by the ledger, which undercounts resumed runs. December's total
+is $72.16 of the $97 cap.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-it-showed">What it showed<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/14/ais-model#what-it-showed" class="hash-link" aria-label="Direct link to What it showed" title="Direct link to What it showed" translate="no">​</a></h2>
+<p><img decoding="async" loading="lazy" alt="ctl ÷ system on real AIS targets against Annex B targets" src="https://debrief.github.io/gitma2/pr/77/assets/images/trade-61b1479ce5aa0122c67e53aa32ad88bc.svg" width="960" height="422" class="img_ev3q"></p>
+<p><strong>Sealed test</strong> (<code>experiments/20261210-ais054-test/</code>, owner: "real AIS decides, Annex B
+reported"):</p>
+<ul>
+<li class=""><strong>Real AIS</strong>: the model's own track gains on all three large seeds: 1.54, 1.54, 1.51. The
+median per-period ratio is 1.38 to 1.53. It is twice as bad in 7 to 8% of periods.</li>
+<li class=""><strong>Annex B harm in range</strong>: not shown (0.85 to 0.87; H2's upper limit is 1.003). Course and
+speed are wholly worse, and worst where the bound is tight (0.45 to 0.48).</li>
+<li class=""><strong>Size</strong>: buys nothing. The small arm read 1.59 on real.</li>
+<li class=""><strong>The AIS mix is the gain</strong>: simulation-only stage 1b reads 1.08 [0.95, 1.23] on real.</li>
+</ul>
+<p><strong>Re-test of the gate</strong> (<code>experiments/20261210-ais054-retest/</code>, spec 052 pool test days the
+models never saw, fresh Annex B seed 405):</p>
+<ul>
+<li class=""><strong>Real</strong>: gain on all three small seeds, 1.18 / 1.17 / 1.21.</li>
+<li class=""><strong>Annex B noninferiority at 0.90</strong>: fails on 8 of 9 clauses.</li>
+<li class=""><strong>Validation was optimistic</strong>: there the gate read 1.28 on real and 0.97 to 1.00 on Annex B.</li>
+</ul>
+<p><strong>Retraining pilots</strong> (<code>experiments/20261212-ais054-ft-pilots/</code>, development on validation):</p>
+<p><img decoding="async" loading="lazy" alt="The retraining pilots on validation" src="https://debrief.github.io/gitma2/pr/77/assets/images/pilots-eab58f20be7f8269641abd1c305deb1e.svg" width="864" height="365" class="img_ev3q"></p>
+<p>Three 6,000-update fine-tunes of the small arm (about $3) were tried:</p>
+<ul>
+<li class="">a loss that weights large errors more (β-NLL with β 1);</li>
+<li class="">the same, with velocity ×3;</li>
+<li class="">a half-simulated mix.</li>
+</ul>
+<p>None moves the model's own track on Annex B, by more than 0.02 in any quantity. Real AIS is
+level too.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="critical-reading">Critical reading<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/14/ais-model#critical-reading" class="hash-link" aria-label="Direct link to Critical reading" title="Direct link to Critical reading" translate="no">​</a></h2>
+<ol>
+<li class=""><strong>The gain is a motion prior for real ships, and a classical one gets part of it.</strong> The
+AIS-fitted switching smoother (ais-smooth) beat <code>ctl</code> by 1.31 on the sprint test days. The
+models beat ais-smooth by 1.16 to 1.21, a smaller but separated margin. On the re-test days
+ais-smooth was level with <code>ctl</code> (1.01), so its gain depends on the pool. The model's may too:
+two pools are not many.</li>
+<li class=""><strong>The gate is not a learned judgement.</strong> It is the arc fit's acceptability. Its real gain is
+the model's own track on the half of periods where the fit is refused. Its Annex B cost sits
+in the 4% of periods where the fit is refused. There the model's track is several times
+worse than <code>ctl</code>'s, so the gate falls back exactly where it should not.</li>
+<li class=""><strong>The trade has not been broken.</strong> The figure above shows it. More real gain comes with more
+Annex B cost. The model's own track is at one end (1.40 real, 0.62 course on the re-test) and
+<code>ctl</code> at the other. No read-out or retraining tried here sits above both lines.</li>
+<li class=""><strong>The pilots are a weak test.</strong> There are 60 Annex B validation periods, so a 10% shift could
+hide. 6,000 updates is a sixth of the original training. What argues against "too short" is
+that nothing moved at all. Two readings remain untested:<!-- -->
+<ul>
+<li class="">the cost sits in what the model is given (one period of bearings cannot rule out a
+manoeuvre that <code>ctl</code>'s prior forbids);</li>
+<li class="">it is a capacity limit that every arm shares (the large models read the same).</li>
+</ul>
+</li>
+<li class=""><strong>Limits of the layout.</strong> These are real target tracks only, with a simulated ownship that
+never keeps range and simulated bearings at 1°. Real sensors, real ownship and bearing-error
+mismatch are untested. Bootstrap units are periods. Periods of one vessel and day are not
+independent, so the intervals are somewhat narrow.</li>
+<li class=""><strong>Nothing is carried.</strong> Under the constitution a network track cannot be the reported
+estimate without an owner amendment. Even with one, the Annex B cost would need a scope
+limited to real-like targets.</li>
+</ol>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-it-leaves-us">Where it leaves us<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/14/ais-model#where-it-leaves-us" class="hash-link" aria-label="Direct link to Where it leaves us" title="Direct link to Where it leaves us" translate="no">​</a></h2>
+<p><code>ctl</code> stands. What spec 054 adds is evidence, on two registered tests, that training on real
+target tracks buys a real-target gain that simulation alone did not (spec 050: none). It also
+shows that the same model is worse on the simulator's own targets. That is the first learned
+gain over <code>ctl</code> on any registered real-data split in this project.</p>
+<p>Seeds 399 to 406 used; 407 to 409 claimed and unused; the next fresh seed is 410.</p>
+<p>Not tried: a learned chooser between <code>ctl</code>'s track and the model's, trained on periods where
+both are known. Nor a model given more than one period of a target. The slides are in the
+<a class="" href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/14/ais-model-slides">companion post</a>.</p>]]></content:encoded>
+            <category>write-up</category>
+            <category>spec-054</category>
+        </item>
         <item>
             <title><![CDATA[Slides: calibrating the wander twin]]></title>
             <link>https://debrief.github.io/gitma2/pr/77/blog/2026/12/07/wander-calibration-slides</link>
@@ -1274,88 +1415,6 @@ their bands (one agreed, one disputed period).</li>
 </ul>]]></content:encoded>
             <category>kickoff</category>
             <category>spec-046</category>
-        </item>
-        <item>
-            <title><![CDATA[Slides: an uncertainty the time-late control can show, scored]]></title>
-            <link>https://debrief.github.io/gitma2/pr/77/blog/2026/12/01/showable-uncertainty-slides</link>
-            <guid>https://debrief.github.io/gitma2/pr/77/blog/2026/12/01/showable-uncertainty-slides</guid>
-            <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[Spec 046 put a statement of uncertainty beside ctl's declared track: a 90% interval for range,]]></description>
-            <content:encoded><![CDATA[<p>Spec 046 put a statement of uncertainty beside <code>ctl</code>'s declared track: a 90% interval for range,
-course and speed on every row, and the probability that the declared manoeuvre history is right.
-On test seed 381 (400 Annex B periods, scored once) the registered rule shows course and the
-history probability, and not range or speed, which over-cover by 0.003. The panel narrowed that:
-the probability fails the spec's own ±0.05 criterion, the intervals are the wrong shape, and the
-candidates' spread adds nothing over a scaled Laplace sd. Nothing is shown to an operator yet;
-<code>ctl</code> stands unchanged. <a class="" href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/01/showable-uncertainty-kickoff">Kickoff</a>.</p>
-<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/77/slides/2026-12-01-showable-uncertainty/index.html" title="Slides: 2026-12-01-showable-uncertainty" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/77/slides/2026-12-01-showable-uncertainty/index.html">open it full screen</a>.</figcaption></figure>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/01/showable-uncertainty-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
-<p><strong>Coverage</strong> (test record <code>experiments/20261201-tlu/</code>): Annex B range 0.935 [0.916, 0.953],
-course 0.911 [0.891, 0.930] (15% of rows undetermined), speed 0.937 [0.919, 0.953]; by thirds
-of the bound from about 0.96 where it is tight to 0.85 to 0.90 where it is loose; 0.83 to 0.89
-where the declared history is wrong; quiet targets over-cover (0.97 to 0.98) and the shifted
-prior under-covers (0.85 to 0.87).</p>
-<p><strong>History probability</strong>: stated 0.631, right 0.693; every bin under-confident; by true
-manoeuvre count the stated value is flat while the rate right falls from 0.79 to 0.55.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="critical-reading">Critical reading<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/01/showable-uncertainty-slides#critical-reading" class="hash-link" aria-label="Direct link to Critical reading" title="Direct link to Critical reading" translate="no">​</a></h2>
-<ul>
-<li class="">The registered history band ([0.8, 1.25] on right ÷ stated) was looser than the spec's
-SC-003 (±0.05 on the difference); on SC-003 it fails, +0.061 [0.021, 0.102].</li>
-<li class="">A median normalised squared error of 0.10 to 0.20 (0.45 nominal) means the stated widths are
-too large on typical rows and too short in the tail: 90% is reached on average.</li>
-<li class="">Against a scaled Laplace sd the statement is level in range and course and worse in speed: the
-1.9× gain over a constant width is an sd beating a constant.</li>
-<li class="">Range and speed's "not shown" is the rule's output by 0.003 and nothing more.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/01/showable-uncertainty-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
-<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/tlu_freeze.py &lt;fit record&gt; &lt;check record&gt;   # the frozen statement</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/tlu_charts.py --out-dir site/static/img/2026-12-01-showable-uncertainty</span><br></div></code></pre></div></div>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/01/showable-uncertainty-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
-<ul>
-<li class="">No statement fit to show; the agreeing / disputed and settled / unsettled slices.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/12/01/showable-uncertainty-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
-<ul>
-<li class="">The owner's choice: a bound-conditioned statement on spent seeds, re-registered against
-stronger controls; or step (d), an ambiguity report and ownship advice.</li>
-</ul>]]></content:encoded>
-            <category>slides</category>
-            <category>spec-046</category>
-        </item>
-        <item>
-            <title><![CDATA[Slides: the real-time segmenter track]]></title>
-            <link>https://debrief.github.io/gitma2/pr/77/blog/2026/11/30/realtime-synthesis-slides</link>
-            <guid>https://debrief.github.io/gitma2/pr/77/blog/2026/11/30/realtime-synthesis-slides</guid>
-            <pubDate>Mon, 30 Nov 2026 19:00:00 GMT</pubDate>
-            <description><![CDATA[Specs 039 to 042 in one deck: what the cut controls achieved against C″, what keeps them from]]></description>
-            <content:encoded><![CDATA[<p>Specs 039 to 042 in one deck: what the cut controls achieved against C″, what keeps them from
-being candidates, and what was withdrawn on the way. The critical account is the
-<a class="" href="https://debrief.github.io/gitma2/pr/77/blog/2026/11/30/realtime-synthesis">write-up</a>; this post is its illustrated companion.</p>
-<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/77/slides/2026-11-30-realtime-synthesis/index.html" title="Slides: 2026-11-30-realtime-synthesis" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/77/slides/2026-11-30-realtime-synthesis/index.html">open it full screen</a>.</figcaption></figure>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/11/30/realtime-synthesis-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
-<ul>
-<li class=""><strong>vs T0</strong>: range error on manoeuvring targets of C″-robust, C with edited bearings, the cut
-control and the hardened cut control, each over the robust solve told the true manoeuvre times,
-for the three registered seeds, clean and under the primary bearing errors.</li>
-<li class=""><strong>Quiet</strong>: the share of quiet targets given a false manoeuvre. The left panel holds registered
-figures on seed 375. The right panel holds spec 042's development figures on spent seeds, which
-are not test results.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/11/30/realtime-synthesis-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
-<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/rt_synthesis.py</span><br></div></code></pre></div></div>
-<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/rt_charts.py --out-dir site/static/img/2026-11-30-realtime-synthesis</span><br></div></code></pre></div></div>
-<p>The first command reads the committed records of specs 039 to 042 into
-<code>experiments/20261130-rt-synthesis/</code>. The second draws the figures from that summary; sidecars
-beside each SVG name its digest and the commit.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/11/30/realtime-synthesis-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
-<ul>
-<li class="">A real-time candidate: under the primary errors the best registered system still invents a
-manoeuvre on a third of quiet targets.</li>
-<li class="">Track plots: the studies scored declarations and pooled errors.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/77/blog/2026/11/30/realtime-synthesis-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
-<p>The track is closed unless the owner reopens it. C″ stands.</p>]]></content:encoded>
-            <category>slides</category>
-            <category>spec-043</category>
         </item>
     </channel>
 </rss>
