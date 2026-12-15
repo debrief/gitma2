@@ -1,0 +1,34 @@
+
+=== twin: 18 periods
+ctl            median range err 0.0067  declared 68 (zero in 0)  median s 314
+x3600          median range err 0.0138  declared 68 (zero in 0)  median s 660
+x7200          median range err 0.0158  declared 68 (zero in 0)  median s 552
+x3600-nolog    median range err 0.0138  declared 68 (zero in 0)  median s 662
+derived manoeuvres 75
+-- ctl ÷ system, range
+  ctl+mean(x3600)      n= 18 gm 0.999 [0.997, 1.002] med 1.000 better 0.56 2x+ 0.00 2x- 0.00
+  ctl+mean(x7200)      n= 18 gm 0.997 [0.989, 1.002] med 1.000 better 0.44 2x+ 0.00 2x- 0.00
+  x3600                n= 18 gm 0.577 [0.441, 0.756] med 0.650 better 0.17 2x+ 0.00 2x- 0.39
+  x3600+mean           n= 18 gm 0.943 [0.776, 1.164] med 0.971 better 0.39 2x+ 0.06 2x- 0.17
+  x7200                n= 18 gm 0.672 [0.523, 0.857] med 0.754 better 0.17 2x+ 0.00 2x- 0.28
+  x7200+mean           n= 18 gm 0.950 [0.792, 1.170] med 0.937 better 0.33 2x+ 0.06 2x- 0.11
+  x3600-nolog          n= 18 gm 0.606 [0.460, 0.798] med 0.653 better 0.22 2x+ 0.00 2x- 0.33
+  x3600-nolog+mean     n= 18 gm 0.989 [0.832, 1.193] med 0.976 better 0.44 2x+ 0.06 2x- 0.11
+-- ctl ÷ system, course
+  ctl+mean(x3600)      n= 18 gm 0.972 [0.920, 1.003] med 1.002 better 0.61 2x+ 0.00 2x- 0.00
+  ctl+mean(x7200)      n= 18 gm 0.980 [0.935, 1.007] med 1.001 better 0.56 2x+ 0.00 2x- 0.00
+  x3600                n= 18 gm 0.543 [0.376, 0.776] med 0.601 better 0.22 2x+ 0.06 2x- 0.39
+  x3600+mean           n= 18 gm 0.794 [0.604, 1.033] med 0.899 better 0.39 2x+ 0.00 2x- 0.22
+  x7200                n= 18 gm 0.637 [0.435, 0.919] med 0.753 better 0.28 2x+ 0.06 2x- 0.33
+  x7200+mean           n= 18 gm 0.825 [0.626, 1.097] med 0.879 better 0.33 2x+ 0.06 2x- 0.17
+  x3600-nolog          n= 18 gm 0.563 [0.386, 0.810] med 0.658 better 0.28 2x+ 0.06 2x- 0.39
+  x3600-nolog+mean     n= 18 gm 0.825 [0.619, 1.083] med 0.912 better 0.44 2x+ 0.00 2x- 0.22
+-- ctl ÷ system, speed
+  ctl+mean(x3600)      n= 18 gm 1.000 [1.000, 1.000] med 1.000 better 0.06 2x+ 0.00 2x- 0.00
+  ctl+mean(x7200)      n= 18 gm 1.000 [1.000, 1.000] med 1.000 better 0.00 2x+ 0.00 2x- 0.00
+  x3600                n= 18 gm 0.775 [0.542, 1.025] med 0.872 better 0.33 2x+ 0.06 2x- 0.11
+  x3600+mean           n= 18 gm 0.800 [0.555, 1.055] med 0.914 better 0.33 2x+ 0.06 2x- 0.11
+  x7200                n= 18 gm 0.910 [0.608, 1.298] med 0.943 better 0.33 2x+ 0.11 2x- 0.11
+  x7200+mean           n= 18 gm 0.918 [0.613, 1.319] med 0.944 better 0.33 2x+ 0.17 2x- 0.11
+  x3600-nolog          n= 18 gm 0.800 [0.560, 1.060] med 0.923 better 0.39 2x+ 0.06 2x- 0.11
+  x3600-nolog+mean     n= 18 gm 0.826 [0.580, 1.092] med 0.942 better 0.39 2x+ 0.06 2x- 0.11
