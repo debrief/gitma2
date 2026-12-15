@@ -1,0 +1,74 @@
+{
+ "description": "Overnight AIS model (2026-12-08, owner: thirds). A third of engagements around a real AIS target track of the research sprint's TRAINING days (tma2.real.tbank, bank on the Modal volume, digest bound here), a third around its calibrated wander twin (spec 052: the track's start state, Annex B plan from configs/real/real-ranges.json, bank-v3 wander), each with an ownship that plans its legs on the bearing alone (configs/regress/ais-engage.json, tma2.real.tengage); the rest spec 016's mix unchanged (configs/regress/tlm-mix.json: Annex B, randomised, quiet, a quarter with correlated errors or outliers). AIS and wander engagements carry clean 1-degree bearings with dropout, no overlay.",
+ "base_ranges": "configs/timelate/tl-ranges.json",
+ "quiet_ranges": "configs/timelate/tl-quiet-ranges.json",
+ "families": {
+  "annex_b": 0.65,
+  "randomised": 0.2,
+  "quiet": 0.15
+ },
+ "randomised": {
+  "leg_mean_s": {
+   "min": 600,
+   "max": 2400
+  },
+  "leg_sd_over_mean": 0.3,
+  "leg_min_s": 300,
+  "scale": {
+   "min": 0.5,
+   "max": 1.5
+  },
+  "scaled": [
+   "target_manoeuvre_angle_abs_rad (min and max, one factor; max at most pi)",
+   "target_turn_rate_rad_s.max",
+   "target_speed_change_abs_mps.max",
+   "target_speed_change_rate_mps2.max"
+  ],
+  "course_weight": {
+   "min": 0.5,
+   "max": 0.9
+  },
+  "speed_share_of_rest": {
+   "min": 0.3,
+   "max": 0.7
+  }
+ },
+ "overlay": {
+  "fraction": 0.25,
+  "kinds": {
+   "correlated": 0.3333333333333333,
+   "outliers": 0.3333333333333333,
+   "both": 0.3333333333333334
+  },
+  "corr_tau_s": {
+   "min": 20,
+   "max": 240
+  },
+  "corr_share": {
+   "min": 0.2,
+   "max": 0.7
+  },
+  "outlier_rate": {
+   "min": 0,
+   "max": 0.06
+  },
+  "outlier_spread": {
+   "min": 5,
+   "max": 15
+  }
+ },
+ "held_out": [
+  "bias",
+  "sigma_factor"
+ ],
+ "sources": {
+  "ais": 0.3333333333333333,
+  "wander": 0.3333333333333333,
+  "bank": "ais-train.npz",
+  "bank_sha256": "52c554cafc483e1d6fb2ee9c2ae48554596cc4c5ed0017484536e4519cd6007c",
+  "engage": "configs/regress/ais-engage.json",
+  "ais_ranges": "configs/timelate/tl-ranges.json",
+  "wander_ranges": "configs/real/real-ranges.json",
+  "wander_bank": "real/wander/bank-v3.npy"
+ }
+}

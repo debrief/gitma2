@@ -1,0 +1,100 @@
+name: AIS target bank (overnight AIS model)
+
+# Builds the bank of real target tracks the overnight AIS model trains on (tma2.real.tbank):
+# the sprint pool's TRAINING days only (configs/real/selection-sprint.json; validation and test
+# days are never read here), in parallel chunks of days, merged, put on the Modal volume
+# gitma2-regress at banks/<name>.npz, and its digest pushed to results/aisbank-<name>-<run id>.
+# Push `aisbank/<name>`. No GPU: `modal volume put` only.
+
+on:
+  push:
+    branches: ["aisbank/**"]
+
+permissions:
+  contents: write
+
+env:
+  AIS_BRANCH: results/ais-47708696021
+  CHUNKS: 8
+
+jobs:
+  days:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.d.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - id: d
+        run: |
+          set -euo pipefail
+          git fetch -q --depth 1 origin "$AIS_BRANCH"
+          git checkout FETCH_HEAD -- real/ais-sprint
+          uv run python -c "
+          import json
+          from tma2.real.split import days
+          d = [p.name[:10] for p in days('train', source='sprint')]
+          n = int('$CHUNKS')
+          print('chunks=' + json.dumps([','.join(d[i::n]) for i in range(n)]))" >> "$GITHUB_OUTPUT"
+  part:
+    needs: days
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      matrix:
+        days: ${{ fromJSON(needs.days.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: Build
+        run: |
+          set -euo pipefail
+          git fetch -q --depth 1 origin "$AIS_BRANCH"
+          git checkout FETCH_HEAD -- real/ais-sprint
+          mkdir -p "$RUNNER_TEMP/parts"
+          N=$(echo "${{ matrix.days }}" | md5sum | cut -c1-8)
+          uv run python -m tma2.real.tbank --split train --source sprint --days "${{ matrix.days }}" \
+            --out "$RUNNER_TEMP/parts/part-$N.npz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/parts
+          retention-days: 3
+  merge:
+    needs: part
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/parts
+      - name: Merge, put on the volume, push the digest
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: |
+          set -euo pipefail
+          NAME="${GITHUB_REF_NAME#aisbank/}"
+          # parts in a fixed order (by file name), so the merged digest does not depend on timing
+          uv run python -m tma2.real.tbank --out "$RUNNER_TEMP/$NAME.npz" \
+            --merge $(ls "$RUNNER_TEMP"/parts/part-*.npz | sort)
+          uv run --with modal modal volume put --force gitma2-regress "$RUNNER_TEMP/$NAME.npz" "banks/$NAME.npz"
+          OUT="experiments/aisbank/$NAME-${{ github.run_id }}"
+          mkdir -p "$OUT"
+          cp "$RUNNER_TEMP/$NAME.npz.json" "$OUT/bank.json"
+          ls -l "$RUNNER_TEMP"/parts > "$OUT/parts.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BR="results/aisbank-$NAME-${{ github.run_id }}"
+          git checkout --orphan "$BR"
+          git rm -rq --cached .
+          git add -f "$OUT"
+          git commit -qm "experiments: AIS target bank $NAME (run ${{ github.run_id }}, ${{ github.sha }})"
+          git push origin "$BR"

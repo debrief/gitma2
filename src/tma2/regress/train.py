@@ -96,7 +96,7 @@ def period_loss(
         parts = {}
         for k, (mean, logvar, logit) in enumerate(passes):
             wk = cfg.pass_decay ** (len(passes) - 1 - k)
-            state = beta_nll(mean, logvar, y, w, cfg.beta)
+            state = beta_nll(mean, logvar, y, w, cfg.beta, cfg.velocity_weight)
             man = manoeuvre_bce(logit, label, w)
             total = total + wk * (state + cfg.manoeuvre_weight * man)
             norm += wk
@@ -109,7 +109,7 @@ def period_loss(
         else:
             mean, logvar = model(f, 0, mask)
     mean, logvar = mean.float(), logvar.float()
-    state = beta_nll(mean, logvar, y, w, cfg.beta)
+    state = beta_nll(mean, logvar, y, w, cfg.beta, cfg.velocity_weight)
     parts = {"state": state, "mean": mean, "y": y, "w": w}
     if not cfg.manoeuvre_head:
         return state, parts
@@ -147,12 +147,53 @@ def evaluate_periods(
     out["ln_range_abs_median"] = float(torch.cat(e_r).median()) if e_r else math.nan
     if e_r:  # by family of the mix (spec 050 reads the held-course periods on their own)
         e, fm = torch.cat(e_r), torch.cat(fam)
-        for i, name in enumerate(pdata.FAMILIES):
+        for i, name in enumerate(pdata.ALL_FAMILIES):
             if bool((fm == i).any()):
                 out[f"ln_range_abs_median_{name}"] = float(e[fm == i].median())
     if e_first:
         out["ln_range_abs_median_first_pass"] = float(torch.cat(e_first).median())
     return out
+
+
+class _Prefetch:
+    """Batches of the period stream built ahead by worker processes, returned in update order
+    (each is ``period_data.batch_at(cfg, mix, update)``, so the stream is what it is without
+    them)."""
+
+    def __init__(self, cfg: RegressorConfig, start: int, ahead: int) -> None:
+        import multiprocessing as mp
+
+        self.cfg, self.next, self.ahead = cfg, start, ahead
+        ctx = mp.get_context("spawn")
+        self.pool = ctx.Pool(cfg.prefetch_workers, initializer=_worker_init, initargs=(cfg,))
+        self.queue: dict[int, Any] = {}
+        self._fill()
+
+    def _fill(self) -> None:
+        while len(self.queue) < self.ahead and self.next < self.cfg.total_updates:
+            self.queue[self.next] = self.pool.apply_async(_worker_batch, (self.next,))
+            self.next += 1
+
+    def get(self, update: int) -> pdata.PeriodTensors:
+        r = self.queue.pop(update)
+        self._fill()
+        out: pdata.PeriodTensors = r.get()
+        return out
+
+    def close(self) -> None:
+        self.pool.terminate()
+
+
+_W: dict[str, Any] = {}
+
+
+def _worker_init(cfg: RegressorConfig) -> None:
+    torch.set_num_threads(1)
+    _W["cfg"], _W["mix"] = cfg, pdata.load_mix(cfg.mix)
+
+
+def _worker_batch(update: int) -> pdata.PeriodTensors:
+    return pdata.batch_at(_W["cfg"], _W["mix"], update)
 
 
 def train(
@@ -263,6 +304,11 @@ def train(
         print(json.dumps(v0), flush=True)
     last_save = time.time()
     stopped = "complete"
+    pre = (
+        _Prefetch(cfg, update, 3 * cfg.prefetch_workers)
+        if periods and cfg.prefetch_workers > 0
+        else None
+    )
     model.train()
     while update < cfg.total_updates:
         if time.time() - t0 > limit:
@@ -271,7 +317,8 @@ def train(
         for g in opt.param_groups:
             g["lr"] = lr_at(cfg, update)
         if periods:
-            loss, _ = period_loss(model, pdata.batch_at(cfg, mix, update), device, amp)
+            xb = pre.get(update) if pre is not None else pdata.batch_at(cfg, mix, update)
+            loss, _ = period_loss(model, xb, device, amp)
         else:
             x = batch_at(cfg, ranges, update, held, emix)
             offset = int(rng.integers(0, cfg.patch_rows))
@@ -298,6 +345,8 @@ def train(
         if time.time() - last_save > cfg.checkpoint_seconds:
             save("running")
             last_save = time.time()
+    if pre is not None:
+        pre.close()
     save(stopped)
     result: dict[str, Any] = json.loads((out / "run.json").read_text())
     return result

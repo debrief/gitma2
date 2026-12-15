@@ -1,0 +1,14 @@
+{
+ "description": "Spec 054 retraining pilots (owner 2026-12-12 'Retrain against the Annex B cost'): development read on validation (seed 402, sprint validation days) of three 6,000-update fine-tunes of ais-ctl s1, with ais-ctl s1 beside on the same runners. Development only, nothing registered.",
+ "record_branch": "results/timelate-ais054-val-48266664376",
+ "record_dir": "experiments/timelate-runs/ais054-val-48266664376",
+ "run": "configs/timelate/runs/ais054-val.json",
+ "splits": ["real-val", "wander-val", "man2"],
+ "smooth": false,
+ "models": {
+  "ais-ctl-s1": ["results/gputrain-ais-ctl-48182447552", "experiments/gputrain-runs/ais-ctl-48182447552", "configs/regress/ais-ctl.json"],
+  "ft-mse": ["results/gputrain-ais-ft-mse-pilot-48953424853", "experiments/gputrain-runs/ais-ft-mse-pilot-48953424853", "configs/regress/ais-ft-mse-pilot.json"],
+  "ft-msevel": ["results/gputrain-ais-ft-msevel-pilot-48953538964", "experiments/gputrain-runs/ais-ft-msevel-pilot-48953538964", "configs/regress/ais-ft-msevel-pilot.json"],
+  "ft-simhalf": ["results/gputrain-ais-ft-simhalf-pilot-48953648964", "experiments/gputrain-runs/ais-ft-simhalf-pilot-48953648964", "configs/regress/ais-ft-simhalf-pilot.json"]
+ }
+}

@@ -23,7 +23,10 @@ from .remote import plan_limit_seconds
 
 PREFIX = "refs/heads/results/gputrain-"
 OVERHEAD = 0.09
-USD_PER_HOUR = {"T4": 0.59, "T4-4C": 0.78, "L4": 0.80, "A10": 1.10, "L40S": 1.95, "A100-40GB": 2.10}
+USD_PER_HOUR = {"T4": 0.59, "T4-4C": 0.78, "L4": 0.80, "A10": 1.10, "L40S": 1.95, "A100-40GB": 2.10,
+                "T4-8C": 1.02, "L4-8C": 1.23}  # fmt: skip
+# T4-8C / L4-8C (overnight AIS model, 2026-12-08): the GPU plus eight cores at $0.047 and 16 GiB
+# at about $0.003 an hour each (modal.com/pricing as read 2026-12-03), rounded up.
 
 
 def rate(gpu: str) -> float:

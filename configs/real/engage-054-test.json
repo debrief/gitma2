@@ -1,0 +1,32 @@
+{
+ "description": "Spec 054 test engagements: as configs/regress/ais-engage.json (the training stream's ownship, which never keeps range), engagement seed 401.",
+ "seed": 401,
+ "target_ranges": "configs/timelate/tl-ranges.json",
+ "dt_s": 5,
+ "noise_sigma_rad": 0.017453292519943295,
+ "target_range0_m": {
+  "min": 5000,
+  "max": 20000
+ },
+ "ownship": {
+  "leg_s": {
+   "min": 1200,
+   "max": 2400
+  },
+  "offset_rad": {
+   "min": 0.5235987755982988,
+   "max": 1.5707963267948966
+  },
+  "close_offset_rad": {
+   "min": 0.0,
+   "max": 0.5235987755982988
+  },
+  "open_offset_rad": {
+   "min": 1.7453292519943295,
+   "max": 2.6179938779914944
+  },
+  "range_low_m": 0,
+  "range_high_m": 1000000000000000.0,
+  "sprint_speed_mps": 11.0
+ }
+}

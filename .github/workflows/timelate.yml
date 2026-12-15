@@ -72,6 +72,14 @@ jobs:
           # spec 049: a split with `real` reads the committed AIS subset, no generated pack
           if python3 -c "import json,sys; sys.exit(0 if json.load(open('$PLAN'))['splits']['${{ matrix.split }}'].get('real') else 1)"; then
             echo "TRUTH=none" >> "$GITHUB_ENV"
+            # spec 054: the sprint pool's raw rows live on a results branch only; extract them
+            # untracked and excluded, so the tree stays clean for provenance
+            if python3 -c "import json,sys; sys.exit(0 if json.load(open('$PLAN'))['splits']['${{ matrix.split }}']['real'].get('source') == 'sprint' else 1)"; then
+              git fetch -q --depth 1 origin results/ais-47708696021
+              git archive FETCH_HEAD real/ais-sprint | tar -x
+              echo "real/ais-sprint/" >> .git/info/exclude
+              test -z "$(git status --porcelain)"
+            fi
             exit 0
           fi
           MISMATCH=()
