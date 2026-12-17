@@ -109,12 +109,13 @@ function Strip({ title, unit, times, t0, t1, bands = [], lines = [], dots = [], 
 // problem's rows in the problem frame (or null); turns: the target's true manoeuvres in the window
 // [{start_s, end_s}] (problem frame); splitterSpans: the current solve's leg splitter spans (or
 // null); onTrack(track|null): the analyst's track for the plot.
+// showTruth/setShowTruth: whether truth is drawn (held by the page, which also hides the true
+// target track on the plot; off by default).
 // plot: {layer (an SVG g in the plot), sx, sy (NM to pixels), origin (m), toWorld(event) → m}: the
 // analyst's track is drawn there and can be dragged toward or away from ownship.
-export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, lost, plot }) {
+export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, lost, plot, showTruth = false, setShowTruth = () => {} }) {
   const [legsMode, setLegsMode] = useState(turns.length ? "truth" : "one");
   const [follow, setFollow] = useState(true);
-  const [showTruth, setShowTruth] = useState(true);
   const [rangeView, setRangeView] = useState("auto"); // "abs" (km, log), "rel" (% from the best) or "auto"
   const legs = legsMode === "truth" ? turns : legsMode === "splitter" && splitterSpans ? splitterSpans : [];
   const knots = legs.map((k) => (k.start_s + k.end_s) / 2);
@@ -345,7 +346,7 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, l
             <option value="rel">% from best</option>
           </select>
         </label>
-        <label><input type="checkbox" checked={showTruth} onChange={(e) => setShowTruth(e.target.checked)} /> truth (red)</label>
+        <label><input type="checkbox" checked={showTruth} onChange={(e) => setShowTruth(e.target.checked)} /> truth (red, here and on the plot)</label>
       </div>
       <div style={{ display: "flex", gap: "0.3rem", flex: 1, minHeight: 280 }}>
         <Strip testid="fan-residuals" title="Bearing error" unit="σ (grey: best)" times={absT} t0={t0} t1={T1 + t0} dots={resDots} domain={[-6, 6]} refLines={[-2, 2]} marks={marks} />

@@ -209,6 +209,7 @@ function Demo() {
   const [cmp, setCmp] = useState(null); // spec 036: {key, id, status, rows: {splitter: solution}, progress}
   // the fan display (prototype, 2026-12-17): opened by ?view=fan, or the "Fan display" toggle
   const [fanMode, setFanMode] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("view") === "fan");
+  const [fanTruth, setFanTruth] = useState(false); // fan display: truth hidden by default, plot too
   const [fanLayer, setFanLayer] = useState(null); // the plot's SVG group the fan draws its track into
 
   const commit = useCallback((next) => {
@@ -971,7 +972,7 @@ function Demo() {
               return <g pointerEvents="none" data-testid="grid">{lines}<text x={W - 4} y={46} fontSize={10} textAnchor="end" fill="currentColor" fillOpacity={0.6}>grid {stepNm} NM</text></g>;
             })()}
             <g>{bearingLines}</g>
-            {vesselLayer("target", TGT)}
+            {!(fanMode && !fanTruth) && vesselLayer("target", TGT)}
             {vesselLayer("ownship", OWN)}
             {estimate}
             {fanMode && <g ref={setFanLayer} data-testid="fan-layer" />}
@@ -1048,7 +1049,7 @@ function Demo() {
           {fanMode && (
             <div className={styles.chartRow}>
               <div className={styles.chartPanel} data-testid="panel-fan">
-                {fanProps ? <FanDisplay key={fanProps.key} {...fanProps} splitterSpans={fanSplitter} plot={fanLayer && derived.origin ? { layer: fanLayer, sx, sy, origin: derived.origin, toWorld: (e) => toWorld(...toSvg(e)).map((v) => v * NM) } : null} /> : <span className={styles.small}>Fewer than four bearings in the window.</span>}
+                {fanProps ? <FanDisplay key={fanProps.key} {...fanProps} splitterSpans={fanSplitter} showTruth={fanTruth} setShowTruth={setFanTruth} plot={fanLayer && derived.origin ? { layer: fanLayer, sx, sy, origin: derived.origin, toWorld: (e) => toWorld(...toSvg(e)).map((v) => v * NM) } : null} /> : <span className={styles.small}>Fewer than four bearings in the window.</span>}
               </div>
             </div>
           )}
