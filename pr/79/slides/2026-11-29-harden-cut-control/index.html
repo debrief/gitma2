@@ -1,0 +1,128 @@
+<!doctype html>
+<!-- Spec 041 slides deck (site/docs/process/reporting.md). Figures: site/static/img/2026-11-29-harden-cut-control/. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hardening the cut control on held course</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 28px; }
+      .reveal h2 { font-size: 1.4em; text-transform: none; }
+      .reveal img { max-height: 56vh; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal ul { font-size: 0.9em; }
+      .reveal table { font-size: 0.7em; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.8em">Hardening the cut control on held course</h1>
+          <p>Fewer false manoeuvres on quiet targets, at what cost on manoeuvring ones</p>
+          <p class="small">2026-11-29 · spec 041 · gitma2 · a registered study, not a gate · nothing trained</p>
+        </section>
+
+        <section>
+          <h2>Overview: the fault</h2>
+          <ul>
+            <li>The cut control is our best real-time segmenter: 1.1 to 1.3 times a solve told the true manoeuvre times.</li>
+            <li>On targets that never manoeuvre it declares a manoeuvre on 18% of engagements with clean bearings and 62% under bearing errors.</li>
+            <li>Can that be removed classically without giving the accuracy back?</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Overview: what was opened</h2>
+          <ul>
+            <li>The control keeps a path of candidate histories, each with one manoeuvre fewer.</li>
+            <li><b>Margin</b>: a manoeuvre is kept only if removing it costs more than this in log evidence (was 1).</li>
+            <li><b>Quiet probability</b>: the prior that the target does not manoeuvre at all (was 0.01).</li>
+            <li>Also tried in development: a gate from a split scan's statistic.</li>
+          </ul>
+          <p class="small">At the old settings the new code equals the cut control exactly (tested).</p>
+        </section>
+
+        <section>
+          <h2>Development: the trade (spent seed 321)</h2>
+          <img src="../../img/2026-11-29-harden-cut-control/trade.svg" alt="False-declaration rate against range error, one point a setting" />
+          <p class="small">A rule written first: the lowest false rate within 5% of the unhardened control's range error. It chose margin 5, quiet probability 0.5.</p>
+        </section>
+
+        <section>
+          <h2>Fresh seed 375: quiet targets</h2>
+          <img src="../../img/2026-11-29-harden-cut-control/held.svg" alt="Share of held-course engagements with a false manoeuvre by system and condition" />
+          <p class="small">297 engagements a condition. Primary: 0.62 to 0.32, paired difference −0.30 [−0.35, −0.25].</p>
+        </section>
+
+        <section>
+          <h2>Fresh seed 375: manoeuvring targets</h2>
+          <img src="../../img/2026-11-29-harden-cut-control/systems.svg" alt="Each system against the solve told the true manoeuvre times" />
+          <p class="small">500 engagements. Hardened ÷ cut control in range: 1.049 [1.023, 1.079] clean, 1.064 [1.031, 1.099] primary.</p>
+        </section>
+
+        <section>
+          <h2>The rule's outcome</h2>
+          <table>
+            <thead><tr><th>Clause</th><th>Result</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>(a) false rate on held course wholly below</td><td>−0.303 [−0.350, −0.249]</td><td>holds</td></tr>
+              <tr><td>(b) range cost not wholly above 5%</td><td>1.049, 1.064</td><td>holds</td></tr>
+            </tbody>
+          </table>
+          <ul>
+            <li><b>Hardened preferred</b>, as forecast.</li>
+            <li>(b) passing means a cost above 5% is not shown. The cost is real: about 5% on three seeds.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>One currency (after the panel)</h2>
+          <table>
+            <thead><tr><th>Hardened ÷ cut control, primary errors</th><th>range</th><th>course</th></tr></thead>
+            <tbody>
+              <tr><td>quiet targets</td><td>0.87</td><td>0.69</td></tr>
+              <tr><td>manoeuvring targets</td><td>1.06</td><td>1.01</td></tr>
+            </tbody>
+          </table>
+          <p class="small">A false manoeuvre on a quiet target costs 2.4 times in range and 6.2 times in course. On manoeuvring targets the cost is a tail: one engagement in 25 twice as bad.</p>
+        </section>
+
+        <section>
+          <h2>Not achieved</h2>
+          <ul>
+            <li>One quiet target in three still gets a false manoeuvre under the primary errors. C″ on clean data: 0.3%.</li>
+            <li>Only two of the five measures named were really tested; the scan gate used fixed thresholds.</li>
+            <li>Cost of an estimate not measured; the warm start changed sign between seeds.</li>
+            <li>The regressor is now ahead in range on clean data too (1.13).</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What the panel changed</h2>
+          <ul>
+            <li>Every number reproduced; the rule's outcome stands.</li>
+            <li>"Accuracy kept" became "a cost above 5% is not shown".</li>
+            <li>"Gives up weak changes" withdrawn: the unhardened control found them at the chance rate.</li>
+            <li>Not a real-time candidate: the least bad on quiet targets under errors.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What comes next</h2>
+          <ul>
+            <li>A gate whose threshold follows the estimated error condition, and a declaration that always considers "no manoeuvre".</li>
+            <li>Or the joined-leg splitter as its own spec; or stop here.</li>
+            <li>The owner decides. Nothing is carried; C″ stands.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- Spec 040 slides deck (site/docs/process/reporting.md). Figures: site/static/img/2026-11-29-steady-leg-headroom/. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What a better steady-leg detector has to deliver</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 28px; }
+      .reveal h2 { font-size: 1.4em; text-transform: none; }
+      .reveal img { max-height: 56vh; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal ul { font-size: 0.9em; }
+      .reveal table { font-size: 0.7em; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.8em">What a better steady-leg detector has to deliver</h1>
+          <p>Three measurements before anyone builds one</p>
+          <p class="small">2026-11-29 · spec 040 · gitma2 · a registered study, not a gate · nothing trained, no detector built</p>
+        </section>
+
+        <section>
+          <h2>Overview: the question</h2>
+          <ul>
+            <li>Our real-time segmenter C″ is 1.7 to 2 times a solve told the true manoeuvre times.</li>
+            <li>A stand-alone investigation proposed five reasons why (H1 to H5).</li>
+            <li>This task tests them on repository data, on a fresh seed, with rules fixed beforehand.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Overview: three experiments</h2>
+          <ul>
+            <li><b>E1</b>: how strongly do the bearings say each true change happened, and did each system find it?</li>
+            <li><b>E2</b>: what does a split test read on targets that never change course?</li>
+            <li><b>E3</b>: what does the solve lose when the true structure is shifted, resized, thinned or bounded?</li>
+          </ul>
+          <p class="small">Seed 374: 500 engagements with 1,185 true changes; 300 held-course engagements per error condition.</p>
+        </section>
+
+        <section>
+          <h2>E1: misses follow the evidence</h2>
+          <img src="../../img/2026-11-29-steady-leg-headroom/miss-by-cost.svg" alt="Share of changes missed by omission cost" />
+          <p class="small">Clean: C″ misses 94% of changes costing under 10 to omit and 14% of those over 100. The cut control misses fewer where there is evidence.</p>
+        </section>
+
+        <section>
+          <h2>E2: a threshold is not a false-alarm rate</h2>
+          <img src="../../img/2026-11-29-steady-leg-headroom/scan-null.svg" alt="95th percentile of the scan maximum by condition and window" />
+          <p class="small">25 is safe on white noise. Correlated errors and bias lift the null far above it; a short window removes the bias part.</p>
+        </section>
+
+        <section>
+          <h2>E2: the systems on quiet targets</h2>
+          <table>
+            <thead><tr><th>Declares a false transition</th><th>clean</th><th>primary errors</th></tr></thead>
+            <tbody>
+              <tr><td>C″</td><td>1%</td><td>94%</td></tr>
+              <tr><td>C, wild bearings edited</td><td>1%</td><td>85%</td></tr>
+              <tr><td>cut control</td><td>15%</td><td>62%</td></tr>
+            </tbody>
+          </table>
+          <p class="small">149 held-course engagements, at the scored moments.</p>
+        </section>
+
+        <section>
+          <h2>E3: what the solve needs</h2>
+          <img src="../../img/2026-11-29-steady-leg-headroom/variants.svg" alt="Each altered structure against the told-truth solve" />
+          <p class="small">A minute of timing error costs 8%; two minutes 35 to 50%. Transition length is free up to two minutes. The two "limits" bars are a fault (next slide).</p>
+        </section>
+
+        <section>
+          <h2>Not achieved: one result was a bug</h2>
+          <ul>
+            <li>The limits on speed and range were penalty rows; the lower limit's derivative had the wrong sign.</li>
+            <li>I recorded it as "a stiff penalty traps the solve". A reviewer checked the derivative and found the error.</li>
+            <li>Corrected and re-run on the spent seed: 1.03 clean, 0.97 primary. No gain.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Where C″'s gap sits (after the panel)</h2>
+          <img src="../../img/2026-11-29-steady-leg-headroom/gap.svg" alt="The told-truth solve without C″'s misses, against C″" />
+          <p class="small">Clean: C″'s misses reproduce about four fifths of its gap. Under bearing errors under half: it is also declaring changes that are not there.</p>
+        </section>
+
+        <section>
+          <h2>The five hypotheses</h2>
+          <table>
+            <thead><tr><th></th><th>Hypothesis</th><th>Outcome</th></tr></thead>
+            <tbody>
+              <tr><td>H1</td><td>C″'s misses are mostly undetectable</td><td>undecided (0.63; 0.54 without recent changes)</td></tr>
+              <tr><td>H2</td><td>25 is too low under bearing errors</td><td>holds</td></tr>
+              <tr><td>H3</td><td>timing and length are critical</td><td>revised: timing beyond a minute, not length</td></tr>
+              <tr><td>H4</td><td>limits on speed and range help</td><td>no gain (post hoc)</td></tr>
+              <tr><td>H5</td><td>weak changes can be left out</td><td>rejected on this seed, as a tail</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>What the panel changed</h2>
+          <ul>
+            <li>Every number reproduced; the rule outputs stand.</li>
+            <li>Withdrawn: "the gap mostly sits in detectable misses" (unshown), "a prove-it detector sits at 1.2 at best", "false alarms need an error model".</li>
+            <li>The recommendation: not straight to a new splitter.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What comes next</h2>
+          <ul>
+            <li>Recommended: harden the cut control on held course. It is at 1.17 (clean) and 1.33 (errors) times the told-truth solve.</li>
+            <li>Alternatives: the joined-leg splitter as its own spec; or stop here.</li>
+            <li>The owner decides.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>
