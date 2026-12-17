@@ -1,0 +1,249 @@
+<!doctype html>
+<!-- Recommendation deck, 2026-12-17 (site/docs/process/reporting.md). No new results: figures of
+     record are quoted from experiments/20261210-ais054-test/ and the records named on each slide.
+     The two diagrams are schematics, not data. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Real-motion gains and track regions: recommendations</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 26px; }
+      .reveal h2 { font-size: 1.3em; text-transform: none; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal ul { font-size: 0.85em; }
+      .reveal li { margin: 0.15em 0; }
+      .reveal table { font-size: 0.6em; }
+      .reveal table td, .reveal table th { padding: 0.25em 0.45em; }
+      .reveal .good { color: #1a7f37; font-weight: bold; }
+      .reveal .bad { color: #b42318; font-weight: bold; }
+      .reveal .tag { display: inline-block; font-size: 0.55em; padding: 0.05em 0.4em; border-radius: 0.3em; background: #eef; color: #335; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+
+        <section>
+          <h1 style="font-size: 1.6em">Real ship motion and track regions</h1>
+          <p>Five ways to do better on AIS-like targets, and how to show the track as regions</p>
+          <p class="small">2026-12-17 · gitma2 · recommendations only: nothing run, nothing spent · time-late mode</p>
+        </section>
+
+        <!-- ============ PART 1 ============ -->
+        <section>
+          <h2>Where we stand on real targets</h2>
+          <table>
+            <tr><th>ctl ÷ system, range (above 1: system better)</th><th>Real AIS, 180</th><th>Annex B, 182</th></tr>
+            <tr><td><code>ais-smooth</code> (ctl, then an AIS-fitted switching smoother)</td><td class="good">1.31</td><td class="bad">0.28</td></tr>
+            <tr><td>AIS-trained model, own track</td><td class="good">1.51 to 1.59</td><td>0.85 to 0.87 (speed <span class="bad">0.52 to 0.59</span>)</td></tr>
+            <tr><td>ctl where the model's arc fit is accepted (re-test, seed 405)</td><td>1.17 to 1.21</td><td>0.91 to 0.96</td></tr>
+            <tr><td>Model trained on simulation only (stage 1b)</td><td>1.08 [0.95, 1.23]</td><td>0.84</td></tr>
+          </table>
+          <ul>
+            <li>Every gain on real targets costs on Annex B. The gain is a <b>motion prior for merchant-like ships</b>, not better geometry.</li>
+            <li>Tried and not carried: wander integrated out (<code>ctl-w</code>), spline wander (<code>ctl-x</code>), a real-fitted Annex B prior, retraining against the Annex B cost, a learned manoeuvre judge, a contrastive track judge.</li>
+          </ul>
+          <p class="small">Sealed test seed 401, <code>experiments/20261210-ais054-test/</code>; re-test <code>20261210-ais054-retest/</code>.</p>
+        </section>
+
+        <section>
+          <h2>The diagnosis behind the ideas</h2>
+          <ul>
+            <li>On real tracks <b>motion-model mismatch leaves more error than bearing noise</b>: noise-free real bearings still leave <code>ctl</code> at 0.6 to 0.7 of its noisy error.</li>
+            <li><code>ctl</code> over-declares manoeuvres on quiet real tracks; a smoother started from the truth beats it 1.28 there.</li>
+            <li>With noise-free real bearings, <code>ctl</code>'s correlated-error check reads a share of 0.9: <b>it mistakes motion misfit for sensor correlation</b>, widens its sd, and its error doubles.</li>
+            <li>One period's bearings do not rank motion priors (spec 018: posterior over 30 priors nearly flat).</li>
+          </ul>
+          <p class="small">Development records <code>20261209-ctlx-dev/</code>, <code>20261209-aissmooth-dev/</code>, spec 018 <code>20261115-tl6/</code>. Spent seeds; leads, not results.</p>
+        </section>
+
+        <section>
+          <h2>Five ideas, ranked</h2>
+          <table>
+            <tr><th>#</th><th>Idea</th><th>Expected gain</th><th>Cost</th><th>Main risk</th></tr>
+            <tr><td>1</td><td>Tell the system the target type; choose the motion prior from it</td><td>Up to 1.3 to 1.5 on real, no Annex B cost</td><td>CPU, free</td><td>Needs a classification; wrong type costs 3.5×</td></tr>
+            <tr><td>2</td><td>Stop <code>ctl</code> reading motion misfit as correlated error</td><td>Unknown; one lead says large on real</td><td>CPU, free</td><td>Could lose the 1.33 gain under correlated error</td></tr>
+            <tr><td>3</td><td>Infer the type: a chooser between <code>ctl</code>, <code>ais-smooth</code> and the model</td><td>Between 1 and idea 1's</td><td>CPU, or about $3</td><td>Bearings may not tell types apart (spec 018)</td></tr>
+            <tr><td>4</td><td>Keep <code>ctl</code>'s manoeuvres, smooth only between them</td><td>Part of <code>ais-smooth</code>'s 1.31 without its 0.28</td><td>CPU, free</td><td>Part of the real gain is removing <code>ctl</code>'s false manoeuvres</td></tr>
+            <tr><td>5</td><td>Learn each vessel's own motion over several periods</td><td>Grows with contact time</td><td>CPU</td><td>Needs long contact and association</td></tr>
+          </table>
+        </section>
+
+        <section>
+          <h2>1 · Tell the system what kind of target it is</h2>
+          <ul>
+            <li>An operator usually knows "merchant" or "warship". Use <code>ais-smooth</code> or the AIS model for the first, <code>ctl</code> for the second.</li>
+            <li>This removes the trade by <b>information</b>, which bearings alone could not (spec 018).</li>
+            <li>Its ceiling is already measured: real 1.31 (classical) to 1.5 (learned), Annex B 1.00.</li>
+            <li><b>New this time:</b> no new estimator; the open questions are the cost of a wrong label and whether a mixed population matters.</li>
+            <li><span class="bad">Downsides:</span> needs a label and a scope change (owner's call); a wrong label costs 0.28 (smoother) or 0.53 in speed (model); Annex B is a simulation, not measured warships.</li>
+          </ul>
+          <p class="small">Free check: score both systems on a mixed real + Annex B population at label error rates of 0, 5, 10, 20%, from stored errors of seed 401.</p>
+        </section>
+
+        <section>
+          <h2>2 · Stop reading motion misfit as sensor correlation</h2>
+          <ul>
+            <li><code>ctl</code> estimates a correlated-error share from raw second differences of the bearings and widens its sd above 0.2.</li>
+            <li>A target that wanders produces exactly that signal. Spec 042's review already said: estimate it on the residuals, not the raw bearings.</li>
+            <li>Test: <code>ctl</code> with widening off, and with the share taken on <code>ais-smooth</code>'s residuals, on spent real periods and on the correlated-error split.</li>
+            <li><b>New this time:</b> spec 045 tried whitening (same as widening); nobody has tried <i>not</i> widening on real tracks.</li>
+            <li><span class="bad">Downsides:</span> the lead is from noise-free bearings, 19 periods; the controls with widening earned 1.33 under correlated error (spec 016), so the switch must tell the two apart.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>3 · Infer the type: choose between systems per period</h2>
+          <ul>
+            <li>Run <code>ctl</code>, <code>ais-smooth</code> and the model; pick one by features: evidence of each, residual spectrum, the model's manoeuvre probability, how far the tracks disagree.</li>
+            <li>First a free ceiling: the per-period oracle choice on stored errors (seeds 401, 405). If the oracle is under about 1.2 on both populations, stop.</li>
+            <li>Then a small classifier (gradient boosting, CPU) on spent seeds; register on seed 410.</li>
+            <li><b>New this time:</b> spec 054's gate used one rule (is the arc fit acceptable); spec 018 chose among similar priors. Here the candidates differ in motion class, which may leave a fingerprint in the residuals.</li>
+            <li><span class="bad">Downsides:</span> three systems' run time; the arc-fit gate already failed non-inferiority (0.91 to 0.96); a chooser trained on Annex B and AIS may learn the simulator, not the ships.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>4 · Smooth between <code>ctl</code>'s manoeuvres  ·  5 · Learn each vessel</h2>
+          <ul>
+            <li><b>4.</b> Hold <code>ctl</code>'s declared manoeuvres as knots and run the AIS-fitted smoother only on the legs. Different from <code>ctl-x</code>: process noise fitted on AIS, applied after the search, not a spline prior inside it.
+              <br/><span class="bad">Downside:</span> part of <code>ais-smooth</code>'s real gain is deleting <code>ctl</code>'s false manoeuvres; keeping them may keep the error. A switch on the smoother's own manoeuvre probability is the variant to test.</li>
+            <li><b>5.</b> With several periods of one target, estimate that vessel's wander and turn rate (empirical Bayes) and use it as the prior for the next period. Builds on the joint solve (spec 025) and carried prior (spec 030).
+              <br/><span class="bad">Downside:</span> the gap track is closed; long contact and certain association are assumptions; one period of data per vessel is what the real pools mostly hold.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What I would not do again</h2>
+          <ul>
+            <li><b>A bigger model or more GPU.</b> Size bought nothing (large 1.51 to 1.54, small warm-started 1.59); the AIS mix was the gain.</li>
+            <li><b>Retraining to fix Annex B.</b> Three pilots did not move it.</li>
+            <li><b>A more flexible motion model inside <code>ctl</code>'s search.</b> <code>ctl-w</code> and <code>ctl-x</code> both failed.</li>
+            <li>A type-token model (one network, told the type) is the learned version of idea 1. It only pays if it beats <code>ctl</code> on Annex B, which no model has; not recommended now.</li>
+          </ul>
+        </section>
+
+        <!-- ============ PART 2 ============ -->
+        <section>
+          <h2>Part 2 · A track as regions, not points</h2>
+          <svg viewBox="0 0 900 380" width="88%" role="img" aria-label="Schematic: range density along bearing lines">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#d92d20" stop-opacity="0"/>
+                <stop offset="0.25" stop-color="#d92d20" stop-opacity="0.9"/>
+                <stop offset="0.45" stop-color="#d92d20" stop-opacity="0.55"/>
+                <stop offset="1" stop-color="#d92d20" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#d92d20" stop-opacity="0"/>
+                <stop offset="0.2" stop-color="#d92d20" stop-opacity="0.8"/>
+                <stop offset="0.35" stop-color="#d92d20" stop-opacity="0.15"/>
+                <stop offset="0.6" stop-color="#d92d20" stop-opacity="0.6"/>
+                <stop offset="1" stop-color="#d92d20" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M60,330 L260,330 L330,260" stroke="#1f6feb" stroke-width="3" fill="none"/>
+            <text x="60" y="355" font-size="16" fill="#1f6feb">ownship</text>
+            <g transform="translate(110,330) rotate(-38)">
+              <line x1="0" y1="0" x2="520" y2="0" stroke="#999" stroke-dasharray="4 4"/>
+              <rect x="130" y="-7" width="360" height="14" fill="url(#g1)"/>
+            </g>
+            <g transform="translate(230,330) rotate(-52)">
+              <line x1="0" y1="0" x2="440" y2="0" stroke="#999" stroke-dasharray="4 4"/>
+              <rect x="120" y="-7" width="300" height="14" fill="url(#g1)"/>
+            </g>
+            <g transform="translate(330,260) rotate(-75)">
+              <line x1="0" y1="0" x2="250" y2="0" stroke="#999" stroke-dasharray="4 4"/>
+              <rect x="60" y="-7" width="180" height="14" fill="url(#g2)"/>
+            </g>
+            <text x="560" y="40" font-size="17">Each time: a density along the bearing line</text>
+            <text x="560" y="66" font-size="15" fill="#555">· skewed: long tail at long range</text>
+            <text x="560" y="88" font-size="15" fill="#555">· can be two-humped: two histories</text>
+            <text x="560" y="110" font-size="15" fill="#555">· width across the line ≈ bearing error</text>
+            <g transform="translate(580,170)">
+              <line x1="0" y1="140" x2="280" y2="140" stroke="#333"/>
+              <text x="0" y="165" font-size="14">range →</text>
+              <path d="M10,140 C40,140 50,40 80,40 C120,40 140,110 280,135" stroke="#d92d20" stroke-width="3" fill="none"/>
+              <line x1="20" y1="100" x2="160" y2="100" stroke="#1f6feb" stroke-width="3"/>
+              <text x="60" y="122" font-size="13" fill="#1f6feb">symmetric bar</text>
+              <text x="150" y="60" font-size="13" fill="#d92d20">density in range</text>
+            </g>
+            <text x="560" y="365" font-size="12" fill="#888">Schematic, not data.</text>
+          </svg>
+          <p class="small">Range is the badly determined quantity; bearing is measured. So the region is mostly a line segment with a changing density along it.</p>
+        </section>
+
+        <section>
+          <h2>What we already carry</h2>
+          <table>
+            <tr><th>Source</th><th>What it gives</th><th>Asymmetric in range?</th><th>What we know</th></tr>
+            <tr><td>AIS model's variance head</td><td>Gaussian in ln(range), per row</td><td class="good">Yes (log-normal)</td><td>Never checked on AIS. Spec 037: right on average, 0.79 on unsettled rows</td></tr>
+            <tr><td><code>ctl</code> Laplace covariance</td><td>Gaussian at the declared history</td><td>Only if taken in ln range</td><td>Spec 046: too wide where tight; range coverage 0.935, missed by 0.003</td></tr>
+            <tr><td><code>ctl</code>'s candidate histories</td><td>Top few histories with probabilities</td><td class="good">Yes, multi-modal</td><td>Spec 046: adds nothing over a scaled Laplace; spec 047: alternatives often fail to bracket the truth</td></tr>
+            <tr><td>Range profile (spec 039, <code>headroom/profile.py</code>)</td><td>Cost refitted at each held range</td><td class="good">Any shape</td><td>Built for the real-time path only; omits two cost terms</td></tr>
+            <tr><td><code>ais-smooth</code></td><td>Smoother covariance exists inside the IEKS</td><td>Only in ln range</td><td>Not returned today</td></tr>
+          </table>
+        </section>
+
+        <section>
+          <h2>Ways to produce a range density</h2>
+          <table>
+            <tr><th>Approach</th><th>Shape</th><th>Cost per period</th><th>Build cost</th><th>Honest downside</th></tr>
+            <tr><td><b>Range profile</b> for <code>ctl</code>: hold range on a log grid at a few rows, refit, weigh by evidence</td><td>Any, multi-modal across histories</td><td>About 20 to 30 refits a row</td><td>CPU, a port of spec 039</td><td>As overconfident as the motion model it refits</td></tr>
+            <tr><td><b>Learned histogram head</b>: probability over about 40 ln-range bins</td><td>Any</td><td>Milliseconds</td><td>Fine-tune, cap $5</td><td>The model's track is not the reported estimate (constitution)</td></tr>
+            <tr><td>Learned quantile head (5, 25, 50, 75, 95%)</td><td>Skewed, one hump</td><td>Milliseconds</td><td>Fine-tune, cap $5</td><td>Quantiles can cross; no second history</td></tr>
+            <tr><td>Mixture density head (K log-normals)</td><td>Multi-modal</td><td>Milliseconds</td><td>Fine-tune, cap $5</td><td>Unstable training; collapses to one component</td></tr>
+            <tr><td><b>Ensembles</b>: seeds, or <code>ctl</code> + <code>ais-smooth</code> + model</td><td>As wide as the members disagree</td><td>K × a system</td><td>Free (3 seeds exist)</td><td>Seeds agree closely, so too narrow; system disagreement is a flag, not a density</td></tr>
+            <tr><td>Bootstrap <code>ctl</code> (resampled residual blocks)</td><td>Any</td><td>K × <code>ctl</code>: tens of minutes</td><td>CPU</td><td>Slow; misses motion-model error</td></tr>
+            <tr><td>Particles / reversible-jump MCMC</td><td>Exact under the model</td><td>Minutes to hours</td><td>CPU, large build</td><td>Mixing over manoeuvre counts; still trusts the motion model</td></tr>
+            <tr><td><b>Conformal calibration</b> (wraps any of the above)</td><td>Keeps the wrapped shape</td><td>Free at run time</td><td>CPU</td><td>Guarantees average coverage only; breaks under real-vs-sim shift</td></tr>
+          </table>
+        </section>
+
+        <section>
+          <h2>How calibration would be checked</h2>
+          <ul>
+            <li><b>PIT histogram</b>: where the true range falls in the stated distribution; flat means calibrated, U means too narrow.</li>
+            <li><b>Coverage at 50% and 90%</b>, by thirds of the bound, quiet against manoeuvring, real against Annex B. Past failures were conditional, never on average.</li>
+            <li><b>Log score and CRPS</b> against a constant-width control and a scaled-Laplace control (spec 046's lesson: test the extra term against the simple one).</li>
+            <li><b>Two-humped cases</b>: does the second hump hold the truth when the first is wrong? Scored on periods where <code>ctl</code>'s history is wrong.</li>
+            <li>Develop on spent seeds; register on fresh seed 410 and fresh AIS days.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Ranked recommendation for regions</h2>
+          <ol style="font-size: 0.82em">
+            <li><b>Free check first:</b> is the AIS model's log-normal range head already calibrated on real targets? Stored predictions of seed 401; PIT and coverage by thirds. One afternoon.</li>
+            <li><b>Range profile for <code>ctl</code></b> over its top histories, then <b>conformal scaling per third of the bound</b> on validation days. Classical, any shape, honest to the physics layer.</li>
+            <li><b>Learned histogram head</b> as the flexible alternative, only if the owner would carry a learned output (cap $5).</li>
+            <li><b>Ensembles</b>: use disagreement between <code>ctl</code> and the AIS model as a "motion model doubtful" flag beside the region; not as the region itself.</li>
+            <li><b>Particles</b>: as a slow reference on a few dozen periods to grade the others, never as the system.</li>
+          </ol>
+          <p class="small">Core warning: every method inherits its motion model. On real targets that model is the main error, so expect regions too narrow until idea 1 or 2 is fixed.</p>
+        </section>
+
+        <section>
+          <h2>Proposed next steps, with caps</h2>
+          <table>
+            <tr><th>Step</th><th>What</th><th>Seeds</th><th>Cost</th></tr>
+            <tr><td>A</td><td>Idea 1's label-error curve and idea 3's oracle ceiling, from stored errors</td><td>401, 405 (spent)</td><td>Free</td></tr>
+            <tr><td>B</td><td>Idea 2: <code>ctl</code> with widening off and on residuals, real + correlated splits</td><td>Spent</td><td>Free (CI)</td></tr>
+            <tr><td>C</td><td>Region check 1: calibration of the model's existing head</td><td>401 (spent)</td><td>Free</td></tr>
+            <tr><td>D</td><td>Range profile for <code>ctl</code> + conformal, registered</td><td>410 fresh, fresh AIS days</td><td>CPU only</td></tr>
+            <tr><td>E</td><td>Histogram head fine-tune, only after C and D</td><td>Fresh stream</td><td>Cap $5 on Modal, for approval</td></tr>
+          </table>
+          <p class="small">Suggested order: A, B and C together (all free), then decide D or E. Nothing is spent until approved.</p>
+        </section>
+
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>
