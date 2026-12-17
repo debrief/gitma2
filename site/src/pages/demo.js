@@ -209,7 +209,7 @@ function Demo() {
   const [cmp, setCmp] = useState(null); // spec 036: {key, id, status, rows: {splitter: solution}, progress}
   // the fan display (prototype, 2026-12-17): opened by ?view=fan, or the "Fan display" toggle
   const [fanMode, setFanMode] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("view") === "fan");
-  const [fanTrack, setFanTrack] = useState(null);
+  const [fanLayer, setFanLayer] = useState(null); // the plot's SVG group the fan draws its track into
 
   const commit = useCallback((next) => {
     setHist((h) => (JSON.stringify(h.sc) === JSON.stringify(next) ? h : { past: [...h.past.slice(-99), h.sc], sc: next, future: [] }));
@@ -974,12 +974,7 @@ function Demo() {
             {vesselLayer("target", TGT)}
             {vesselLayer("ownship", OWN)}
             {estimate}
-            {fanMode && fanTrack && derived.origin && (
-              <g pointerEvents="none" data-testid="fan-track">
-                <path d={poly(fanTrack.x.map((x, k) => [x + derived.origin[0], fanTrack.y[k] + derived.origin[1]]))} fill="none" stroke="#6a3d9a" strokeWidth={2.5} />
-                <circle cx={clampPx(sx((fanTrack.x[fanTrack.x.length - 1] + derived.origin[0]) / NM))} cy={clampPx(sy((fanTrack.y[fanTrack.y.length - 1] + derived.origin[1]) / NM))} r={5} fill="#6a3d9a" stroke="#fff" />
-              </g>
-            )}
+            {fanMode && <g ref={setFanLayer} data-testid="fan-layer" />}
             {solve.status === "solving" && (
               <g pointerEvents="none" data-testid="plot-solving">
                 <rect x={W - 210} y={26} width={200} height={20} rx={4} fill="var(--ifm-background-color)" stroke="currentColor" strokeOpacity={0.3} />
@@ -1053,7 +1048,7 @@ function Demo() {
           {fanMode && (
             <div className={styles.chartRow}>
               <div className={styles.chartPanel} data-testid="panel-fan">
-                {fanProps ? <FanDisplay key={fanProps.key} {...fanProps} splitterSpans={fanSplitter} onTrack={setFanTrack} /> : <span className={styles.small}>Fewer than four bearings in the window.</span>}
+                {fanProps ? <FanDisplay key={fanProps.key} {...fanProps} splitterSpans={fanSplitter} plot={fanLayer && derived.origin ? { layer: fanLayer, sx, sy, origin: derived.origin, toWorld: (e) => toWorld(...toSvg(e)).map((v) => v * NM) } : null} /> : <span className={styles.small}>Fewer than four bearings in the window.</span>}
               </div>
             </div>
           )}

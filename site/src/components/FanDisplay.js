@@ -4,6 +4,7 @@
 // score against the best solution. Bands: a classical profile of a legs fit to the window's
 // bearings (static/demo-data/js/fan.js), computed in the page.
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import * as F from "../../static/demo-data/js/fan.js";
 
 const KT = 1852 / 3600;
@@ -46,6 +47,8 @@ function Strip({ title, unit, times, t0, t1, bands = [], lines = [], dots = [], 
   const sy = (t) => PADT + ((t - t0) / (t1 - t0 || 1)) * (H - PADT - PADB);
   const fromPx = (px, py) => [t0 + ((py - PADT) / (H - PADT - PADB)) * (t1 - t0), finv(v0 + ((px - PADL) / (W - PADL - PADR)) * (v1 - v0))];
   const drag = useRef(false);
+  const pending = useRef(null);
+  const frame = useRef(0);
   const at = (e) => {
     const r = svg.current.getBoundingClientRect();
     return fromPx(((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height);
@@ -70,8 +73,13 @@ function Strip({ title, unit, times, t0, t1, bands = [], lines = [], dots = [], 
       {w > 40 && h > 80 && (
         <svg ref={svg} viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ position: "absolute", inset: 0, touchAction: "none", userSelect: "none", cursor: onDrag ? cursor : "default" }} data-testid={testid}
           onPointerDown={(e) => { if (!onDrag) return; svg.current.setPointerCapture(e.pointerId); drag.current = true; const [t, v] = at(e); onDrag(t, v, "start"); }}
-          onPointerMove={(e) => { if (!drag.current) return; const [t, v] = at(e); onDrag(t, v, "move"); }}
-          onPointerUp={(e) => { if (!drag.current) return; drag.current = false; const [t, v] = at(e); onDrag(t, v, "end"); }}>
+          onPointerMove={(e) => {
+            if (!drag.current) return;
+            // one update per animation frame, with the latest pointer position
+            pending.current = at(e);
+            if (!frame.current) frame.current = requestAnimationFrame(() => { frame.current = 0; const q = pending.current; if (q && drag.current) onDrag(q[0], q[1], "move"); });
+          }}
+          onPointerUp={(e) => { if (!drag.current) return; drag.current = false; if (frame.current) { cancelAnimationFrame(frame.current); frame.current = 0; } const [t, v] = at(e); onDrag(t, v, "end"); }}>
           <text x={4} y={12} fontSize={11} fontWeight={700} fill="currentColor">{title}</text>
           <text x={W - 4} y={12} fontSize={10} textAnchor="end" fill="currentColor" fillOpacity={0.7}>{unit}</text>
           <rect x={PADL} y={PADT} width={W - PADL - PADR} height={H - PADT - PADB} fill="none" stroke="currentColor" strokeOpacity={0.2} />
@@ -101,7 +109,9 @@ function Strip({ title, unit, times, t0, t1, bands = [], lines = [], dots = [], 
 // problem's rows in the problem frame (or null); turns: the target's true manoeuvres in the window
 // [{start_s, end_s}] (problem frame); splitterSpans: the current solve's leg splitter spans (or
 // null); onTrack(track|null): the analyst's track for the plot.
-export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, lost, onTrack }) {
+// plot: {layer (an SVG g in the plot), sx, sy (NM to pixels), origin (m), toWorld(event) → m}: the
+// analyst's track is drawn there and can be dragged toward or away from ownship.
+export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, lost, plot }) {
   const [legsMode, setLegsMode] = useState(turns.length ? "truth" : "one");
   const [follow, setFollow] = useState(true);
   const [showTruth, setShowTruth] = useState(true);
@@ -131,10 +141,8 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, l
   const kb = useMemo(() => (cond ? F.kinBands(model, cond) : null), [cond]);
   const track = useMemo(() => (ok ? F.trackOf(model, sol) : null), [ok && sol, model]);
   const bestTrack = useMemo(() => (model && model.best ? F.trackOf(model, model.best) : null), [model]);
-  useEffect(() => {
-    if (onTrack) onTrack(track);
-  }, [track]);
-  useEffect(() => () => onTrack && onTrack(null), []);
+  const plotDrag = useRef(null);
+  const plotPending = useRef(null), plotFrame = useRef(0);
 
   if (!model || model.error) return <div style={{ fontSize: "0.85rem" }}>The fan could not be built: {model && model.error}</div>;
   if (!ok || !track || !kb) return <div style={{ fontSize: "0.85rem" }}>Building the fan…</div>;
@@ -148,22 +156,65 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, l
 
   // the analyst's moves; beta is refitted after each, so the bearings stay as close as they can
   const update = (next) => setSol({ ...next, beta: F.fitBeta(model, next.R, next.v, next.beta) });
+  // set the range at the reference time; with "follow", course, speed and bearing move to their
+  // best at that range (warm-started from the current solution while dragging)
+  const setRange = (R, end) => {
+    R = Math.min(Math.max(R, F.R_MIN), F.R_MAX);
+    if (follow) {
+      const th0 = new Float64Array(d.m);
+      th0[0] = sol.beta;
+      th0.set(sol.v, 1);
+      const c = end ? F.conditional(model, R) : F.conditionalFrom(model, R, th0);
+      setSol({ R, beta: c.th[0], v: Float64Array.from(c.th.subarray(1)) });
+      return;
+    }
+    update({ ...sol, R });
+  };
   const onRange = (t, v, phase) => {
     const j = Math.max(0, times.findIndex((x) => x + t0 >= t));
     if (phase === "start") dragRef.current = { R0: sol.R, v0: F.rangeLine(model, sol)[j] };
     const g = dragRef.current;
     if (!g) return;
     const want = rel ? (1 + v / 100) * rB[j] : v;
-    const R = Math.min(Math.max(g.R0 * (want / g.v0), F.R_MIN), F.R_MAX);
-    let vel = sol.v;
-    if (follow) {
-      const c = F.conditional(model, R);
-      vel = Float64Array.from(c.th.subarray(1));
-      setSol({ R, beta: c.th[0], v: vel });
-      return;
-    }
-    update({ ...sol, R, v: vel });
+    setRange(g.R0 * (want / g.v0), phase === "end");
   };
+  // a drag on the plot: the grabbed point moves toward or away from ownship at that moment
+  const onPlotDown = (e) => {
+    if (!plot) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const [wx, wy] = plot.toWorld(e);
+    const px = wx - plot.origin[0], py = wy - plot.origin[1];
+    let i = 0, best = Infinity;
+    for (let k = 0; k < track.x.length; k += 4) {
+      const dd = (track.x[k] - px) ** 2 + (track.y[k] - py) ** 2;
+      if (dd < best) { best = dd; i = k; }
+    }
+    const ox = p.own_x_m[i], oy = p.own_y_m[i];
+    plotDrag.current = { i, ox, oy, d0: Math.hypot(track.x[i] - ox, track.y[i] - oy), R0: sol.R };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const plotRange = (e, end) => {
+    const g = plotDrag.current;
+    if (!g) return;
+    const [wx, wy] = plot.toWorld(e);
+    const dist = Math.hypot(wx - plot.origin[0] - g.ox, wy - plot.origin[1] - g.oy);
+    setRange(g.R0 * (dist / Math.max(g.d0, 1)), end);
+  };
+  const onPlotMove = (e) => {
+    if (!plotDrag.current) return;
+    e.stopPropagation();
+    plotPending.current = { clientX: e.clientX, clientY: e.clientY };
+    if (!plotFrame.current) plotFrame.current = requestAnimationFrame(() => { plotFrame.current = 0; if (plotPending.current && plotDrag.current) plotRange(plotPending.current, false); });
+  };
+  const onPlotUp = (e) => {
+    if (!plotDrag.current) return;
+    e.stopPropagation();
+    if (plotFrame.current) { cancelAnimationFrame(plotFrame.current); plotFrame.current = 0; }
+    plotRange(e, true);
+    plotDrag.current = null;
+  };
+
   const onKin = (which) => (t, v) => {
     const j = d.legOf(t - t0);
     const vel = Float64Array.from(sol.v);
@@ -237,7 +288,31 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, l
   const verdict = sc.p > 0.5 ? "as likely as the best" : sc.p > 0.1 ? "plausible" : sc.p > 0.01 ? "unlikely" : "very unlikely";
   const vColour = sc.p > 0.1 ? "#2ca02c" : sc.p > 0.01 ? "#ff9800" : "#d62728";
 
+  // the analyst's track on the plot, drawn through a portal so a drag redraws only this component
+  let overlay = null;
+  if (plot && plot.layer) {
+    const NMm = 1852;
+    const X = (k) => plot.sx((track.x[k] + plot.origin[0]) / NMm), Y = (k) => plot.sy((track.y[k] + plot.origin[1]) / NMm);
+    const step = Math.max(1, Math.floor(track.x.length / 400));
+    let dPath = "";
+    for (let k = 0; k < track.x.length; k += step) dPath += `${k ? "L" : "M"}${Math.max(-1e5, Math.min(1e5, X(k))).toFixed(1)},${Math.max(-1e5, Math.min(1e5, Y(k))).toFixed(1)}`;
+    const last = track.x.length - 1;
+    overlay = createPortal(
+      <g data-testid="fan-track">
+        <path d={dPath} fill="none" stroke={ANALYST} strokeWidth={2.5} pointerEvents="none" />
+        <circle cx={X(last)} cy={Y(last)} r={5} fill={ANALYST} stroke="#fff" pointerEvents="none" />
+        <path d={dPath} fill="none" stroke="transparent" strokeWidth={14} style={{ cursor: "grab" }} data-testid="fan-track-handle"
+          onPointerDown={onPlotDown} onPointerMove={onPlotMove} onPointerUp={onPlotUp}>
+          <title>Your solution: drag it toward or away from ownship</title>
+        </path>
+      </g>,
+      plot.layer
+    );
+  }
+
   return (
+    <>
+    {overlay}
     <div style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, fontSize: "0.8rem" }} data-testid="fan-display">
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem 0.9rem", alignItems: "baseline", marginBottom: "0.2rem" }}>
         <span style={{ background: "#ff9800", color: "#000", borderRadius: 3, padding: "0 0.35rem", fontWeight: 700 }} title="A prototype for a feel of the display, not a validated output">PROTOTYPE</span>
@@ -285,11 +360,12 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, l
           lines={[{ values: sB, colour: BEST, width: 1, dash: "4 3" }, ...truthLine(sT), { values: sA, colour: ANALYST, width: 2.5 }]} />
       </div>
       <div style={{ opacity: 0.8, marginTop: "0.25rem", lineHeight: 1.3 }}>
-        Drag the <b style={{ color: ANALYST }}>purple</b> line sideways in any strip: range shifts the whole line; course and speed set the leg you grab. Bands: dark 50%, light 90%; green dashed: the best solution.
+        Drag the <b style={{ color: ANALYST }}>purple</b> line sideways in any strip, or drag the purple track on the plot toward or away from ownship: range shifts the whole line; course and speed set the leg you grab. Everything redraws as you drag. Bands: dark 50%, light 90%; green dashed: the best solution.
         Course and speed bands are given <i>your</i> range at {Math.round(refT / 60)}′, because the three trade against each other. The joint score compares your whole solution with the best, as a χ² tail on its {sc.dof} numbers.
         <br />
         <b>Where the bands come from:</b> a classical profile computed in this page from the window's bearings only: constant velocity per leg, the stated bearing σ, flat in log range ({F.R_MIN / 1000}–{F.R_MAX / 1000} km), a weak speed prior (each velocity component sd {F.SV} m/s). Not ctl's output and not the AIS model's spread; calibrated on nothing real. On three presets over 60 noise draws the 90% range band held the truth 80–88% of the time: a little narrow. Wrong legs, a wrong σ or real ship wander make the bands confidently wrong. Built in {fmt(model.ms, 0)} ms.
       </div>
     </div>
+    </>
   );
 }

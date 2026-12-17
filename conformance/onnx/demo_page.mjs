@@ -249,6 +249,16 @@ try {
   const fanAfter = await page.locator("[data-testid=fan-score]").textContent();
   const plotted = await page.locator("[data-testid=fan-track]").count();
   check("fan display: bands drawn, a range drag moves the joint score and the plotted track", fanBefore !== fanAfter && plotted === 1, { fanBefore, fanAfter });
+  // dragging the analyst's track on the plot changes the range readout before the button is released
+  const ranks0 = await page.locator("[data-testid=fan-ranks]").textContent();
+  const dot = await page.locator("[data-testid=fan-track] circle").boundingBox();
+  await page.mouse.move(dot.x + dot.width / 2 - 3, dot.y + dot.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(dot.x + dot.width / 2 + 40, dot.y + dot.height / 2 - 30, { steps: 8 });
+  await page.waitForTimeout(100);
+  const ranksMid = await page.locator("[data-testid=fan-ranks]").textContent();
+  await page.mouse.up();
+  check("fan display: dragging the track on the plot updates the strips while dragging", ranks0 !== ranksMid, { ranks0, ranksMid });
   await page.locator("[data-testid=toggle-fan]").uncheck();
 
   check("no page errors", errors.length === 0, errors.slice(0, 5));

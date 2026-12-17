@@ -344,6 +344,10 @@ export function conditional(model, R) {
   return f2.J < f1.J ? f2 : f1;
 }
 
+// the conditional fit at R warm-started from a given theta only (cheap enough to run on every
+// pointer move; `conditional` adds a cold start, for when the drag ends)
+export const conditionalFrom = (model, R, th0) => fitAt(model.d, R, th0, 12);
+
 // course (rad) and speed (m/s) of each leg from the velocity vector
 export const legKinematics = (v, K) => Array.from({ length: K }, (_, j) => ({ course: Math.atan2(v[2 * j], v[2 * j + 1]), speed: Math.hypot(v[2 * j], v[2 * j + 1]) }));
 
