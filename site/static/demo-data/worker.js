@@ -94,6 +94,14 @@ self.onmessage = async (ev) => {
       const solution = await splitAndSolve(msg.solver, msg.splitter, msg.problem, context(msg.id, post));
       self.postMessage({ type: "solved", id: msg.id, solution });
     }
+    if (msg.type === "split") {
+      // the fan display's own legs: a splitter alone, never told the truth
+      const splitter = splitterByName(msg.splitter);
+      const given = splitter.info.told_truth ? msg.problem : { ...msg.problem, knots: [] };
+      const split = await splitter.split(given, context(msg.id, () => {}));
+      self.postMessage({ type: "split", id: msg.id, splitter: splitter.info.name, spans: split.spans });
+      return;
+    }
     if (msg.type === "compare") {
       for (const name of msg.splitters) {
         if (cancelled.has(msg.id)) throw new Error("cancelled");

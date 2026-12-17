@@ -250,6 +250,8 @@ function Demo() {
   const worker = useRef(null);
   const latest = useRef(-1);
   const latestCmp = useRef(-1);
+  const latestSplit = useRef(-1);
+  const [fanSplit, setFanSplit] = useState(null); // the fan display's own legs: {key, spans|null}
   const nextId = useRef(0);
   useEffect(() => {
     const w = new Worker(base + "worker.js", { type: "module" });
@@ -266,6 +268,11 @@ function Demo() {
     });
     w.onmessage = (ev) => {
       const m = ev.data;
+      if (m.id !== undefined && m.id === latestSplit.current) {
+        if (m.type === "split") setFanSplit((f) => (f ? { ...f, spans: m.spans, status: "done" } : f));
+        else if (m.type === "error") setFanSplit((f) => (f ? { ...f, status: "error" } : f));
+        return;
+      }
       if (m.id !== undefined && m.id === latestCmp.current) {
         // spec 036: the comparison of leg splitters runs beside the solve
         if (m.type === "progress") setCmp((c) => (c ? { ...c, progress: m } : c));
@@ -318,6 +325,17 @@ function Demo() {
     setSolve({ status: "solving", key, id, t0: performance.now() });
     worker.current.postMessage({ type: "solve", id, solver: sc.solver, splitter: splitterName, problem: derived.problem });
   }, [key, loaded, derived, sc.solver, splitterName, nonce]);
+
+  // the fan display's legs, found from the bearings by the joined-legs splitter (never told the
+  // truth), on every committed change of the scenario while the fan is shown
+  useEffect(() => {
+    if (!worker.current || !loaded || !fanMode || !derived.problem) return;
+    if (latestSplit.current >= 0) worker.current.postMessage({ type: "cancel", id: latestSplit.current });
+    const id = nextId.current++;
+    latestSplit.current = id;
+    setFanSplit({ id, spans: null, status: "running" });
+    worker.current.postMessage({ type: "split", id, splitter: "arctan-joined", problem: derived.problem });
+  }, [loaded, fanMode, derived]);
 
   // spec 036: run every leg splitter through the physics layer on this window
   const startCompare = (only = null) => {
@@ -1049,7 +1067,7 @@ function Demo() {
           {fanMode && (
             <div className={styles.chartRow}>
               <div className={styles.chartPanel} data-testid="panel-fan">
-                {fanProps ? <FanDisplay key={fanProps.key} {...fanProps} splitterSpans={fanSplitter} showTruth={fanTruth} setShowTruth={setFanTruth} plot={fanLayer && derived.origin ? { layer: fanLayer, sx, sy, origin: derived.origin, toWorld: (e) => toWorld(...toSvg(e)).map((v) => v * NM) } : null} /> : <span className={styles.small}>Fewer than four bearings in the window.</span>}
+                {fanProps ? <FanDisplay key={fanProps.key} {...fanProps} splitterSpans={fanSplitter} foundSpans={fanSplit && fanSplit.status === "done" ? fanSplit.spans : null} foundStatus={fanSplit ? fanSplit.status : "running"} showTruth={fanTruth} setShowTruth={setFanTruth} plot={fanLayer && derived.origin ? { layer: fanLayer, sx, sy, origin: derived.origin, toWorld: (e) => toWorld(...toSvg(e)).map((v) => v * NM) } : null} /> : <span className={styles.small}>Fewer than four bearings in the window.</span>}
               </div>
             </div>
           )}

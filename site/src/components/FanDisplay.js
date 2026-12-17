@@ -113,11 +113,13 @@ function Strip({ title, unit, times, t0, t1, bands = [], lines = [], dots = [], 
 // target track on the plot; off by default).
 // plot: {layer (an SVG g in the plot), sx, sy (NM to pixels), origin (m), toWorld(event) → m}: the
 // analyst's track is drawn there and can be dragged toward or away from ownship.
-export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, lost, plot, showTruth = false, setShowTruth = () => {} }) {
-  const [legsMode, setLegsMode] = useState(turns.length ? "truth" : "one");
+export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, foundSpans = null, foundStatus = "running", lost, plot, showTruth = false, setShowTruth = () => {} }) {
+  // default: legs found from the bearings (joined-legs splitter), as an analyst would have them;
+  // one leg while they are being found
+  const [legsMode, setLegsMode] = useState("found");
   const [follow, setFollow] = useState(true);
   const [rangeView, setRangeView] = useState("auto"); // "abs" (km, log), "rel" (% from the best) or "auto"
-  const legs = legsMode === "truth" ? turns : legsMode === "splitter" && splitterSpans ? splitterSpans : [];
+  const legs = legsMode === "truth" ? turns : legsMode === "splitter" && splitterSpans ? splitterSpans : legsMode === "found" && foundSpans ? foundSpans : [];
   const knots = legs.map((k) => (k.start_s + k.end_s) / 2);
   const skip = legs.filter((k) => k.end_s - k.start_s > 1).map((k) => [k.start_s, k.end_s]);
   const keyLegs = JSON.stringify(knots);
@@ -333,9 +335,10 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, l
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.2rem 0.9rem", marginBottom: "0.2rem" }}>
         <label title="The fan's model of the target: constant velocity on each leg, legs joined at the middle of each change (bearings inside a known turn are left out)">Legs{" "}
           <select value={legsMode} onChange={(e) => setLegsMode(e.target.value)} data-testid="fan-legs">
+            <option value="found">{foundStatus === "running" ? "found from bearings (finding…; one leg meanwhile)" : foundStatus === "error" ? "found from bearings (failed: one leg)" : `found from bearings: ${foundSpans ? foundSpans.length : 0} turn${foundSpans && foundSpans.length === 1 ? "" : "s"}`}</option>
             <option value="one">one leg (whole window)</option>
             <option value="truth" disabled={!turns.length}>at the true manoeuvres (told)</option>
-            <option value="splitter" disabled={!splitterSpans || !splitterSpans.length}>the leg splitter's</option>
+            <option value="splitter" disabled={!splitterSpans || !splitterSpans.length}>the solver's leg splitter</option>
           </select>
         </label>
         <label title="When you drag the range, course and speed move to their most likely values at that range"><input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} data-testid="fan-follow" /> course & speed follow range</label>
@@ -364,7 +367,7 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, l
         Drag the <b style={{ color: ANALYST }}>purple</b> line sideways in any strip, or drag the purple track on the plot toward or away from ownship: range shifts the whole line; course and speed set the leg you grab. Everything redraws as you drag. Bands: dark 50%, light 90%; green dashed: the best solution.
         Course and speed bands are given <i>your</i> range at {Math.round(refT / 60)}′, because the three trade against each other. The joint score compares your whole solution with the best, as a χ² tail on its {sc.dof} numbers.
         <br />
-        <b>Where the bands come from:</b> a classical profile computed in this page from the window's bearings only: constant velocity per leg, the stated bearing σ, flat in log range ({F.R_MIN / 1000}–{F.R_MAX / 1000} km), a weak speed prior (each velocity component sd {F.SV} m/s). Not ctl's output and not the AIS model's spread; calibrated on nothing real. On three presets over 60 noise draws the 90% range band held the truth 80–88% of the time: a little narrow. Wrong legs, a wrong σ or real ship wander make the bands confidently wrong. Built in {fmt(model.ms, 0)} ms.
+        <b>Where the bands come from:</b> a classical profile computed in this page from the window's bearings only: constant velocity per leg (legs found from the bearings by the joined-legs splitter unless you choose otherwise), the stated bearing σ, flat in log range ({F.R_MIN / 1000}–{F.R_MAX / 1000} km), a weak speed prior (each velocity component sd {F.SV} m/s). Not ctl's output and not the AIS model's spread; calibrated on nothing real. On three presets over 60 noise draws the 90% range band held the truth 80–88% of the time with the true legs: a little narrow (not yet measured with found legs). Wrong legs, a wrong σ or real ship wander make the bands confidently wrong. Built in {fmt(model.ms, 0)} ms.
       </div>
     </div>
     </>
