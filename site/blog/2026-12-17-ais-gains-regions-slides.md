@@ -39,4 +39,4 @@ slide.
 ## Not achieved
 
 - No numbers are new; the free checks the deck proposes (steps A to C) are not run.
-- The two diagrams are schematics, not data.
+- The diagrams and the analyst display are schematics and a mock-up, not data.
