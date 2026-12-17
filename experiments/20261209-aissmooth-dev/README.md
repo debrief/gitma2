@@ -43,4 +43,22 @@ ctl ÷ smoother at the chosen q_scale 1 (fitted values unscaled):
   q_scale 4 already loses on manoeuvring tracks (0.84), so the fitted value is near an edge.
 - Gain sits on quiet tracks, consistent with the earlier finding that `ctl` over-declares there.
 - The smoother cannot change `ctl`'s declared history; it only reshapes the track.
-- Twin (Annex B) cost not measured.
+- Twin (Annex B) cost not measured here; see the addendum.
+
+## Addendum (2026-12-17): what spec 054's sealed test measured
+
+Spec 054 scored `ais-smooth` beside its learned models on the sealed test days (seed 401;
+`experiments/20261210-ais054-test/tables.md`), started from `ctl`'s stored declared track
+(every sixth row, interpolated; the start agrees with the record to 4e-4). `ctl` ÷ ais-smooth:
+
+| split | range | course | speed |
+|---|---|---|---|
+| real AIS, 180 | 1.31 [1.18, 1.45] (median 1.21) | 1.23 [1.16, 1.31] | 1.35 [1.22, 1.49] |
+| wander twins | 0.95 [0.84, 1.08] (median 1.03) | 1.04 [0.94, 1.16] | 0.97 [0.86, 1.10] |
+| Annex B, 182 | **0.28 [0.21, 0.36]** (median 0.39) | 0.36 [0.29, 0.45] | 0.25 [0.19, 0.32] |
+
+The gain on real tracks is larger than either earlier read (1.16 here, 1.08 on spec 054's
+validation read). On Annex B targets the smoother is about 3.5 times worse than `ctl` in range,
+because a prior fitted to real ships smooths through Annex B's sharp manoeuvres. It is a control
+for real-like targets only, not a system. The learned AIS models beat it on real tracks by 1.16
+to 1.21 [1.04, 1.34] and cost far less on Annex B (0.85 to 0.87).

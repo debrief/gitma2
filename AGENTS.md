@@ -2171,3 +2171,14 @@ development) did not move Annex B. Owner 2026-12-14: stop and write up
 (`site/blog/2026-12-14-ais-model.md`, slides `...-slides.md`, figures
 `scripts/research/ais054_charts.py`). Nothing carried; `ctl` stands. Scoring of read-outs on CI:
 `ais054read.yml` (`configs/ais054/`). $55.31 on Modal by the ledger.
+Beside it (overnight 2026-12-08/09, development only, PR 78; nothing registered, no seed):
+ctl-x (`timelate/cwander.py`, course wander as B-splines inside `ctl`'s search;
+`experiments/20261209-ctlx-dev/`) gains nothing on real tracks (0.92 [0.66, 1.26]); noise-free
+real bearings leave `ctl` at 0.67 of its noisy error, so the leg-and-turn model's mismatch with
+real ships is a real part of it; re-declaring at margins up to 8 changes little. The classical
+control `ais-smooth` (`timelate/aissmooth.py`, settings `configs/timelate/aissmooth.json`: `ctl`
+then a switching NCV smoother fitted by EM on sprint training days; development
+`experiments/20261209-aissmooth-dev/`) was scored beside the models in the sealed test: `ctl` ÷
+ais-smooth 1.31 [1.18, 1.45] on real, 0.95 on wander twins, **0.28 [0.21, 0.36] on Annex B**; the
+models beat it on real by 1.16 to 1.21. Much of the models' real-track gain is a motion prior a
+classical smoother also captures; the smoother is for real-like targets only.
