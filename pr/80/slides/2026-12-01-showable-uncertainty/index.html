@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ctl's uncertainty</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 28px; }
+      .reveal h2 { font-size: 1.4em; text-transform: none; }
+      .reveal img { max-height: 56vh; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal .two { display: flex; gap: 1.5em; align-items: center; text-align: left; }
+      .reveal .two > * { flex: 1; }
+      .reveal ul { font-size: 0.9em; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.6em">An uncertainty the time-late control can show?</h1>
+          <p class="small">2026-12-01 · spec 046 · gitma2 · registered study, test seed 381 scored once · panel round 1</p>
+        </section>
+
+        <section>
+          <h2>Overview: a statement beside ctl's track</h2>
+          <ul>
+            <li>Per row: a 90% interval for range (as a ratio), course and speed</li>
+            <li>Stated sd = √((a·Laplace sd)² + (b·spread of ctl's candidate histories)²), one fit for all splits on spent seeds 340, 341</li>
+            <li>Course "undetermined" past a 90° half-width</li>
+            <li>Per period: the probability the declared manoeuvre history is right (candidate evidences, one temperature, a logistic recalibration)</li>
+            <li>ctl itself unchanged</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Coverage of the stated 90% interval</h2>
+          <img src="../../img/2026-12-01-showable-uncertainty/coverage.svg" alt="coverage by slice and split with intervals; band 0.85 to 0.95 shaded" />
+          <p class="small">Test seed 381: Annex B 400 periods, other splits 96. Shaded: the registered band. Left of the dotted line: Annex B and its slices.</p>
+        </section>
+
+        <section>
+          <h2>The registered rule (Annex B)</h2>
+          <ul>
+            <li>Course: 0.911 [0.891, 0.930] on the 85% of rows it states; beats a constant width 1.9×: <b>shown</b></li>
+            <li>Range 0.935 [0.916, 0.953], speed 0.937 [0.919, 0.953]: over the band by 0.003: <b>not shown</b></li>
+            <li>History probability: right ÷ stated 1.10 [1.03, 1.16] inside [0.8, 1.25]: <b>shown</b></li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>The history probability</h2>
+          <img src="../../img/2026-12-01-showable-uncertainty/history.svg" alt="stated against observed, by bins and by true manoeuvre count" />
+          <p class="small">Under-confident in every bin (+0.061 [0.021, 0.102]): fails the spec's own ±0.05 criterion, which the registration loosened without saying so. Flat across manoeuvre counts while the rate right falls.</p>
+        </section>
+
+        <section>
+          <h2>What the panel narrowed</h2>
+          <ul>
+            <li>Shape is wrong: median normalised squared error 0.10–0.20 (0.45 nominal); too wide on typical rows, short in the tail</li>
+            <li>The candidates' spread adds nothing over a scaled Laplace sd (1.03 / 0.99 / 0.92)</li>
+            <li>Coverage depends on the bound (tight 0.96, loose course 0.85) and on whether the history is right (0.83–0.89 when wrong)</li>
+            <li>Under a wrong prior the probability is wrong: quiet 0.50 stated, 0.95 right; shifted 0.59 against 0.32</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Not achieved</h2>
+          <ul>
+            <li>Nothing that can be shown to an operator yet; the statement is not carried</li>
+            <li>Agreeing / disputed and settled / unsettled slices not delivered</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Next (owner's choice)</h2>
+          <ul>
+            <li>A scale or quantile map conditioned on the bound; controls: scaled Laplace sd, per-third constant; per-third coverage and NSE as clauses; the probability against ±0.05 with a manoeuvre-count term</li>
+            <li>Or step (d): an ambiguity report and ownship advice from competing histories</li>
+          </ul>
+          <p class="small">Records: experiments/20261201-tlu-dev, -tlu-decision, -tlu-val, -tlu (review.md) · Figures: scripts/research/tlu_charts.py</p>
+        </section
+      >
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>
