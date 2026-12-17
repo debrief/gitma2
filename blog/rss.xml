@@ -4,10 +4,47 @@
         <title>TMA via ML, second attempt Blog</title>
         <link>https://debrief.github.io/gitma2/blog</link>
         <description>TMA via ML, second attempt Blog</description>
-        <lastBuildDate>Mon, 14 Dec 2026 17:30:00 GMT</lastBuildDate>
+        <lastBuildDate>Thu, 17 Dec 2026 12:00:00 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
+        <item>
+            <title><![CDATA[Slides: real ship motion and track regions, recommendations]]></title>
+            <link>https://debrief.github.io/gitma2/blog/2026/12/17/ais-gains-regions-slides</link>
+            <guid>https://debrief.github.io/gitma2/blog/2026/12/17/ais-gains-regions-slides</guid>
+            <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+            <description><![CDATA[The owner asked for five ways to do better on AIS-like (real ship motion) targets in the]]></description>
+            <content:encoded><![CDATA[<p>The owner asked for five ways to do better on AIS-like (real ship motion) targets in the
+time-late mode, and for ways to show the track as regions, with range as a line of changing
+probability rather than a symmetric bar. This deck gives a ranked recommendation for both. It
+runs nothing and spends nothing: every figure is quoted from an existing record, named on its
+slide.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/slides/2026-12-17-ais-gains-regions/index.html" title="Slides: 2026-12-17-ais-gains-regions" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/slides/2026-12-17-ais-gains-regions/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="in-short">In short<a href="https://debrief.github.io/gitma2/blog/2026/12/17/ais-gains-regions-slides#in-short" class="hash-link" aria-label="Direct link to In short" title="Direct link to In short" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>Real ship motion.</strong> Every gain on real targets so far (<code>ais-smooth</code> 1.31, the AIS-trained
+model 1.5) has cost on Annex B targets. Ranked: (1) tell the system the target type and pick
+the motion prior from it; (2) stop <code>ctl</code>'s correlated-error check reading motion misfit as
+sensor correlation; (3) infer the type with a chooser, after an oracle ceiling; (4) keep <code>ctl</code>'s
+manoeuvres and smooth only between them; (5) learn each vessel's motion over several periods.</li>
+<li class=""><strong>Regions.</strong> First check, free, whether the AIS model's existing log-normal range head is
+calibrated on real targets. Then a range profile for <code>ctl</code> over its top histories with
+conformal scaling per third of the bound; a learned histogram head (cap $5) only if a learned
+output would be carried; ensembles as a "motion model doubtful" flag, not as the region;
+particles as a slow reference only.</li>
+<li class="">Every method inherits its motion model, and on real targets that model is the main error.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="sources">Sources<a href="https://debrief.github.io/gitma2/blog/2026/12/17/ais-gains-regions-slides#sources" class="hash-link" aria-label="Direct link to Sources" title="Direct link to Sources" translate="no">​</a></h2>
+<p><code>experiments/20261210-ais054-test/</code> (seed 401), <code>20261210-ais054-retest/</code> (seed 405),
+<code>20261209-ctlx-dev/</code>, <code>20261209-aissmooth-dev/</code>, spec 018 <code>20261115-tl6/</code>, spec 037
+<code>20261126-rmis/</code>, spec 046 <code>20261201-tlu/</code>, spec 039 <code>20261129-pic/</code>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/blog/2026/12/17/ais-gains-regions-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">Steps A and B are not run. Step C (owner 2026-12-17) is: the AIS model's range spread is calibrated on spent seed 401, also conditionally (<code>experiments/20261217-ais054-calib/</code>).</li>
+<li class="">The diagrams and the analyst display are schematics and a mock-up, not data.</li>
+</ul>]]></content:encoded>
+            <category>slides</category>
+        </item>
         <item>
             <title><![CDATA[Slides: a model trained on real AIS tracks]]></title>
             <link>https://debrief.github.io/gitma2/blog/2026/12/14/ais-model-slides</link>
@@ -1370,51 +1407,6 @@ it.</li>
 </ul>]]></content:encoded>
             <category>slides</category>
             <category>spec-045</category>
-        </item>
-        <item>
-            <title><![CDATA[Kickoff: an uncertainty the time-late control can show]]></title>
-            <link>https://debrief.github.io/gitma2/blog/2026/12/01/showable-uncertainty-kickoff</link>
-            <guid>https://debrief.github.io/gitma2/blog/2026/12/01/showable-uncertainty-kickoff</guid>
-            <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
-            <description><![CDATA[Step (c) of the owner's time-late programme. ctl states a track and a history of manoeuvres]]></description>
-            <content:encoded><![CDATA[<p>Step (c) of the owner's time-late programme. <code>ctl</code> states a track and a history of manoeuvres
-but not how far to trust them. This task gives it two statements: a 90% interval for range,
-course and speed at every moment, and the probability that its declared history is right, both
-calibrated classically on spent seeds and tested on fresh ones, slice by slice.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-we-are">Where we are<a href="https://debrief.github.io/gitma2/blog/2026/12/01/showable-uncertainty-kickoff#where-we-are" class="hash-link" aria-label="Direct link to Where we are" title="Direct link to Where we are" translate="no">​</a></h2>
-<ul>
-<li class="">Steps (a) and (b) closed at development (<a class="" href="https://debrief.github.io/gitma2/blog/2026/12/01/ctl-v2-slides">ctl v2</a>,
-<a class="" href="https://debrief.github.io/gitma2/blog/2026/12/01/robust-likelihood-slides">bearing-error likelihoods</a>): <code>ctl</code> stands
-unchanged. A learned proposer gave speed, not accuracy; GPU spend held.</li>
-<li class="">Earlier attempts: Gate T's candidate probabilities were calibrated on Annex B data and badly
-overconfident on busier targets; spec 018's range spread needed a factor that did not transfer
-between seeds; Gates 3 and 4 showed one temperature beating a learned head and average
-coverage hiding failure on unsettled rows.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="where-this-task-moves-to">Where this task moves to<a href="https://debrief.github.io/gitma2/blog/2026/12/01/showable-uncertainty-kickoff#where-this-task-moves-to" class="hash-link" aria-label="Direct link to Where this task moves to" title="Direct link to Where this task moves to" translate="no">​</a></h2>
-<ul>
-<li class="">SRD §1 (an estimate with its uncertainty); <code>specs/046-showable-uncertainty/</code>.</li>
-<li class="">Acceptance: 90% range coverage within [0.85, 0.95] pooled and by slice (thirds of the bound,
-agreeing or disputed candidates) on Annex B data; better interval score than a constant width;
-history probabilities with a calibration slope containing 1; mismatch splits reported, not
-judged.</li>
-<li class="">Plan: (1) store each candidate's Laplace sds and the path's evidences in a runner beside <code>ctl</code>;
-(2) fit two scale factors per quantity and one temperature on spent seeds; (3) check on a
-second spent seed by slice; (4) register and run validation seed 380 and test seed 381;
-(5) panel and write-up.</li>
-<li class="">Risks: a within/between split may still fail where the mixture is confident (spec 018's
-failure); the stop is a development check that misses the band on a slice by more than its
-interval.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="how-progress-will-be-shown">How progress will be shown<a href="https://debrief.github.io/gitma2/blog/2026/12/01/showable-uncertainty-kickoff#how-progress-will-be-shown" class="hash-link" aria-label="Direct link to How progress will be shown" title="Direct link to How progress will be shown" translate="no">​</a></h2>
-<ul>
-<li class="">Coverage and median normalised squared error by slice, against the uninflated and
-constant-width controls; a reliability diagram for history probabilities; two track plots with
-their bands (one agreed, one disputed period).</li>
-<li class="">Data: spent seeds 340 and 341 for development; seeds 380 and 381 once registered.</li>
-</ul>]]></content:encoded>
-            <category>kickoff</category>
-            <category>spec-046</category>
         </item>
     </channel>
 </rss>
