@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Real target tracks</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 28px; }
+      .reveal h2 { font-size: 1.4em; text-transform: none; }
+      .reveal img { max-height: 56vh; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal .two { display: flex; gap: 1.5em; align-items: center; text-align: left; }
+      .reveal .two > * { flex: 1; }
+      .reveal ul { font-size: 0.9em; }
+      .reveal table { font-size: 0.7em; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.8em">The time-late control on real ship tracks</h1>
+          <p class="small">2026-12-05 · spec 049 · gitma2</p>
+        </section>
+
+        <section>
+          <h2>Real targets, simulated sensor</h2>
+          <div class="two">
+            <ul>
+              <li>NOAA AIS 2025 (public domain): 52 days, 4,160 vessels, committed raw</li>
+              <li>2-hour underway tracks, smoothed to 5-second rows</li>
+              <li>A simulated ownship and 1° bearings around each</li>
+              <li>An Annex B <em>twin</em>: same start, ownship stream and noise, simulated manoeuvres</li>
+            </ul>
+            <img src="../../img/2026-12-05-real-tracks/track.svg" alt="One test engagement: ownship, the real target and its twin" />
+          </div>
+          <p class="small">Test engagement 0, seed 383. Solid: the real case; dashed: the twin.</p>
+        </section>
+
+        <section>
+          <h2>Registered, then scored once</h2>
+          <table>
+            <tr><th>reading</th><th>test (395 periods, 29 days)</th><th>median</th><th>rule</th></tr>
+            <tr><td>R1 ctl real ÷ twin</td><td>2.14 [1.81, 2.51]</td><td>2.13</td><td>above 1.5</td></tr>
+            <tr><td>R2 C″ ÷ ctl, real</td><td>1.17 [1.05, 1.31]</td><td>1.05</td><td>ctl stays</td></tr>
+            <tr><td>R3 ctl ÷ fitted-prior search</td><td>1.16 [1.08, 1.25]</td><td>1.00</td><td>adopt (provisionally)</td></tr>
+          </table>
+          <p class="small">Intervals bootstrap over source days. Soundness: the twins' told-history reference at 1.11.</p>
+        </section>
+
+        <section>
+          <h2>Simulation flatters ctl, not the filters</h2>
+          <img src="../../img/2026-12-05-real-tracks/real-vs-twin.svg" alt="Real ÷ twin by system" />
+          <p class="small">Every other system does better on the real tracks: their bound is about half the twins'.</p>
+        </section>
+
+        <section>
+          <h2>Where ctl loses</h2>
+          <img src="../../img/2026-12-05-real-tracks/r1-by-kind.svg" alt="Per-period ctl real ÷ twin by kind of real period" />
+          <p class="small">No derived manoeuvre: 1.32; one or more: 4.31. Where ctl declares nothing on a quiet real track it beats its twin (0.44).</p>
+        </section>
+
+        <section>
+          <h2>What the panel narrowed</h2>
+          <ul>
+            <li>"Quiet" real tracks drift: a median 19° over two hours, invisible to the derived table</li>
+            <li>The table misses turns slower than about 0.12°/s or smaller than about 25°</li>
+            <li>So R4's "false" manoeuvres are not false, and the real bound is optimistic</li>
+            <li>R2 is a small average shift; R3 changes the typical period by nothing</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Not achieved</h2>
+          <ul>
+            <li>The cause of R1 is not separated (slow wander, small turns, the derived truth)</li>
+            <li>No reading by vessel class or range band</li>
+            <li>ctl with the fitted prior in its pool is unscored</li>
+            <li>Sensor, association and ownship tactics stay simulated</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Next (owner's choice)</h2>
+          <ul>
+            <li>Model slow course wander, in the simulator and as a motion ctl can fit</li>
+            <li>A derived table that sees slow turns</li>
+            <li>Score ctl with the fitted prior in its pool</li>
+          </ul>
+          <p class="small">Write-up: /blog/2026/12/05/real-tracks · Figures: scripts/research/real_charts.py, sidecars beside each SVG</p>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>
