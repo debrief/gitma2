@@ -2182,3 +2182,9 @@ then a switching NCV smoother fitted by EM on sprint training days; development
 ais-smooth 1.31 [1.18, 1.45] on real, 0.95 on wander twins, **0.28 [0.21, 0.36] on Annex B**; the
 models beat it on real by 1.16 to 1.21. Much of the models' real-track gain is a motion prior a
 classical smoother also captures; the smoother is for real-like targets only.
+Check C (owner 2026-12-17, recommendations deck PR 80; development on spent seed 401, nothing
+trained): the four sealed-test models' own range spread (log-normal from the variance head) is
+calibrated: 90% coverage 0.875 to 0.892 real, 0.92 to 0.94 wander twins, 0.89 to 0.90 Annex B,
+holding by thirds of the bound, quiet and manoeuvring, and by the stated width (weakest 0.84);
+median interval × ÷ 1.05 real; width tracks error (rank 0.6); course and speed too wide in the
+middle (`experiments/20261217-ais054-calib/`, `scripts/research/ais054_calib{,_tables}.py`).

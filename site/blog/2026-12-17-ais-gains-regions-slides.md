@@ -38,5 +38,5 @@ slide.
 
 ## Not achieved
 
-- No numbers are new; the free checks the deck proposes (steps A to C) are not run.
+- Steps A and B are not run. Step C (owner 2026-12-17) is: the AIS model's range spread is calibrated on spent seed 401, also conditionally (`experiments/20261217-ais054-calib/`).
 - The diagrams and the analyst display are schematics and a mock-up, not data.

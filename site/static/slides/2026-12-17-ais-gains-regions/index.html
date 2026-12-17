@@ -180,7 +180,7 @@
           <h2>What we already carry</h2>
           <table>
             <tr><th>Source</th><th>What it gives</th><th>Asymmetric in range?</th><th>What we know</th></tr>
-            <tr><td>AIS model's variance head</td><td>Gaussian in ln(range), per row</td><td class="good">Yes (log-normal)</td><td>Never checked on AIS. Spec 037: right on average, 0.79 on unsettled rows</td></tr>
+            <tr><td>AIS model's variance head</td><td>Gaussian in ln(range), per row</td><td class="good">Yes (log-normal)</td><td>Checked since (check C): calibrated on real AIS, also conditionally</td></tr>
             <tr><td><code>ctl</code> Laplace covariance</td><td>Gaussian at the declared history</td><td>Only if taken in ln range</td><td>Spec 046: too wide where tight; range coverage 0.935, missed by 0.003</td></tr>
             <tr><td><code>ctl</code>'s candidate histories</td><td>Top few histories with probabilities</td><td class="good">Yes, multi-modal</td><td>Spec 046: adds nothing over a scaled Laplace; spec 047: alternatives often fail to bracket the truth</td></tr>
             <tr><td>Range profile (spec 039, <code>headroom/profile.py</code>)</td><td>Cost refitted at each held range</td><td class="good">Any shape</td><td>Built for the real-time path only; omits two cost terms</td></tr>
@@ -293,12 +293,29 @@
         </section>
 
         <section>
+          <h2>Check C, done: the model's range spread is calibrated</h2>
+          <table>
+            <tr><th>Range, 90% interval</th><th>Real AIS, 180</th><th>Wander twins, 180</th><th>Annex B, 182</th></tr>
+            <tr><td>Coverage at 90%</td><td class="good">0.875 to 0.892</td><td>0.922 to 0.937</td><td>0.887 to 0.902</td></tr>
+            <tr><td>Coverage at 50%</td><td>0.51 to 0.52</td><td>0.55 to 0.56</td><td>0.53 to 0.56</td></tr>
+            <tr><td>Median 90% interval</td><td>× ÷ 1.05</td><td>× ÷ 1.06</td><td>× ÷ 1.15</td></tr>
+            <tr><td>Stated width vs error (rank corr.)</td><td>0.60 to 0.63</td><td>0.65 to 0.69</td><td>0.45 to 0.52</td></tr>
+          </table>
+          <ul>
+            <li>Holds on real targets by thirds of the bound, quiet and manoeuvring, and by the model's own width (weakest cell 0.84): the conditional reads that sank specs 037 and 046.</li>
+            <li>Sharp: wide means wrong more often. Course and speed are a little too wide in the middle.</li>
+            <li><span class="bad">Limits:</span> spent seed, development only; one hump only; 4 to 10% of periods miss on most of their rows; the model's track is still not a carried estimate.</li>
+          </ul>
+          <p class="small">Four models on sealed-test seed 401, <code>experiments/20261217-ais054-calib/</code>.</p>
+        </section>
+
+        <section>
           <h2>Proposed next steps, with caps</h2>
           <table>
             <tr><th>Step</th><th>What</th><th>Seeds</th><th>Cost</th></tr>
             <tr><td>A</td><td>Idea 1's label-error curve and idea 3's oracle ceiling, from stored errors</td><td>401, 405 (spent)</td><td>Free</td></tr>
             <tr><td>B</td><td>Idea 2: <code>ctl</code> with widening off and on residuals, real + correlated splits</td><td>Spent</td><td>Free (CI)</td></tr>
-            <tr><td>C</td><td>Region check 1: calibration of the model's existing head</td><td>401 (spent)</td><td>Free</td></tr>
+            <tr><td>C</td><td>Region check 1: calibration of the model's existing head (<b>done</b>: calibrated)</td><td>401 (spent)</td><td>Free</td></tr>
             <tr><td>D</td><td>Range profile for <code>ctl</code> + conformal, registered</td><td>410 fresh, fresh AIS days</td><td>CPU only</td></tr>
             <tr><td>E</td><td>Histogram head fine-tune, only after C and D</td><td>Fresh stream</td><td>Cap $5 on Modal, for approval</td></tr>
           </table>
