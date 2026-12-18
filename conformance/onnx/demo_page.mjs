@@ -237,6 +237,43 @@ try {
   await page.locator("[data-testid=toggle-bearings]").check();
   check("each lower chart can be hidden", hidden === 0 && (await page.locator("[data-testid=panel-bearings]").count()) === 1);
 
+  // the fan display (prototype): bands appear, and dragging the analyst's range changes the score
+  await page.locator("[data-testid=toggle-fan]").check();
+  await page.locator("[data-testid=fan-range] path").first().waitFor({ timeout: 30000 });
+  const fanBefore = await page.locator("[data-testid=fan-score]").textContent();
+  const fanBox = await page.locator("[data-testid=fan-range]").boundingBox();
+  await page.mouse.move(fanBox.x + fanBox.width * 0.5, fanBox.y + fanBox.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(fanBox.x + fanBox.width * 0.9, fanBox.y + fanBox.height * 0.5, { steps: 5 });
+  await page.mouse.up();
+  const fanAfter = await page.locator("[data-testid=fan-score]").textContent();
+  const plotted = await page.locator("[data-testid=fan-track]").count();
+  check("fan display: bands drawn, a range drag moves the joint score and the plotted track", fanBefore !== fanAfter && plotted === 1, { fanBefore, fanAfter });
+  // dragging the analyst's track on the plot changes the range readout before the button is released
+  const ranks0 = await page.locator("[data-testid=fan-ranks]").textContent();
+  const dot = await page.locator("[data-testid=fan-track] circle").boundingBox();
+  await page.mouse.move(dot.x + dot.width / 2 - 3, dot.y + dot.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(dot.x + dot.width / 2 + 40, dot.y + dot.height / 2 - 30, { steps: 8 });
+  await page.waitForTimeout(100);
+  const ranksMid = await page.locator("[data-testid=fan-ranks]").textContent();
+  await page.mouse.up();
+  check("fan display: dragging the track on the plot updates the strips while dragging", ranks0 !== ranksMid, { ranks0, ranksMid });
+  // velocity dials: one per leg; dragging the dot moves the leg's velocity and the joint score
+  await page.selectOption("[data-testid=fan-kin-view]", "dials");
+  await page.waitForSelector("[data-testid=fan-dial-0-you]", { timeout: 10000 });
+  const nDials = await page.locator("[data-testid^=fan-dial-]:not([data-testid$=-you])").count();
+  const vdot = await page.locator("[data-testid=fan-dial-0-you]").boundingBox();
+  const dialScore0 = await page.locator("[data-testid=fan-score]").textContent();
+  await page.mouse.move(vdot.x + vdot.width / 2, vdot.y + vdot.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(vdot.x + vdot.width / 2 + 30, vdot.y + vdot.height / 2 - 20, { steps: 4 });
+  const dialScoreMid = await page.locator("[data-testid=fan-score]").textContent();
+  await page.mouse.up();
+  check("fan display: velocity dials, one per leg, the dot drags the leg's velocity", nDials >= 1 && dialScore0 !== dialScoreMid, { nDials, dialScore0, dialScoreMid });
+  await page.selectOption("[data-testid=fan-kin-view]", "strips");
+  await page.locator("[data-testid=toggle-fan]").uncheck();
+
   check("no page errors", errors.length === 0, errors.slice(0, 5));
 } finally {
   await browser.close();

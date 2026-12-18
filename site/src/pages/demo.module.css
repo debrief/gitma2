@@ -284,3 +284,13 @@
   gap: 0.25rem;
 }
 .subCharts > * { flex: 1 1 0; min-width: 0; }
+
+/* the fan display (prototype): the charts column takes more of the width */
+.appFan {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) 300px;
+}
+@media (max-width: 1200px) {
+  .appFan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
