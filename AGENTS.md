@@ -2188,3 +2188,17 @@ calibrated: 90% coverage 0.875 to 0.892 real, 0.92 to 0.94 wander twins, 0.89 to
 holding by thirds of the bound, quiet and manoeuvring, and by the stated width (weakest 0.84);
 median interval × ÷ 1.05 real; width tracks error (rank 0.6); course and speed too wide in the
 middle (`experiments/20261217-ais054-calib/`, `scripts/research/ais054_calib{,_tables}.py`).
+
+Research note 21 (leg splitter, owner 2026-12-22; `docs/research/21-leg-splitter.md`,
+`experiments/20261222-splitter-dev/`; development on spent seed 341, nothing registered, trained or
+spent, no seed). The demonstrator's joined-legs splitter finds 90 of 187 turns (40 invented, median
+range error 12%); `ctl`'s evidence search from a prior-bounded start 133 (20, 4.1%); with spec 016's
+network as extra starts and 0.1 × its log-likelihood 135 (13, 3.7%), and with bearings lost around
+own turns 134 (11, 5.6%) against 83 (44, 28%). About 54 of the 187 turns are undetectable (omission
+adds under 25 to χ²); the combination finds 126 of the other 133. The network's failure on lost bearings
+is mostly repaired by filling the gaps for the network only (`split_dev.filled`), so Modal training
+of the splitter is not recommended. Differs from spec 045's proposer check (no gain; `ctl` there also
+starts from C″): include that start in any registered comparison. Scripts
+`scripts/research/split_{dev,fast,read,presets}.py`, `split_{joined,presets}.mjs`. Lessons: judge
+every history on the same prepared bearings (edited, widened sd) or evidences do not compare; before
+paying to retrain a network for missing inputs, impute them.

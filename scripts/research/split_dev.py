@@ -132,11 +132,17 @@ def swaps(pb: Problem, h: History, prior: Any, rounds: int = 3) -> list[History]
     return seen
 
 
-def search(pb: Problem, system: str) -> tuple[list[History], list[History]]:
-    """(pooled candidates, the first one's elimination path)."""
+def prepared(pb: Problem) -> Problem:
+    """The control's own preparation: wild bearings out, and a wider sd where the bearings show
+    correlated error. Every history is judged on this problem, so evidences compare."""
     pe, _n = edited(pb)
     share, tau = estimate(pe)
-    px = effective(pe, share, tau) if share >= MIN_SHARE else pe
+    return effective(pe, share, tau) if share >= MIN_SHARE else pe
+
+
+def search(pb: Problem, system: str) -> tuple[list[History], list[History]]:
+    """(pooled candidates, the first one's elimination path)."""
+    px = prepared(pb)
     sets = []
     for key, prior in PRIORS.items():
         seen: list[History] = []
@@ -186,6 +192,26 @@ class Net:
         track = np.stack([p.own[:, 0] + r * np.sin(zs), p.own[:, 1] + r * np.cos(zs),
                           10 * (vx * c + vy * s), 10 * (vy * c - vx * s)], axis=1)  # fmt: skip
         return 1.0 / (1.0 + np.exp(-logit[0, :toks].astype(np.float64))), track
+
+
+def filled(p: ghost_common.P, least: int = 6, side: int = 24) -> ghost_common.P:
+    """The period with every block of ``least`` or more lost bearings filled, for the network
+    only (it never met such blocks in training): a cubic through up to ``side`` bearings either
+    side, plus noise at the stated sd. No system fits its track to the filled bearings."""
+    v, z = p.valid, p.z.copy()
+    u = np.full(len(z), np.nan)
+    u[v] = np.unwrap(p.z[v])
+    noise = np.random.default_rng(p.ordinal).normal(0, p.sigma, len(z))
+    out, gone = v.copy(), np.flatnonzero(~v)
+    for run in np.split(gone, np.flatnonzero(np.diff(gone) > 1) + 1):
+        i = np.r_[np.flatnonzero(v[: run[0]])[-side:],
+                  run[-1] + 1 + np.flatnonzero(v[run[-1] + 1 :])[:side]] if len(run) else run  # fmt: skip
+        if len(run) < least or i[0] > run[0] or i[-1] < run[-1]:
+            continue
+        c = np.polyfit((i - run[0]) / 50, u[i], 3 if len(i) > 20 else 1)
+        z[run] = np.polyval(c, (run - run[0]) / 50) + noise[run]
+        out[run] = True
+    return dataclasses.replace(p, z=z, valid=out)
 
 
 def net_spans(prob: np.ndarray, threshold: float, rows: int) -> np.ndarray:
@@ -239,10 +265,15 @@ def main() -> None:
         if net is not None:
             prob, track = net(p)
             r.update(prob=prob, direct=track)
-            for q in THRESHOLDS:
-                r[f"fit{q}"] = record(
-                    refit(p.pb, net_spans(prob, q, len(p.t)), track, PRIORS["v3"])
-                )
+            runs = [("", prob, track)]
+            if split.endswith("L"):
+                runs.append(("filled", *net(filled(p))))
+                r.update(prob_filled=runs[1][1], direct_filled=runs[1][2])
+            px = prepared(p.pb)
+            for tag, pr, tr in runs:
+                for q in THRESHOLDS:
+                    spans = net_spans(pr, q, len(p.t))
+                    r[f"fit{q}{tag}"] = record(refit(px, spans, tr, PRIORS["v3"]))
         elif what == "detect":
             from tma2.timelate.detect import detectability
 
