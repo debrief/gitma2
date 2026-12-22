@@ -104,122 +104,6 @@ function Strip({ title, unit, times, t0, t1, bands = [], lines = [], dots = [], 
   );
 }
 
-
-// Velocity dials (an alternative to the course and speed strips): one per leg, north up, course
-// as the angle and speed as the distance from the centre. The 50% and 90% regions are the
-// conditional Gaussian's ellipses in velocity (exact for the fan's model, given the analyst's
-// range at the reference time). The analyst's velocity is a draggable dot; the best a green ring;
-// the truth's velocity over the leg a red trace. The view is frozen while dragging.
-const CHI2_2 = { 50: 2 * Math.log(2), 90: 2 * Math.log(10) };
-function ellipsePath(mx, my, S, c2, X, Y) {
-  const a = S[0][0], b = S[0][1], d = S[1][1];
-  const l11 = Math.sqrt(Math.max(a, 0));
-  const l21 = l11 > 0 ? b / l11 : 0;
-  const l22 = Math.sqrt(Math.max(d - l21 * l21, 0));
-  const r = Math.sqrt(c2);
-  let out = "";
-  for (let k = 0; k <= 64; k++) {
-    const t = (2 * Math.PI * k) / 64, u = r * Math.cos(t), v = r * Math.sin(t);
-    out += `${k ? "L" : "M"}${X(mx + l11 * u).toFixed(1)},${Y(my + l21 * u + l22 * v).toFixed(1)}`;
-  }
-  return out + "Z";
-}
-function Dial({ size, label, sub, mean, S, you, best, truthTrace, onSet, testid }) {
-  const svg = useRef(null);
-  const frozen = useRef(null);
-  const drag = useRef(false);
-  const pending = useRef(null), frame = useRef(0);
-  // view in m/s: the 90% ellipse, the analyst, the best and the truth, padded; the origin too
-  // when the region is not small against the speed
-  const view = (() => {
-    const pts = [[you[0], you[1]], [best[0], best[1]], [mean[0], mean[1]]];
-    const r90 = Math.sqrt(CHI2_2[90]);
-    pts.push([mean[0] - r90 * Math.sqrt(S[0][0]), mean[1] - r90 * Math.sqrt(S[1][1])], [mean[0] + r90 * Math.sqrt(S[0][0]), mean[1] + r90 * Math.sqrt(S[1][1])]);
-    // the truth's trace may leave the view (it is clipped); its middle point is kept in it
-    if (truthTrace && truthTrace.length) pts.push(truthTrace[Math.floor(truthTrace.length / 2)]);
-    let x0 = Math.min(...pts.map((q) => q[0])), x1 = Math.max(...pts.map((q) => q[0]));
-    let y0 = Math.min(...pts.map((q) => q[1])), y1 = Math.max(...pts.map((q) => q[1]));
-    const ext = Math.max(x1 - x0, y1 - y0, 0.3);
-    if (ext > 0.35 * Math.hypot(mean[0], mean[1])) { x0 = Math.min(x0, 0); x1 = Math.max(x1, 0); y0 = Math.min(y0, 0); y1 = Math.max(y1, 0); }
-    const half = (Math.max(x1 - x0, y1 - y0, 0.3) / 2) * 1.25;
-    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, half };
-  })();
-  const v = drag.current && frozen.current ? frozen.current : view;
-  const TOP = 28, PAD = 18, W = size, H = size + TOP;
-  const sc = (W - 2 * PAD) / (2 * v.half);
-  const X = (x) => PAD + (x - v.cx + v.half) * sc;
-  const Y = (y) => TOP + PAD + (v.cy + v.half - y) * sc;
-  const fromPx = (px, py) => [v.cx - v.half + (px - PAD) / sc, v.cy + v.half - (py - TOP - PAD) / sc];
-  const at = (e) => { const r = svg.current.getBoundingClientRect(); return fromPx(((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height); };
-  // polar grid: speed rings (kt) and course spokes (°) from the origin, clipped to the view
-  const kt = KT;
-  const rMax = Math.hypot(Math.abs(v.cx) + v.half, Math.abs(v.cy) + v.half) / kt;
-  const rMin = Math.max(0, Math.hypot(v.cx, v.cy) - v.half * 1.42) / kt;
-  const rStep = [0.1, 0.2, 0.5, 1, 2, 5, 10].find((st) => (2 * v.half) / kt / st <= 5) || 10;
-  const rings = [];
-  for (let r = Math.ceil(rMin / rStep) * rStep; r <= rMax; r += rStep) if (r > 0) rings.push(Number(r.toPrecision(4)));
-  const angSpan = Math.hypot(v.cx, v.cy) > v.half * 1.5 ? (2 * Math.asin(Math.min(1, (v.half * 1.42) / Math.hypot(v.cx, v.cy)))) / DEG : 360;
-  const aStep = [1, 2, 5, 10, 15, 30, 45].find((st) => angSpan / st <= 6) || 45;
-  const spokes = [];
-  for (let a = 0; a < 360; a += aStep) spokes.push(a);
-  const R = rMax * kt * 1.2;
-  const clip = `dial-clip-${testid}`;
-  const mC = Math.atan2(mean[0], mean[1]);
-  return (
-    <svg ref={svg} viewBox={`0 0 ${W} ${H}`} width={W} height={H} data-testid={testid} style={{ touchAction: "none", userSelect: "none", cursor: "crosshair", flex: "none" }}
-      onPointerDown={(e) => { svg.current.setPointerCapture(e.pointerId); frozen.current = view; drag.current = true; onSet(at(e), false); }}
-      onPointerMove={(e) => {
-        if (!drag.current) return;
-        pending.current = at(e);
-        if (!frame.current) frame.current = requestAnimationFrame(() => { frame.current = 0; if (pending.current && drag.current) onSet(pending.current, false); });
-      }}
-      onPointerUp={(e) => { if (!drag.current) return; if (frame.current) { cancelAnimationFrame(frame.current); frame.current = 0; } const q = at(e); drag.current = false; frozen.current = null; onSet(q, true); }}>
-      <text x={2} y={11} fontSize={11} fontWeight={700} fill="currentColor">{label}</text>
-      <text x={2} y={23} fontSize={10} fill="currentColor" fillOpacity={0.8}>{sub}</text>
-      <defs><clipPath id={clip}><rect x={PAD} y={TOP + PAD} width={W - 2 * PAD} height={W - 2 * PAD} /></clipPath></defs>
-      <rect x={PAD} y={TOP + PAD} width={W - 2 * PAD} height={W - 2 * PAD} fill="none" stroke="currentColor" strokeOpacity={0.2} />
-      <g clipPath={`url(#${clip})`}>
-        {rings.map((r) => <circle key={`r${r}`} cx={X(0)} cy={Y(0)} r={r * kt * sc} fill="none" stroke="currentColor" strokeOpacity={0.15} />)}
-        {spokes.map((a) => <line key={`a${a}`} x1={X(0)} y1={Y(0)} x2={X(R * Math.sin(a * DEG))} y2={Y(R * Math.cos(a * DEG))} stroke="currentColor" strokeOpacity={a % 90 === 0 ? 0.3 : 0.12} />)}
-        <path d={ellipsePath(mean[0], mean[1], S, CHI2_2[90], X, Y)} fill={BAND} fillOpacity={0.18} />
-        <path d={ellipsePath(mean[0], mean[1], S, CHI2_2[50], X, Y)} fill={BAND} fillOpacity={0.35} />
-        {truthTrace && truthTrace.length ? <polyline points={truthTrace.map((q) => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(" ")} fill="none" stroke={TRUTH} strokeWidth={1.5} /> : null}
-        <line x1={X(0)} y1={Y(0)} x2={X(you[0])} y2={Y(you[1])} stroke={ANALYST} strokeOpacity={0.5} />
-        <circle cx={X(best[0])} cy={Y(best[1])} r={4} fill="none" stroke={BEST} strokeWidth={1.5} strokeDasharray="2 1.5" />
-        <circle cx={X(you[0])} cy={Y(you[1])} r={5} fill={ANALYST} stroke="#fff" data-testid={`${testid}-you`} />
-        {rings.map((r) => <text key={`t${r}`} x={X(r * kt * Math.sin(mC + 0.06)) + 2} y={Y(r * kt * Math.cos(mC + 0.06))} fontSize={9} fill="currentColor" fillOpacity={0.7}>{r} kt</text>)}
-      </g>
-      {spokes.map((a) => {
-        // label each spoke where it leaves the view
-        const dx = Math.sin(a * DEG), dy = Math.cos(a * DEG);
-        let tOut = Infinity;
-        const lo = [v.cx - v.half, v.cy - v.half], hi = [v.cx + v.half, v.cy + v.half];
-        for (const [o, dd, l, h] of [[0, dx, lo[0], hi[0]], [0, dy, lo[1], hi[1]]]) if (Math.abs(dd) > 1e-9) tOut = Math.min(tOut, Math.max((l - o) / dd, (h - o) / dd));
-        if (!Number.isFinite(tOut) || tOut <= 0) return null;
-        const ex = tOut * dx, ey = tOut * dy;
-        if (ex < lo[0] - 1e-6 || ex > hi[0] + 1e-6 || ey < lo[1] - 1e-6 || ey > hi[1] + 1e-6) return null;
-        const px = Math.min(W - 2, Math.max(2, X(ex) + dx * 9)), py = Math.min(H - 2, Math.max(TOP + 8, Y(ey) - dy * 9 + 3));
-        return <text key={`l${a}`} x={px} y={py} fontSize={9} textAnchor="middle" fill="currentColor" fillOpacity={0.7}>{a}°</text>;
-      })}
-    </svg>
-  );
-}
-function Dials({ items }) {
-  const box = useRef(null);
-  const { w, h } = useSize(box);
-  const n = items.length;
-  // one column, or two when that gives larger dials
-  const one = Math.min(w, h / n - 30);
-  const two = Math.min(w / 2 - 4, h / Math.ceil(n / 2) - 30);
-  const cols = n > 1 && two > one ? 2 : 1;
-  const size = Math.max(90, Math.floor(Math.max(one, two)) - 4);
-  return (
-    <div ref={box} style={{ flex: 2, minWidth: 0, minHeight: 0, display: "flex", flexWrap: "wrap", alignContent: "flex-start", gap: 4 }} data-testid="fan-dials">
-      {w > 60 && h > 80 && items.map((it, j) => <Dial key={j} size={size} {...it} />)}
-    </div>
-  );
-}
-
 // problem: the window's TmaProblem (frame: metres from ownship at the window's first bearing,
 // seconds from it); t0: the window's start (s, scenario time); truth: {x, y, vx, vy} at the
 // problem's rows in the problem frame (or null); turns: the target's true manoeuvres in the window
@@ -234,7 +118,6 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
   // one leg while they are being found
   const [legsMode, setLegsMode] = useState("found");
   const [follow, setFollow] = useState(true);
-  const [kinView, setKinView] = useState("strips"); // "strips" or "dials" (velocity per leg)
   const [rangeView, setRangeView] = useState("auto"); // "abs" (km, log), "rel" (% from the best) or "auto"
   const legs = legsMode === "truth" ? turns : legsMode === "splitter" && splitterSpans ? splitterSpans : legsMode === "found" && foundSpans ? foundSpans : [];
   const knots = legs.map((k) => (k.start_s + k.end_s) / 2);
@@ -408,29 +291,6 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
   const verdict = sc.p > 0.5 ? "as likely as the best" : sc.p > 0.1 ? "plausible" : sc.p > 0.01 ? "unlikely" : "very unlikely";
   const vColour = sc.p > 0.1 ? "#2ca02c" : sc.p > 0.01 ? "#ff9800" : "#d62728";
 
-  // velocity dials: per leg, the conditional Gaussian's 2x2 block, the analyst, the best, the truth
-  const fmtT = (sec) => `${Math.round((sec + t0) / 60)}′`;
-  const dialItems = kinView !== "dials" ? [] : Array.from({ length: d.K }, (_, j) => {
-    const a = Math.max(d.edges[j], 0), b = Math.min(d.edges[j + 1], T1);
-    const i1 = 1 + 2 * j, i2 = 2 + 2 * j;
-    const S = cond.cov ? [[cond.cov[i1][i1], cond.cov[i1][i2]], [cond.cov[i2][i1], cond.cov[i2][i2]]] : [[1e-6, 0], [0, 1e-6]];
-    const tr = truth && showTruth ? model.disp.filter((_, n) => legAt[n] === j).map((i) => [truth.vx[i], truth.vy[i]]) : null;
-    const inside = (() => {
-      const dx = sol.v[2 * j] - cond.th[i1], dy = sol.v[2 * j + 1] - cond.th[i2];
-      const det = S[0][0] * S[1][1] - S[0][1] * S[1][0];
-      if (!(det > 0)) return NaN;
-      const m2 = (S[1][1] * dx * dx - 2 * S[0][1] * dx * dy + S[0][0] * dy * dy) / det;
-      return 1 - Math.exp(-m2 / 2);
-    })();
-    return {
-      testid: `fan-dial-${j}`,
-      label: `${d.K > 1 ? `Leg ${j + 1}, ` : ""}${fmtT(a)}–${fmtT(b)}: ${fmt(((kin[j].course / DEG) + 360) % 360, 0)}° ${fmt(kin[j].speed / KT, 1)} kt`,
-      sub: Number.isFinite(inside) ? `yours on the ${Math.max(1, Math.round(100 * inside))}% contour` : "",
-      mean: [cond.th[i1], cond.th[i2]], S, you: [sol.v[2 * j], sol.v[2 * j + 1]], best: [model.best.v[2 * j], model.best.v[2 * j + 1]], truthTrace: tr,
-      onSet: ([vx, vy]) => { const vel = Float64Array.from(sol.v); vel[2 * j] = vx; vel[2 * j + 1] = vy; update({ ...sol, v: vel }); },
-    };
-  });
-
   // the analyst's track on the plot, drawn through a portal so a drag redraws only this component
   let overlay = null;
   if (plot && plot.layer) {
@@ -482,12 +342,6 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
           </select>
         </label>
         <label title="When you drag the range, course and speed move to their most likely values at that range"><input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} data-testid="fan-follow" /> course & speed follow range</label>
-        <label title="Course and speed as strips against time, or as one velocity dial per leg (a leg's course and speed are one vector for the whole leg)">Course & speed{" "}
-          <select value={kinView} onChange={(e) => setKinView(e.target.value)} data-testid="fan-kin-view">
-            <option value="strips">strips</option>
-            <option value="dials">dials per leg</option>
-          </select>
-        </label>
         <label title="Kilometres on a log axis, or per cent from the best solution (automatic: per cent when the bands are too thin to see in kilometres)">Range axis{" "}
           <select value={rangeView} onChange={(e) => setRangeView(e.target.value)} data-testid="fan-range-view">
             <option value="auto">auto ({rel ? "% from best" : "km"})</option>
@@ -502,18 +356,16 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
         <Strip testid="fan-range" title={rel ? "Range ÷ best" : "Range"} unit={rel ? "% from best" : "km, log"} times={absT} t0={t0} t1={T1 + t0} log={!rel} domain={rDom} refLines={rel ? [0] : []} marks={marks} onDrag={onRange}
           bands={[{ lo: col(0), hi: col(4), opacity: 0.18 }, { lo: col(1), hi: col(3), opacity: 0.35 }]}
           lines={[{ values: rBv, colour: BEST, width: 1, dash: "4 3" }, ...truthLine(rTv), { values: rAv, colour: ANALYST, width: 2.5 }]} />
-        {kinView === "dials" ? <Dials items={dialItems} /> : (<>
         <Strip testid="fan-course" title="Course" unit="° | your range" times={absT} t0={t0} t1={T1 + t0} domain={cDom} marks={marks} onDrag={onKin("course")}
           bands={[{ lo: cBand(0), hi: cBand(4), opacity: 0.18 }, { lo: cBand(1), hi: cBand(3), opacity: 0.35 }]}
           lines={[{ values: cB, colour: BEST, width: 1, dash: "4 3" }, ...truthLine(cT), { values: cA, colour: ANALYST, width: 2.5 }]} />
         <Strip testid="fan-speed" title="Speed" unit="kt | your range" times={absT} t0={t0} t1={T1 + t0} domain={sDom} marks={marks} onDrag={onKin("speed")}
           bands={[{ lo: sBand(0), hi: sBand(4), opacity: 0.18 }, { lo: sBand(1), hi: sBand(3), opacity: 0.35 }]}
           lines={[{ values: sB, colour: BEST, width: 1, dash: "4 3" }, ...truthLine(sT), { values: sA, colour: ANALYST, width: 2.5 }]} />
-        </>)}
       </div>
       <div style={{ opacity: 0.8, marginTop: "0.25rem", lineHeight: 1.3 }}>
         Drag the <b style={{ color: ANALYST }}>purple</b> line sideways in any strip, or drag the purple track on the plot toward or away from ownship: range shifts the whole line; course and speed set the leg you grab. Everything redraws as you drag. Bands: dark 50%, light 90%; green dashed: the best solution.
-        In dials (one per leg, north up, course as angle and speed as distance from the centre) the shaded ellipses are the 50% and 90% regions of the leg's velocity, the purple dot yours (drag it), the green ring the best and the red trace the truth over the leg; "on the N% contour" says how far out yours sits. Course and speed bands and dials are given <i>your</i> range at {Math.round(refT / 60)}′, because the three trade against each other. The joint score compares your whole solution with the best, as a χ² tail on its {sc.dof} numbers.
+        Course and speed bands are given <i>your</i> range at {Math.round(refT / 60)}′, because the three trade against each other. The joint score compares your whole solution with the best, as a χ² tail on its {sc.dof} numbers.
         <br />
         <b>Where the bands come from:</b> a classical profile computed in this page from the window's bearings only: constant velocity per leg (legs found from the bearings by the joined-legs splitter unless you choose otherwise), the stated bearing σ, flat in log range ({F.R_MIN / 1000}–{F.R_MAX / 1000} km), a weak speed prior (each velocity component sd {F.SV} m/s). Not ctl's output and not the AIS model's spread; calibrated on nothing real. On three presets over 60 noise draws the 90% range band held the truth 80–88% of the time with the true legs: a little narrow (not yet measured with found legs). Wrong legs, a wrong σ or real ship wander make the bands confidently wrong. Built in {fmt(model.ms, 0)} ms.
       </div>

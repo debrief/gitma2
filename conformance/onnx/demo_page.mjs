@@ -259,19 +259,6 @@ try {
   const ranksMid = await page.locator("[data-testid=fan-ranks]").textContent();
   await page.mouse.up();
   check("fan display: dragging the track on the plot updates the strips while dragging", ranks0 !== ranksMid, { ranks0, ranksMid });
-  // velocity dials: one per leg; dragging the dot moves the leg's velocity and the joint score
-  await page.selectOption("[data-testid=fan-kin-view]", "dials");
-  await page.waitForSelector("[data-testid=fan-dial-0-you]", { timeout: 10000 });
-  const nDials = await page.locator("[data-testid^=fan-dial-]:not([data-testid$=-you])").count();
-  const vdot = await page.locator("[data-testid=fan-dial-0-you]").boundingBox();
-  const dialScore0 = await page.locator("[data-testid=fan-score]").textContent();
-  await page.mouse.move(vdot.x + vdot.width / 2, vdot.y + vdot.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(vdot.x + vdot.width / 2 + 30, vdot.y + vdot.height / 2 - 20, { steps: 4 });
-  const dialScoreMid = await page.locator("[data-testid=fan-score]").textContent();
-  await page.mouse.up();
-  check("fan display: velocity dials, one per leg, the dot drags the leg's velocity", nDials >= 1 && dialScore0 !== dialScoreMid, { nDials, dialScore0, dialScoreMid });
-  await page.selectOption("[data-testid=fan-kin-view]", "strips");
   await page.locator("[data-testid=toggle-fan]").uncheck();
 
   check("no page errors", errors.length === 0, errors.slice(0, 5));
