@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ctl under bearing errors</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 28px; }
+      .reveal h2 { font-size: 1.4em; text-transform: none; }
+      .reveal img { max-height: 56vh; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal .two { display: flex; gap: 1.5em; align-items: center; text-align: left; }
+      .reveal .two > * { flex: 1; }
+      .reveal ul { font-size: 0.9em; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.6em">ctl under bearing errors its model does not hold</h1>
+          <p class="small">2026-12-01 · spec 045 · gitma2 · development only, closed before registration · with a learned-proposer check</p>
+        </section>
+
+        <section>
+          <h2>Overview: three likelihoods inside ctl's search</h2>
+          <ul>
+            <li><b>Whitened</b>: first-order correlated error, estimated from the bearings, in place of ctl's widened sd</li>
+            <li><b>Huber</b>: a normalised heavy-tailed density, with and without ctl's wild-bearing editing</li>
+            <li><b>Slow bias</b>: a low-order bias marginalised with each history</li>
+            <li>Each reduces to ctl where its model sees nothing wrong; evidence checked against brute-force integrals (within 0.06 nat)</li>
+            <li>Each variant's declaration tuned on seed 340 by a rule fixed first; read on seed 341</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>ctl ÷ variant in range, by split</h2>
+          <img src="../../img/2026-12-01-robust-likelihood/variants.svg" alt="ctl over each variant in range by split with intervals" />
+          <p class="small">Spent seed 341, 48 periods a split, own declarations. Above 1: the variant is better. Dashed: the rule's 1.05.</p>
+        </section>
+
+        <section>
+          <h2>What the rule returns: no ctl-robust</h2>
+          <ul>
+            <li>Whitening: eligible, pooled mismatch gain 0.998 (needs 1.05); it switches on where ctl's widening does and gives the same answer</li>
+            <li>Huber: no better than editing wild bearings (1.16 with 2% outliers, not separated) and costs about 14% on clean data</li>
+            <li>Slow bias: harms, 0.56 on held course, more false manoeuvres; a period-long bias looks like the geometry that carries range</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Beside it: a learned proposer, checked for free</h2>
+          <img src="../../img/2026-12-01-robust-likelihood/proposer.svg" alt="ctl over proposer systems by split" />
+          <p class="small">Spec 016's trained model as a start of ctl's search. No accuracy gain; alone it is 2 to 5 times faster. The owner held the GPU spend.</p>
+        </section>
+
+        <section>
+          <h2>Not achieved</h2>
+          <ul>
+            <li>No registered comparison; seeds 378, 379 claimed and unused</li>
+            <li>Why the bias model harms is a reading, not tested (estimates are stored)</li>
+            <li>48 periods a split, one seed; held-course false rates rest on 48 quiet periods</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Next</h2>
+          <ul>
+            <li>ctl stays standing, unchanged</li>
+            <li>Step (c): an uncertainty that can be shown (calibrated candidate probabilities, a range spread)</li>
+          </ul>
+          <p class="small">Records: experiments/20261201-tl12r-tune, -tl12r-dev, -tlp-dev · Figures: scripts/research/tl12r_charts.py, sidecars beside each SVG</p>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>
