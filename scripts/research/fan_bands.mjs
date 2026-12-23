@@ -22,6 +22,8 @@ const GRID = process.env.FAN_GRID
   ? [3, 6, 12].flatMap((s) => [W(1), W(1.3), W(1.6), W(1, 0.2, 2.5), W(1, 0.3, 3), W(1.3, 0.2, 3)].map((w) => [`s${s} k${w.scale} h${w.share}x${w.tail}`, s, w]))
   : [["search", E.SOFTEN, E.WIDEN], ["search, softened by 3", 3, E.WIDEN], ["search, face value", 1, E.WIDEN]];
 
+const MODEL = process.env.FAN_MODEL ? JSON.parse(readFileSync(process.env.FAN_MODEL)) : null;
+
 async function run(file, out) {
   const rows = [];
   for (const c of JSON.parse(readFileSync(file)).cases) {
@@ -46,6 +48,16 @@ async function run(file, out) {
       const b = F.drawBands(m, E.drawTracks(r.problem, r.judged, 400, soften, widen));
       const g = m.disp.map((_, j) => F.givenRange(b, j, Rtrue)), qc = g.map((x) => F.bandOf(x.course)), qs = g.map((x) => F.bandOf(x.speed));
       res[name] = score(b.q, (j) => qc[j], (j) => qs[j]);
+    }
+    if (process.env.FAN_WANDER) for (const gain of process.env.FAN_WANDER.split(",").map(Number)) {
+      const b = F.drawBands(m, E.wanderWarp(r.problem, E.drawTracks(r.problem, r.judged), { ...E.WANDER, gain }));
+      const g = m.disp.map((_, j) => F.givenRange(b, j, Rtrue)), qc = g.map((x) => F.bandOf(x.course)), qs = g.map((x) => F.bandOf(x.speed));
+      res[`search + drift x${gain}`] = score(b.q, (j) => qc[j], (j) => qs[j]);
+    }
+    if (MODEL && MODEL[c.id]) {
+      // the AIS-trained model's own stated spread (fan_model.py): course and speed not given a range
+      const q = MODEL[c.id];
+      res["AIS model"] = score(m.disp.map((i) => q.range[i]), (j) => q.course[m.disp[j]], (j) => q.speed[m.disp[j]]);
     }
     const st = E.arcStates(r.chosen.theta, t, r.chosen.spans);
     const err = median(st.map((q, i) => Math.abs(Math.log(Math.hypot(q[0] - c.ox[i], q[1] - c.oy[i]) / Math.hypot(c.tgt[i][0] - c.ox[i], c.tgt[i][1] - c.oy[i])))));

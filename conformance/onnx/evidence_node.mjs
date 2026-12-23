@@ -77,6 +77,13 @@ test("the fan's bands from the search's tracks hold the truth on the golden peri
       held += v >= b.q[n][0] && v <= b.q[n][4] ? 1 : 0;
       rows += 1;
     });
+    // real-ship drift: the same warp for the same input, off when asked, and never a narrower band
+    const drifted = E.wanderWarp(r.problem, draws);
+    assert.deepEqual(drifted, E.wanderWarp(r.problem, draws));
+    assert.ok(drifted.every((h) => h.warp && h.warp.g.every((g) => Math.abs(g) <= E.WANDER.cap)));
+    assert.deepEqual(F.drawBands(m, drifted, { drift: false }).q, b.q);
+    const wide = F.drawBands(m, drifted).q, ratio = (q) => q.map((x) => Math.log(x[4] / x[0])).reduce((u, v) => u + v, 0);
+    assert.ok(ratio(wide) > ratio(b.q), `${c.id}: the drift did not widen the range band`);
     const near = F.bandOf(F.givenRange(b, 0, b.Rref[0]).speed), far = F.bandOf(F.givenRange(b, 0, b.Rref.at(-1)).speed);
     assert.ok([...near, ...far].every(Number.isFinite));
   }

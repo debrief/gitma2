@@ -372,18 +372,31 @@ function rangeBands(model, N) {
 
 // Bands from the turn search's own tracks (spec 055, evidence.drawTracks): they carry the doubt about
 // when the target turned, and whether it did, which a fit on given legs leaves out.
-export function drawBands(model, draws) {
+export function drawBands(model, draws, opts = {}) {
   const p = model.d.problem;
+  // a draw may carry a warp (evidence.wanderWarp, real-ship drift): range × e^g(t) along the bearing
+  // lines; `opts.drift: false` leaves it out (the target keeps to legs and turns)
+  const drift = opts.drift !== false;
+  const warp = (h, t) => {
+    if (!drift || !h.warp) return [0, 0];
+    const k = Math.min(h.warp.g.length - 2, Math.floor(t / h.warp.node)), f = t / h.warp.node - k;
+    return [h.warp.g[k] * (1 - f) + h.warp.g[k + 1] * f, (h.warp.g[k + 1] - h.warp.g[k]) / h.warp.node];
+  };
+  const last = p.t_s.length - 1;
   const at = draws.map((h) => {
     const st = arcStates(h.theta, p.t_s, h.spans);
     return model.disp.map((i) => {
-      const [x, y, vx, vy] = st[i];
-      return [Math.log(Math.hypot(x - p.own_x_m[i], y - p.own_y_m[i])), Math.atan2(vx, vy), Math.hypot(vx, vy)];
+      const [x, y, vx, vy] = st[i], [g, dg] = warp(h, p.t_s[i]), e = Math.exp(g);
+      const a = Math.max(0, i - 6), b = Math.min(last, i + 6), dt = p.t_s[b] - p.t_s[a];
+      const ovx = (p.own_x_m[b] - p.own_x_m[a]) / dt, ovy = (p.own_y_m[b] - p.own_y_m[a]) / dt;
+      const rx = x - p.own_x_m[i], ry = y - p.own_y_m[i];
+      const on = drift && h.warp, wx = on ? ovx + ((vx - ovx) + rx * dg) * e : vx, wy = on ? ovy + ((vy - ovy) + ry * dg) * e : vy;
+      return [Math.log(Math.hypot(rx, ry)) + g, Math.atan2(wx, wy), Math.hypot(wx, wy)];
     });
   });
   const lnRef = draws.map((h) => {
     const [x, y] = arcStates(h.theta, p.t_s.slice(0, model.d.iref + 1), h.spans)[model.d.iref];
-    return Math.log(Math.hypot(x - model.d.ox, y - model.d.oy));
+    return Math.log(Math.hypot(x - model.d.ox, y - model.d.oy)) + warp(h, p.t_s[model.d.iref])[0];
   });
   const mean = lnRef.reduce((a, b) => a + b, 0) / lnRef.length;
   const sxx = lnRef.reduce((a, b) => a + (b - mean) ** 2, 0);

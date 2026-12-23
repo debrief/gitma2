@@ -2252,6 +2252,19 @@ band) and checked on 348 periods of seed 413 that did not choose it: 90% range b
 [0.86, 0.93] on turning targets (0.85), speed 0.90 (0.78), course 0.87 (0.82), all four errors
 0.87, half-width × ÷ 1.19 (1.14); real tracks 0.72 range and 0.56 course, still not
 probabilities. Not checked on a fresh seed.
+Real ship motion in the bands (owner 2026-12-23, "Try both, compare"; development on used real
+periods, `experiments/20261223-fan-motion/`, rule for the strength written first): spec 052's
+drift of course and speed added to each drawn track along the bearing lines
+(`evidence.wanderWarp`, `fan.drawBands(..., { drift })`; the display's "Target motion: real ship",
+off by default) at three times the fitted strength reads 0.82 [0.77, 0.86] for the 90% range band
+on 132 real periods that did not choose it (0.905 on the 120 that did; bands today 0.63 to 0.72),
+at 2 to 5% wider bands on simulated targets. Spec 054's `ais-ctl` states a better band with every
+bearing present (0.90 at half the width) and a worse one with bearings lost in ownship's turns
+(0.72, error three times larger; gap filling does not help): never trained with gaps; it exports
+to ONNX (`scripts/research/fan_model_export.py`) but is not in the page. Scripts
+`scripts/research/fan_model.py`, `fan_bands.mjs` (`FAN_WANDER`, `FAN_MODEL`). Lessons: a
+calibration measured with every bearing present says nothing about the same model with bearings
+lost; a strength chosen on 120 periods flattered by 0.08 on the next 132.
 **Built** (`site/static/demo-data/js/evidence.js`, splitter `evidence`, schema 0.42.0): a JavaScript
 port, checked by its decisions (`conformance/onnx/evidence_node.mjs`, golden periods from
 `evidence_golden.py`; `browser-port.md`: 90 of 100 periods the same history, totals level). The fan

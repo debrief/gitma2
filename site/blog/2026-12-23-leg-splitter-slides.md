@@ -66,8 +66,14 @@ A second test on fresh seed 413, 2,222 periods, rules written beforehand
   (the tracks' weight spread more evenly over the candidate histories; chosen on used seed 412,
   checked on 348 periods of seed 413) brings range to 89%, speed to 90% and course to 87%, with
   bands about a third wider. It is development work, not a fresh test.
-- On real ship tracks the range band holds 72% (56% before the second repair) and the course band
-  56%: not probabilities there.
+- On real ship tracks the range band holds 63 to 72% and the course band about 55%: not
+  probabilities there. Two existing real-motion models were tried
+  (`experiments/20261223-fan-motion/`, development on used days). Spec 052's drift of course and
+  speed, added to each drawn track at three times its fitted strength, is in the page as "Target
+  motion: real ship" and reads 82% [77, 86] on 132 real periods that did not choose the setting
+  (90.5% on the 120 that did). Spec 054's AIS-trained model states a better band with every
+  bearing present (90% at half the width) and a worse one with bearings lost in ownship's turns
+  (72%): it was never trained with gaps, and it is not in the page.
 - With correlated bearing error the splitter finds half the turns, and with all four errors a
   steady target is given a turn in 28% of periods.
 - It is still 1.5 to 1.6 times the error of a fit told the true turns.

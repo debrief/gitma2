@@ -147,7 +147,9 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
       return { error: String(e && e.message ? e.message : e) };
     }
   }, [problem, keyLegs]);
-  const searched = useMemo(() => (legsMode === "found" && foundDraws && foundDraws.length > 50 && model && model.best ? F.drawBands(model, foundDraws) : null), [model, foundDraws, legsMode]);
+  // "real": the drawn tracks drift between their turns as real ships do (evidence.wanderWarp)
+  const [motion, setMotion] = useState("legs");
+  const searched = useMemo(() => (legsMode === "found" && foundDraws && foundDraws.length > 50 && model && model.best ? F.drawBands(model, foundDraws, { drift: motion === "real" }) : null), [model, foundDraws, legsMode, motion]);
   const [sol, setSol] = useState(null);
   useEffect(() => {
     if (model && model.best) setSol({ ...model.best, v: Float64Array.from(model.best.v) });
@@ -365,6 +367,12 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
             <option value="splitter" disabled={!splitterSpans || !splitterSpans.length}>the solver's leg splitter</option>
           </select>
         </label>
+        <label title="How the target is taken to move between its turns when the bands are drawn. Legs and turns: straight legs at steady speed, as the simulator's targets move. Real ship: course and speed also drift slowly, by the amount measured on AIS tracks, so the bands are wider. Only for the legs found from the bearings.">Target motion{" "}
+          <select value={motion} onChange={(e) => setMotion(e.target.value)} disabled={!searched} data-testid="fan-motion">
+            <option value="legs">legs and turns</option>
+            <option value="real">real ship (drifts)</option>
+          </select>
+        </label>
         <label title="When you drag the range, course and speed move to their most likely values at that range"><input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} data-testid="fan-follow" /> course & speed follow range</label>
         <label title="Kilometres on a log axis, or per cent from the best solution (automatic: per cent when the bands are too thin to see in kilometres)">Range axis{" "}
           <select value={rangeView} onChange={(e) => setRangeView(e.target.value)} data-testid="fan-range-view">
@@ -399,7 +407,7 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
         Drag the <b style={{ color: ANALYST }}>purple</b> line sideways in any strip, or drag the purple track on the plot toward or away from ownship: range shifts the whole line; course and speed set the leg you grab. Everything redraws as you drag. Bands: dark 50%, light 90%; green dashed: the best solution.
         Course and speed bands are given <i>your</i> range at {Math.round(refT / 60)}′, because the three trade against each other. The joint score compares your whole solution with the best, as a χ² tail on its {sc.dof} numbers.
         <br />
-        <b>Where the bands come from:</b> {searched ? <>{foundDraws.length} tracks drawn from the turn search in this page: its histories by how well each fits, and the spread within each. They include doubt about when the target turned and whether it did. On simulated periods that did not choose the settings the 90% range band held the truth 89% of the time on turning targets and 91% on steady ones, 87% with wild, correlated and biased bearings; the course band is a little narrow (87% on turning targets). On real ship tracks the range band held only 72% and the course band 56%, so there the bands are not probabilities.</> : <>a classical profile on the legs chosen, taking their times as known: constant velocity per leg, the stated bearing σ, flat in log range ({F.R_MIN / 1000}–{F.R_MAX / 1000} km), a weak speed prior (each velocity component sd {F.SV} m/s). When the target turns these are too narrow: on simulated periods the 90% range band held the truth about 70–75% of the time. Choose the legs found from the bearings for fairer bands.</>}{" "}
+        <b>Where the bands come from:</b> {searched ? <>{foundDraws.length} tracks drawn from the turn search in this page: its histories by how well each fits, and the spread within each. They include doubt about when the target turned and whether it did. On simulated periods that did not choose the settings the 90% range band held the truth 89% of the time on turning targets and 91% on steady ones, 87% with wild, correlated and biased bearings; the course band is a little narrow (87% on turning targets). On real ship tracks the range band held only 63 to 72% and the course band about 55%. {motion === "real" ? <><b>Real-ship motion is on:</b> each track also drifts in course and speed between its turns, by three times the drift measured on AIS tracks (the strength was chosen on 120 real periods). On 132 real periods that did not choose it the range band held 82%, course 82% and speed 86%: closer, still short of 90%. On simulated targets it makes the bands 2 to 5% wider.</> : <>For a real ship, set Target motion to “real ship”: the range band then held 82% on real periods that did not choose its setting.</>}</> : <>a classical profile on the legs chosen, taking their times as known: constant velocity per leg, the stated bearing σ, flat in log range ({F.R_MIN / 1000}–{F.R_MAX / 1000} km), a weak speed prior (each velocity component sd {F.SV} m/s). When the target turns these are too narrow: on simulated periods the 90% range band held the truth about 70–75% of the time. Choose the legs found from the bearings for fairer bands.</>}{" "}
         The joint score and the green line are always the legs fit's. Not ctl's output and not the AIS model's spread; checked on simulated tracks only. <b>Turns</b> (orange): when each may have happened; dashed with a “?”, the bearings cannot tell it from no turn. On fresh simulated periods with otherwise clean bearings about 97% of the undashed turns were real and 68% of the dashed ones; with wild, correlated and biased bearings the undashed ones were real only 61% of the time. Wrong legs, a wrong σ or real ship wander make the bands confidently wrong. Built in {fmt(model.ms, 0)} ms.
       </div>
     </div>

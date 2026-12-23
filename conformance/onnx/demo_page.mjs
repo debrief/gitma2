@@ -245,6 +245,13 @@ try {
   const fanTurns = await page.locator("[data-testid=fan-turns]").textContent();
   const drawn = await page.locator("[data-testid=fan-range] [data-testid^=fan-turn]").count();
   check("fan display: the turns found are listed and drawn", (/none found/.test(fanTurns) ? 0 : fanTurns.split(",").length) === drawn, { fanTurns, drawn });
+  // real-ship motion: the drawn tracks drift, so the range band changes, and comes back
+  const band = () => page.locator("[data-testid=fan-range] path").first().getAttribute("d");
+  const bandLegs = await band();
+  await page.selectOption("[data-testid=fan-motion]", "real");
+  const bandReal = await band();
+  await page.selectOption("[data-testid=fan-motion]", "legs");
+  check("fan display: real-ship motion redraws the range band, legs and turns restores it", bandReal !== bandLegs && (await band()) === bandLegs);
   const fanBefore = await page.locator("[data-testid=fan-score]").textContent();
   const fanBox = await page.locator("[data-testid=fan-range]").boundingBox();
   await page.mouse.move(fanBox.x + fanBox.width * 0.5, fanBox.y + fanBox.height * 0.5);
