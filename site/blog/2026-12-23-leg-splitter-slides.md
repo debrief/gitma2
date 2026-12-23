@@ -36,8 +36,9 @@ The records are `experiments/20261223-splitter-fresh/` (`tables.md`, `turn-doubt
 
 ## Not achieved
 
-- The fan's 90% range band is too narrow when the target turns: it held the truth 56% of the time
-  on the legs found, and 65% on the true legs.
+- The fan's course band is a little narrow on turning targets (the 90% band holds 82 to 84%). The
+  range band was much too narrow (56%) and is repaired: 92 to 96% on other development periods with
+  clean or lost bearings, 83% with messy ones (`experiments/20261223-fan-bands/`).
 - With wild, correlated and biased bearings the splitter finds half the turns and invents almost as
   many, and the "cannot tell" mark does not help.
 - A steady target is given a turn about once in ten periods, usually marked "cannot tell".
@@ -45,6 +46,5 @@ The records are `experiments/20261223-splitter-fresh/` (`tables.md`, `turn-doubt
 
 ## Next
 
-- Recommended: draw the bands from the search's own fits and check their coverage.
 - From 1 January: finish the two part-trained networks and judge them by the rule written before
   launch.

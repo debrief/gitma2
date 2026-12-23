@@ -1,8 +1,8 @@
 // The fan display (prototype, 2026-12-17): bearing residuals beside range, course and speed
 // strips with 50% and 90% bands, time down the left as in the demonstrator's other charts. The
 // analyst drags the solution in any strip and reads where it sits in the bands, and one joint
-// score against the best solution. Bands: a classical profile of a legs fit to the window's
-// bearings (static/demo-data/js/fan.js), computed in the page.
+// score against the best solution. Bands: the turn search's own tracks (evidence.js), or a
+// classical profile of a legs fit when other legs are chosen (fan.js), computed in the page.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import * as F from "../../static/demo-data/js/fan.js";
@@ -120,12 +120,13 @@ function Strip({ title, unit, times, t0, t1, bands = [], lines = [], dots = [], 
 // problem's rows in the problem frame (or null); turns: the target's true manoeuvres in the window
 // [{start_s, end_s}] (problem frame); splitterSpans: the current solve's leg splitter spans (or
 // null); foundSpans: the turns spec 055's search found, with their earliest start, latest end and
-// whether the bearings can tell them (or null while it runs; foundStage says where it is).
+// whether the bearings can tell them (or null while it runs; foundStage says where it is); foundDraws:
+// that search's sample of tracks, from which the bands are drawn when its legs are in use.
 // showTruth/setShowTruth: whether truth is drawn (held by the page, which also hides the true
 // target track on the plot; off by default).
 // plot: {layer (an SVG g in the plot), sx, sy (NM to pixels), origin (m), toWorld(event) → m}: the
 // analyst's track is drawn there and can be dragged toward or away from ownship.
-export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, foundSpans = null, foundStatus = "running", foundStage, foundMessage, lost, plot, showTruth = false, setShowTruth = () => {} }) {
+export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, foundSpans = null, foundDraws = null, foundStatus = "running", foundStage, foundMessage, lost, plot, showTruth = false, setShowTruth = () => {} }) {
   // default: legs found from the bearings (spec 055's search), as an analyst would have them;
   // one leg while they are being found
   const [legsMode, setLegsMode] = useState("found");
@@ -146,6 +147,7 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
       return { error: String(e && e.message ? e.message : e) };
     }
   }, [problem, keyLegs]);
+  const searched = useMemo(() => (legsMode === "found" && foundDraws && foundDraws.length > 50 && model && model.best ? F.drawBands(model, foundDraws) : null), [model, foundDraws, legsMode]);
   const [sol, setSol] = useState(null);
   useEffect(() => {
     if (model && model.best) setSol({ ...model.best, v: Float64Array.from(model.best.v) });
@@ -155,6 +157,9 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
   const ok = model && model.best && sol && sol.v.length === 2 * model.d.K;
   const cond = useMemo(() => (ok ? F.conditional(model, sol.R) : null), [ok && model, ok && sol.R]);
   const kb = useMemo(() => (cond ? F.kinBands(model, cond) : null), [cond]);
+  // course and speed at each display row given the analyst's range, from the search's tracks
+  const given = useMemo(() => (searched && ok ? model.disp.map((_, j) => F.givenRange(searched, j, sol.R)) : null), [searched, ok && sol.R]);
+  const givenQ = useMemo(() => (given ? given.map((g) => ({ c: F.bandOf(g.course), s: F.bandOf(g.speed) })) : null), [given]);
   const track = useMemo(() => (ok ? F.trackOf(model, sol) : null), [ok && sol, model]);
   const bestTrack = useMemo(() => (model && model.best ? F.trackOf(model, model.best) : null), [model]);
   const plotDrag = useRef(null);
@@ -244,7 +249,7 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
 
   // range strip: kilometres on a log axis, or per cent from the best solution where the bands
   // would be too thin to see on the kilometre axis
-  const rq = model.rangeBands.q;
+  const rq = searched ? searched.q : model.rangeBands.q;
   const rB = F.rangeLine(model, model.best);
   const rA = F.rangeLine(model, sol);
   const rT = truth ? model.disp.map((i) => Math.hypot(truth.x[i] - p.own_x_m[i], truth.y[i] - p.own_y_m[i])) : null;
@@ -262,8 +267,8 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
   const kinB = F.legKinematics(model.best.v, d.K);
   const unwrapTo = (c, ref) => ref + Math.atan2(Math.sin(c - ref), Math.cos(c - ref));
   const cRef = kb.mean.map((m) => m.course);
-  const cBand = (k) => legAt.map((j) => (kb.course[j] ? kb.course[j][k] / DEG : NaN));
-  const sBand = (k) => legAt.map((j) => (kb.speed[j] ? kb.speed[j][k] / KT : NaN));
+  const cBand = (k) => legAt.map((j, n) => (givenQ ? (unwrapTo(givenQ[n].c[2], cRef[j]) + givenQ[n].c[k] - givenQ[n].c[2]) / DEG : kb.course[j] ? kb.course[j][k] / DEG : NaN));
+  const sBand = (k) => legAt.map((j, n) => (givenQ ? givenQ[n].s[k] / KT : kb.speed[j] ? kb.speed[j][k] / KT : NaN));
   const cA = legAt.map((j) => unwrapTo(kin[j].course, cRef[j]) / DEG);
   const cB = legAt.map((j) => unwrapTo(kinB[j].course, cRef[j]) / DEG);
   const sA = legAt.map((j) => kin[j].speed / KT);
@@ -290,10 +295,13 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
   // scores and where the analyst sits in each band
   const sc = F.score(model, sol);
   const oneIn = sc.p > 0.5 ? null : Math.round(1 / sc.p);
-  const uR = F.rankIn(model.rangeBands.Rref, sol.R);
+  const uR = F.rankIn((searched || model.rangeBands).Rref, sol.R);
   const legRanks = kin.map((k, j) => {
-    const cs = kb.courseSamples[j].slice().sort((a, b) => a - b);
-    const ss = kb.speedSamples[j].slice().sort((a, b) => a - b);
+    // the search's tracks are read at the middle of the leg
+    const rowsOfLeg = legAt.map((_, n) => n).filter((n) => legAt[n] === j);
+    const g = given && rowsOfLeg.length ? given[rowsOfLeg[rowsOfLeg.length >> 1]] : null;
+    const cs = (g ? g.course.map((c) => unwrapTo(c, cRef[j])) : kb.courseSamples[j].slice()).sort((a, b) => a - b);
+    const ss = (g ? g.speed.slice() : kb.speedSamples[j].slice()).sort((a, b) => a - b);
     return { c: F.rankIn(cs, unwrapTo(k.course, cRef[j])), s: F.rankIn(ss, k.speed) };
   });
   const marks = [...(showTruth || legsMode === "truth" ? turns.map((m) => [m.start_s + t0, m.end_s + t0, TRUTH]) : []), ...(lost || []).map(([a, b]) => [a, b, "#888"])];
@@ -391,7 +399,8 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
         Drag the <b style={{ color: ANALYST }}>purple</b> line sideways in any strip, or drag the purple track on the plot toward or away from ownship: range shifts the whole line; course and speed set the leg you grab. Everything redraws as you drag. Bands: dark 50%, light 90%; green dashed: the best solution.
         Course and speed bands are given <i>your</i> range at {Math.round(refT / 60)}′, because the three trade against each other. The joint score compares your whole solution with the best, as a χ² tail on its {sc.dof} numbers.
         <br />
-        <b>Where the bands come from:</b> a classical profile computed in this page from the window's bearings only: constant velocity per leg (legs found from the bearings unless you choose otherwise), the stated bearing σ, flat in log range ({F.R_MIN / 1000}–{F.R_MAX / 1000} km), a weak speed prior (each velocity component sd {F.SV} m/s). Not ctl's output and not the AIS model's spread; calibrated on nothing real. The bands are too narrow when the target turns: on 48 simulated periods with bearings lost around own turns the 90% range band held the truth 56% of the time with the found legs and 65% with the true ones (80–88% on three presets with the true legs). <b>Turns</b> (orange): when each may have happened; dashed with a “?”, the bearings cannot tell it from no turn. On fresh simulated periods with otherwise clean bearings about 97% of the undashed turns were real and 68% of the dashed ones; with wild, correlated and biased bearings the undashed ones were real only 61% of the time. Wrong legs, a wrong σ or real ship wander make the bands confidently wrong. Built in {fmt(model.ms, 0)} ms.
+        <b>Where the bands come from:</b> {searched ? <>{foundDraws.length} tracks drawn from the turn search in this page: its histories by how well each fits, and the spread within each. They include doubt about when the target turned and whether it did. On 112 simulated periods the 90% range band held the truth 92–96% of the time with clean or lost bearings and 83% with wild, correlated and biased ones; the course band is a little narrow (82–84% on turning targets).</> : <>a classical profile on the legs chosen, taking their times as known: constant velocity per leg, the stated bearing σ, flat in log range ({F.R_MIN / 1000}–{F.R_MAX / 1000} km), a weak speed prior (each velocity component sd {F.SV} m/s). When the target turns these are too narrow: on simulated periods the 90% range band held the truth about 70–75% of the time. Choose the legs found from the bearings for fairer bands.</>}{" "}
+        The joint score and the green line are always the legs fit's. Not ctl's output and not the AIS model's spread; checked on simulated tracks only. <b>Turns</b> (orange): when each may have happened; dashed with a “?”, the bearings cannot tell it from no turn. On fresh simulated periods with otherwise clean bearings about 97% of the undashed turns were real and 68% of the dashed ones; with wild, correlated and biased bearings the undashed ones were real only 61% of the time. Wrong legs, a wrong σ or real ship wander make the bands confidently wrong. Built in {fmt(model.ms, 0)} ms.
       </div>
     </div>
     </>

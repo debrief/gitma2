@@ -14,7 +14,7 @@ import { segmentationInputs, layerFeeds, ROWS } from "../../viewer-data/js/hando
 import { TRANSITION } from "../../viewer-data/js/codes.js";
 import { PARAMS as C_PARAMS } from "../../viewer-data/js/pipeline.js";
 import { debriefSlicing, multiSlicing, joinedSlicing, DEBRIEF, MULTI, JOINED } from "./arctan.js";
-import { problem as evidenceProblem, searchHistories, DOUBT } from "./evidence.js";
+import { problem as evidenceProblem, searchHistories, drawTracks, DOUBT } from "./evidence.js";
 import { MAX_ROWS, DT } from "./tlm.js";
 import { SPLITTER_INFO } from "./solver-info.js";
 
@@ -130,7 +130,8 @@ export const evidence = {
     const notes = [];
     if (doubtful) notes.push(`${doubtful} of ${spans.length} turns cannot be told from no turn (lead under ${DOUBT})`);
     if (!fits) notes.push("searched without the learned model, which reads 5-second bearings and at most two hours: on test data this was clearly worse");
-    return { spans, rows_dt_s: s.dt, runtime_ms: now() - t0, message: notes.join("; ") || undefined };
+    const draws = drawTracks(r.problem, r.judged);
+    return { spans, draws, rows_dt_s: s.dt, runtime_ms: now() - t0, message: notes.join("; ") || undefined };
   },
 };
 

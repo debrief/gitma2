@@ -4,6 +4,7 @@
 //   node scripts/research/split_port.mjs read <part.json>... > <record>/browser-port.md
 import { readFileSync, writeFileSync } from "node:fs";
 import { golden, solve, compare } from "../../conformance/onnx/evidence_lib.mjs";
+// the fan table in the committed browser-port.md predates the corner repair in fan.js
 import * as F from "../../site/static/demo-data/js/fan.js";
 import { splitterByName } from "../../site/static/demo-data/js/splitters.js";
 

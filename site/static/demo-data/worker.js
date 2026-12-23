@@ -101,7 +101,7 @@ self.onmessage = async (ev) => {
       const splitter = splitterByName(msg.splitter);
       const given = splitter.info.told_truth ? msg.problem : { ...msg.problem, knots: [] };
       const split = await splitter.split(given, context(msg.id, post));
-      self.postMessage({ type: "split", id: msg.id, splitter: splitter.info.name, spans: split.spans, message: split.message, runtime_ms: split.runtime_ms });
+      self.postMessage({ type: "split", id: msg.id, splitter: splitter.info.name, spans: split.spans, draws: split.draws, message: split.message, runtime_ms: split.runtime_ms });
       return;
     }
     if (msg.type === "compare") {

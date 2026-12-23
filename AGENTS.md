@@ -2231,6 +2231,8 @@ port, checked by its decisions (`conformance/onnx/evidence_node.mjs`, golden per
 `evidence_golden.py`; `browser-port.md`: 90 of 100 periods the same history, totals level). The fan
 display runs it in its own worker, draws turns as intervals and marks a turn "cannot tell" when a
 history without it is within 5 in score (`turn-doubt.md`, read off seed 412, not registered; useless
-under all four errors). Open: the fan's 90% range band holds the truth only 0.56 of the time on
-turning targets (0.65 with the true legs). Lesson: Python itself flips between near-tied histories on
+under all four errors). The fan's 90% range band held the truth
+only 0.56 of the time on turning targets; repaired (`experiments/20261223-fan-bands/`, development):
+turns no longer cut their corner, and the bands are tracks drawn from the search's histories
+(`drawTracks`, scores softened by 3): 0.92 to 0.96 on other periods, 0.83 under all four errors. Lesson: Python itself flips between near-tied histories on
 inputs changed by 1e-9, so compare ports by totals and by near-ties, not period by period.
