@@ -33,6 +33,7 @@ from numba import njit, prange, uint64
 from tma2.sim import mismatch as mm
 from tma2.sim import ranges as rg
 from tma2.sim import scenario as sc
+from tma2.sim.geometry import bearing_of, f32_angle
 from tma2.sim.prng import create_rng, derive_seed, mix64, uniform01, uniform_int
 
 from .data import stream_indices
@@ -354,7 +355,7 @@ def _extra_turns(
             return 0
     for i in range(n_s):
         own[i, 0], own[i, 1] = path[i, 0], path[i, 1]
-        clean[i] = sc.bearing_of(tgt[i, 0] - path[i, 0], tgt[i, 1] - path[i, 1])
+        clean[i] = bearing_of(tgt[i, 0] - path[i, 0], tgt[i, 1] - path[i, 1])
     return count
 
 
@@ -418,7 +419,7 @@ def _fill(
             n_s,
             P[sc.P_DT],
             max(TI[sc.TI_ZIG], TI[sc.TI_ZIG2], 0),
-            R[b, sc.R_MIN_RANGE],
+            R[b, rg.R_MIN_RANGE],
             own_b,
             tgt_b,
             clean,
@@ -427,7 +428,7 @@ def _fill(
         if extra > 0:
             for i in range(n_s):
                 if valid_b[i]:
-                    bearing_b[i] = sc.f32_angle(clean[i] + P[sc.P_SIGMA] * white[i])
+                    bearing_b[i] = f32_angle(clean[i] + P[sc.P_SIGMA] * white[i])
         if not np.all(np.isnan(M[b])):
             eng = np.zeros(mm.E_LEN)
             comp = np.zeros((rmax, 4))

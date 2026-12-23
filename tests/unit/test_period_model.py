@@ -513,7 +513,8 @@ def test_extra_overlays_leave_older_mixes_and_the_first_draws_alone() -> None:
 
 
 def _lost(x: pdata.PeriodTensors) -> np.ndarray:
-    return x.mask & (x.f[..., 4] == 0)
+    out: np.ndarray = x.mask & (x.f[..., 4] == 0)
+    return out
 
 
 def test_ownship_block_adds_turns_and_loses_bearings() -> None:
