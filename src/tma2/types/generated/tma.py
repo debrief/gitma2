@@ -31,7 +31,7 @@ from pydantic import (
 
 
 metamodel_version = "1.12.0"
-version = "0.41.0"
+version = "0.42.0"
 
 
 class ConfiguredBaseModel(BaseModel):
@@ -4027,6 +4027,9 @@ class DemoSpan(ConfiguredBaseModel):
     start_s: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['DemoWindow', 'DemoSpan']} })
     end_s: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['DemoWindow', 'DemoSpan']} })
     stat: Optional[float] = Field(default=None, description="""Spec 036: the splitter's strength for this span (its own statistic; absent for the truth).""", json_schema_extra = { "linkml_meta": {'domain_of': ['DemoSpan']} })
+    earliest_s: Optional[float] = Field(default=None, description="""Spec 055: the earliest start of this turn among the histories nearly as good as the chosen one.""", json_schema_extra = { "linkml_meta": {'domain_of': ['DemoSpan']} })
+    latest_s: Optional[float] = Field(default=None, description="""Spec 055: the latest end of this turn among those histories.""", json_schema_extra = { "linkml_meta": {'domain_of': ['DemoSpan']} })
+    doubtful: Optional[bool] = Field(default=None, description="""Spec 055: the bearings cannot tell this turn from no turn there (a history without it scores nearly as well).""", json_schema_extra = { "linkml_meta": {'domain_of': ['DemoSpan']} })
 
 
 class TmaProblem(ConfiguredBaseModel):

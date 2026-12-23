@@ -187,7 +187,7 @@ try {
   // spec 036: leg splitters feed the segmented layer; the legs panel reads them against the truth
   await page.selectOption("[data-testid=preset]", "two-target-turns");
   await settled();
-  for (const sp of ["none", "truth", "arctan-debrief", "arctan-multi", "arctan-joined"]) {
+  for (const sp of ["none", "truth", "arctan-debrief", "arctan-multi", "arctan-joined", "evidence"]) {
     await page.selectOption("[data-testid=splitter]", sp);
     await page.waitForTimeout(50);
     await settled();
@@ -240,6 +240,11 @@ try {
   // the fan display (prototype): bands appear, and dragging the analyst's range changes the score
   await page.locator("[data-testid=toggle-fan]").check();
   await page.locator("[data-testid=fan-range] path").first().waitFor({ timeout: 30000 });
+  // spec 055: the turn search ends with an interval per turn, or says that it found none
+  await page.waitForFunction(() => /none found|\d′/.test(document.querySelector("[data-testid=fan-turns]")?.textContent || ""), null, { timeout: 180000 });
+  const fanTurns = await page.locator("[data-testid=fan-turns]").textContent();
+  const drawn = await page.locator("[data-testid=fan-range] [data-testid^=fan-turn]").count();
+  check("fan display: the turns found are listed and drawn", (/none found/.test(fanTurns) ? 0 : fanTurns.split(",").length) === drawn, { fanTurns, drawn });
   const fanBefore = await page.locator("[data-testid=fan-score]").textContent();
   const fanBox = await page.locator("[data-testid=fan-range]").boundingBox();
   await page.mouse.move(fanBox.x + fanBox.width * 0.5, fanBox.y + fanBox.height * 0.5);

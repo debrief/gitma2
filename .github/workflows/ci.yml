@@ -268,7 +268,7 @@ jobs:
           node demo_problems.mjs > "$RUNNER_TEMP/problems.json"
           uv run python demo_golden.py "$RUNNER_TEMP/problems.json" "$RUNNER_TEMP/golden-ls.json"
           python3 -c "import json,sys; a=json.load(open('$RUNNER_TEMP/golden-ls.json')); b=json.load(open('demo/golden-ls.json')); sys.exit(0 if a['problems_sha256']==b['problems_sha256'] else 'problems changed: regenerate demo/golden-ls.json')"
-          node --test demo_node.mjs fan_node.mjs
+          node --test demo_node.mjs fan_node.mjs evidence_node.mjs
       - name: The built page in Chromium
         run: |
           (cd site && npm ci && npm run build)

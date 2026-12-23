@@ -6,7 +6,7 @@ description: >-
   principle I). Frame: local flat-earth Cartesian, x east, y north, metres, origin at ownship's
   window-start position. Bearings and courses are true, clockwise from north, radians in [0, 2π).
   Speeds in m/s. Times in seconds since window start. All stored floats are float32-rounded.
-version: 0.41.0
+version: 0.42.0
 license: Apache-2.0
 prefixes:
   linkml: https://w3id.org/linkml/
@@ -2245,6 +2245,9 @@ classes:
       start_s: { range: float, required: true }
       end_s: { range: float, required: true }
       stat: { range: float, description: "Spec 036: the splitter's strength for this span (its own statistic; absent for the truth)." }
+      earliest_s: { range: float, description: "Spec 055: the earliest start of this turn among the histories nearly as good as the chosen one." }
+      latest_s: { range: float, description: "Spec 055: the latest end of this turn among those histories." }
+      doubtful: { range: boolean, description: "Spec 055: the bearings cannot tell this turn from no turn there (a history without it scores nearly as well)." }
 
   TmaProblem:
     description: "Spec 035 FR-024: what a demonstrator solver is given. Frame: x east, y north, metres; bearings true, radians; times in seconds from the window start."

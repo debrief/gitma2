@@ -36,3 +36,12 @@ R1 and R2 were not read, because `search` did not stand; both would have held (1
   invents fewer (35) and has a lower median error (9.7% against 14.0%). A reading, not a rule.
 - One simulator, Annex B's targets, the generator's prior inside the search. No real tracks.
 - No panel has reviewed this record. The two splits are the same engagements.
+
+## Added afterwards, not registered
+
+- `turn-doubt.md` (`scripts/research/split_doubt.py`): how often a stated turn is real, by the lead
+  of the history with it over the best without it. Under 5 the page says "cannot tell". The line was
+  read off this seed, and it does not work under all four errors.
+- `browser-port.md` (`scripts/research/split_port.mjs`, spent seed 341): the JavaScript port against
+  Python (90 of 100 periods the same history, totals level), and the fan display on the legs found.
+  The fan's 90% range band is too narrow on turning targets, with the true legs too (0.62 to 0.65).

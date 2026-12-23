@@ -2226,3 +2226,11 @@ and is built behind the fan display**: display's splitter ÷ it 7.99 [6.33, 10.2
 (display today 0). `search` without the network fails the cost line with bearings lost (0.74
 [0.65, 0.85]). Not a replacement for `ctl`; under all four errors it is no better than `ctl`. Seeds
 410 and 411 streams, 412 test (used); the next fresh seed is 413.
+**Built** (`site/static/demo-data/js/evidence.js`, splitter `evidence`, schema 0.42.0): a JavaScript
+port, checked by its decisions (`conformance/onnx/evidence_node.mjs`, golden periods from
+`evidence_golden.py`; `browser-port.md`: 90 of 100 periods the same history, totals level). The fan
+display runs it in its own worker, draws turns as intervals and marks a turn "cannot tell" when a
+history without it is within 5 in score (`turn-doubt.md`, read off seed 412, not registered; useless
+under all four errors). Open: the fan's 90% range band holds the truth only 0.56 of the time on
+turning targets (0.65 with the true legs). Lesson: Python itself flips between near-tied histories on
+inputs changed by 1e-9, so compare ports by totals and by near-ties, not period by period.

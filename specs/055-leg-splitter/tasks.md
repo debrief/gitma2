@@ -10,4 +10,7 @@
 - [x] T006 Plan, decision record, `registration.json` (done: `experiments/20261223-splitter-decision/`);
   then seed 412, scored once: `search+net` passes, `search` does not
   (`experiments/20261223-splitter-fresh/`)
-- [ ] T007 If a candidate passes: port, checks against Python, fan display, posts
+- [x] T007 The candidate that passed: port (`site/static/demo-data/js/evidence.js`), checks against
+  Python (`conformance/onnx/evidence_node.mjs`; 100 periods in
+  `experiments/20261223-splitter-fresh/browser-port.md`), splitter `evidence` in the demonstrator,
+  fan display with turns as intervals and "cannot tell" (`turn-doubt.md`), slides post
