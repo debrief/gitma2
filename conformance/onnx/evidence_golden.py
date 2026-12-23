@@ -1,5 +1,6 @@
 """Spec 055: golden results for the browser's leg splitter (evidence_node.mjs): the Python
-splitter that passed the fresh-seed check, on periods of the spent development seed 341.
+splitter that passed the second fresh-seed check (weight 0.2, margin 1), on periods of the
+spent development seed 341.
 
     PYTHONPATH=scripts/research python conformance/onnx/evidence_golden.py <work> <out.json> \\
         man2L:0:4 ...
@@ -20,7 +21,7 @@ import split_dev as sd
 import split_fast
 import split_read as sr
 
-THRESHOLDS, WEIGHT = (0.2, 0.3, 0.5), 0.1
+THRESHOLDS, WEIGHT, MARGIN = (0.2, 0.3, 0.5), 0.2, 1.0
 
 
 def score(h: dict[str, Any], prob: np.ndarray) -> float:
@@ -43,7 +44,9 @@ def case(split: str, p: Any, net: sd.Net) -> dict[str, Any]:
         for q in THRESHOLDS
     ]
     hs = [h for h in hs if np.isfinite(h["evq"])]
-    best = max(hs, key=lambda h: score(h, prob))
+    top = max(score(h, prob) for h in hs)  # split_fresh.best: fewest turns within the margin
+    near = [h for h in hs if top - score(h, prob) < MARGIN]
+    best = min(near, key=lambda h: (len(h["spans"]), -score(h, prob)))
     st = best["states"][:: len(p.t) // 8]
     noise = np.random.default_rng(p.ordinal).normal(0, p.sigma, len(p.t))
     return {"id": f"{split}-{p.ordinal}", "lost": lost, "sigma": p.sigma, "dt": 5.0,

@@ -21,6 +21,15 @@ for (const c of cases) {
   });
 }
 
+test("the declared history: fewest turns within the margin of the best score", () => {
+  const h = (score, n) => ({ score, spans: Array.from({ length: n }, (_, i) => [100 * i, 100 * i + 50]) });
+  assert.equal(E.choose([h(10, 2), h(9.5, 1), h(8.9, 0)]).spans.length, 1); // 0 turns is outside the margin
+  assert.equal(E.choose([h(10, 2), h(9.5, 1), h(9.2, 1)]).score, 9.5); // equal counts: the higher score
+  assert.equal(E.choose([h(10, 2), h(9.5, 1)], 0.4).spans.length, 2);
+  const c = cases.find((x) => x.id === "man2L-40"), top = c.judged.reduce((b, x) => (x.score > b.score ? x : b));
+  assert.ok(top.spans.length > c.chosen.spans.length, "a golden period where the margin decides");
+});
+
 test("the splitter: spans in order, each inside its interval, a doubtful turn marked, no truth needed", async () => {
   const c = cases.find((x) => x.chosen.spans.length > 1);
   const valid = Array.from(c.valid, Number);

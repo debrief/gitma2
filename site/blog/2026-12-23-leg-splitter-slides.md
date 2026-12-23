@@ -39,17 +39,36 @@ python scripts/research/split_example_charts.py --out-dir site/static/img/2026-1
 ```
 
 The records are `experiments/20261223-splitter-fresh/` (`tables.md`, `turn-doubt.md`,
-`browser-port.md`) and `experiments/20261223-splitter-examples/`.
+`browser-port.md`), `experiments/20261223-splitter-fresh2/` and
+`experiments/20261223-splitter-examples/`.
+
+## The second check (verification and tuning)
+
+A second test on fresh seed 413, 2,222 periods, rules written beforehand
+(`experiments/20261223-splitter-decision2/`, record `experiments/20261223-splitter-fresh2/`):
+
+- The built splitter passed its five lines again. The display's old splitter ÷ it is 4.9
+  [4.1, 5.8] with bearings lost, not the 8.0 of the first check; it is level with `ctl`
+  (1.02 [0.95, 1.11]), not better.
+- One tuning, chosen on used data, passed its rules and is now in the page: twice the weight on the
+  network and the history of fewest turns within 1 of the best score. Steady targets given a turn
+  fall from 8.0% to 1.8% of periods, with range error level (0.996 [0.953, 1.041]) and 15 fewer of
+  754 true turns found.
+- Each bearing error alone: wild bearings and an untold bearing sd do no harm, a slow bias a
+  little, correlated error breaks it (and `ctl`).
+- On 126 real AIS tracks (used days) it is 1.2 to 1.4 times better than the old splitter and level
+  with `ctl`.
 
 ## Not achieved
 
-- The fan's course band is a little narrow on turning targets (the 90% band holds 82 to 84%). The
-  range band was much too narrow (56%) and is repaired: 92 to 96% on other development periods with
-  clean or lost bearings, 83% with messy ones (`experiments/20261223-fan-bands/`).
-- With wild, correlated and biased bearings the splitter finds half the turns and invents almost as
-  many, and the "cannot tell" mark does not help.
-- A steady target is given a turn about once in ten periods, usually marked "cannot tell".
-- No real tracks, and no panel review of the test record.
+- The fan's 90% bands are narrower than development said: on fresh periods the range band holds
+  the truth 85 to 86% of the time on turning targets (development: 92 to 96%), 95% on steady ones,
+  78% with all four bearing errors and 56% on real ship tracks; course and speed 81 to 84%.
+- With correlated bearing error the splitter finds half the turns, and with all four errors a
+  steady target is given a turn in 28% of periods.
+- It is still 1.5 to 1.6 times the error of a fit told the true turns.
+- The tuned setting in the page's own code is checked on six golden periods, not at the test's
+  scale. No panel review of either test record.
 
 ## Next
 

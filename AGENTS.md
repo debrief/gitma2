@@ -2230,6 +2230,21 @@ tuning": decision `experiments/20261223-splitter-decision2/`, plan `configs/spli
 scoring, weight 0.2 and margin 1 from `experiments/20261223-splitter-tune/`, against the built one, with
 each bearing error alone, real AIS targets and the page's own code reported beside); the retrained
 networks take 414 if they pass; the next fresh seed is 414.
+**Second test record `experiments/20261223-splitter-fresh2/` (seed 413, 2,222 periods, scored once):
+the tuned setting passes and replaces the built one** (`evidence.js` `WEIGHT` 0.2, `MARGIN` 1,
+`choose`): steady targets given a turn 0.080 to 0.018 [0.005, 0.030], built ÷ tuned in range 0.996
+[0.953, 1.041] and 1.011; 15 fewer of 754 true turns found. Narrowed by the same record: display's
+old splitter ÷ new 4.9 [4.1, 5.8] and 4.5 (not the first check's 8.0 and 7.4: a tail statistic);
+`ctl` ÷ new 1.02 and 1.05, level, not better (the first check's clean 1.21 did not repeat); new ÷
+the fit told the true turns 1.5 to 1.6. Each error alone (80 periods): wild bearings and an untold
+sd harmless, a slow bias some, correlated error breaks it and `ctl` alike (12 to 13% range error);
+the network alone at 0.3 reads better under correlated error and far worse on clean and steady
+periods. Real AIS (126 used periods of spec 052's validation days): 1.2 to 1.4 over the old
+splitter, level with `ctl`, the fit told the derived turns far worse (0.59). The fan's 90% range
+band on fresh periods: 0.85 to 0.86 on turning targets (development said 0.92 to 0.96), 0.91 to
+0.95 steady, 0.78 all four errors, 0.56 on real tracks (course 0.42): not probabilities on real
+motion. The page's JavaScript equals Python at the built setting (1.00 to 1.02; 0.92 on real tracks
+with bearings lost, not run down); the tuned port is checked on six golden periods only.
 **Built** (`site/static/demo-data/js/evidence.js`, splitter `evidence`, schema 0.42.0): a JavaScript
 port, checked by its decisions (`conformance/onnx/evidence_node.mjs`, golden periods from
 `evidence_golden.py`; `browser-port.md`: 90 of 100 periods the same history, totals level). The fan
@@ -2238,5 +2253,5 @@ history without it is within 5 in score (`turn-doubt.md`, read off seed 412, not
 under all four errors). The fan's 90% range band held the truth
 only 0.56 of the time on turning targets; repaired (`experiments/20261223-fan-bands/`, development):
 turns no longer cut their corner, and the bands are tracks drawn from the search's histories
-(`drawTracks`, scores softened by 3): 0.92 to 0.96 on other periods, 0.83 under all four errors. Lesson: Python itself flips between near-tied histories on
+(`drawTracks`, scores softened by 3): 0.92 to 0.96 on other periods, 0.83 under all four errors (development; the fresh seed 413 read 0.85 to 0.86 and 0.78, so a coverage from a hundred periods of the seed that shaped the design flatters by up to 0.1). Lesson: Python itself flips between near-tied histories on
 inputs changed by 1e-9, so compare ports by totals and by near-ties, not period by period.
