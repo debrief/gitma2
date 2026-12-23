@@ -63,9 +63,20 @@
         </section>
 
         <section>
+          <h2>The range bands were too narrow, now repaired</h2>
+          <table>
+            <tr><th>90% range band held the truth</th><th>Before</th><th>Now, on other periods</th></tr>
+            <tr><td>Turning targets, bearings lost</td><td class="bad">56%</td><td class="good">92% [85, 97]</td></tr>
+            <tr><td>Turning targets, clean</td><td class="bad">61%</td><td class="good">96% [92, 99]</td></tr>
+            <tr><td>Turning targets, all four errors</td><td class="bad">40%</td><td>83% [65, 97]</td></tr>
+          </table>
+          <p class="small">The old fit cut the corner at each turn and took the turn times as known. The bands are now 400 tracks drawn from the search's histories. Development data (used seed 341, 88 of its periods here), not a registered test. <code>experiments/20261223-fan-bands/</code></p>
+        </section>
+
+        <section>
           <h2>Not achieved</h2>
           <ul>
-            <li><b>The fan's range bands are too narrow when the target turns.</b> Better legs halve the median range error (18% to 9%), but the 90% band held the truth only 56% of the time, and 65% with the true legs.</li>
+            <li>The course band is still a little narrow on turning targets: the 90% band holds 82 to 84%.</li>
             <li>Messy bearings: half the turns found, almost as many invented.</li>
             <li>Steady targets get a turn about once in ten periods; the old splitter never did that.</li>
             <li>One simulator, whose habits the search's prior knows. No real tracks. No panel has reviewed the test record.</li>
@@ -75,7 +86,6 @@
         <section>
           <h2>Next</h2>
           <ul>
-            <li><b>Recommended:</b> draw the bands from the search's own fits over its best histories, and check their coverage on development data. Free.</li>
             <li>From 1 January: finish the two part-trained networks and judge them by the rule written before launch.</li>
           </ul>
         </section>

@@ -7,7 +7,7 @@
 // thin} and scripts/research/split_{dev,fast,fresh}.py, whose names are kept; checked against
 // Python by decisions in conformance/onnx/evidence_node.mjs.
 //
-// A history is {theta, spans, kinds, ev, legs}: theta = [x0, y0, course0, speed0, (dcourse,
+// A history is {theta, spans, kinds, prior, ev, legs}: theta = [x0, y0, course0, speed0, (dcourse,
 // dspeed) per manoeuvre], spans = [[start, end], ...] s, kinds = [[turn, speed change], ...].
 import { interp, periodFeatures, smoothedBearing, tokenRows, MAX_ROWS, N_FEATURES, DT } from "./tlm.js";
 
@@ -408,14 +408,21 @@ function jointFit(pb, theta0, spans0, kinds, prior, iterations = 30) {
   return { theta: Float64Array.from(theta), spans };
 }
 
-// retest.log_evidence (prior version 3)
-function logEvidence(pb, s, kinds, prior) {
+// the information matrix at a fitted history: Gauss-Newton on the posterior's residuals plus the
+// volumes of the factors that have none
+function information(pb, s, kinds, prior) {
   const m = s.spans.length, idx = freeIndex(kinds, m), x = pack(s.theta, s.spans);
   const resid = posterior(pb, kinds, prior, m), r = resid(x);
   const H = normal(forward(resid, idx, m)(x, r));
   const range0 = Math.hypot(s.theta[0] - pb.ox[0], s.theta[1] - pb.oy[0]);
   const open = openPrecision(prior, s.theta, s.spans, kinds, range0);
   idx.forEach((p, i) => { H[i][i] += open[p]; });
+  return { H, r, idx, x, range0 };
+}
+
+// retest.log_evidence (prior version 3)
+function logEvidence(pb, s, kinds, prior) {
+  const { H, r, idx, range0 } = information(pb, s, kinds, prior);
   const det = lu(H);
   const pr = logPrior(prior, s.theta, s.spans, kinds, pb.t[pb.t.length - 1], range0);
   const rd = r.subarray(0, nValid(pb));
@@ -433,7 +440,7 @@ function score(pb, theta, spans, kinds, prior) {
   }));
   const f = jointFit(pb, th, spans, kinds, prior);
   const e = logEvidence(pb, f, kinds, prior);
-  return { theta: f.theta, spans: f.spans, kinds, ev: e.total, legs: e.legs };
+  return { theta: f.theta, spans: f.spans, kinds, prior, ev: e.total, legs: e.legs };
 }
 const insert = (a, k, ...x) => [...a.slice(0, k), ...x, ...a.slice(k)];
 const without = (a, k, n = 1) => [...a.slice(0, k), ...a.slice(k + n)];
@@ -735,6 +742,58 @@ export function turnsOf(chosen, judged) {
   });
 }
 
+// ---------- tracks drawn from the search's own fits ----------
+// `n` tracks over the judged histories, each history by exp(score / SOFTEN) and, within it, the
+// Gaussian of its fit (Laplace). SOFTEN is the temperature spec 013 registered for candidate
+// histories: scores taken at face value are overconfident (experiments/20261223-fan-bands/). Returns [{theta, spans}], the same draws for the same input.
+export const SOFTEN = 3;
+export function drawTracks(pb, judged, n = 400, soften = SOFTEN) {
+  const top = Math.max(...judged.map((h) => h.score));
+  const kept = [];
+  for (const h of judged.slice().sort((a, b) => b.score - a.score)) {
+    if (top - h.score > 9 * soften || kept.some((k) => same(h, k))) continue; // one version of each history
+    kept.push(h);
+  }
+  const w = kept.map((h) => Math.exp((h.score - top) / soften)), total = sum(w), g = gaussian(7), tEnd = pb.t[pb.t.length - 1];
+  const out = [];
+  kept.forEach((h, k) => {
+    const m = h.spans.length, { H, idx, x } = information(pb, h, h.kinds, h.prior);
+    const L = lower(H);
+    if (!L) return;
+    for (let i = 0; i < Math.round((n * w[k]) / total); i++) {
+      // a draw outside the model's bounds is drawn again, at most twenty times
+      for (let tries = 0; tries < 20; tries++) {
+        const y = Float64Array.from(x), d = backward(L, idx.map(() => g()));
+        idx.forEach((p, j) => { y[p] += d[j]; });
+        const u = unpack(y, m);
+        const inOrder = u.spans.every((s, j) => s[1] - s[0] >= 1 && s[0] >= (j ? u.spans[j - 1][1] : 0) && s[1] <= tEnd);
+        if (inOrder && changesAllowed(y, m)) { out.push({ theta: u.theta, spans: u.spans }); break; }
+      }
+    }
+  });
+  return out;
+}
+// Cholesky factor of a positive definite matrix (null when it is not), and Lᵀ x = b
+function lower(A) {
+  const L = A.map((r) => new Float64Array(r.length));
+  for (let i = 0; i < A.length; i++) for (let j = 0; j <= i; j++) {
+    let s = A[i][j];
+    for (let k = 0; k < j; k++) s -= L[i][k] * L[j][k];
+    if (i !== j) L[i][j] = s / L[j][j];
+    else if (s > 0) L[i][i] = Math.sqrt(s);
+    else return null;
+  }
+  return L;
+}
+function backward(L, b) {
+  const x = Float64Array.from(b);
+  for (let i = x.length - 1; i >= 0; i--) {
+    for (let k = i + 1; k < x.length; k++) x[i] -= L[k][i] * x[k];
+    x[i] /= L[i][i];
+  }
+  return x;
+}
+
 // ---------- the whole splitter ----------
 // `run(feeds)` runs spec 016's network (seed 1); null leaves it out (the search alone, which did not
 // pass the fresh-seed check). Returns the chosen
@@ -746,7 +805,7 @@ export async function searchHistories(pb, run, opts = {}) {
   for (const prior of [PRIORS.v3, PRIORS.broad]) {
     await tick(prior.name, 0);
     const seen = await evidenceSearch(px, start(px, prior).theta, prior, tick);
-    sets.push(...distinct(seen, TOP).map((h) => ({ ...h, prior })));
+    sets.push(...distinct(seen, TOP));
   }
   const pool = distinct(sets, TOP);
   // hedge.elimination_path: the best history, then one manoeuvre fewer at a time
@@ -767,5 +826,5 @@ export async function searchHistories(pb, run, opts = {}) {
   }
   const judged = all.filter((h) => Number.isFinite(h.ev)).map((h) => ({ ...h, score: withQuiet(h) + (net ? WEIGHT * tokenLoglik(net.prob, h.spans) : 0) }));
   const chosen = best(judged, (h) => h.score);
-  return { chosen, turns: turnsOf(chosen, judged), judged, prob: net ? net.prob : null };
+  return { chosen, turns: turnsOf(chosen, judged), judged, prob: net ? net.prob : null, problem: px };
 }
