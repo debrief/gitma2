@@ -788,6 +788,51 @@ export function drawTracks(pb, judged, n = 400, soften = SOFTEN, widen = WIDEN) 
   });
   return out;
 }
+// Real-ship motion for the bands. A real ship's course and speed drift between its turns; the legs
+// the search fits do not. Each drawn track is moved along the bearing lines, range × e^g(t), which
+// leaves every bearing as it was, with g drawn so that the course and speed changes it implies
+// (linearised at the track) follow the drift fitted to AIS tracks in spec 052
+// (real/wander/bank-v3.json: an Ornstein-Uhlenbeck process each, its strength varying from ship to
+// ship). g is piecewise linear on nodes `node` seconds apart; `gain` scales the drift's sd.
+// Returns the draws with `warp: { node, g }`; fan.drawBands applies it.
+export const WANDER = { course: { sd: 0.21806, T: 6627.5, lis: 1.13084 }, speed: { sd: 0.08012, T: 5607.3, lis: 0.93916 }, node: 600, step: 150, gain: 3, cap: 0.7 };
+export function wanderWarp(pb, draws, w = WANDER, seed = 11) {
+  const tEnd = pb.t[pb.t.length - 1], nk = Math.ceil(tEnd / w.node) + 1, g = gaussian(seed);
+  const tg = [];
+  for (let t = w.step / 2; t < tEnd; t += w.step) tg.push(t);
+  // ownship position and velocity at the grid's times
+  const own = tg.map((t) => {
+    let i = 0;
+    while (i + 1 < pb.t.length && pb.t[i + 1] <= t) i++;
+    const a = Math.max(0, i - 6), b = Math.min(pb.t.length - 1, i + 6), dt = pb.t[b] - pb.t[a];
+    return [pb.ox[i], pb.oy[i], (pb.ox[b] - pb.ox[a]) / dt, (pb.oy[b] - pb.oy[a]) / dt];
+  });
+  return draws.map((h) => {
+    const st = arcStates(h.theta, tg, h.spans), A = [], B = [];
+    st.forEach(([x, y, vx, vy], j) => {
+      const [ox, oy, ovx, ovy] = own[j], v2 = Math.max(vx * vx + vy * vy, 1e-6), k0 = Math.min(nk - 2, Math.floor(tg[j] / w.node)), f = tg[j] / w.node - k0;
+      const a = new Float64Array(nk), b = new Float64Array(nk);
+      for (const [k, phi, dphi] of [[k0, 1 - f, -1 / w.node], [k0 + 1, f, 1 / w.node]]) {
+        const dvx = dphi * (x - ox) + phi * (vx - ovx), dvy = dphi * (y - oy) + phi * (vy - ovy);
+        a[k] = (vy * dvx - vx * dvy) / v2; // change of course, rad
+        b[k] = (vx * dvx + vy * dvy) / v2; // change of ln speed
+      }
+      A.push(a); B.push(b);
+    });
+    const P = Array.from({ length: nk }, (_, i) => { const r = new Float64Array(nk); r[i] = 1e-9; return r; });
+    for (const [M, q] of [[A, w.course], [B, w.speed]]) {
+      const sd = q.sd * w.gain * Math.exp(q.lis * g()), rho = Math.exp(-w.step / q.T), s1 = sd * Math.sqrt(1 - rho * rho);
+      M.forEach((row, j) => {
+        const r = j ? row.map((v, k) => (v - rho * M[j - 1][k]) / s1) : row.map((v) => v / sd);
+        for (let i = 0; i < nk; i++) if (r[i] !== 0) for (let k = 0; k < nk; k++) P[i][k] += r[i] * r[k];
+      });
+    }
+    const L = lower(P);
+    if (!L) return h;
+    const gk = backward(L, Array.from({ length: nk }, () => g())).map((v) => Math.max(-w.cap, Math.min(w.cap, v)));
+    return { ...h, warp: { node: w.node, g: Array.from(gk) } };
+  });
+}
 // Cholesky factor of a positive definite matrix (null when it is not), and Lᵀ x = b
 function lower(A) {
   const L = A.map((r) => new Float64Array(r.length));

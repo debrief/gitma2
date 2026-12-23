@@ -5,7 +5,7 @@
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Slides: a better leg splitter behind the fan display | TMA via ML, second attempt</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="robots" content="noindex, nofollow"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docusaurus_tag" content="default"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docsearch:docusaurus_tag" content="default"><meta data-rh="true" property="og:title" content="Slides: a better leg splitter behind the fan display | TMA via ML, second attempt"><meta data-rh="true" name="description" content="The demonstrator&#x27;s fan display now finds the target&#x27;s turns with a search over whole manoeuvre"><meta data-rh="true" property="og:description" content="The demonstrator&#x27;s fan display now finds the target&#x27;s turns with a search over whole manoeuvre"><meta data-rh="true" property="og:type" content="article"><meta data-rh="true" property="article:published_time" content="2026-12-23T12:00:00.000Z"><meta data-rh="true" property="article:tag" content="slides,spec-055"><link data-rh="true" rel="canonical" href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides"><link data-rh="true" rel="alternate" href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides" hreflang="en"><link data-rh="true" rel="alternate" href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","@id":"https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides","mainEntityOfPage":"https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides","url":"https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides","headline":"Slides: a better leg splitter behind the fan display","name":"Slides: a better leg splitter behind the fan display","description":"The demonstrator's fan display now finds the target's turns with a search over whole manoeuvre","datePublished":"2026-12-23T12:00:00.000Z","author":[],"keywords":[],"isPartOf":{"@type":"Blog","@id":"https://debrief.github.io/gitma2/pr/82/blog","name":"Blog"}}</script><link rel="alternate" type="application/rss+xml" href="/gitma2/pr/82/blog/rss.xml" title="TMA via ML, second attempt RSS Feed">
 <link rel="alternate" type="application/atom+xml" href="/gitma2/pr/82/blog/atom.xml" title="TMA via ML, second attempt Atom Feed"><link rel="stylesheet" href="/gitma2/pr/82/assets/css/styles.2c6a8eef.css">
-<script src="/gitma2/pr/82/assets/js/runtime~main.e1c13eab.js" defer="defer"></script>
+<script src="/gitma2/pr/82/assets/js/runtime~main.e39964bd.js" defer="defer"></script>
 <script src="/gitma2/pr/82/assets/js/main.5b7c101a.js" defer="defer"></script>
 </head>
 <body>
@@ -57,8 +57,14 @@ the truth 85 to 86% of the time on turning targets (development: 92 to 96%). A s
 (the tracks&#x27; weight spread more evenly over the candidate histories; chosen on used seed 412,
 checked on 348 periods of seed 413) brings range to 89%, speed to 90% and course to 87%, with
 bands about a third wider. It is development work, not a fresh test.</li>
-<li class="">On real ship tracks the range band holds 72% (56% before the second repair) and the course band
-56%: not probabilities there.</li>
+<li class="">On real ship tracks the range band holds 63 to 72% and the course band about 55%: not
+probabilities there. Two existing real-motion models were tried
+(<code>experiments/20261223-fan-motion/</code>, development on used days). Spec 052&#x27;s drift of course and
+speed, added to each drawn track at three times its fitted strength, is in the page as &quot;Target
+motion: real ship&quot; and reads 82% [77, 86] on 132 real periods that did not choose the setting
+(90.5% on the 120 that did). Spec 054&#x27;s AIS-trained model states a better band with every
+bearing present (90% at half the width) and a worse one with bearings lost in ownship&#x27;s turns
+(72%): it was never trained with gaps, and it is not in the page.</li>
 <li class="">With correlated bearing error the splitter finds half the turns, and with all four errors a
 steady target is given a turn in 28% of periods.</li>
 <li class="">It is still 1.5 to 1.6 times the error of a fit told the true turns.</li>
