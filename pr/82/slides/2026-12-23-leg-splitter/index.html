@@ -87,16 +87,19 @@
         </section>
 
         <section>
-          <h2>The range bands: repaired, but still a little narrow</h2>
+          <h2>The range bands: repaired twice</h2>
           <table>
-            <tr><th>90% range band held the truth</th><th>Before</th><th>Development</th><th>Fresh test</th></tr>
-            <tr><td>Turning targets, bearings lost</td><td class="bad">56%</td><td>92% [85, 97]</td><td>86% [83, 88]</td></tr>
-            <tr><td>Turning targets, clean</td><td class="bad">61%</td><td>96% [92, 99]</td><td>85% [82, 88]</td></tr>
-            <tr><td>Steady targets, bearings lost</td><td></td><td>93%</td><td class="good">95% [93, 96]</td></tr>
-            <tr><td>Turning targets, all four errors</td><td class="bad">40%</td><td>83% [65, 97]</td><td>78% [71, 84]</td></tr>
-            <tr><td>Real ship tracks</td><td></td><td></td><td class="bad">56% [50, 61]</td></tr>
+            <tr><th>90% range band held the truth</th><th>At first</th><th>First repair, fresh test</th><th>Second repair</th></tr>
+            <tr><td>Turning targets</td><td class="bad">56 to 61%</td><td>85% [82, 88]</td><td class="good">89% [86, 93]</td></tr>
+            <tr><td>Steady targets</td><td></td><td>91 to 95%</td><td class="good">91% [85, 96]</td></tr>
+            <tr><td>Turning targets, all four errors</td><td class="bad">40%</td><td>78% [71, 84]</td><td>87% [79, 94]</td></tr>
+            <tr><td>Real ship tracks</td><td></td><td class="bad">56% [50, 61]</td><td class="bad">72% [65, 78]</td></tr>
           </table>
-          <p class="small">The bands are 400 tracks drawn from the search's histories. The development figure flattered them: on 400 fresh periods the "90%" band is about an 85% band on turning targets; the 50% band is right (48 to 50%). On real ship motion the bands are not probabilities. <code>experiments/20261223-splitter-fresh2/</code></p>
+          <ul>
+            <li>First repair: the bands are 400 tracks drawn from the search's histories. Development said 92 to 96%; the fresh test said 85%.</li>
+            <li>Second repair: the tracks leaned too hard on the search's favourite history. Spreading the weight (softening 3 to 12) was chosen on one used seed and checked on 348 periods of another. Bands are about a third wider.</li>
+          </ul>
+          <p class="small">Speed band 90% (78% before), course 87% (82%). On real ship motion the bands are still not probabilities. Development, not a registered test. <code>experiments/20261223-fan-bands/</code></p>
         </section>
 
         <section>
@@ -134,7 +137,7 @@
         <section>
           <h2>Not achieved</h2>
           <ul>
-            <li>The 90% bands hold about 85% on turning targets, 78% with messy bearings and 56% on real ships; course and speed bands 81 to 84%.</li>
+            <li>On real ships the 90% range band holds 72% and the course band 56%. On simulated turning targets the course band holds 87%, and 79% with messy bearings. The second repair is not checked on a fresh seed.</li>
             <li>Correlated bearing error: half the turns found; a steady target given a turn in 28% of periods with all four errors.</li>
             <li>Still 1.5 to 1.6 times the error of a fit told the true turns: three turns in ten are missed.</li>
             <li>The tuned setting in the page's own code is checked on six periods, not at the test's scale. No panel has reviewed either record.</li>

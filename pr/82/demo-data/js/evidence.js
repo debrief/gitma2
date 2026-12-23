@@ -628,7 +628,9 @@ function gaussian(seed) {
     x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
     return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
   };
-  return () => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(TAU * u());
+  const g = () => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(TAU * u());
+  g.u = u;
+  return g;
 }
 
 // least-squares polynomial (np.polyfit's fit), as a function
@@ -752,10 +754,14 @@ export function turnsOf(chosen, judged) {
 
 // ---------- tracks drawn from the search's own fits ----------
 // `n` tracks over the judged histories, each history by exp(score / SOFTEN) and, within it, the
-// Gaussian of its fit (Laplace). SOFTEN is the temperature spec 013 registered for candidate
-// histories: scores taken at face value are overconfident (experiments/20261223-fan-bands/). Returns [{theta, spans}], the same draws for the same input.
-export const SOFTEN = 3;
-export function drawTracks(pb, judged, n = 400, soften = SOFTEN) {
+// Gaussian of its fit (Laplace). Scores at face value are overconfident. SOFTEN was 3 (spec 013's
+// temperature for candidate histories), under which the 90% bands held about 85% on fresh turning
+// targets; 12 was chosen on used seed 412 and checked on seed 413's periods
+// (experiments/20261223-fan-bands/, "The second repair"). `widen` scales each history's spread
+// (`scale`, or `tail` for a `share` of the tracks); tried there and not adopted.
+// Returns [{theta, spans}], the same draws for the same input.
+export const SOFTEN = 12, WIDEN = { scale: 1, share: 0, tail: 1 };
+export function drawTracks(pb, judged, n = 400, soften = SOFTEN, widen = WIDEN) {
   const top = Math.max(...judged.map((h) => h.score));
   const kept = [];
   for (const h of judged.slice().sort((a, b) => b.score - a.score)) {
@@ -772,7 +778,8 @@ export function drawTracks(pb, judged, n = 400, soften = SOFTEN) {
       // a draw outside the model's bounds is drawn again, at most twenty times
       for (let tries = 0; tries < 20; tries++) {
         const y = Float64Array.from(x), d = backward(L, idx.map(() => g()));
-        idx.forEach((p, j) => { y[p] += d[j]; });
+        const k = widen.share > 0 && (g.u() < widen.share) ? widen.tail : widen.scale;
+        idx.forEach((p, j) => { y[p] += k * d[j]; });
         const u = unpack(y, m);
         const inOrder = u.spans.every((s, j) => s[1] - s[0] >= 1 && s[0] >= (j ? u.spans[j - 1][1] : 0) && s[1] <= tEnd);
         if (inOrder && changesAllowed(y, m)) { out.push({ theta: u.theta, spans: u.spans }); break; }
