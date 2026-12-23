@@ -12,8 +12,9 @@ bearings alone:
 * a solve told the true turns, on the same bearings.
 
 Candidates are stored with their evidence and errors, so ``read`` forms the systems offline:
-``search`` (most evidence, a quiet probability of 0.01) and, per network, ``search+<name>``
-(the network's arc fits join the candidates, and a history's score is its evidence plus
+``search`` (declared as ``ctl`` declares: down the elimination path until one manoeuvre less
+costs a margin of 1, quiet probability 0.01), the same pool's history of most evidence, and,
+per network, ``search+<name>`` (the network's arc fits join the candidates, and a history's score is its evidence plus
 ``weight`` x the network's log-likelihood of it). ``read`` applies the plan's rules.
 
     python scripts/research/split_fresh.py shard --plan configs/split/<plan>.json --split man2L \\
@@ -142,7 +143,8 @@ def shard(a: argparse.Namespace) -> None:
         t0 = time.perf_counter()
         cands, path = sd.search(p.pb, "control")
         took["search"] = time.perf_counter() - t0
-        r["pool"] = [brief(sd.record(h), p) for h in [*cands, *path]]
+        r["cands"] = [brief(sd.record(h), p) for h in cands]
+        r["path"] = [brief(sd.record(h), p) for h in path]
         px = sd.prepared(p.pb)
         r["nets"] = {}
         for k, (v, net) in nets.items():
@@ -169,10 +171,20 @@ def best(hs: list[dict[str, Any]], prob: np.ndarray | None = None, w: float = 0.
 
 
 def systems(r: dict[str, Any], plan: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    out = {"joined": r["joined"], "ctl": r["ctl"], "search": best(r["pool"])}
+    if "pool" in r:  # the first development run stored the path, from its full history, last
+        p = r["pool"]
+        i = next(
+            j
+            for j in range(1, len(p))
+            if (p[j]["evq"], p[j]["spans"]) == (p[0]["evq"], p[0]["spans"])
+        )
+        r["cands"], r["path"] = p[:i], p[i:]
+    pool = r["cands"] + r["path"]
+    out = {"joined": r["joined"], "ctl": r["ctl"], "search": sr.declare(r["path"], 1.0),
+           "search, most evidence": best(pool)}  # fmt: skip
     for k, n in r["nets"].items():
         v, prob = plan["networks"][k], np.array(n["prob"])
-        out[f"search+{k}"] = best(r["pool"] + n["fits"], prob, v["weight"])
+        out[f"search+{k}"] = best(pool + n["fits"], prob, v["weight"])
         for q in plan["net_alone"]:
             s = sd.net_spans(prob, q, round(12 * r["minutes"]) + 1)
             out[f"{k} alone, {q:g}"] = {"spans": s.tolist(), "err": n["own_track"]}
@@ -259,18 +271,31 @@ def read(a: argparse.Namespace) -> None:
         "| candidate | rule | reading | holds |",
         "|---|---|---|---|",
     ]
-    res["verdict"] = {}
+
+    def test(who: str, rule: dict[str, Any], **names: str) -> bool:
+        key = rule["estimand"].format(**names)
+        v = res["estimands"][key]
+        ok = holds(rule, v)
+        line = f"below {rule['below']}" if "below" in rule else f"above {rule['above']}"
+        lines.append(f"| {who} | {rule['name']}: {key} wholly {line} |"
+                     f" {v.get('ratio', v.get('share')):.3f} [{v['lo']:.3f}, {v['hi']:.3f}] |"
+                     f" {'yes' if ok else 'no'} |")  # fmt: skip
+        return ok
+
+    # Candidates run from the simplest to the most elaborate; a later one replaces the one
+    # standing only by passing its own rules and being shown better than it.
+    built = None
     for cand in plan.get("candidates", []):
-        ok = []
-        for rule in plan["rules"]:
-            key = rule["estimand"].replace("{candidate}", cand)
-            v = res["estimands"][key]
-            ok.append(holds(rule, v))
-            x = v.get("ratio", v.get("share"))
-            line = f"below {rule['below']}" if "below" in rule else f"above {rule['above']}"
-            lines.append(f"| {cand} | {rule['name']}: {key} wholly {line} |"
-                         f" {x:.3f} [{v['lo']:.3f}, {v['hi']:.3f}] | {'yes' if ok[-1] else 'no'} |")  # fmt: skip
-        res["verdict"][cand] = all(ok)
+        passed = all([test(cand, x, candidate=cand) for x in plan["rules"]])
+        if built is not None:
+            better = [
+                test(f"{cand} over {built}", x, candidate=cand, standing=built)
+                for x in plan["replace"]
+            ]
+            passed = passed and all(better)
+        built = cand if passed else built
+    res["built"] = built
+    lines.append(f"\nBuilt behind the display by the rules: **{built or 'nothing'}**.")
     dest = Path(a.out)
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "tables.md").write_text("\n".join(lines) + "\n")

@@ -18,7 +18,8 @@ network added nothing.
 ## Requirements
 
 - **FR-001** Systems, on the same bearings: `joined` (the display today), `ctl` (the standing
-  control, both its starts), `search` (note 21's search, classical, nothing learned) and
+  control, both its starts), `search` (note 21's search, classical, nothing
+  learned, declaring its history by `ctl`'s own rule: margin 1, quiet probability 0.01) and
   `search+net` (the same with the network's turns as extra candidates and 0.1 × its
   log-likelihood in the score). A solve told the true turns is reported beside.
 - **FR-002** Two candidates for the display: `search+net` and `search`. The rules are written in

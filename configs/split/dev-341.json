@@ -95,8 +95,58 @@
   [
    "search+net",
    "told"
+  ],
+  [
+   "search",
+   "search+net"
+  ],
+  [
+   "ctl",
+   "search, most evidence"
   ]
  ],
- "rules": [],
- "shard_size": 5
+ "rules": [
+  {
+   "name": "G1",
+   "estimand": "man2L: joined / {candidate}",
+   "above": 1.0
+  },
+  {
+   "name": "G2",
+   "estimand": "man2: joined / {candidate}",
+   "above": 1.0
+  },
+  {
+   "name": "C1",
+   "estimand": "man2L: ctl / {candidate}",
+   "above": 0.8
+  },
+  {
+   "name": "C2",
+   "estimand": "man2: ctl / {candidate}",
+   "above": 0.8
+  },
+  {
+   "name": "F1",
+   "estimand": "quietL: given a turn, {candidate}",
+   "below": 0.15
+  }
+ ],
+ "shard_size": 5,
+ "candidates": [
+  "search",
+  "search+net"
+ ],
+ "replace": [
+  {
+   "name": "R1",
+   "estimand": "man2L: {standing} / {candidate}",
+   "above": 1.0
+  },
+  {
+   "name": "R2",
+   "estimand": "man2: {standing} / {candidate}",
+   "above": 0.95
+  }
+ ]
 }
