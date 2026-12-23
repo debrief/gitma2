@@ -21,6 +21,12 @@ bearings do not decide.
 turn. The new splitter finds 374 of 492 turns and invents 38; the display's old one found 228 and
 invented 127. It is level with `ctl`, the standing control.
 
+**Four examples**: for each period, a track plot beside a timeline of ownship's course and speed, the
+bearings, the target's course, and the turns that were true, found by the old splitter and found by
+the new one. The periods were picked by a rule printed on each figure: the median gain, the worst
+loss, a steady target given a turn, and the median with all four bearing errors. They come from
+development data (used seed 341), not the fresh test.
+
 **When to believe a turn**: the share of stated turns that were real, by how far the best history
 with the turn is ahead of the best one without it. The line for "cannot tell" was read from this
 same data after scoring.
@@ -29,10 +35,11 @@ same data after scoring.
 
 ```bash
 python scripts/research/split_charts.py --out-dir site/static/img/2026-12-23-leg-splitter
+python scripts/research/split_example_charts.py --out-dir site/static/img/2026-12-23-leg-splitter
 ```
 
 The records are `experiments/20261223-splitter-fresh/` (`tables.md`, `turn-doubt.md`,
-`browser-port.md`).
+`browser-port.md`) and `experiments/20261223-splitter-examples/`.
 
 ## Not achieved
 
