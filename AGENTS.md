@@ -2225,7 +2225,11 @@ and is built behind the fan display**: display's splitter ÷ it 7.99 [6.33, 10.2
 7.40 clean; `ctl` ÷ it 1.06 [0.94, 1.19] and 1.21 [1.08, 1.34]; steady targets given a turn 0.10
 (display today 0). `search` without the network fails the cost line with bearings lost (0.74
 [0.65, 0.85]). Not a replacement for `ctl`; under all four errors it is no better than `ctl`. Seeds
-410 and 411 streams, 412 test (used); the next fresh seed is 413.
+410 and 411 streams, 412 test (used), 413 test of a second check (owner 2026-12-23, "more verification and
+tuning": decision `experiments/20261223-splitter-decision2/`, plan `configs/split/fresh-413.json`; a tuned
+scoring, weight 0.2 and margin 1 from `experiments/20261223-splitter-tune/`, against the built one, with
+each bearing error alone, real AIS targets and the page's own code reported beside); the retrained
+networks take 414 if they pass; the next fresh seed is 414.
 **Built** (`site/static/demo-data/js/evidence.js`, splitter `evidence`, schema 0.42.0): a JavaScript
 port, checked by its decisions (`conformance/onnx/evidence_node.mjs`, golden periods from
 `evidence_golden.py`; `browser-port.md`: 90 of 100 periods the same history, totals level). The fan

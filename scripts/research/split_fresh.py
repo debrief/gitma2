@@ -354,6 +354,11 @@ def read(a: argparse.Namespace) -> None:
         for name in rows[0]:
             given = np.array([len(r[name]["spans"]) > 0 for r in rows], float)
             res["estimands"][f"{split}: given a turn, {name}"] = share(given)
+    for split, rows in S.items():  # paired differences of the share of periods given a turn
+        for x, y in plan.get("rate_pairs", []):
+            d = np.array([float(len(r[y]["spans"]) > 0) - float(len(r[x]["spans"]) > 0)
+                          for r in rows])  # fmt: skip
+            res["estimands"][f"{split}: given a turn, {y} minus {x}"] = share(d)
     lines += [
         "\n## The plan's rules\n",
         "| candidate | rule | reading | holds |",
