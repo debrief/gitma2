@@ -328,7 +328,7 @@ def read(a: argparse.Namespace) -> None:
         lines += ["\n## The page's 90% bands (share of display times holding the truth)\n",
                   "| split | periods | range | 50% range band | course | speed |", "|" + "---|" * 6]  # fmt: skip
         res["bands"] = {}
-        for split, v in plan["splits"].items():
+        for split in plan["splits"]:
             got = [r["page"]["res"]["search"] for r in data[split] if "page" in r]
             if not got:
                 continue
