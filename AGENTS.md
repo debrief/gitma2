@@ -2208,5 +2208,13 @@ paying to retrain a network for missing inputs, impute them.
 Mix key `ownship` in `regress/period_data.py` (further ownship turns, bearings lost in and after
 every ownship turn, own sub-stream; older mixes byte-identical); `configs/regress/split-mix.json`,
 plans `split-s1.json` and `split-s2.json` (spec 016's `tlm-s1`/`tlm-s2` trained on, 5.1 million
-periods each); kill rule written before launch: `configs/split/train-check.json`. Seeds 410 and
-411 streams, 412 test; the next fresh seed is 413.
+periods each); kill rule written before launch: `configs/split/train-check.json`. Training stopped at three quarters by
+Modal's spend limit (owner: resume from 1 January). Development with `ctl` beside
+`experiments/20261223-splitter-dev2/`; decision `20261223-splitter-decision/` (plan
+`configs/split/fresh-412.json`, never edited). **Test record `experiments/20261223-splitter-fresh/`
+(seed 412, scored once): `search+net` (the evidence search plus spec 016's untouched network) passes
+and is built behind the fan display**: display's splitter ÷ it 7.99 [6.33, 10.22] with bearings lost,
+7.40 clean; `ctl` ÷ it 1.06 [0.94, 1.19] and 1.21 [1.08, 1.34]; steady targets given a turn 0.10
+(display today 0). `search` without the network fails the cost line with bearings lost (0.74
+[0.65, 0.85]). Not a replacement for `ctl`; under all four errors it is no better than `ctl`. Seeds
+410 and 411 streams, 412 test (used); the next fresh seed is 413.
