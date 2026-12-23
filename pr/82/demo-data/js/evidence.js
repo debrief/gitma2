@@ -2,8 +2,9 @@
 // (experiments/20261223-splitter-fresh/, `search+net`), ported from Python. A classical search over
 // manoeuvre histories, each fitted by an arc model (constant course and speed on legs, constant
 // rates between a manoeuvre's two times) with a prior on how targets manoeuvre, and scored by its
-// evidence (Laplace). Spec 016's trained network adds candidates at the turns it sees and 0.1 of
-// its log-likelihood to each score. Ports of tma2.timelate.{arc,retest,prior,search,hedge,corr,
+// evidence (Laplace). Spec 016's trained network adds candidates at the turns it sees and 0.2 of
+// its log-likelihood to each score; the history declared is the one of fewest turns within 1 of the
+// best score (the tuned setting that passed the second check, experiments/20261223-splitter-fresh2/). Ports of tma2.timelate.{arc,retest,prior,search,hedge,corr,
 // thin} and scripts/research/split_{dev,fast,fresh}.py, whose names are kept; checked against
 // Python by decisions in conformance/onnx/evidence_node.mjs.
 //
@@ -18,7 +19,7 @@ const MIN_DURATION = 10, MAX_DURATION = 900, NEW_DURATION = 90, EVERY = 30, CLEA
 const TURN_STARTS = [-1.75, -0.8, 0.8, 1.75];
 const KINDS = [[true, false], [false, true], [true, true]];
 const SAME_S = 120, MOST = 10, STEPS = 12, TOP = 10;
-export const QUIET = 0.01, WEIGHT = 0.1, THRESHOLDS = [0.2, 0.3, 0.5];
+export const QUIET = 0.01, WEIGHT = 0.2, MARGIN = 1, THRESHOLDS = [0.2, 0.3, 0.5];
 
 const wrap = (a) => a - TAU * Math.floor((a + Math.PI) / TAU);
 const clamp = (x, lo, hi) => Math.min(Math.max(x, lo), hi);
@@ -726,6 +727,13 @@ export function tokenLoglik(prob, spans) {
   }));
 }
 
+// split_fresh.best: of the histories within `margin` of the best score, the one of fewest turns
+// (the higher score between two of equal count).
+export function choose(judged, margin = MARGIN) {
+  const top = Math.max(...judged.map((h) => h.score));
+  return judged.filter((h) => top - h.score < margin).reduce((b, h) => (b === null || h.spans.length < b.spans.length || (h.spans.length === b.spans.length && h.score > b.score) ? h : b), null);
+}
+
 // ---------- what is said of each turn ----------
 // `lead`: how far the chosen history's score is above the best judged history without a turn there
 // (within two minutes). Under DOUBT the turn is "cannot tell". The line was read on the used seed
@@ -825,6 +833,6 @@ export async function searchHistories(pb, run, opts = {}) {
     for (const q of THRESHOLDS) all.push(refit(px, netSpans(net.prob, q, pb.t.length), net.track, PRIORS.v3));
   }
   const judged = all.filter((h) => Number.isFinite(h.ev)).map((h) => ({ ...h, score: withQuiet(h) + (net ? WEIGHT * tokenLoglik(net.prob, h.spans) : 0) }));
-  const chosen = best(judged, (h) => h.score);
+  const chosen = choose(judged);
   return { chosen, turns: turnsOf(chosen, judged), judged, prob: net ? net.prob : null, problem: px };
 }

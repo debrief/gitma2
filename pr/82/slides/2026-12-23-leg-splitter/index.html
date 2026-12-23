@@ -87,23 +87,57 @@
         </section>
 
         <section>
-          <h2>The range bands were too narrow, now repaired</h2>
+          <h2>The range bands: repaired, but still a little narrow</h2>
           <table>
-            <tr><th>90% range band held the truth</th><th>Before</th><th>Now, on other periods</th></tr>
-            <tr><td>Turning targets, bearings lost</td><td class="bad">56%</td><td class="good">92% [85, 97]</td></tr>
-            <tr><td>Turning targets, clean</td><td class="bad">61%</td><td class="good">96% [92, 99]</td></tr>
-            <tr><td>Turning targets, all four errors</td><td class="bad">40%</td><td>83% [65, 97]</td></tr>
+            <tr><th>90% range band held the truth</th><th>Before</th><th>Development</th><th>Fresh test</th></tr>
+            <tr><td>Turning targets, bearings lost</td><td class="bad">56%</td><td>92% [85, 97]</td><td>86% [83, 88]</td></tr>
+            <tr><td>Turning targets, clean</td><td class="bad">61%</td><td>96% [92, 99]</td><td>85% [82, 88]</td></tr>
+            <tr><td>Steady targets, bearings lost</td><td></td><td>93%</td><td class="good">95% [93, 96]</td></tr>
+            <tr><td>Turning targets, all four errors</td><td class="bad">40%</td><td>83% [65, 97]</td><td>78% [71, 84]</td></tr>
+            <tr><td>Real ship tracks</td><td></td><td></td><td class="bad">56% [50, 61]</td></tr>
           </table>
-          <p class="small">The old fit cut the corner at each turn and took the turn times as known. The bands are now 400 tracks drawn from the search's histories. Development data (used seed 341, 88 of its periods here), not a registered test. <code>experiments/20261223-fan-bands/</code></p>
+          <p class="small">The bands are 400 tracks drawn from the search's histories. The development figure flattered them: on 400 fresh periods the "90%" band is about an 85% band on turning targets; the 50% band is right (48 to 50%). On real ship motion the bands are not probabilities. <code>experiments/20261223-splitter-fresh2/</code></p>
+        </section>
+
+        <section>
+          <h2>A second check, and one tuning</h2>
+          <table>
+            <tr><th>2,222 periods, fresh seed 413, rules written first</th><th>As built</th><th>Tuned</th></tr>
+            <tr><td>Old splitter ÷ new in range error, bearings lost</td><td>4.9 [4.1, 5.8]</td><td>4.8 [4.1, 5.8]</td></tr>
+            <tr><td><code>ctl</code> ÷ new, bearings lost</td><td>1.02 [0.95, 1.11]</td><td>1.02 [0.93, 1.11]</td></tr>
+            <tr><td>Steady targets given a turn</td><td>8.0%</td><td class="good">1.8% [0.5, 3.0]</td></tr>
+            <tr><td>Turns found of 754, invented</td><td>540, 75</td><td>525, 61</td></tr>
+          </table>
+          <ul>
+            <li>The tuning: twice the weight on the network's opinion, and the history with fewest turns among those within 1 of the best score. It passed its rules and is now in the page.</li>
+            <li>The first check's "eight times better" did not repeat: four to five times, three to four at the median.</li>
+            <li>Level with <code>ctl</code>, not better, at about a seventh of its time.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Which bearing error hurts, and real ships</h2>
+          <table>
+            <tr><th>Each alone, 80 periods</th><th>Turns found of 137</th><th>Invented</th><th>Range error</th></tr>
+            <tr><td>Clean (400 periods, 754 turns)</td><td>565 of 754</td><td>58</td><td>4.2%</td></tr>
+            <tr><td>2% wild bearings</td><td>99</td><td>17</td><td>4.4%</td></tr>
+            <tr><td>Bearing sd not as stated</td><td>89</td><td>16</td><td>4.1%</td></tr>
+            <tr><td>Slow bias</td><td>95</td><td>25</td><td>6.8%</td></tr>
+            <tr><td>Correlated error</td><td class="bad">73</td><td>21</td><td class="bad">12.2%</td></tr>
+          </table>
+          <ul>
+            <li>Correlated error is what breaks it, and <code>ctl</code> equally (13.2%).</li>
+            <li>126 real AIS tracks (used days): 1.2 to 1.4 times better than the old splitter, level with <code>ctl</code>, and it declares twice the turns a smoothed track shows.</li>
+          </ul>
         </section>
 
         <section>
           <h2>Not achieved</h2>
           <ul>
-            <li>The course band is still a little narrow on turning targets: the 90% band holds 82 to 84%.</li>
-            <li>Messy bearings: half the turns found, almost as many invented.</li>
-            <li>Steady targets get a turn about once in ten periods; the old splitter never did that.</li>
-            <li>One simulator, whose habits the search's prior knows. No real tracks. No panel has reviewed the test record.</li>
+            <li>The 90% bands hold about 85% on turning targets, 78% with messy bearings and 56% on real ships; course and speed bands 81 to 84%.</li>
+            <li>Correlated bearing error: half the turns found; a steady target given a turn in 28% of periods with all four errors.</li>
+            <li>Still 1.5 to 1.6 times the error of a fit told the true turns: three turns in ten are missed.</li>
+            <li>The tuned setting in the page's own code is checked on six periods, not at the test's scale. No panel has reviewed either record.</li>
           </ul>
         </section>
 
