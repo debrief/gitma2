@@ -39,7 +39,9 @@ async function run(file, out) {
       const g = m.disp.map((_, j) => F.givenRange(b, j, Rtrue)), qc = g.map((x) => F.bandOf(x.course)), qs = g.map((x) => F.bandOf(x.speed));
       res[name] = score(b.q, (j) => qc[j], (j) => qs[j]);
     }
-    rows.push({ id: c.id, res });
+    const st = E.arcStates(r.chosen.theta, t, r.chosen.spans);
+    const err = median(st.map((q, i) => Math.abs(Math.log(Math.hypot(q[0] - c.ox[i], q[1] - c.oy[i]) / Math.hypot(c.tgt[i][0] - c.ox[i], c.tgt[i][1] - c.oy[i])))));
+    rows.push({ id: c.id, res, spans: r.chosen.spans, err, turns: r.turns.map((q) => ({ span: [q.start, q.end], lead: Number.isFinite(q.lead) ? q.lead : null, doubtful: q.doubtful })) });
     writeFileSync(out, JSON.stringify(rows));
   }
 }

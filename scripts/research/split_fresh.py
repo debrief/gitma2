@@ -82,13 +82,12 @@ def network(net: dict[str, Any], work: Path) -> sd.Net:
     return TorchNet(json.loads(Path(net["config"]).read_text())["config"], fetch(net, work))
 
 
-def control(p: Any, path: Path, settings: dict[str, Any], c: tuple[Any, Any]) -> tuple | None:
-    """``ctl`` on this period: C″ solved on the same bearings, then ``solve_ctl``."""
+def control(p: Any, q: Any, settings: dict[str, Any], c: tuple[Any, Any]) -> tuple | None:
+    """``ctl`` on this period (``q``, the package's own cut of it): C″ solved on the same
+    bearings, then ``solve_ctl``."""
     from tma2.timelate.carry import solve_ctl
-    from tma2.timelate.periods import iter_periods
     from tma2.timelate.systems import solve_systems
 
-    (q,) = iter_periods(str(path), p.ordinal, 1)
     a, b = q.first, q.first + q.rows
     obs = q.obs.copy()
     assert np.array_equal(obs[a:b, 1][p.valid], p.z[p.valid])
@@ -97,6 +96,56 @@ def control(p: Any, path: Path, settings: dict[str, Any], c: tuple[Any, Any]) ->
     cc = solve_systems([dataclasses.replace(q, obs=obs)], ["c2-end-nofade"], *c)["c2-end-nofade"][0]
     spc = np.array([[p.t[max(i - 1, 0)], p.t[j]] for i, j in cc.transitions if j > i], float)
     return solve_ctl(p.pb, sd.PRIORS, cc.states, spc.reshape(-1, 2), settings)
+
+
+def real_periods(cfg: dict[str, Any], ranges: str, start: int, n: int, lost: bool) -> list[tuple]:
+    """[(P, Period)] of real AIS targets (spec 049's engagements: whole two hours, the derived
+    manoeuvre table as "true" turns, which misses slow and small ones)."""
+    from tma2.real.split import periods as build
+
+    ecfg = json.loads(Path(cfg["engage"]).read_text())
+    qs = build(cfg["split"], cfg["kind"], start, n, ecfg, json.loads(Path(ranges).read_text()),
+               int(cfg.get("stride", 1)), str(cfg.get("source", "049")), cfg.get("bank"),
+               cfg.get("twin_ranges"))  # fmt: skip
+    out = []
+    for whole in qs:
+        # the learned model reads at most 1,440 rows: the last of the 1,441 is left out
+        n = min(whole.rows, 1440)
+        q = dataclasses.replace(whole, own=whole.own[:n], tgt=whole.tgt[:n], obs=whole.obs[:n],
+                                rows=n)  # fmt: skip
+        t = q.own[:, 0].astype(np.float64) - float(q.own[0, 0])
+        sp = [[t[max(m["start_index"] - 1, 0)], t[m["end_index"]]] for m in q.spans()
+              if m["end_index"] > m["start_index"]]  # fmt: skip
+        kd = [[m["kind"] in ("course", "both"), m["kind"] in ("speed", "both")] for m in q.spans()
+              if m["end_index"] > m["start_index"]]  # fmt: skip
+        turns = np.array([[t[max(i - 1, 0)], t[j]] for i, j in q.ownship_turns()], float)
+        valid = q.obs[:, 2] != 0
+        if lost:
+            for i, j in turns.reshape(-1, 2):
+                valid = valid & ~((t >= i) & (t <= j + sd.LOSS_S))
+        p = sd.ghost_common.P(
+            q.ordinal, q.meta, t, sd.ghost_common._xyv(q.own), sd.ghost_common._xyv(q.tgt),
+            q.obs[:, 1].astype(np.float64), valid,
+            float(q.meta["parameters"]["noise_sigma_rad"]),
+            np.array(sp, float).reshape(-1, 2), np.array(kd, bool).reshape(-1, 2),
+            turns.reshape(-1, 2),
+        )  # fmt: skip
+        out.append((p, q))
+    return out
+
+
+def page(ps: list[Any], lost: bool, work: Path) -> dict[int, dict[str, Any]]:
+    """The page's own code (``evidence.js`` and the fan's bands) on the same periods."""
+    cases, rows = work / "cases.json", work / "page.json"
+    cases.write_text(json.dumps({"cases": [
+        {"id": str(p.ordinal), "lost": lost, "sigma": p.sigma, "ox": p.own[:, 0].tolist(),
+         "oy": p.own[:, 1].tolist(), "z": np.where(p.valid, p.z, 0).tolist(),
+         "valid": p.valid.astype(int).tolist(), "true": p.spans.tolist(), "tgt": p.tgt.tolist(),
+         "noise": np.random.default_rng(p.ordinal).normal(0, p.sigma, len(p.t)).tolist()}
+        for p in ps if len(p.t) <= 1440]}))  # fmt: skip
+    subprocess.run(["node", "scripts/research/fan_bands.mjs", "run", str(cases), str(rows)],
+                   check=True)  # fmt: skip
+    return {int(x["id"]): x for x in json.loads(rows.read_text())} if rows.exists() else {}
 
 
 def brief(h: dict[str, Any], p: Any) -> dict[str, Any]:
@@ -112,11 +161,19 @@ def shard(a: argparse.Namespace) -> None:
     plan = json.loads(Path(a.plan).read_text())
     sp, work = plan["splits"][a.split], Path(a.work)
     work.mkdir(parents=True, exist_ok=True)
-    f = pack(work, sp["ranges"], sp.get("condition"), plan["count"], plan["seed"])
     lost = bool(sp["bearing_loss"])
-    # split_dev.periods reads <work>/<split>/train.f32pack; a name ending in L loses bearings
-    name = f.parent.name + ("L" if lost else "")
-    ps = [p for p in sd.periods(str(work), name, a.start + a.n) if p.ordinal >= a.start]
+    if "real" in sp:
+        both = real_periods(sp["real"], sp["ranges"], a.start, a.n, lost)
+    else:
+        from tma2.timelate.periods import iter_periods
+
+        f = pack(work, sp["ranges"], sp.get("condition"), plan["count"], plan["seed"])
+        # split_dev.periods reads <work>/<split>/train.f32pack; a name ending in L loses bearings
+        name = f.parent.name + ("L" if lost else "")
+        ps = [p for p in sd.periods(str(work), name, a.start + a.n) if p.ordinal >= a.start]
+        both = [(p, next(iter(iter_periods(str(f), p.ordinal, 1)))) for p in ps]
+    ps = [p for p, _ in both]
+    cut = {p.ordinal: q for p, q in both}
     nets = {k: (v, network(v, work)) for k, v in plan["networks"].items()}
     c = c_parameters(plan["gh_plan"])
     problems, joined = work / "problems.json", work / "joined.json"
@@ -128,6 +185,7 @@ def shard(a: argparse.Namespace) -> None:
         ["node", "scripts/research/split_joined.mjs", str(problems), str(joined)], check=True
     )
     J = {d["ordinal"]: d for d in json.loads(joined.read_text())}
+    paged = page(ps, lost, work) if plan.get("page") else {}
     out = []
     for p in ps:
         j, took = J[p.ordinal], {}
@@ -137,7 +195,7 @@ def shard(a: argparse.Namespace) -> None:
         r["joined"] = {"spans": j["spans"],
                        "err": sr.errors(sr.chord(np.array(j["theta"]), j["knots"], p.t), p)}  # fmt: skip
         t0 = time.perf_counter()
-        got = control(p, f, plan["settings"], c)
+        got = control(p, cut[p.ordinal], plan["settings"], c)
         took["ctl"] = time.perf_counter() - t0
         r["ctl"] = None if got is None else {"spans": got[1].tolist(), "err": sr.errors(got[0], p)}
         t0 = time.perf_counter()
@@ -159,15 +217,25 @@ def shard(a: argparse.Namespace) -> None:
                             "fits": [brief(h, p) for h in fits]}  # fmt: skip
         ref = history_reference(p.pb, p.spans, p.kinds, sd.PRIORS["v3"])[0]
         r["told"] = {"spans": r["true"], "err": sr.errors(ref, p)}
+        if p.ordinal in paged:
+            r["page"] = paged[p.ordinal]
         r["took"] = took
         out.append(r)
         print(p.ordinal, {k: round(x, 1) for k, x in took.items()}, flush=True)
     Path(a.out).write_text(json.dumps({"split": a.split, "seed": plan["seed"], "periods": out}))
 
 
-def best(hs: list[dict[str, Any]], prob: np.ndarray | None = None, w: float = 0.0) -> dict:
+def best(
+    hs: list[dict[str, Any]], prob: np.ndarray | None = None, w: float = 0.0, margin: float = 0.0
+) -> dict:
+    """The history of the highest score, or with a margin the one of fewest turns within it."""
     fin = [h for h in hs if np.isfinite(h["evq"])]
-    return max(fin, key=lambda h: h["evq"] + (w * sr.token_loglik(prob, h["spans"]) if w else 0.0))
+    sc = [h["evq"] + (w * sr.token_loglik(prob, h["spans"]) if w else 0.0) for h in fin]
+    i = int(np.argmax(sc))
+    if margin > 0:
+        near = [j for j in range(len(fin)) if sc[i] - sc[j] < margin]
+        i = min(near, key=lambda j: (len(fin[j]["spans"]), -sc[j]))
+    return fin[i]
 
 
 def systems(r: dict[str, Any], plan: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -188,6 +256,11 @@ def systems(r: dict[str, Any], plan: dict[str, Any]) -> dict[str, dict[str, Any]
         for q in plan["net_alone"]:
             s = sd.net_spans(prob, q, round(12 * r["minutes"]) + 1)
             out[f"{k} alone, {q:g}"] = {"spans": s.tolist(), "err": n["own_track"]}
+    for name, v in plan.get("variants", {}).items():  # other settings of the same pool
+        n = r["nets"][v["net"]]
+        out[name] = best(pool + n["fits"], np.array(n["prob"]), v["weight"], v["margin"])
+    if "page" in r:  # the browser's port, its own search on the same bearings
+        out["page"] = {"spans": r["page"]["spans"], "err": [r["page"]["err"], np.nan, np.nan]}
     out["told"] = r["told"]
     return out
 
@@ -227,7 +300,9 @@ def read(a: argparse.Namespace) -> None:
     S: dict[str, list[dict]] = {}
     for split, v in plan["splits"].items():
         raw = sorted(data.get(split, []), key=lambda r: r["ordinal"])
-        if [r["ordinal"] for r in raw] != list(range(v["periods"])):
+        # real periods with more derived manoeuvres than the search may declare are left out
+        want = [r["ordinal"] for r in raw] if "real" in v and raw else list(range(v["periods"]))
+        if [r["ordinal"] for r in raw] != want:
             raise SystemExit(f"{split}: {len(raw)} periods, the plan has {v['periods']}")
         lines.append(f"\n## {v['title']}: {len(raw)} periods\n")
         unanswered = sum(r["ctl"] is None for r in raw)
@@ -249,6 +324,19 @@ def read(a: argparse.Namespace) -> None:
         sec = {k: [r["took"][k] for r in raw] for k in raw[0]["took"]}
         lines.append("\nSeconds a period, median and longest: " + "; ".join(
             f"{k} {np.median(s):.1f}, {max(s):.0f}" for k, s in sec.items()) + ".")  # fmt: skip
+    if plan.get("page"):
+        lines += ["\n## The page's 90% bands (share of display times holding the truth)\n",
+                  "| split | periods | range | 50% range band | course | speed |", "|" + "---|" * 6]  # fmt: skip
+        res["bands"] = {}
+        for split, v in plan["splits"].items():
+            got = [r["page"]["res"]["search"] for r in data[split] if "page" in r]
+            if not got:
+                continue
+            c = {k: share(np.array([g[k] for g in got])) for k in ("range", "range50", "course",
+                                                                  "speed")}  # fmt: skip
+            res["bands"][split] = c
+            lines.append(f"| {split} | {len(got)} | " + " | ".join(
+                f"{u['share']:.3f} [{u['lo']:.3f}, {u['hi']:.3f}]" for u in c.values()) + " |")  # fmt: skip
     lines += ["\n## Paired by period (above 1: the second system is better)\n",
               "| split | first ÷ second | range | median | better / 2x better / 2x worse | trimmed |"
               " course | speed |", "|" + "---|" * 8]  # fmt: skip

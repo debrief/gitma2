@@ -50,6 +50,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync
+      - name: The page's own code needs its runtime
+        run: cd conformance/onnx && npm ci
       - name: Run
         run: |
           set -o pipefail
