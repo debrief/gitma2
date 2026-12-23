@@ -7,8 +7,9 @@ name: CPU training (free runners)
 # 21,000 updates; each segment resumes from the one before, and a chain that completes early
 # passes its state down the rest. A failed link is repaired by re-running the failed job: the
 # states are kept as artifacts for 14 days. The bank of real target tracks is
-# rebuilt here from the raw AIS rows (aisbank.yml's steps; the mix file refuses a bank whose
-# digest differs). Results: results/cputrain-<name>-<run id>, in gputrain's layout, so the same
+# rebuilt here from the raw AIS rows (aisbank.yml's steps). A rebuild differs from the first
+# bank in its last bits, so the chain trains on the bank it built (TMA2_BANK_ACCEPT) and its
+# digest goes into the results as bank.json. Results: results/cputrain-<name>-<run id>, in gputrain's layout, so the same
 # readers take it. No secrets are used.
 
 on:
@@ -96,12 +97,11 @@ jobs:
           uv run python -m tma2.real.tbank --out "$RUNNER_TEMP/banks/$BANK.npz" \
             --merge $(ls "$RUNNER_TEMP"/parts/part-*.npz | sort)
           cat "$RUNNER_TEMP/banks/$BANK.npz.json"
-          rm "$RUNNER_TEMP/banks/$BANK.npz.json"
       - uses: actions/upload-artifact@v4
         with:
           name: bank
           path: ${{ runner.temp }}/banks
-          retention-days: 5
+          retention-days: 30
   seg1:
     needs: [days, bank]
     uses: ./.github/workflows/cputrain-segment.yml
@@ -315,6 +315,7 @@ jobs:
           mkdir -p "$OUT"
           cp "$RUNNER_TEMP/out/run.json" "$RUNNER_TEMP/out/checkpoint.safetensors" "$OUT/"
           cp "configs/regress/$NAME.json" "$OUT/plan.json"
+          cp "$RUNNER_TEMP/out/bank.json" "$OUT/bank.json"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           BR="results/cputrain-$NAME-${{ github.run_id }}"

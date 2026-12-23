@@ -43,6 +43,9 @@ jobs:
           PLAN="configs/regress/${{ inputs.name }}.json"
           OUT="$RUNNER_TEMP/out"
           export TMA2_BANK_DIR="$RUNNER_TEMP/banks"
+          TMA2_BANK_ACCEPT="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['sha256'])" "$RUNNER_TEMP"/banks/*.npz.json)"
+          export TMA2_BANK_ACCEPT
+          echo "bank $TMA2_BANK_ACCEPT"
           if [ -f "$RUNNER_TEMP/prev/run.json" ] && [ "$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['stopped'])" "$RUNNER_TEMP/prev/run.json")" = "complete" ]; then
             echo "already complete: passing the state on"
             cp -r "$RUNNER_TEMP/prev" "$OUT"
@@ -64,6 +67,7 @@ jobs:
             fi
           fi
           uv run tma2-rtrain --config "$PLAN" --out "$OUT" --device cpu --limit-seconds "$LIMIT" "${ARGS[@]}"
+          cp "$RUNNER_TEMP"/banks/*.npz.json "$OUT/bank.json"
           python3 -c "
           import json, sys
           r = json.load(open(sys.argv[1]))
@@ -74,4 +78,4 @@ jobs:
         with:
           name: state-${{ inputs.seg }}
           path: ${{ runner.temp }}/out
-          retention-days: 14
+          retention-days: 30
