@@ -1,0 +1,151 @@
+name: CPU training (free runners)
+
+# Owner 2026-12-23: "if it's just a small training task, how about doing it in CI?" A short
+# fine-tune on GitHub's four-core runners, nothing spent: push `cputrain/<name>` with a plan
+# configs/regress/<name>.json (as gputrain's, without Modal). Timed at about 24 s an update of
+# 256 periods for the six-layer model, so a chain of four segments of 5 h 10 min holds about
+# 3,000 updates; each segment resumes from the one before. The bank of real target tracks is
+# rebuilt here from the raw AIS rows (aisbank.yml's steps; the mix file refuses a bank whose
+# digest differs). Results: results/cputrain-<name>-<run id>, in gputrain's layout, so the same
+# readers take it. No secrets are used.
+
+on:
+  push:
+    branches: ["cputrain/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cputrain-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  AIS_BRANCH: results/ais-47708696021
+  CHUNKS: 8
+  BANK: ais-train
+
+jobs:
+  days:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.d.outputs.chunks }}
+      name: ${{ steps.d.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - id: d
+        run: |
+          set -euo pipefail
+          NAME="${GITHUB_REF_NAME#cputrain/}"
+          test -f "configs/regress/$NAME.json"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          git fetch -q --depth 1 origin "$AIS_BRANCH"
+          git checkout FETCH_HEAD -- real/ais-sprint
+          uv run python -c "
+          import json
+          from tma2.real.split import days
+          d = [p.name[:10] for p in days('train', source='sprint')]
+          n = int('$CHUNKS')
+          print('chunks=' + json.dumps([','.join(d[i::n]) for i in range(n)]))" >> "$GITHUB_OUTPUT"
+  part:
+    needs: days
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      matrix:
+        days: ${{ fromJSON(needs.days.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: Build
+        run: |
+          set -euo pipefail
+          git fetch -q --depth 1 origin "$AIS_BRANCH"
+          git checkout FETCH_HEAD -- real/ais-sprint
+          mkdir -p "$RUNNER_TEMP/parts"
+          N=$(echo "${{ matrix.days }}" | md5sum | cut -c1-8)
+          uv run python -m tma2.real.tbank --split train --source sprint --days "${{ matrix.days }}" \
+            --out "$RUNNER_TEMP/parts/part-$N.npz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/parts
+          retention-days: 3
+  bank:
+    needs: part
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/parts
+      - name: Merge
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/banks"
+          uv run python -m tma2.real.tbank --out "$RUNNER_TEMP/banks/$BANK.npz" \
+            --merge $(ls "$RUNNER_TEMP"/parts/part-*.npz | sort)
+          cat "$RUNNER_TEMP/banks/$BANK.npz.json"
+          rm "$RUNNER_TEMP/banks/$BANK.npz.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bank
+          path: ${{ runner.temp }}/banks
+          retention-days: 5
+  seg1:
+    needs: [days, bank]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: 1
+  seg2:
+    needs: [days, seg1]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: 2
+  seg3:
+    needs: [days, seg2]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: 3
+  seg4:
+    needs: [days, seg3]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: 4
+  publish:
+    needs: [days, seg4]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: state-4
+          path: ${{ runner.temp }}/out
+      - name: Push the results branch
+        run: |
+          set -euo pipefail
+          NAME="${{ needs.days.outputs.name }}"
+          OUT="experiments/gputrain-runs/$NAME-${{ github.run_id }}"
+          mkdir -p "$OUT"
+          cp "$RUNNER_TEMP/out/run.json" "$RUNNER_TEMP/out/checkpoint.safetensors" "$OUT/"
+          cp "configs/regress/$NAME.json" "$OUT/plan.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BR="results/cputrain-$NAME-${{ github.run_id }}"
+          git checkout --orphan "$BR"
+          git rm -rq --cached .
+          git add -f "$OUT"
+          git commit -qm "experiments: CPU training $NAME (run ${{ github.run_id }}, ${{ github.sha }})"
+          git push origin "$BR"

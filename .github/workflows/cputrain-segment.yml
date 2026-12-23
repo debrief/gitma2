@@ -1,0 +1,73 @@
+name: CPU training segment (reusable)
+
+# One link of cputrain.yml's chain: resume from the previous segment's state (or start from the
+# plan's init checkpoint), train on the runner's four cores for at most LIMIT seconds, and hand
+# the state on as an artifact. A chain that has already completed is passed through untouched.
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        required: true
+        type: string
+      seg:
+        required: true
+        type: number
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      LIMIT: "18600"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - uses: actions/download-artifact@v4
+        with:
+          name: bank
+          path: ${{ runner.temp }}/banks
+      - uses: actions/download-artifact@v4
+        if: inputs.seg > 1
+        with:
+          name: state-${{ inputs.seg - 1 }}
+          path: ${{ runner.temp }}/prev
+      - name: Train
+        run: |
+          set -euo pipefail
+          PLAN="configs/regress/${{ inputs.name }}.json"
+          OUT="$RUNNER_TEMP/out"
+          export TMA2_BANK_DIR="$RUNNER_TEMP/banks"
+          if [ -f "$RUNNER_TEMP/prev/run.json" ] && [ "$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['stopped'])" "$RUNNER_TEMP/prev/run.json")" = "complete" ]; then
+            echo "already complete: passing the state on"
+            cp -r "$RUNNER_TEMP/prev" "$OUT"
+            exit 0
+          fi
+          ARGS=()
+          if [ -f "$RUNNER_TEMP/prev/state.pt" ]; then
+            ARGS=(--resume "$RUNNER_TEMP/prev")
+          else
+            read -r IB ID IS <<< "$(python3 -c "
+          import json, sys
+          i = json.load(open(sys.argv[1])).get('init_from') or {}
+          print(i.get('branch', '-'), i.get('dir', '-'), i.get('sha256', '-'))" "$PLAN")"
+            if [ "$IB" != "-" ]; then
+              git fetch -q origin "$IB"
+              git show "FETCH_HEAD:$ID/checkpoint.safetensors" > "$RUNNER_TEMP/init.safetensors"
+              echo "$IS  $RUNNER_TEMP/init.safetensors" | sha256sum -c -
+              ARGS=(--init "$RUNNER_TEMP/init.safetensors")
+            fi
+          fi
+          uv run tma2-rtrain --config "$PLAN" --out "$OUT" --device cpu --limit-seconds "$LIMIT" "${ARGS[@]}"
+          python3 -c "
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          print(r['stopped'], r['updates'], 'updates')
+          for v in r['validation'][-3:]:
+              print(v)" "$OUT/run.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: state-${{ inputs.seg }}
+          path: ${{ runner.temp }}/out
+          retention-days: 5
