@@ -6,5 +6,6 @@
 - [x] T004 Development run on spent seed 341 with `ctl` beside (tuning readings:
   `experiments/20261223-splitter-dev2/`)
 - [ ] T005 Kill rule read on the two fine-tuned networks
-- [ ] T006 Plan, decision record, `registration.json`; then seed 412, scored once
+- [ ] T006 Plan, decision record, `registration.json` (done: `experiments/20261223-splitter-decision/`);
+  then seed 412, scored once
 - [ ] T007 If a candidate passes: port, checks against Python, fan display, posts
