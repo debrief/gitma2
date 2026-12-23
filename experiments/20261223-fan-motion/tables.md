@@ -1,4 +1,4 @@
-# Tables (by `scripts/research/fan_bands.mjs read` on `data/`)
+# Tables (by `scripts/research/fan_bands.mjs read` on `rows/`)
 
 ## Choosing periods (real AIS, ordinals 0 to 59), gains up to 2 and the AIS model
 

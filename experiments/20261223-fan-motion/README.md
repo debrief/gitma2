@@ -2,7 +2,7 @@
 
 Owner 2026-12-23: "what about the real motion model, is there an existing one we can reuse?",
 then "Try both, compare". Development only: used real periods, nothing registered, nothing
-trained, nothing spent, no seed. `tables.md` holds every table; `data/` the per-period rows;
+trained, nothing spent, no seed. `tables.md` holds every table; `rows/` the per-period rows;
 `rule.md` the rule for the drift's strength, written before the settings above 2 were read.
 
 **The problem.** The display's bands are 400 tracks drawn from the turn search. Each track is
