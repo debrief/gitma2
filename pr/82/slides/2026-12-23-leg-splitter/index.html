@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Spec 055 slides (site/docs/process/reporting.md). Figures: scripts/research/split_charts.py. -->
+<!-- Spec 055 slides (site/docs/process/reporting.md). Figures: scripts/research/split_charts.py and split_example_charts.py. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -43,6 +43,30 @@
           <h2>It passed on fresh data</h2>
           <img src="../../img/2026-12-23-leg-splitter/splitters.svg" alt="Turns found and invented by four splitters" style="width: 92%" />
           <p class="small">Median range error 37% before, 5.4% now; ctl 5.9%. Level with ctl (1.06 [0.94, 1.19]), not better, in about 4 s a period against 29 s. Search alone failed its line. <code>experiments/20261223-splitter-fresh/</code></p>
+        </section>
+
+        <section>
+          <h2>Example 1: it finds all three turns</h2>
+          <img src="../../img/2026-12-23-leg-splitter/example-usual.svg" alt="Track plot and timeline: ownship course and speed, bearings, target course, and turns found, all three true turns found" style="width: 94%; margin: 0" />
+          <p class="small">The second turn is made while ownship turns and the bearings are lost, and it is still found. The last turn is found, but read as smaller than it was.</p>
+        </section>
+
+        <section>
+          <h2>Example 2: where it loses</h2>
+          <img src="../../img/2026-12-23-leg-splitter/example-loses.svg" alt="Track plot and timeline: the true turn missed and one invented during an ownship turn" style="width: 94%; margin: 0" />
+          <p class="small">It misses the true turn and puts one inside ownship's own turn, where there are no bearings to contradict it. It does mark it "cannot tell". The worst of 46 periods against the old splitter.</p>
+        </section>
+
+        <section>
+          <h2>Example 3: a steady target given a turn</h2>
+          <img src="../../img/2026-12-23-leg-splitter/example-steady.svg" alt="Track plot and timeline: a steady target given a small turn marked cannot tell" style="width: 94%; margin: 0" />
+          <p class="small">A turn of a few degrees that is not there, marked "cannot tell". This happened on 2 of these 24 steady targets.</p>
+        </section>
+
+        <section>
+          <h2>Example 4: messy bearings</h2>
+          <img src="../../img/2026-12-23-leg-splitter/example-messy.svg" alt="Track plot and timeline with all four bearing errors: the true turn found and one invented" style="width: 94%; margin: 0" />
+          <p class="small">Wild, correlated and biased bearings with a slow error. The old splitter invents four turns and collapses onto ownship. The new one finds the turn, but invents another and is sure of it.</p>
         </section>
 
         <section>

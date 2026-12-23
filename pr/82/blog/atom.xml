@@ -21,13 +21,18 @@ bearings do not decide.</p>
 <p><strong>Turns found and invented</strong>: 250 fresh periods with bearings lost during and after each ownship
 turn. The new splitter finds 374 of 492 turns and invents 38; the display's old one found 228 and
 invented 127. It is level with <code>ctl</code>, the standing control.</p>
+<p><strong>Four examples</strong>: for each period, a track plot beside a timeline of ownship's course and speed, the
+bearings, the target's course, and the turns that were true, found by the old splitter and found by
+the new one. The periods were picked by a rule printed on each figure: the median gain, the worst
+loss, a steady target given a turn, and the median with all four bearing errors. They come from
+development data (used seed 341), not the fresh test.</p>
 <p><strong>When to believe a turn</strong>: the share of stated turns that were real, by how far the best history
 with the turn is ahead of the best one without it. The line for "cannot tell" was read from this
 same data after scoring.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
-<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">python scripts/research/split_charts.py --out-dir site/static/img/2026-12-23-leg-splitter</span><br></div></code></pre></div></div>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">python scripts/research/split_charts.py --out-dir site/static/img/2026-12-23-leg-splitter</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">python scripts/research/split_example_charts.py --out-dir site/static/img/2026-12-23-leg-splitter</span><br></div></code></pre></div></div>
 <p>The records are <code>experiments/20261223-splitter-fresh/</code> (<code>tables.md</code>, <code>turn-doubt.md</code>,
-<code>browser-port.md</code>).</p>
+<code>browser-port.md</code>) and <code>experiments/20261223-splitter-examples/</code>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
 <ul>
 <li class="">The fan's course band is a little narrow on turning targets (the 90% band holds 82 to 84%). The
