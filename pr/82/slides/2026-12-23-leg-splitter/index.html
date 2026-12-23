@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- Spec 055 slides (site/docs/process/reporting.md). Figures: scripts/research/split_charts.py. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A better leg splitter for the fan display</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 26px; }
+      .reveal h2 { font-size: 1.3em; text-transform: none; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal ul { font-size: 0.85em; }
+      .reveal li { margin: 0.15em 0; }
+      .reveal table { font-size: 0.6em; }
+      .reveal table td, .reveal table th { padding: 0.25em 0.45em; }
+      .reveal .good { color: #1a7f37; font-weight: bold; }
+      .reveal .bad { color: #b42318; font-weight: bold; }
+      .reveal .tag { display: inline-block; font-size: 0.55em; padding: 0.05em 0.4em; border-radius: 0.3em; background: #eef; color: #335; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.6em">A better leg splitter</h1>
+          <p>Finding when the target turned, from bearings alone, behind the fan display</p>
+          <p class="small">2026-12-23 · gitma2 · spec 055 · time-late mode · simulated tracks</p>
+        </section>
+
+        <section>
+          <h2>How it works</h2>
+          <ol style="font-size: 0.85em">
+            <li><b>Search whole histories.</b> Add, remove or change one turn at a time. Fit every history with a prior on how targets manoeuvre, and score it by its evidence.</li>
+            <li><b>Ask the learned model.</b> Spec 016's network, unchanged, proposes three more histories and has a small say in the scores.</li>
+            <li><b>Keep the best</b>, and compare it with the best history that lacks each turn. If that one is nearly as good, the turn is marked "cannot tell".</li>
+          </ol>
+          <p class="small">The display's old splitter added instant turns while the fit improved by a fixed amount. It had no idea of how targets behave.</p>
+        </section>
+
+        <section>
+          <h2>It passed on fresh data</h2>
+          <img src="../../img/2026-12-23-leg-splitter/splitters.svg" alt="Turns found and invented by four splitters" style="width: 92%" />
+          <p class="small">Median range error 37% before, 5.4% now; ctl 5.9%. Level with ctl (1.06 [0.94, 1.19]), not better, in about 4 s a period against 29 s. Search alone failed its line. <code>experiments/20261223-splitter-fresh/</code></p>
+        </section>
+
+        <section>
+          <h2>When to believe a turn</h2>
+          <img src="../../img/2026-12-23-leg-splitter/doubt.svg" alt="Share of stated turns that are real, by lead" style="width: 92%" />
+          <p class="small">On steady targets all 32 invented turns (clean bearings or bearings lost) fell on the "cannot tell" side. The line at 5 was read off this seed afterwards, so it is not a tested claim. With messy bearings it does not separate real turns from false ones.</p>
+        </section>
+
+        <section>
+          <h2>What is on the page</h2>
+          <ul>
+            <li>Orange bands in every strip: when each turn may have happened. Dashed with a "?": cannot tell.</li>
+            <li>One choice drops the doubtful turns, so you can see whether they matter.</li>
+            <li>The true turns stay hidden until you tick "truth".</li>
+            <li>The search also joins the page's list of leg splitters.</li>
+          </ul>
+          <p class="small">The page runs a JavaScript port of the tested Python. On 100 development periods, 90 gave the same history; most of the rest are near-ties, and the totals are level. <code>browser-port.md</code></p>
+        </section>
+
+        <section>
+          <h2>Not achieved</h2>
+          <ul>
+            <li><b>The fan's range bands are too narrow when the target turns.</b> Better legs halve the median range error (18% to 9%), but the 90% band held the truth only 56% of the time, and 65% with the true legs.</li>
+            <li>Messy bearings: half the turns found, almost as many invented.</li>
+            <li>Steady targets get a turn about once in ten periods; the old splitter never did that.</li>
+            <li>One simulator, whose habits the search's prior knows. No real tracks. No panel has reviewed the test record.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Next</h2>
+          <ul>
+            <li><b>Recommended:</b> draw the bands from the search's own fits over its best histories, and check their coverage on development data. Free.</li>
+            <li>From 1 January: finish the two part-trained networks and judge them by the rule written before launch.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>

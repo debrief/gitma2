@@ -88,7 +88,7 @@ export function smoothedBearing(z, valid = allValid(z.length)) {
 }
 
 // np.interp at integer rows k over knots `xs` (ascending) with values `ys`
-function interp(n, xs, ys) {
+export function interp(n, xs, ys) {
   const out = new Float64Array(n);
   let j = 0;
   for (let k = 0; k < n; k++) {

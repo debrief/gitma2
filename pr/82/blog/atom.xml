@@ -2,10 +2,50 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://debrief.github.io/gitma2/pr/82/blog</id>
     <title>TMA via ML, second attempt Blog</title>
-    <updated>2026-12-17T12:00:00.000Z</updated>
+    <updated>2026-12-23T12:00:00.000Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <link rel="alternate" href="https://debrief.github.io/gitma2/pr/82/blog"/>
     <subtitle>TMA via ML, second attempt Blog</subtitle>
+    <entry>
+        <title type="html"><![CDATA[Slides: a better leg splitter behind the fan display]]></title>
+        <id>https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides</id>
+        <link href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides"/>
+        <updated>2026-12-23T12:00:00.000Z</updated>
+        <summary type="html"><![CDATA[The demonstrator's fan display now finds the target's turns with a search over whole manoeuvre]]></summary>
+        <content type="html"><![CDATA[<p>The demonstrator's fan display now finds the target's turns with a search over whole manoeuvre
+histories, helped by an already trained network. It passed a check on fresh simulated data whose
+rules were written beforehand. Turns are drawn as intervals, and marked "cannot tell" where the
+bearings do not decide.</p>
+<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/82/slides/2026-12-23-leg-splitter/index.html" title="Slides: 2026-12-23-leg-splitter" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/82/slides/2026-12-23-leg-splitter/index.html">open it full screen</a>.</figcaption></figure>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
+<p><strong>Turns found and invented</strong>: 250 fresh periods with bearings lost during and after each ownship
+turn. The new splitter finds 374 of 492 turns and invents 38; the display's old one found 228 and
+invented 127. It is level with <code>ctl</code>, the standing control.</p>
+<p><strong>When to believe a turn</strong>: the share of stated turns that were real, by how far the best history
+with the turn is ahead of the best one without it. The line for "cannot tell" was read from this
+same data after scoring.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">python scripts/research/split_charts.py --out-dir site/static/img/2026-12-23-leg-splitter</span><br></div></code></pre></div></div>
+<p>The records are <code>experiments/20261223-splitter-fresh/</code> (<code>tables.md</code>, <code>turn-doubt.md</code>,
+<code>browser-port.md</code>).</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
+<ul>
+<li class="">The fan's 90% range band is too narrow when the target turns: it held the truth 56% of the time
+on the legs found, and 65% on the true legs.</li>
+<li class="">With wild, correlated and biased bearings the splitter finds half the turns and invents almost as
+many, and the "cannot tell" mark does not help.</li>
+<li class="">A steady target is given a turn about once in ten periods, usually marked "cannot tell".</li>
+<li class="">No real tracks, and no panel review of the test record.</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/23/leg-splitter-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
+<ul>
+<li class="">Recommended: draw the bands from the search's own fits and check their coverage.</li>
+<li class="">From 1 January: finish the two part-trained networks and judge them by the rule written before
+launch.</li>
+</ul>]]></content>
+        <category label="slides" term="slides"/>
+        <category label="spec-055" term="spec-055"/>
+    </entry>
     <entry>
         <title type="html"><![CDATA[Slides: real ship motion and track regions, recommendations]]></title>
         <id>https://debrief.github.io/gitma2/pr/82/blog/2026/12/17/ais-gains-regions-slides</id>
@@ -1357,53 +1397,5 @@ declaration was offered and not chosen.</li>
 </ul>]]></content>
         <category label="slides" term="slides"/>
         <category label="spec-044" term="spec-044"/>
-    </entry>
-    <entry>
-        <title type="html"><![CDATA[Slides: the time-late control under bearing errors, and a learned proposer]]></title>
-        <id>https://debrief.github.io/gitma2/pr/82/blog/2026/12/01/robust-likelihood-slides</id>
-        <link href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/01/robust-likelihood-slides"/>
-        <updated>2026-12-01T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[Spec 045 put three bearing-error models inside ctl's search (a whitened correlated error, a]]></summary>
-        <content type="html"><![CDATA[<p>Spec 045 put three bearing-error models inside <code>ctl</code>'s search (a whitened correlated error, a
-Huber density and a slow bias), each tuned on its own declaration first. By the plan's rule
-none goes forward: <code>ctl</code>'s wild-bearing editing and widened sd already take what they offer,
-and the bias model harms. Beside it, spec 016's trained model as a start of the search gave no
-accuracy, only speed, and the owner held the GPU spend. <code>ctl</code> stands unchanged.
-<a class="" href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/01/robust-likelihood-kickoff">Kickoff</a>.</p>
-<figure style="margin:1.5rem 0"><div style="position:relative;width:100%;padding-bottom:56.25%"><iframe src="/gitma2/pr/82/slides/2026-12-01-robust-likelihood/index.html" title="Slides: 2026-12-01-robust-likelihood" loading="lazy" allowfullscreen="" style="position:absolute;inset:0;width:100%;height:100%;border:1px solid var(--ifm-color-emphasis-300);border-radius:6px"></iframe></div><figcaption style="font-size:0.85rem;margin-top:0.4rem">Use the arrow keys inside the deck, or <a href="https://debrief.github.io/gitma2/pr/82/slides/2026-12-01-robust-likelihood/index.html">open it full screen</a>.</figcaption></figure>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-the-figures-show">What the figures show<a href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/01/robust-likelihood-slides#what-the-figures-show" class="hash-link" aria-label="Direct link to What the figures show" title="Direct link to What the figures show" translate="no">​</a></h2>
-<p><strong>ctl ÷ variant in range</strong> (spent seed 341, 48 periods a split, each variant at its own
-declaration fixed on seed 340): whitening is level everywhere (0.943 [0.704, 1.222] on
-correlated errors, where alone it differs from <code>ctl</code>); Huber 1.159 [0.964, 1.423] with 2%
-outliers and 0.861 [0.730, 1.008] on clean Annex B data; the bias model 0.558 [0.402, 0.757] on
-held course. The rule asks for a pooled mismatch gain of 1.05 with no harm on Annex B or held
-course; only whitening passes the harm screen, at 0.998.</p>
-<p><strong>The learned proposer</strong> (same seed, periods 96 to 143): adding the model's start to <code>ctl</code>'s two
-starts finds more evidence in 2 to 5 periods of 48 and no more accuracy (0.957 [0.914, 0.991] on
-Annex B); the model's start alone is level and 2 to 5 times faster, but a weaker start under the
-busier manoeuvre statistics (13 of 48 periods short of <code>ctl</code>'s evidence).</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="critical-reading">Critical reading<a href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/01/robust-likelihood-slides#critical-reading" class="hash-link" aria-label="Direct link to Critical reading" title="Direct link to Critical reading" translate="no">​</a></h2>
-<ul>
-<li class="">Whitening switches on at the same correlated share as <code>ctl</code>'s widening, so outside the
-correlated split the two are the same system; the null there is no surprise.</li>
-<li class="">Huber and editing do the same job; with editing in front, Huber has little left to do, and
-without it (<code>huber-raw</code>) it is no different.</li>
-<li class="">The bias explanation (confounded with range) is a reading; the stored bias estimates can test
-it.</li>
-<li class="">48 periods a split and one seed: differences under about 15% are not separable at this size.</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="reproducing-the-figures">Reproducing the figures<a href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/01/robust-likelihood-slides#reproducing-the-figures" class="hash-link" aria-label="Direct link to Reproducing the figures" title="Direct link to Reproducing the figures" translate="no">​</a></h2>
-<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#bfc7d5;--prism-background-color:#292d3e"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#bfc7d5;background-color:#292d3e"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/tlr_rescore.py &lt;results branch record&gt; experiments/20261201-tl12r-tune/summary.json experiments/20261201-tl12r-dev</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/tlr_tables.py experiments/20261201-tl12r-dev</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/tlp_tables.py experiments/20261201-tlp-dev</span><br></div><div class="token-line" style="color:#bfc7d5"><span class="token plain">uv run python scripts/research/tl12r_charts.py --out-dir site/static/img/2026-12-01-robust-likelihood</span><br></div></code></pre></div></div>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="not-achieved">Not achieved<a href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/01/robust-likelihood-slides#not-achieved" class="hash-link" aria-label="Direct link to Not achieved" title="Direct link to Not achieved" translate="no">​</a></h2>
-<ul>
-<li class="">No registered comparison on fresh seeds; 378 and 379 are claimed and unused.</li>
-<li class="">No GPU training (owner's choice after the proposer check).</li>
-</ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="next">Next<a href="https://debrief.github.io/gitma2/pr/82/blog/2026/12/01/robust-likelihood-slides#next" class="hash-link" aria-label="Direct link to Next" title="Direct link to Next" translate="no">​</a></h2>
-<ul>
-<li class="">Step (c) of the owner's programme: an uncertainty that can be shown.</li>
-</ul>]]></content>
-        <category label="slides" term="slides"/>
-        <category label="spec-045" term="spec-045"/>
     </entry>
 </feed>

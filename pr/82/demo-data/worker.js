@@ -5,10 +5,11 @@
 // In:  {type: "init", ortBase, models: {"tl-layer", "tlm-s1", "tlm-s2", "tlm-s3", "c-layer"}}  (URLs)
 //      {type: "solve", id, solver, splitter, problem}
 //      {type: "compare", id, solver, splitters: [names], problem}  (spec 036)
+//      {type: "split", id, splitter, problem}  (the fan display: a splitter alone)
 //      {type: "cancel", id}
 // Out: {type: "ready"} | {type: "solved", id, solution} | {type: "progress", id, stage, ...}
 //      | {type: "compared-one", id, splitter, solution} | {type: "compared", id}
-//      | {type: "error", id, message}
+//      | {type: "split", id, splitter, spans, message, runtime_ms} | {type: "error", id, message}
 //
 // Spec 036: a solver that accepts knots first runs the leg splitter; only the "truth" splitter is
 // given the problem's true manoeuvre spans.
@@ -93,6 +94,15 @@ self.onmessage = async (ev) => {
       const post = (p) => self.postMessage({ type: "progress", id: msg.id, ...p });
       const solution = await splitAndSolve(msg.solver, msg.splitter, msg.problem, context(msg.id, post));
       self.postMessage({ type: "solved", id: msg.id, solution });
+    }
+    if (msg.type === "split") {
+      // the fan display's own legs: a splitter alone, never told the truth
+      const post = (p) => self.postMessage({ type: "progress", id: msg.id, ...p });
+      const splitter = splitterByName(msg.splitter);
+      const given = splitter.info.told_truth ? msg.problem : { ...msg.problem, knots: [] };
+      const split = await splitter.split(given, context(msg.id, post));
+      self.postMessage({ type: "split", id: msg.id, splitter: splitter.info.name, spans: split.spans, message: split.message, runtime_ms: split.runtime_ms });
+      return;
     }
     if (msg.type === "compare") {
       for (const name of msg.splitters) {
