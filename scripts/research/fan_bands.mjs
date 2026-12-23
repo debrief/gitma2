@@ -3,7 +3,8 @@
 //   node scripts/research/fan_bands.mjs read <part.json>...
 // Range: at every display row. Course and speed: given the true range at the reference time, as the
 // strips show them given the analyst's. "legs": the profile on the legs found (the bands before);
-// "search": the turn search's own tracks, softened (SOFTEN) and at face value.
+// "search": the turn search's own tracks, softened (SOFTEN), softened by 3 (the first repair) and
+// at face value.
 import { readFileSync, writeFileSync } from "node:fs";
 import { network } from "../../conformance/onnx/evidence_lib.mjs";
 import * as E from "../../site/static/demo-data/js/evidence.js";
@@ -13,6 +14,13 @@ const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
 const median = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const held = (v, q, lo = 0, hi = 4) => +(v >= q[lo] && v <= q[hi]);
+
+// FAN_GRID=1: the settings tried for the bands (softening of scores; the spread of each history's
+// fit scaled, or scaled by `tail` for a `share` of tracks)
+const W = (scale, share = 0, tail = 1) => ({ scale, share, tail });
+const GRID = process.env.FAN_GRID
+  ? [3, 6, 12].flatMap((s) => [W(1), W(1.3), W(1.6), W(1, 0.2, 2.5), W(1, 0.3, 3), W(1.3, 0.2, 3)].map((w) => [`s${s} k${w.scale} h${w.share}x${w.tail}`, s, w]))
+  : [["search", E.SOFTEN, E.WIDEN], ["search, softened by 3", 3, E.WIDEN], ["search, face value", 1, E.WIDEN]];
 
 async function run(file, out) {
   const rows = [];
@@ -34,8 +42,8 @@ async function run(file, out) {
     });
     const leg = m.dispT.map((x) => m.d.legOf(x));
     const res = { legs: score(m.rangeBands.q, (j) => kb.course[leg[j]], (j) => kb.speed[leg[j]]) };
-    for (const [name, soften] of [["search", E.SOFTEN], ["search, face value", 1]]) {
-      const b = F.drawBands(m, E.drawTracks(r.problem, r.judged, 400, soften));
+    for (const [name, soften, widen] of GRID) {
+      const b = F.drawBands(m, E.drawTracks(r.problem, r.judged, 400, soften, widen));
       const g = m.disp.map((_, j) => F.givenRange(b, j, Rtrue)), qc = g.map((x) => F.bandOf(x.course)), qs = g.map((x) => F.bandOf(x.speed));
       res[name] = score(b.q, (j) => qc[j], (j) => qs[j]);
     }

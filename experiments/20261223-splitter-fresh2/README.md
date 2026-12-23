@@ -96,5 +96,6 @@ periods regenerated and one added where the margin decides (`man2L-40`).
 ## Not done
 
 The retrained networks (Modal, from 1 January; their check takes seed 414). A rule for correlated
-error. Any remedy for the bands on real motion or for their shortfall on turning targets. The
+error. Any remedy for the bands on real motion. (The bands' shortfall on turning targets was
+then repaired in development: `../20261223-fan-bands/`, "The second repair".) The
 "cannot tell" line of 5 was read at the old weight and is not re-read.

@@ -2245,6 +2245,13 @@ band on fresh periods: 0.85 to 0.86 on turning targets (development said 0.92 to
 0.95 steady, 0.78 all four errors, 0.56 on real tracks (course 0.42): not probabilities on real
 motion. The page's JavaScript equals Python at the built setting (1.00 to 1.02; 0.92 on real tracks
 with bearings lost, not run down); the tuned port is checked on six golden periods only.
+Bands' second repair (development, `experiments/20261223-fan-bands/` "The second repair";
+`scripts/research/fan_cases.py`, `fan_grid_tables.py`): `SOFTEN` 3 to 12, chosen by a rule on seed
+412's turning targets from 18 settings (scaling each history's spread instead over-fills the 50%
+band) and checked on 348 periods of seed 413 that did not choose it: 90% range band 0.89
+[0.86, 0.93] on turning targets (0.85), speed 0.90 (0.78), course 0.87 (0.82), all four errors
+0.87, half-width × ÷ 1.19 (1.14); real tracks 0.72 range and 0.56 course, still not
+probabilities. Not checked on a fresh seed.
 **Built** (`site/static/demo-data/js/evidence.js`, splitter `evidence`, schema 0.42.0): a JavaScript
 port, checked by its decisions (`conformance/onnx/evidence_node.mjs`, golden periods from
 `evidence_golden.py`; `browser-port.md`: 90 of 100 periods the same history, totals level). The fan
