@@ -3,6 +3,7 @@ model, training, the read-outs and the export check."""
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import subprocess
@@ -509,3 +510,77 @@ def test_extra_overlays_leave_older_mixes_and_the_first_draws_alone() -> None:
     cfg = RegressorConfig(**plan["config"])
     assert cfg.init_sha256 == plan["init_from"]["sha256"] and cfg.manoeuvre_weight == 1.0
     assert plan["segments"] == 1 and plan["segment_limit_seconds"] <= 16200
+
+
+def _lost(x: pdata.PeriodTensors) -> np.ndarray:
+    return x.mask & (x.f[..., 4] == 0)
+
+
+def test_ownship_block_adds_turns_and_loses_bearings() -> None:
+    """The leg-splitter mix (2026-12-23): the ``ownship`` block draws from its own sub-stream,
+    keeps the target, the ownship's speed and the bearing noise, and loses the bearings of every
+    ownship turn and its tail."""
+    mix = pdata.load_mix(str(ROOT / "configs/regress/split-mix.json"))
+    raw = {k: v for k, v in mix.raw.items() if k != "ownship"}
+    plain = dataclasses.replace(mix, raw=raw)
+    cfg = _cfg(mix=str(ROOT / "configs/regress/split-mix.json"))
+    idx = np.arange(400, dtype=np.int64)
+    a, b = pdata.periods_at(cfg, plain, idx), pdata.periods_at(cfg, mix, idx)
+    seeds, _u = pdata._draws(np.uint64(cfg.stream_seed), idx)
+    plan = pdata.ownship_plan(mix, seeds)
+    loses, turns = ~np.isnan(plan[:, pdata.O_TAIL]), ~np.isnan(plan[:, pdata.O_RATE])
+    assert np.isnan(pdata.ownship_plan(plain, seeds)).all()
+    assert abs(loses.mean() - 0.5) < 0.1 and abs(turns.mean() - 0.5) < 0.1
+    for f in ("mask", "man", "first", "rows", "family", "overlay"):
+        assert np.array_equal(getattr(a, f), getattr(b, f)), f
+    same = ~loses & ~turns
+    assert same.sum() > 50 and np.array_equal(a.f[same], b.f[same])
+    assert np.array_equal(a.y[same], b.y[same])
+    only = loses & ~turns  # the path is untouched; only validity and the bearing features move
+    assert not (_lost(a)[only] & ~_lost(b)[only]).any()
+    more = _lost(b).sum(1) - _lost(a).sum(1)
+    assert (more[~loses] == 0).all() and np.median(more[loses]) > 12
+    # extra turns keep every step's length (the frame turns, lengths do not)
+    step = [np.hypot(x.f[..., 2], x.f[..., 3]) for x in (a, b)]
+    assert np.allclose(step[0][turns], step[1][turns], atol=1e-3)
+    assert (np.abs(a.y[turns] - b.y[turns]).max(axis=(1, 2)) > 0.01).mean() > 0.3
+    assert np.isfinite(b.f).all() and np.isfinite(b.y).all()
+
+
+def test_extra_ownship_turns_kernel() -> None:
+    """Straight ownship north at 5 m/s: one extra turn of 90 degrees ends on an easterly course,
+    the clean bearing is the new geometry's, and a path passing too close is refused."""
+    n, dt = 400, 5.0
+    own = np.column_stack([np.zeros(n), np.arange(n) * 25.0, np.zeros(n), np.full(n, 5.0)])
+    tgt = np.tile(np.array([8000.0, 2000.0, 0.0, 0.0]), (n, 1))
+    plan = np.full(pdata.O_LEN, np.nan)
+    plan[pdata.O_RATE] = np.radians(1.0)
+    plan[pdata.O_TURNS :: 2] = 1e9
+    plan[pdata.O_TURNS + 1 :: 2] = 1.0
+    plan[pdata.O_TURNS : pdata.O_TURNS + 2] = [500.0, np.pi / 2]
+    for limit, want in ((100.0, 1), (8000.0, 0)):
+        o, clean, turns = own.copy(), np.zeros(n), np.full((8, 2), -1, dtype=np.int64)
+        assert pdata._extra_turns(plan, n, dt, 100, limit, o, tgt, clean, turns) == want
+        if not want:
+            assert np.array_equal(o, own) and not clean.any()
+            continue
+        assert turns[0].tolist() == [201, 218]
+        assert np.array_equal(o[:201, :2], own[:201, :2])
+        assert np.allclose(np.diff(o[218:, :2], axis=0), [25.0, 0.0], atol=1e-9)
+        z = np.arctan2(tgt[:, 0] - o[:, 0], tgt[:, 1] - o[:, 1])
+        assert np.allclose(np.cos(clean - z), 1.0)
+
+
+def test_leg_splitter_plans_fit_the_owners_cap() -> None:
+    """Two seeds, $8 in all (owner, 2026-12-23)."""
+    from tma2.regress.ledger import rate
+    from tma2.regress.remote import plan_limit_seconds
+
+    total = 0.0
+    for k in (1, 2):
+        plan = json.loads((ROOT / f"configs/regress/split-s{k}.json").read_text())
+        cfg = RegressorConfig(**plan["config"])
+        assert cfg.init_sha256 == plan["init_from"]["sha256"] and cfg.seed == k
+        assert cfg.mix == "configs/regress/split-mix.json" and cfg.manoeuvre_weight == 1.0
+        total += plan_limit_seconds(plan) / 3600 * rate(plan["gpu"])
+    assert total <= 8.0

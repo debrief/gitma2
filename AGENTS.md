@@ -2202,3 +2202,11 @@ starts from C″): include that start in any registered comparison. Scripts
 `scripts/research/split_{dev,fast,read,presets}.py`, `split_{joined,presets}.mjs`. Lessons: judge
 every history on the same prepared bearings (edited, widened sd) or evidences do not compare; before
 paying to retrain a network for missing inputs, impute them.
+
+055 (leg splitter: retrained network and a fresh-seed check, `specs/055-leg-splitter/`; owner
+2026-12-23, decision card "Same, plus retrain the network", Modal capped at $8; in progress).
+Mix key `ownship` in `regress/period_data.py` (further ownship turns, bearings lost in and after
+every ownship turn, own sub-stream; older mixes byte-identical); `configs/regress/split-mix.json`,
+plans `split-s1.json` and `split-s2.json` (spec 016's `tlm-s1`/`tlm-s2` trained on, 5.1 million
+periods each); kill rule written before launch: `configs/split/train-check.json`. Seeds 410 and
+411 streams, 412 test; the next fresh seed is 413.
