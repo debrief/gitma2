@@ -39,7 +39,7 @@ jobs:
         run: |
           set -o pipefail
           uvx modal volume ls gitma2-regress / | tee "$RUNNER_TEMP/vol.txt"
-          for d in $(grep -o 'ft-s[123]-[0-9]*' "$RUNNER_TEMP/vol.txt" | sort -u); do
+          for d in $(grep -oE '(ft|split)-s[123]-[0-9]*' "$RUNNER_TEMP/vol.txt" | sort -u); do
             echo "== $d"
             uvx modal volume ls gitma2-regress "/$d" || true
             uvx modal volume get gitma2-regress "/$d/run.json" "$RUNNER_TEMP/$d.json" && python3 -c "
