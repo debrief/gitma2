@@ -1,0 +1,225 @@
+{
+ "description": "Spec 055, second check: the leg splitter behind the fan display on fresh seed 413, scored once. It repeats the first check's rules for the built setting (search+net: weight 0.1, most score), tests a tuned setting (weight 0.2, the history of fewest turns within 1 of the best score) chosen on used seeds 341 and 412 (experiments/20261223-splitter-tune/), and reports what the first check left out: each bearing error alone, real AIS targets (spec 052's validation days, already used once: engagement seed 396) and the page's own JavaScript with its bands.",
+ "seed": 413,
+ "count": 1350,
+ "gh_plan": "configs/gateh/gh-a.json",
+ "settings": {
+  "steps": 12,
+  "max_manoeuvres": 10,
+  "candidates": 10
+ },
+ "networks": {
+  "net": {
+   "onnx": "site/static/demo-data/tlm-s1.onnx",
+   "sha256": "01d15b0c0aace2935cef3d5d47a1719fdacd48e182fe142fe1886d0041501fce",
+   "fill_gaps": true,
+   "thresholds": [
+    0.2,
+    0.3,
+    0.5
+   ],
+   "weight": 0.1
+  }
+ },
+ "net_alone": [
+  0.3,
+  0.5
+ ],
+ "splits": {
+  "man2L": {
+   "title": "Annex B, bearings lost in and after own turns",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": true,
+   "periods": 400
+  },
+  "man2": {
+   "title": "Annex B, clean",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 400
+  },
+  "quietL": {
+   "title": "Steady targets, bearings lost",
+   "ranges": "configs/timelate/tl-quiet-ranges.json",
+   "bearing_loss": true,
+   "periods": 400
+  },
+  "quiet": {
+   "title": "Steady targets, clean",
+   "ranges": "configs/timelate/tl-quiet-ranges.json",
+   "bearing_loss": false,
+   "periods": 150
+  },
+  "man2A": {
+   "title": "Annex B, all four errors",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 100,
+   "condition": "all-central"
+  },
+  "quietA": {
+   "title": "Steady targets, all four errors",
+   "ranges": "configs/timelate/tl-quiet-ranges.json",
+   "bearing_loss": false,
+   "periods": 100,
+   "condition": "all-central"
+  },
+  "shift": {
+   "title": "Busier targets, clean",
+   "ranges": "configs/timelate/tl-shift-ranges.json",
+   "bearing_loss": false,
+   "periods": 100
+  },
+  "man2-out": {
+   "title": "Annex B, 2% wild bearings alone",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 80,
+   "condition": "out-central"
+  },
+  "man2-corr": {
+   "title": "Annex B, correlated error alone",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 80,
+   "condition": "corr-central"
+  },
+  "man2-bias": {
+   "title": "Annex B, a slow bias alone",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 80,
+   "condition": "bias-central"
+  },
+  "man2-sigma": {
+   "title": "Annex B, a bearing sd not as stated alone",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 80,
+   "condition": "sigma-central"
+  },
+  "real": {
+   "title": "Real AIS targets, clean (used days)",
+   "ranges": "configs/real/real-ranges.json",
+   "bearing_loss": false,
+   "periods": 130,
+   "real": {
+    "split": "validation",
+    "kind": "real",
+    "engage": "configs/real/engage-052-val.json",
+    "stride": 3,
+    "source": "052"
+   }
+  },
+  "realL": {
+   "title": "Real AIS targets, bearings lost (used days)",
+   "ranges": "configs/real/real-ranges.json",
+   "bearing_loss": true,
+   "periods": 130,
+   "real": {
+    "split": "validation",
+    "kind": "real",
+    "engage": "configs/real/engage-052-val.json",
+    "stride": 3,
+    "source": "052"
+   }
+  }
+ },
+ "pairs": [
+  [
+   "joined",
+   "search+net"
+  ],
+  [
+   "ctl",
+   "search+net"
+  ],
+  [
+   "search+net",
+   "search+net, tuned"
+  ],
+  [
+   "ctl",
+   "search+net, tuned"
+  ],
+  [
+   "joined",
+   "search+net, tuned"
+  ],
+  [
+   "search+net",
+   "page"
+  ],
+  [
+   "search+net, tuned",
+   "told"
+  ],
+  [
+   "search",
+   "search+net"
+  ]
+ ],
+ "rules": [
+  {
+   "name": "G1",
+   "estimand": "man2L: joined / {candidate}",
+   "above": 1.0
+  },
+  {
+   "name": "G2",
+   "estimand": "man2: joined / {candidate}",
+   "above": 1.0
+  },
+  {
+   "name": "C1",
+   "estimand": "man2L: ctl / {candidate}",
+   "above": 0.8
+  },
+  {
+   "name": "C2",
+   "estimand": "man2: ctl / {candidate}",
+   "above": 0.8
+  },
+  {
+   "name": "F1",
+   "estimand": "quietL: given a turn, {candidate}",
+   "below": 0.15
+  }
+ ],
+ "shard_size": 5,
+ "candidates": [
+  "search+net",
+  "search+net, tuned"
+ ],
+ "replace": [
+  {
+   "name": "T1",
+   "estimand": "quietL: given a turn, {standing} minus {candidate}",
+   "above": 0.02
+  },
+  {
+   "name": "T2",
+   "estimand": "man2L: {standing} / {candidate}",
+   "above": 0.93
+  },
+  {
+   "name": "T3",
+   "estimand": "man2: {standing} / {candidate}",
+   "above": 0.93
+  }
+ ],
+ "page": true,
+ "variants": {
+  "search+net, tuned": {
+   "net": "net",
+   "weight": 0.2,
+   "margin": 1.0
+  }
+ },
+ "rate_pairs": [
+  [
+   "search+net, tuned",
+   "search+net"
+  ]
+ ]
+}
