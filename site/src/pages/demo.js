@@ -14,6 +14,7 @@ import { evaluate, observability, compareLegs, OBS_GREEN, OBS_AMBER, OBS_SIGMA_D
 import { PRESETS, DEFAULT_SCENARIO, clone, normaliseScenario } from "../../static/demo-data/js/presets.js";
 import { SOLVER_LIST, SPLITTER_LIST } from "../../static/demo-data/js/solver-info.js";
 import { encodeFragment, decodeFragment, checkScenario } from "../../static/demo-data/js/codec.js";
+import FanDisplay from "../components/FanDisplay";
 import styles from "./demo.module.css";
 
 const OWN = "#1f77b4";
@@ -206,6 +207,10 @@ function Demo() {
   const [loaded, setLoaded] = useState(false);
   const [tlInfo, setTlInfo] = useState(null);
   const [cmp, setCmp] = useState(null); // spec 036: {key, id, status, rows: {splitter: solution}, progress}
+  // the fan display (prototype, 2026-12-17): opened by ?view=fan, or the "Fan display" toggle
+  const [fanMode, setFanMode] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("view") === "fan");
+  const [fanTruth, setFanTruth] = useState(false); // fan display: truth hidden by default, plot too
+  const [fanLayer, setFanLayer] = useState(null); // the plot's SVG group the fan draws its track into
 
   const commit = useCallback((next) => {
     setHist((h) => (JSON.stringify(h.sc) === JSON.stringify(next) ? h : { past: [...h.past.slice(-99), h.sc], sc: next, future: [] }));
@@ -245,6 +250,8 @@ function Demo() {
   const worker = useRef(null);
   const latest = useRef(-1);
   const latestCmp = useRef(-1);
+  const latestSplit = useRef(-1);
+  const [fanSplit, setFanSplit] = useState(null); // the fan display's own legs: {key, spans|null}
   const nextId = useRef(0);
   useEffect(() => {
     const w = new Worker(base + "worker.js", { type: "module" });
@@ -261,6 +268,11 @@ function Demo() {
     });
     w.onmessage = (ev) => {
       const m = ev.data;
+      if (m.id !== undefined && m.id === latestSplit.current) {
+        if (m.type === "split") setFanSplit((f) => (f ? { ...f, spans: m.spans, status: "done" } : f));
+        else if (m.type === "error") setFanSplit((f) => (f ? { ...f, status: "error" } : f));
+        return;
+      }
       if (m.id !== undefined && m.id === latestCmp.current) {
         // spec 036: the comparison of leg splitters runs beside the solve
         if (m.type === "progress") setCmp((c) => (c ? { ...c, progress: m } : c));
@@ -313,6 +325,17 @@ function Demo() {
     setSolve({ status: "solving", key, id, t0: performance.now() });
     worker.current.postMessage({ type: "solve", id, solver: sc.solver, splitter: splitterName, problem: derived.problem });
   }, [key, loaded, derived, sc.solver, splitterName, nonce]);
+
+  // the fan display's legs, found from the bearings by the joined-legs splitter (never told the
+  // truth), on every committed change of the scenario while the fan is shown
+  useEffect(() => {
+    if (!worker.current || !loaded || !fanMode || !derived.problem) return;
+    if (latestSplit.current >= 0) worker.current.postMessage({ type: "cancel", id: latestSplit.current });
+    const id = nextId.current++;
+    latestSplit.current = id;
+    setFanSplit({ id, spans: null, status: "running" });
+    worker.current.postMessage({ type: "split", id, splitter: "arctan-joined", problem: derived.problem });
+  }, [loaded, fanMode, derived]);
 
   // spec 036: run every leg splitter through the physics layer on this window
   const startCompare = (only = null) => {
@@ -839,6 +862,17 @@ function Demo() {
     };
   }
 
+  // the fan display's inputs: the window's problem, the truth in its frame, the true turns
+  const fanProps = useMemo(() => {
+    if (!fanMode || !derived.problem) return null;
+    const pr = derived.problem, o = derived.origin, rows = derived.rows, bb = derived.b;
+    const truth = { x: rows.map((i) => bb.tx[i] - o[0]), y: rows.map((i) => bb.ty[i] - o[1]), vx: rows.map((i) => bb.tvx[i]), vy: rows.map((i) => bb.tvy[i]) };
+    const tEnd = derived.t0 + pr.t_s[pr.t_s.length - 1];
+    const lost = bb.lost.filter(([a, e]) => e > derived.t0 && a < tEnd).map(([a, e]) => [Math.max(a, derived.t0), Math.min(e, tEnd)]);
+    return { key: JSON.stringify([sc.ownship, sc.target, sc.window, sc.seed, sc.sigma_deg, sc.interval_s, sc.turn_loss_s]), problem: pr, t0: derived.t0, truth, turns: pr.knots.map((k) => ({ start_s: k.start_s, end_s: k.end_s })), lost };
+  }, [fanMode, derived]);
+  const fanSplitter = sol && sol.splitter_spans && splitterName !== "truth" && splitterName !== "none" ? sol.splitter_spans : null;
+
   // spec 036 follow-up: the preset the scenario matches (the drop-down shows it; "custom" once edited)
   const presetShown = (() => {
     const pick = (x) => JSON.stringify([x.ownship, x.target, x.sigma_deg, x.interval_s, x.seed, x.window]);
@@ -924,7 +958,7 @@ function Demo() {
           <ul>{importErrors.slice(0, 8).map((e, i) => <li key={i}><code>{e}</code></li>)}</ul>
         </div>
       )}
-      <div className={styles.app}>
+      <div className={`${styles.app} ${fanMode ? styles.appFan : ""}`}>
         <div className={styles.plotCol}>
           <div ref={plotBoxRef} className={styles.plotBox}>
           <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className={styles.plot} width={W} height={H} data-testid="plot" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onContextMenu={(e) => {
@@ -956,9 +990,10 @@ function Demo() {
               return <g pointerEvents="none" data-testid="grid">{lines}<text x={W - 4} y={46} fontSize={10} textAnchor="end" fill="currentColor" fillOpacity={0.6}>grid {stepNm} NM</text></g>;
             })()}
             <g>{bearingLines}</g>
-            {vesselLayer("target", TGT)}
+            {!(fanMode && !fanTruth) && vesselLayer("target", TGT)}
             {vesselLayer("ownship", OWN)}
             {estimate}
+            {fanMode && <g ref={setFanLayer} data-testid="fan-layer" />}
             {solve.status === "solving" && (
               <g pointerEvents="none" data-testid="plot-solving">
                 <rect x={W - 210} y={26} width={200} height={20} rx={4} fill="var(--ifm-background-color)" stroke="currentColor" strokeOpacity={0.3} />
@@ -1023,12 +1058,20 @@ function Demo() {
         </div>
         <div className={styles.chartsCol}>
           <div className={styles.toolbar} data-testid="chart-toggles">
-            <b>Charts</b> (time runs down):
-            {[["error", "error vs time"], ["bearings", "bearings"], ["residuals", "residuals"], ["kinematics", "course & speed"]].map(([k, label]) => (
+            <label title="Bearing errors beside range, course and speed bands; drag your own solution (a prototype)" style={{ fontWeight: 700 }}><input type="checkbox" checked={fanMode} data-testid="toggle-fan" onChange={(e) => setFanMode(e.target.checked)} /> Fan display</label>
+            {!fanMode && <><b>Charts</b> (time runs down):</>}
+            {!fanMode && [["error", "error vs time"], ["bearings", "bearings"], ["residuals", "residuals"], ["kinematics", "course & speed"]].map(([k, label]) => (
               <label key={k}><input type="checkbox" checked={showCharts[k]} data-testid={`toggle-${k}`} onChange={(e) => setShowCharts({ ...showCharts, [k]: e.target.checked })} /> {label}</label>
             ))}
           </div>
-          <div className={styles.chartRow}>
+          {fanMode && (
+            <div className={styles.chartRow}>
+              <div className={styles.chartPanel} data-testid="panel-fan">
+                {fanProps ? <FanDisplay key={fanProps.key} {...fanProps} splitterSpans={fanSplitter} foundSpans={fanSplit && fanSplit.status === "done" ? fanSplit.spans : null} foundStatus={fanSplit ? fanSplit.status : "running"} showTruth={fanTruth} setShowTruth={setFanTruth} plot={fanLayer && derived.origin ? { layer: fanLayer, sx, sy, origin: derived.origin, toWorld: (e) => toWorld(...toSvg(e)).map((v) => v * NM) } : null} /> : <span className={styles.small}>Fewer than four bearings in the window.</span>}
+              </div>
+            </div>
+          )}
+          {!fanMode && <div className={styles.chartRow}>
             {showCharts.error && (
               <div className={`${styles.chartPanel} ${styles.overlayHost}`} data-testid="panel-error-time">
                 <select className={styles.chartSelect} data-testid="error-quantity" value={quantity} onChange={(e) => setQuantity(e.target.value)} aria-label="Error quantity">
@@ -1057,7 +1100,7 @@ function Demo() {
               </div>
             )}
             {!showCharts.error && !showCharts.bearings && !showCharts.residuals && !showCharts.kinematics && <div className={styles.small}>All charts hidden.</div>}
-          </div>
+          </div>}
         </div>
         <div className={styles.dashCol}>
           <div className={styles.panel} data-testid="panel-status">
@@ -1192,6 +1235,7 @@ function Demo() {
               <li>Drag a <b>waypoint</b> (circle) to move it alone: the legs either side keep their speeds, so their lengths and durations change (later waypoints stay put but are reached later or sooner). Drag the <b>start</b> (filled circle) to move a whole track. Ctrl-click (⌘-click) a waypoint to delete it.</li>
               <li>Drag a leg's <b>square handle</b> to change its course and speed: the leg keeps its duration, so its length follows the speed, and every later leg swings round with it, so the rest of the track can move a long way.</li>
               <li>Click a leg to insert a waypoint; select a waypoint and press Delete (or right-click or ctrl-click it) to remove it. Undo with Ctrl+Z. Amber waypoints: the turn does not fit at its rate and is drawn tighter.</li>
+              <li><b>Fan display</b> (prototype; tick it above the charts, or open the page with <code>?view=fan</code>): bearing errors beside range, course and speed strips with 50% and 90% bands, and your own solution in purple, drawn on the plot too. Drag it in any strip and watch the joint score and the bearings. The bands are a classical profile of a legs fit to the window's bearings, computed in the page; they are not ctl's or the AIS model's, and are calibrated on nothing real.</li>
               <li>Wheel to zoom, drag empty space to pan. The link in the address bar restores this exact scenario, noise draw and solver.</li>
               <li>Leg splitters (spec 036): none; told the truth (an oracle); Debrief's 2015 arctan slicing (one split per steady ownship leg, ZigRatio); a multi-leg arctan slicing with independent slices; the arctan law with joined legs, searched over the whole window; and C, the project's classical segmenter (spec 005, spec 021's port). Their spans go to the segmented physics layer; "Run all splitters" compares them on this window.</li>
               <li>Solvers: JavaScript batch least squares (spec 021's port of the Python reference); the physics layer of Gates 1–2 as an ONNX graph (<code>tl-layer.onnx</code>{tlInfo ? <> , SHA-256 <code>{tlInfo.onnx_sha256.slice(0, 16)}…</code></> : null}), with one leg or told the true manoeuvre times; and spec 016's whole-period learned model (three training seeds, 26 MB each, loaded on first use), which reads the whole window at once and also states where it thinks the target manoeuvred. For the time-late studies' standing system see <a href={timelateUrl}>Time-late</a>.</li>

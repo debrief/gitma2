@@ -2171,6 +2171,14 @@ development) did not move Annex B. Owner 2026-12-14: stop and write up
 (`site/blog/2026-12-14-ais-model.md`, slides `...-slides.md`, figures
 `scripts/research/ais054_charts.py`). Nothing carried; `ctl` stands. Scoring of read-outs on CI:
 `ais054read.yml` (`configs/ais054/`). $55.31 on Modal by the ledger.
+Fan display prototype (owner 2026-12-17, "let's build it"; not a spec, nothing run or spent): the
+demonstrator's "Fan display" toggle (`/demo?view=fan`; `site/src/components/FanDisplay.js`, maths
+`site/static/demo-data/js/fan.js`, tests `conformance/onnx/fan_node.mjs`): bearing errors beside
+range, course and speed strips with 50%/90% bands and an analyst's solution dragged by hand, with
+a joint χ² score against the best. Bands are a classical range profile of a legs fit (one leg,
+the true manoeuvres or the splitter's), flat in log range and a weak speed prior; course and speed
+conditional on the analyst's range. Not ctl's, not the AIS model's; 90% range band covered the
+truth 0.80 to 0.88 on 60 noise draws of three presets.
 Beside it (overnight 2026-12-08/09, development only, PR 78; nothing registered, no seed):
 ctl-x (`timelate/cwander.py`, course wander as B-splines inside `ctl`'s search;
 `experiments/20261209-ctlx-dev/`) gains nothing on real tracks (0.92 [0.66, 1.26]); noise-free
