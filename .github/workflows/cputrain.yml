@@ -3,8 +3,10 @@ name: CPU training (free runners)
 # Owner 2026-12-23: "if it's just a small training task, how about doing it in CI?" A short
 # fine-tune on GitHub's four-core runners, nothing spent: push `cputrain/<name>` with a plan
 # configs/regress/<name>.json (as gputrain's, without Modal). Timed at about 24 s an update of
-# 256 periods for the six-layer model, so a chain of four segments of 5 h 10 min holds about
-# 3,000 updates; each segment resumes from the one before. The bank of real target tracks is
+# 256 periods for the six-layer model, so the chain of 28 segments of 5 h 10 min holds about
+# 21,000 updates; each segment resumes from the one before, and a chain that completes early
+# passes its state down the rest. A failed link is repaired by re-running the failed job: the
+# states are kept as artifacts for 14 days. The bank of real target tracks is
 # rebuilt here from the raw AIS rows (aisbank.yml's steps; the mix file refuses a bank whose
 # digest differs). Results: results/cputrain-<name>-<run id>, in gputrain's layout, so the same
 # readers take it. No secrets are used.
@@ -128,14 +130,182 @@ jobs:
       name: ${{ needs.days.outputs.name }}
       seg: "4"
       prev: "3"
-  publish:
+  seg5:
     needs: [days, seg4]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "5"
+      prev: "4"
+  seg6:
+    needs: [days, seg5]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "6"
+      prev: "5"
+  seg7:
+    needs: [days, seg6]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "7"
+      prev: "6"
+  seg8:
+    needs: [days, seg7]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "8"
+      prev: "7"
+  seg9:
+    needs: [days, seg8]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "9"
+      prev: "8"
+  seg10:
+    needs: [days, seg9]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "10"
+      prev: "9"
+  seg11:
+    needs: [days, seg10]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "11"
+      prev: "10"
+  seg12:
+    needs: [days, seg11]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "12"
+      prev: "11"
+  seg13:
+    needs: [days, seg12]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "13"
+      prev: "12"
+  seg14:
+    needs: [days, seg13]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "14"
+      prev: "13"
+  seg15:
+    needs: [days, seg14]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "15"
+      prev: "14"
+  seg16:
+    needs: [days, seg15]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "16"
+      prev: "15"
+  seg17:
+    needs: [days, seg16]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "17"
+      prev: "16"
+  seg18:
+    needs: [days, seg17]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "18"
+      prev: "17"
+  seg19:
+    needs: [days, seg18]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "19"
+      prev: "18"
+  seg20:
+    needs: [days, seg19]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "20"
+      prev: "19"
+  seg21:
+    needs: [days, seg20]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "21"
+      prev: "20"
+  seg22:
+    needs: [days, seg21]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "22"
+      prev: "21"
+  seg23:
+    needs: [days, seg22]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "23"
+      prev: "22"
+  seg24:
+    needs: [days, seg23]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "24"
+      prev: "23"
+  seg25:
+    needs: [days, seg24]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "25"
+      prev: "24"
+  seg26:
+    needs: [days, seg25]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "26"
+      prev: "25"
+  seg27:
+    needs: [days, seg26]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "27"
+      prev: "26"
+  seg28:
+    needs: [days, seg27]
+    uses: ./.github/workflows/cputrain-segment.yml
+    with:
+      name: ${{ needs.days.outputs.name }}
+      seg: "28"
+      prev: "27"
+  publish:
+    needs: [days, seg28]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: state-4
+          name: state-28
           path: ${{ runner.temp }}/out
       - name: Push the results branch
         run: |
