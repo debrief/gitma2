@@ -143,8 +143,9 @@ def load_mix(path: str) -> Mix:
             raise ValueError("ownship.extra_turns: legs, angles and rates must be positive")
         if float(y["tail_s"]["min"]) < 0:
             raise ValueError("ownship.bearing_loss: tail_s must not be negative")
-        if raw.get("sources") is not None:
-            raise ValueError("ownship changes generated engagements only, not sources")
+        if raw.get("sources") is not None and float(x["fraction"]) != 0.0:
+            raise ValueError("ownship.extra_turns changes generated engagements only: with "
+                             "sources its fraction must be 0")  # fmt: skip
     src = raw.get("sources")
     if src is not None:
         if set(src) != {"ais", "wander", "bank", "bank_sha256", "engage", "ais_ranges",
@@ -603,6 +604,30 @@ def _fill_sources(
         bearing[b, :m], valid[b, :m], man[b, :m] = e["bearing"][:m], e["valid"][:m], e["man"][:m]
 
 
+# An ownship around a banked track turns at 0.5 degrees a second or more (configs/real ranges);
+# its legs are straight, so a course rate above this is a turn.
+SOURCE_TURN_RATE = math.radians(0.1)
+
+
+def _lose_in_turns(
+    own: np.ndarray, dt: float, tail_s: float, bearing: np.ndarray, valid: np.ndarray
+) -> None:
+    """Lose the bearings of every ownship turn and of ``tail_s`` after it, the turns read from
+    the ownship's own path [S, 2] (an engagement from a source carries no turn table): rows
+    where the course of successive steps changes faster than ``SOURCE_TURN_RATE``."""
+    d = np.diff(own, axis=0)
+    course = np.arctan2(d[:, 0], d[:, 1])
+    rate = np.abs(np.angle(np.exp(1j * np.diff(course)))) / dt
+    turning = np.zeros(own.shape[0], dtype=np.bool_)
+    turning[1:-1] = (rate > SOURCE_TURN_RATE) & (np.hypot(d[1:, 0], d[1:, 1]) > 0)
+    rows = np.flatnonzero(turning)
+    tail = int(math.ceil(tail_s / dt))
+    for run in np.split(rows, np.flatnonzero(np.diff(rows) > 1) + 1):
+        if run.size:
+            valid[run[0] : run[-1] + tail + 1] = False
+            bearing[run[0] : run[-1] + tail + 1] = 0.0
+
+
 def periods_at(cfg: RegressorConfig, mix: Mix, indices: np.ndarray) -> PeriodTensors:
     """The periods of the given engagement indices of the stream."""
     if mix.rmax > cfg.max_rows:
@@ -637,6 +662,9 @@ def periods_at(cfg: RegressorConfig, mix: Mix, indices: np.ndarray) -> PeriodTen
         _fill_sources(mix, seed, idx, source, track, rmax, samples, sigma, own, tgt, bearing,
                       valid, man)  # fmt: skip
         ext = source > 0
+        for b in np.flatnonzero(ext & ~np.isnan(plan[:, O_TAIL])):
+            _lose_in_turns(own[b, : samples[b]], mix.dt, float(plan[b, O_TAIL]), bearing[b],
+                           valid[b])  # fmt: skip
         family[ext] = len(FAMILIES) - 1 + source[ext]
         overlay[ext] = 0
         M[ext] = np.nan

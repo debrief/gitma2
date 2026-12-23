@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pytest
 import torch
 
 from tma2.features.batch import generate_indices
@@ -585,3 +586,42 @@ def test_leg_splitter_plans_fit_the_owners_cap() -> None:
         assert cfg.mix == "configs/regress/split-mix.json" and cfg.manoeuvre_weight == 1.0
         total += plan_limit_seconds(plan) / 3600 * rate(plan["gpu"])
     assert total <= 8.0
+
+
+def test_bearings_lost_in_turns_read_from_a_source_ownship_path(tmp_path: Path) -> None:
+    """The AIS model's lost-bearings mix (owner 2026-12-23): an engagement around a banked track
+    carries no turn table, so the ownship's turns are read from its path. Straight legs lose
+    nothing; every turn loses its rows and the tail after it."""
+    n, dt = 400, 5.0
+    course = np.zeros(n)
+    course[100:120] = np.radians(1.0) * dt * np.arange(1, 21)  # 1 degree a second for 100 s
+    course[120:] = course[119]
+    step = 25.0 * np.column_stack([np.sin(course), np.cos(course)])
+    own = np.vstack([np.zeros((1, 2)), np.cumsum(step, axis=0)[:-1]]).astype(np.float32)
+    bearing, valid = np.ones(n), np.ones(n, dtype=np.bool_)
+    valid[5] = False
+    pdata._lose_in_turns(own.astype(np.float64), dt, 60.0, bearing, valid)
+    gone = np.flatnonzero(~valid)
+    assert gone[0] == 5 and gone[1] in (100, 101) and gone[-1] in (131, 132, 133)
+    assert np.array_equal(gone[1:], np.arange(gone[1], gone[-1] + 1))
+    assert (bearing[gone[1:]] == 0).all() and (bearing[valid] == 1).all()
+    # the committed mix: spec 054's with the loss, no extra turns, and a plan inside the cap
+    from tma2.regress.ledger import rate
+    from tma2.regress.remote import plan_limit_seconds
+
+    raw = json.loads((ROOT / "configs/regress/ais-loss-mix.json").read_text())
+    base = json.loads((ROOT / "configs/regress/ais-mix.json").read_text())
+    assert raw["ownship"]["extra_turns"]["fraction"] == 0 and raw["sources"] == base["sources"]
+    assert raw["ownship"]["bearing_loss"]["fraction"] == 0.5
+    plan = json.loads((ROOT / "configs/regress/ais-loss-s1.json").read_text())
+    cfg = RegressorConfig(**plan["config"])
+    assert cfg.init_sha256 == plan["init_from"]["sha256"] and cfg.mix.endswith("ais-loss-mix.json")
+    assert plan_limit_seconds(plan) / 3600 * rate(plan["gpu"]) <= 4.0
+    bad = {**raw, "ownship": {**raw["ownship"], "extra_turns": {
+        **raw["ownship"]["extra_turns"], "fraction": 0.5}}}  # fmt: skip
+    for k in ("base_ranges", "quiet_ranges"):
+        bad[k] = str(ROOT / bad[k])
+    (tmp_path / "bad.json").write_text(json.dumps(bad))
+    with pytest.raises(ValueError, match="extra_turns"):
+        pdata.load_mix(str(tmp_path / "bad.json"))
+    assert pdata.load_mix(str(ROOT / "configs/regress/ais-loss-mix.json")).raw["ownship"]

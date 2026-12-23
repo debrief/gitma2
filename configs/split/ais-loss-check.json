@@ -1,0 +1,40 @@
+{
+ "description": "Written 2026-12-23, before the fine-tune exists (it cannot run before 2027-01-01). What the AIS model retrained with lost bearings (configs/regress/ais-loss-s1.json) must show before it is put behind the fan display's bands. Development: the 126 real engagements of spec 052's validation days that the drift study read (splits real and realL of configs/split/fresh-413.json, every third ordinal), all used; they did not choose anything about this model. No unopened real days remain, so a pass is a development result, not a registered one.",
+ "reader": "scripts/research/fan_model.py (the model's 5/25/50/75/95% points per row) scored by scripts/research/fan_bands.mjs FAN_MODEL, beside the search on the same periods; bearings lost in every ownship turn and 120 s after are given to the model as lost, not filled",
+ "today": {
+  "note": "ais-ctl as trained, experiments/20261223-fan-motion/rows (choosing and check periods together)",
+  "bearings_lost": {
+   "range_90_band_holds": 0.73,
+   "median_range_error": {
+    "model": 0.062,
+    "search": 0.027
+   },
+   "search_over_model_geometric_mean": 0.51
+  },
+  "every_bearing": {
+   "range_90_band_holds": 0.9,
+   "median_range_error": {
+    "model": 0.021,
+    "search": 0.025
+   },
+   "search_over_model_geometric_mean": 1.23
+  },
+  "drift_bands_bearings_lost_on_the_66_check_periods": 0.83
+ },
+ "pass": {
+  "all_of": [
+   "P1 bearings lost: the model's 90% range band holds the truth on at least 0.85 of rows, pooled over the 126 engagements",
+   "P2 bearings lost: geometric mean over engagements of search's range error over the model's is at least 1.00 (the model is no worse than the search)",
+   "P3 every bearing: the 90% range band still holds at least 0.85, and the geometric mean of ais-ctl's range error over the retrained model's is at least 0.91 (at most 10% worse than before)"
+  ]
+ },
+ "reported_beside": [
+  "course and speed bands",
+  "median band half-width",
+  "seed 413's simulated splits man2L, quietL, man2A (the AIS models are known to be worse than the search on simulated targets: not a pass line, but the display must say so)",
+  "each line with a bootstrap interval over engagements"
+ ],
+ "if_failed": "the model is not built into the page; the drift option stays as the real-ship setting. No second seed without a new approval.",
+ "if_passed": "exported to ONNX and offered in the fan display beside the drift option, labelled development; whether it replaces the drift option is the owner's choice",
+ "spend": "one seed, at most $2.99 by the plan; the owner's cap is $4"
+}

@@ -2229,7 +2229,7 @@ and is built behind the fan display**: display's splitter ÷ it 7.99 [6.33, 10.2
 tuning": decision `experiments/20261223-splitter-decision2/`, plan `configs/split/fresh-413.json`; a tuned
 scoring, weight 0.2 and margin 1 from `experiments/20261223-splitter-tune/`, against the built one, with
 each bearing error alone, real AIS targets and the page's own code reported beside); the retrained
-networks take 414 if they pass; the next fresh seed is 414.
+networks take 415 if they pass (414 is the stream of the AIS model's lost-bearings retrain); the next fresh seed is 415.
 **Second test record `experiments/20261223-splitter-fresh2/` (seed 413, 2,222 periods, scored once):
 the tuned setting passes and replaces the built one** (`evidence.js` `WEIGHT` 0.2, `MARGIN` 1,
 `choose`): steady targets given a turn 0.080 to 0.018 [0.005, 0.030], built ÷ tuned in range 0.996
@@ -2262,7 +2262,13 @@ at 2 to 5% wider bands on simulated targets. Spec 054's `ais-ctl` states a bette
 bearing present (0.90 at half the width) and a worse one with bearings lost in ownship's turns
 (0.72, error three times larger; gap filling does not help): never trained with gaps; it exports
 to ONNX (`scripts/research/fan_model_export.py`) but is not in the page. Scripts
-`scripts/research/fan_model.py`, `fan_bands.mjs` (`FAN_WANDER`, `FAN_MODEL`). Lessons: a
+`scripts/research/fan_model.py`, `fan_bands.mjs` (`FAN_WANDER`, `FAN_MODEL`). **Retrain approved** (owner 2026-12-23 19:38 UTC, card "Yes, one seed in January, cap $4"; no
+Modal run before 2027-01-01): `ais-ctl` trained on with bearings lost in ownship turns
+(`configs/regress/ais-loss-mix.json`: mix key `ownship` now also loses bearings on engagements
+around real tracks, turns read from the ownship's path, `period_data._lose_in_turns`; plan
+`ais-loss-s1.json`, stream seed 414, at most $2.99; pass line written first,
+`configs/split/ais-loss-check.json`). The splitter networks' check therefore takes seed 415. Before
+launch: set `gputrain.yml`'s `SINCE` to 2027-01-01 and its cap to January's approvals. Lessons: a
 calibration measured with every bearing present says nothing about the same model with bearings
 lost; a strength chosen on 120 periods flattered by 0.08 on the next 132.
 **Built** (`site/static/demo-data/js/evidence.js`, splitter `evidence`, schema 0.42.0): a JavaScript
