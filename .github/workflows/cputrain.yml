@@ -105,25 +105,29 @@ jobs:
     uses: ./.github/workflows/cputrain-segment.yml
     with:
       name: ${{ needs.days.outputs.name }}
-      seg: 1
+      seg: "1"
+      prev: "0"
   seg2:
     needs: [days, seg1]
     uses: ./.github/workflows/cputrain-segment.yml
     with:
       name: ${{ needs.days.outputs.name }}
-      seg: 2
+      seg: "2"
+      prev: "1"
   seg3:
     needs: [days, seg2]
     uses: ./.github/workflows/cputrain-segment.yml
     with:
       name: ${{ needs.days.outputs.name }}
-      seg: 3
+      seg: "3"
+      prev: "2"
   seg4:
     needs: [days, seg3]
     uses: ./.github/workflows/cputrain-segment.yml
     with:
       name: ${{ needs.days.outputs.name }}
-      seg: 4
+      seg: "4"
+      prev: "3"
   publish:
     needs: [days, seg4]
     runs-on: ubuntu-latest

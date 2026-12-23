@@ -12,7 +12,11 @@ on:
         type: string
       seg:
         required: true
-        type: number
+        type: string
+      prev:
+        description: the segment before this one ('0' for the first)
+        required: true
+        type: string
 
 jobs:
   train:
@@ -29,9 +33,9 @@ jobs:
           name: bank
           path: ${{ runner.temp }}/banks
       - uses: actions/download-artifact@v4
-        if: inputs.seg > 1
+        if: inputs.prev != '0'
         with:
-          name: state-${{ inputs.seg - 1 }}
+          name: state-${{ inputs.prev }}
           path: ${{ runner.temp }}/prev
       - name: Train
         run: |
