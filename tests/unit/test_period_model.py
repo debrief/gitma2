@@ -641,7 +641,7 @@ def test_micro_batches_accumulate_the_batch_gradient() -> None:
     dev = torch.device("cpu")
     loss, _ = period_loss(model, x, dev, False)
     opt.zero_grad()
-    loss.backward()
+    loss.backward()  # type: ignore[no-untyped-call]
     whole = [p.grad.clone() for p in model.parameters() if p.grad is not None]
     got = _accumulate(model, x, 5, opt, scaler, dev, False)
     parts = [p.grad for p in model.parameters() if p.grad is not None]
