@@ -123,8 +123,11 @@ def main() -> None:
         ps = [p for p in sd.periods(a.work, name, a.start + a.n) if p.ordinal >= a.start]
     net = sd.Net()
     oracle = None if a.share is None else (a.share, a.tau)
-    out = []
+    out = json.loads(Path(a.out).read_text())["periods"] if Path(a.out).exists() else []
+    done = {r["ordinal"] for r in out}
     for p in ps:
+        if p.ordinal in done:  # a restarted run carries on
+            continue
         t0 = time.perf_counter()
         prob, track = net(sd.filled(p) if lost else p)
         r: dict[str, Any] = {"ordinal": p.ordinal, "minutes": float(p.t[-1]) / 60,
