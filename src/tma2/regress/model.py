@@ -78,6 +78,11 @@ class RegressorConfig:
     # pure function of the update, so a run's stream does not depend on it).
     prefetch_workers: int = 0
     velocity_weight: float = 1.0  # loss weight of the velocity components beside ln range
+    # CPU training (2026-12-24): an update's batch of periods is run in this many equal parts,
+    # their gradients accumulated, each part weighted by its share of the batch's tokens. The
+    # same update up to rounding, at a fraction of the memory (256 periods at once need about
+    # 22 GB without mixed precision; a four-core runner has 16).
+    micro_batches: int = 1
 
     def __post_init__(self) -> None:
         if self.error_mix and self.data != "scenarios":
@@ -126,6 +131,7 @@ PERIOD_FIELDS = (
     "pass_decay",
     "prefetch_workers",
     "velocity_weight",
+    "micro_batches",
 )
 """Spec 016's additions to the configuration (to enter ``schema/tma.yaml`` with that spec's
 schema change)."""

@@ -1,5 +1,5 @@
 {
- "description": "AIS model with bearings lost, the full run on CI's free runners (owner 2026-12-23 20:37 UTC, decision card 'Full run on CI'): configs/regress/ais-loss-s1.json's training (ais-ctl seed 1 trained on for 16,000 updates of 256 periods at half its learning rate, configs/regress/ais-loss-mix.json, stream seed 414) on four CPU cores, about 24 s an update: about 107 hours in chained segments of 5 h 10 min (.github/workflows/cputrain.yml). Nothing spent; the Modal plan is not launched. Read by configs/split/ais-loss-check.json.",
+ "description": "AIS model with bearings lost, the full run on CI's free runners (owner 2026-12-23 20:37 UTC, decision card 'Full run on CI'): configs/regress/ais-loss-s1.json's training (ais-ctl seed 1 trained on for 16,000 updates of 256 periods at half its learning rate, configs/regress/ais-loss-mix.json, stream seed 414) on four CPU cores, about 24 s an update: about 107 hours in chained segments of 5 h 10 min (.github/workflows/cputrain.yml). Nothing spent; the Modal plan is not launched. Read by configs/split/ais-loss-check.json. Each update's 256 periods are run in eight parts with gradients accumulated (micro_batches 8: the same update, 3 to 4 GB instead of about 22 GB; the first launches were killed for memory).",
  "config": {
   "id": "ais-loss-full-ci",
   "seed": 1,
@@ -31,7 +31,8 @@
   "passes": 4,
   "refine_layers": 3,
   "prefetch_workers": 1,
-  "init_sha256": "968a963fd0471f2b4cad9a1cd727ec3a0a5bebb2cbebf0648702070cea3fefb8"
+  "init_sha256": "968a963fd0471f2b4cad9a1cd727ec3a0a5bebb2cbebf0648702070cea3fefb8",
+  "micro_batches": 8
  },
  "segments": 28,
  "segment_limit_seconds": 18600,

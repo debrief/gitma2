@@ -625,3 +625,27 @@ def test_bearings_lost_in_turns_read_from_a_source_ownship_path(tmp_path: Path) 
     with pytest.raises(ValueError, match="extra_turns"):
         pdata.load_mix(str(tmp_path / "bad.json"))
     assert pdata.load_mix(str(ROOT / "configs/regress/ais-loss-mix.json")).raw["ownship"]
+
+
+def test_micro_batches_accumulate_the_batch_gradient() -> None:
+    """CPU training (2026-12-24): an update run in parts gives the whole batch's gradient."""
+    from tma2.regress.train import _accumulate
+
+    cfg = _cfg(batch_scenarios=12, passes=2, refine_layers=1)
+    mix = pdata.load_mix(cfg.mix)
+    x = pdata.batch_at(cfg, mix, 0)
+    torch.manual_seed(0)
+    model = Regressor(cfg).float()
+    opt = torch.optim.SGD(model.parameters(), lr=0.0)
+    scaler = torch.amp.GradScaler("cpu", enabled=False)
+    dev = torch.device("cpu")
+    loss, _ = period_loss(model, x, dev, False)
+    opt.zero_grad()
+    loss.backward()
+    whole = [p.grad.clone() for p in model.parameters() if p.grad is not None]
+    got = _accumulate(model, x, 5, opt, scaler, dev, False)
+    parts = [p.grad for p in model.parameters() if p.grad is not None]
+    assert abs(float(got) - float(loss.detach())) < 1e-5 * max(1.0, abs(float(loss.detach())))
+    scale = max(float(g.abs().max()) for g in whole)
+    assert max(float((a - b).abs().max()) for a, b in zip(whole, parts, strict=True)) < 1e-4 * scale
+    assert "micro_batches" not in cfg.to_json()

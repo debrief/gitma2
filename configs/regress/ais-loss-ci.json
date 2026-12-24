@@ -1,5 +1,5 @@
 {
- "description": "AIS model with bearings lost, a short run on CI's free runners (owner 2026-12-23 20:32 UTC: 'if it's just a small training task, how about doing it in CI?'): as configs/regress/ais-loss-s1.json (ais-ctl seed 1 trained on, same mix, same stream seed 414 from its start) but 2,000 updates of 256 periods (0.5 million, an eighth of that plan), on four CPU cores at about 24 s an update: about 14 hours in up to four chained segments (.github/workflows/cputrain.yml). Nothing spent. Read by configs/split/ais-loss-check.json, unchanged. If it passes, the Modal plan is not needed.",
+ "description": "AIS model with bearings lost, a short run on CI's free runners (owner 2026-12-23 20:32 UTC: 'if it's just a small training task, how about doing it in CI?'): as configs/regress/ais-loss-s1.json (ais-ctl seed 1 trained on, same mix, same stream seed 414 from its start) but 2,000 updates of 256 periods (0.5 million, an eighth of that plan), on four CPU cores at about 24 s an update: about 14 hours in up to four chained segments (.github/workflows/cputrain.yml). Nothing spent. Read by configs/split/ais-loss-check.json, unchanged. If it passes, the Modal plan is not needed. Each update's 256 periods are run in eight parts with gradients accumulated (micro_batches 8: the same update, 3 to 4 GB instead of about 22 GB; the first launches were killed for memory).",
  "config": {
   "id": "ais-loss-ci",
   "seed": 1,
@@ -31,7 +31,8 @@
   "passes": 4,
   "refine_layers": 3,
   "prefetch_workers": 1,
-  "init_sha256": "968a963fd0471f2b4cad9a1cd727ec3a0a5bebb2cbebf0648702070cea3fefb8"
+  "init_sha256": "968a963fd0471f2b4cad9a1cd727ec3a0a5bebb2cbebf0648702070cea3fefb8",
+  "micro_batches": 8
  },
  "segments": 4,
  "segment_limit_seconds": 18600,
