@@ -98,5 +98,5 @@ today ÷ system, range error:
   nothing that a slightly longer search under today's settings does not.
 
 Cautions as above, and: these lower limits sit on the line, the periods are used ones, the
-groups were read after the first run, and three starts was tried once before on seed 341
-(`split_dev.search(..., "starts3")`). A development lead, not a result.
+groups were read after the first run, and three starts (`split_dev.search(..., "starts3")`)
+was never run for note 21's record. A development lead, not a result.
