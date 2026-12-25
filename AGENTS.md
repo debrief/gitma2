@@ -2299,6 +2299,10 @@ Work of 24 and 25 December (development unless stated; nothing trained on Modal,
   the search the type, right or wrong or as a 70% label, is not shown to help, and pooling every
   type's candidates gains nothing a three-start search under today's priors does not. Not built.
 - **Third check of spec 055, three search starts**: decision
-  `experiments/20261225-splitter-decision3/`, plan `configs/split/fresh-415.json` (never edited),
-  seed 415, run on `splitter/fresh-415`; record `experiments/20261225-splitter-fresh3/` when read.
-  The display is unchanged until the owner has seen it. The next fresh seed is 416.
+  `experiments/20261225-splitter-decision3/`, plan `configs/split/fresh-415.json` (never edited).
+  **Test record `experiments/20261225-splitter-fresh3/` (seed 415, scored once; 583 periods a split,
+  the pack holding fewer than the 600 planned): three starts do not replace the display's setting**:
+  standing ÷ three starts 0.994 [0.961, 1.030] with bearings lost (W1 fails), 1.016 clean, median
+  1.00, at 2.5 times the search time. The development lead (1.04 to 1.09 on seed 413) did not
+  repeat: the search's starts are not the limit. The display is unchanged. Seed 415 used. The next
+  fresh seed is 416.
