@@ -1,6 +1,16 @@
 {
- "description": "Motion by ship type (owner 2026-12-25), development: scripts/research/type_dev.py on used real periods (cargo, tanker and fishing from spec 052's validation days; major and minor warships from the test third of the military-flagged vessels), engagements of configs/real/engage-052-val.json. Changing this file on a branch runs .github/workflows/typedev.yml.",
+ "description": "Motion by ship type (owner 2026-12-25), development: scripts/research/type_dev.py on used real periods (cargo, tanker and fishing from spec 052's validation days; major and minor warships from the test third of the military-flagged vessels), engagements of configs/real/engage-052-val.json. Changing this file on a branch runs .github/workflows/typedev.yml. Second run (2026-12-25, coordinator's go-ahead): a wider search for every target, no label: every type's candidates pooled beside today's, against today's priors searched from three starts (the control), on real periods and on four splits of used seed 413 (classes sim:<split> of configs/split/fresh-413.json).",
  "warship_rows": "results/ais-51753445447",
  "shard": 10,
- "periods": {"cargo": 80, "tanker": 80, "fishing": 80, "major-warship": 80, "minor-warship": 80}
+ "periods": {
+  "cargo": 60,
+  "tanker": 60,
+  "fishing": 60,
+  "major-warship": 80,
+  "minor-warship": 80,
+  "sim:man2": 60,
+  "sim:man2L": 60,
+  "sim:quiet": 60,
+  "sim:quietL": 60
+ }
 }
