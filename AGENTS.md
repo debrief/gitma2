@@ -2229,7 +2229,7 @@ and is built behind the fan display**: display's splitter ÷ it 7.99 [6.33, 10.2
 tuning": decision `experiments/20261223-splitter-decision2/`, plan `configs/split/fresh-413.json`; a tuned
 scoring, weight 0.2 and margin 1 from `experiments/20261223-splitter-tune/`, against the built one, with
 each bearing error alone, real AIS targets and the page's own code reported beside); the retrained
-networks take 415 if they pass (414 is the stream of the AIS model's lost-bearings retrain); the next fresh seed is 415.
+networks take 416 if they pass (414 is the stream of the AIS model's lost-bearings retrain; 415 is the third check's test seed, below); the next fresh seed is 416.
 **Second test record `experiments/20261223-splitter-fresh2/` (seed 413, 2,222 periods, scored once):
 the tuned setting passes and replaces the built one** (`evidence.js` `WEIGHT` 0.2, `MARGIN` 1,
 `choose`): steady targets given a turn 0.080 to 0.018 [0.005, 0.030], built ÷ tuned in range 0.996
@@ -2267,7 +2267,7 @@ Modal run before 2027-01-01): `ais-ctl` trained on with bearings lost in ownship
 (`configs/regress/ais-loss-mix.json`: mix key `ownship` now also loses bearings on engagements
 around real tracks, turns read from the ownship's path, `period_data._lose_in_turns`; plan
 `ais-loss-s1.json`, stream seed 414, at most $2.99; pass line written first,
-`configs/split/ais-loss-check.json`). The splitter networks' check therefore takes seed 415. Before
+`configs/split/ais-loss-check.json`). The splitter networks' check therefore takes seed 416 (415 went to the third check). Before
 launch: set `gputrain.yml`'s `SINCE` to 2027-01-01 and its cap to January's approvals. Lessons: a
 calibration measured with every bearing present says nothing about the same model with bearings
 lost; a strength chosen on 120 periods flattered by 0.08 on the next 132.
@@ -2281,3 +2281,24 @@ only 0.56 of the time on turning targets; repaired (`experiments/20261223-fan-ba
 turns no longer cut their corner, and the bands are tracks drawn from the search's histories
 (`drawTracks`, scores softened by 3): 0.92 to 0.96 on other periods, 0.83 under all four errors (development; the fresh seed 413 read 0.85 to 0.86 and 0.78, so a coverage from a hundred periods of the seed that shaped the design flatters by up to 0.1). Lesson: Python itself flips between near-tied histories on
 inputs changed by 1e-9, so compare ports by totals and by near-ties, not period by period.
+Work of 24 and 25 December (development unless stated; nothing trained on Modal, nothing spent):
+- **AIS model retrain on CI** (owner 2026-12-23 "Full run on CI"): `cputrain.yml` +
+  `cputrain-segment.yml` train a plan on CPU in chained resuming segments (push `cputrain/<plan>`;
+  config `micro_batches`, env `TMA2_BANK_ACCEPT`); plans `configs/regress/ais-loss-{ci,full-ci}.json`.
+  Short run published (`results/cputrain-ais-loss-ci-51520839629`; early look: bearings lost 6.1% to
+  2.3% range error, band 0.73 to 0.895 on 126 used real engagements, decides nothing); the full run
+  51520667298 is what `configs/split/ais-loss-check.json` decides. The Modal plan `ais-loss-s1` is
+  not launched unless the owner says so.
+- **Drifting (correlated) bearing errors** (`experiments/20261224-drift-dev/`,
+  `scripts/research/drift_{dev,read}.py`): not a splitter fault but lost information (the fit told
+  the true turns is 3.7 times worse); the widening already in the splitter is the remedy; whitening,
+  even with the true model, is not separated from it. No change.
+- **Motion by ship type** (owner 2026-12-25; `experiments/20261225-type-motion/`,
+  `scripts/research/type_{prior_fit,dev}.py`, workflows `aiswar.yml`, `typefit.yml`, `typedev.yml`,
+  settings `configs/real/types/`): cargo, tanker and fishing move alike, warships turn more; telling
+  the search the type, right or wrong or as a 70% label, is not shown to help, and pooling every
+  type's candidates gains nothing a three-start search under today's priors does not. Not built.
+- **Third check of spec 055, three search starts**: decision
+  `experiments/20261225-splitter-decision3/`, plan `configs/split/fresh-415.json` (never edited),
+  seed 415, run on `splitter/fresh-415`; record `experiments/20261225-splitter-fresh3/` when read.
+  The display is unchanged until the owner has seen it. The next fresh seed is 416.
