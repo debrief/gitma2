@@ -1,0 +1,89 @@
+# Motion by ship type (2026-12-25): per-class target-manoeuvre statistics of the sprint pool's
+# training days and of the military-flagged days (scripts/research/type_prior_fit.py), in
+# parts, merged and pushed to the orphan branch results/typefit-<run id>
+# (experiments/typefit-runs/<run id>/: types.json, types.md, ranges/<class>.json).
+# Runs when configs/real/types/run.json changes on a branch.
+name: Motion statistics by ship type
+
+on:
+  push:
+    paths: ["configs/real/types/run.json"]
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 -c "import json; n = json.load(open('configs/real/types/run.json'))['parts']; print('parts=' + json.dumps(list(range(n)) + ['warship']))" >> "$GITHUB_OUTPUT"
+
+  part:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.setup.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: Statistics
+        run: |
+          set -euo pipefail
+          N="$(python3 -c "import json; print(json.load(open('configs/real/types/run.json'))['parts'])")"
+          mkdir -p "$RUNNER_TEMP/out"
+          if [ "${{ matrix.part }}" = "warship" ]; then
+            WB="$(python3 -c "import json; print(json.load(open('configs/real/types/run.json'))['warship_rows'])")"
+            git fetch -q --depth 1 origin "$WB"
+            git archive FETCH_HEAD real/ais-warship | tar -x
+            echo "real/ais-warship/" >> .git/info/exclude
+            uv run python scripts/research/type_prior_fit.py --extra real/ais-warship --part 0/1 --out-dir "$RUNNER_TEMP/out/warship"
+          else
+            git fetch -q --depth 1 origin results/ais-47708696021
+            git archive FETCH_HEAD real/ais-sprint | tar -x
+            echo "real/ais-sprint/" >> .git/info/exclude
+            uv run python scripts/research/type_prior_fit.py --source sprint --part "${{ matrix.part }}/$N" --out-dir "$RUNNER_TEMP/out/p${{ matrix.part }}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: ${{ runner.temp }}/out/
+
+  collect:
+    needs: part
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: ${{ runner.temp }}/parts
+          merge-multiple: true
+      - name: Merge and push the results branch
+        run: |
+          set -euo pipefail
+          DEST="experiments/typefit-runs/$GITHUB_RUN_ID"
+          mkdir -p "$RUNNER_TEMP/res"
+          # shellcheck disable=SC2046
+          uv run python scripts/research/type_prior_fit.py --merge $(find "$RUNNER_TEMP/parts" -name '*.pkl' | sort) \
+            --out-dir "$RUNNER_TEMP/res" --ranges-dir "$RUNNER_TEMP/res/ranges"
+          echo "{\"run_id\": \"$GITHUB_RUN_ID\", \"commit\": \"$GITHUB_SHA\", \"parts\": $(find "$RUNNER_TEMP/parts" -name '*.pkl' | wc -l)}" > "$RUNNER_TEMP/res/ci.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan "results/typefit-$GITHUB_RUN_ID"
+          git rm -rq --cached .
+          mkdir -p "$DEST"
+          cp -r "$RUNNER_TEMP/res/." "$DEST/"
+          git add -f "$DEST"
+          git commit -q -m "Motion statistics by ship type ($GITHUB_RUN_ID)"
+          git push origin "results/typefit-$GITHUB_RUN_ID"
