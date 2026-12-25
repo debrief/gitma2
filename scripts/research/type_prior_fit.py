@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import hashlib
 import json
 import pickle
 from collections import defaultdict
@@ -123,6 +124,13 @@ class Acc:
         return out
 
 
+def fold_of(mmsi: str) -> str:
+    """ "test" for a third of vessels (by a hash of the identifier), "fit" for the rest: the
+    military-flagged days are all training days, so their vessels are split instead."""
+    h = hashlib.sha256(f"gitma2-typefold:{mmsi}".encode()).digest()
+    return "test" if h[0] % 3 == 0 else "fit"
+
+
 def extra_classes(path: Path) -> dict[str, str]:
     """mmsi -> class for a day of military-flagged (35) and law-enforcement (55) vessels: a
     vessel calling itself a submarine (on the surface: it is on AIS); military of 100 m or more
@@ -157,6 +165,7 @@ def main() -> None:
     p.add_argument("--ranges-dir")
     p.add_argument("--extra", help="a folder of military-flagged days, read in place of the pool")
     p.add_argument("--min-periods", type=int, default=200)
+    p.add_argument("--fold", help="with --extra: only vessels of this fold (fit or test)")
     p.add_argument("--part", help="i/n: every n-th day from the i-th, stored for --merge")
     p.add_argument("--merge", nargs="*", help="parts to pool in place of reading days")
     a = p.parse_args()
@@ -175,7 +184,10 @@ def main() -> None:
     for f, tag in [] if a.merge else files:
         for r in track.read_day(f):
             ps, _ = track.periods(r)
-            cls = r.vclass if tag is None else tag.get(r.key.split("/")[-1])
+            mmsi = r.key.split("/")[-1]
+            cls = r.vclass if tag is None else tag.get(mmsi)
+            if tag is not None and a.fold and fold_of(mmsi) != a.fold:
+                continue
             for pp in ps if cls else []:
                 acc[cls].add(r.key, pp.tgt, seg)
                 if tag is None:

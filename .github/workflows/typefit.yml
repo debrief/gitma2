@@ -44,7 +44,7 @@ jobs:
             git fetch -q --depth 1 origin "$WB"
             git archive FETCH_HEAD real/ais-warship | tar -x
             echo "real/ais-warship/" >> .git/info/exclude
-            uv run python scripts/research/type_prior_fit.py --extra real/ais-warship --part 0/1 --out-dir "$RUNNER_TEMP/out/warship"
+            uv run python scripts/research/type_prior_fit.py --extra real/ais-warship --fold fit --part 0/1 --out-dir "$RUNNER_TEMP/out/warship"
           else
             git fetch -q --depth 1 origin results/ais-47708696021
             git archive FETCH_HEAD real/ais-sprint | tar -x
