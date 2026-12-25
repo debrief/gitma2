@@ -107,31 +107,32 @@ def real_periods(cfg: dict[str, Any], ranges: str, start: int, n: int, lost: boo
     qs = build(cfg["split"], cfg["kind"], start, n, ecfg, json.loads(Path(ranges).read_text()),
                int(cfg.get("stride", 1)), str(cfg.get("source", "049")), cfg.get("bank"),
                cfg.get("twin_ranges"))  # fmt: skip
-    out = []
-    for whole in qs:
-        # the learned model reads at most 1,440 rows: the last of the 1,441 is left out
-        n = min(whole.rows, 1440)
-        q = dataclasses.replace(whole, own=whole.own[:n], tgt=whole.tgt[:n], obs=whole.obs[:n],
-                                rows=n)  # fmt: skip
-        t = q.own[:, 0].astype(np.float64) - float(q.own[0, 0])
-        sp = [[t[max(m["start_index"] - 1, 0)], t[m["end_index"]]] for m in q.spans()
-              if m["end_index"] > m["start_index"]]  # fmt: skip
-        kd = [[m["kind"] in ("course", "both"), m["kind"] in ("speed", "both")] for m in q.spans()
-              if m["end_index"] > m["start_index"]]  # fmt: skip
-        turns = np.array([[t[max(i - 1, 0)], t[j]] for i, j in q.ownship_turns()], float)
-        valid = q.obs[:, 2] != 0
-        if lost:
-            for i, j in turns.reshape(-1, 2):
-                valid = valid & ~((t >= i) & (t <= j + sd.LOSS_S))
-        p = sd.ghost_common.P(
-            q.ordinal, q.meta, t, sd.ghost_common._xyv(q.own), sd.ghost_common._xyv(q.tgt),
-            q.obs[:, 1].astype(np.float64), valid,
-            float(q.meta["parameters"]["noise_sigma_rad"]),
-            np.array(sp, float).reshape(-1, 2), np.array(kd, bool).reshape(-1, 2),
-            turns.reshape(-1, 2),
-        )  # fmt: skip
-        out.append((p, q))
-    return out
+    return [(as_p(whole, lost), whole) for whole in qs]
+
+
+def as_p(whole: Any, lost: bool) -> Any:
+    """A script period (``ghost_common.P``) of a real engagement's period."""
+    # the learned model reads at most 1,440 rows: the last of the 1,441 is left out
+    n = min(whole.rows, 1440)
+    q = dataclasses.replace(whole, own=whole.own[:n], tgt=whole.tgt[:n], obs=whole.obs[:n],
+                            rows=n)  # fmt: skip
+    t = q.own[:, 0].astype(np.float64) - float(q.own[0, 0])
+    sp = [[t[max(m["start_index"] - 1, 0)], t[m["end_index"]]] for m in q.spans()
+          if m["end_index"] > m["start_index"]]  # fmt: skip
+    kd = [[m["kind"] in ("course", "both"), m["kind"] in ("speed", "both")] for m in q.spans()
+          if m["end_index"] > m["start_index"]]  # fmt: skip
+    turns = np.array([[t[max(i - 1, 0)], t[j]] for i, j in q.ownship_turns()], float)
+    valid = q.obs[:, 2] != 0
+    if lost:
+        for i, j in turns.reshape(-1, 2):
+            valid = valid & ~((t >= i) & (t <= j + sd.LOSS_S))
+    return sd.ghost_common.P(
+        q.ordinal, q.meta, t, sd.ghost_common._xyv(q.own), sd.ghost_common._xyv(q.tgt),
+        q.obs[:, 1].astype(np.float64), valid,
+        float(q.meta["parameters"]["noise_sigma_rad"]),
+        np.array(sp, float).reshape(-1, 2), np.array(kd, bool).reshape(-1, 2),
+        turns.reshape(-1, 2),
+    )  # fmt: skip
 
 
 def page(ps: list[Any], lost: bool, work: Path) -> dict[int, dict[str, Any]]:
