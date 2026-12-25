@@ -196,7 +196,7 @@ def shard(a: argparse.Namespace) -> None:
         r["joined"] = {"spans": j["spans"],
                        "err": sr.errors(sr.chord(np.array(j["theta"]), j["knots"], p.t), p)}  # fmt: skip
         t0 = time.perf_counter()
-        got = control(p, cut[p.ordinal], plan["settings"], c)
+        got = control(p, cut[p.ordinal], plan["settings"], c) if plan.get("ctl", True) else None
         took["ctl"] = time.perf_counter() - t0
         r["ctl"] = None if got is None else {"spans": got[1].tolist(), "err": sr.errors(got[0], p)}
         t0 = time.perf_counter()
@@ -204,6 +204,11 @@ def shard(a: argparse.Namespace) -> None:
         took["search"] = time.perf_counter() - t0
         r["cands"] = [brief(sd.record(h), p) for h in cands]
         r["path"] = [brief(sd.record(h), p) for h in path]
+        if plan.get("wide"):  # the same search from the best three starts instead of one
+            t0 = time.perf_counter()
+            wc, wp = sd.search(p.pb, "starts3")
+            took["wide"] = time.perf_counter() - t0
+            r["wide"] = [brief(sd.record(h), p) for h in wc + wp]
         px = sd.prepared(p.pb)
         r["nets"] = {}
         for k, (v, net) in nets.items():
@@ -259,7 +264,11 @@ def systems(r: dict[str, Any], plan: dict[str, Any]) -> dict[str, dict[str, Any]
             out[f"{k} alone, {q:g}"] = {"spans": s.tolist(), "err": n["own_track"]}
     for name, v in plan.get("variants", {}).items():  # other settings of the same pool
         n = r["nets"][v["net"]]
-        out[name] = best(pool + n["fits"], np.array(n["prob"]), v["weight"], v["margin"])
+        # "pool": "wide" takes the three-start search's histories, "both" the two searches'
+        hs = {"wide": r.get("wide", []), "both": pool + r.get("wide", [])}.get(v.get("pool"), pool)
+        out[name] = best(hs + n["fits"], np.array(n["prob"]), v["weight"], v["margin"])
+    if not plan.get("ctl", True):
+        del out["ctl"]
     if "page" in r:  # the browser's port, its own search on the same bearings
         out["page"] = {"spans": r["page"]["spans"], "err": [r["page"]["err"], np.nan, np.nan]}
     out["told"] = r["told"]

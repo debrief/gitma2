@@ -100,3 +100,13 @@ today ÷ system, range error:
 Cautions as above, and: these lower limits sit on the line, the periods are used ones, the
 groups were read after the first run, and three starts (`split_dev.search(..., "starts3")`)
 was never run for note 21's record. A development lead, not a result.
+
+## The owner on labels (2026-12-25, 17:52 UTC)
+
+"not sure. some labels may be wrong, or operators may not be able to classify a contact." Both
+cases are covered by the runs above: a wrong label is `label <k>` for each wrong type, and a
+contact with no label is `pool types` / `pool all` (every type equally likely) or simply `today`.
+None of them differs from the right label by more than noise, so no further label test is run.
+
+The lead on three search starts goes to a registered check on fresh seed 415
+(`../20261225-splitter-decision3/`).

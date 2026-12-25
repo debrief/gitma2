@@ -1,0 +1,186 @@
+{
+ "description": "Spec 055, third check (2026-12-25): the display's splitter searched from the best three starts instead of one (split_dev.search 'starts3'), on fresh seed 415, scored once. The standing setting (search+net, tuned: weight 0.2, fewest turns within 1) is judged by its own lines again; 'three starts' (the three-start search's histories and the same network fits, same scoring) replaces it only by the replace rules. Development lead: experiments/20261225-type-motion/ (used seed 413 and used real days). ctl and the page's own code are not run. Real AIS targets are used days, reported only.",
+ "seed": 415,
+ "count": 1350,
+ "gh_plan": "configs/gateh/gh-a.json",
+ "settings": {
+  "steps": 12,
+  "max_manoeuvres": 10,
+  "candidates": 10
+ },
+ "networks": {
+  "net": {
+   "onnx": "site/static/demo-data/tlm-s1.onnx",
+   "sha256": "01d15b0c0aace2935cef3d5d47a1719fdacd48e182fe142fe1886d0041501fce",
+   "fill_gaps": true,
+   "thresholds": [
+    0.2,
+    0.3,
+    0.5
+   ],
+   "weight": 0.1
+  }
+ },
+ "net_alone": [
+  0.3,
+  0.5
+ ],
+ "splits": {
+  "man2L": {
+   "title": "Annex B, bearings lost in and after own turns",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": true,
+   "periods": 600
+  },
+  "man2": {
+   "title": "Annex B, clean",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 600
+  },
+  "quietL": {
+   "title": "Steady targets, bearings lost",
+   "ranges": "configs/timelate/tl-quiet-ranges.json",
+   "bearing_loss": true,
+   "periods": 400
+  },
+  "quiet": {
+   "title": "Steady targets, clean",
+   "ranges": "configs/timelate/tl-quiet-ranges.json",
+   "bearing_loss": false,
+   "periods": 150
+  },
+  "man2A": {
+   "title": "Annex B, all four errors",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 100,
+   "condition": "all-central"
+  },
+  "shift": {
+   "title": "Busier targets, clean",
+   "ranges": "configs/timelate/tl-shift-ranges.json",
+   "bearing_loss": false,
+   "periods": 100
+  },
+  "real": {
+   "title": "Real AIS targets, clean (used days)",
+   "ranges": "configs/real/real-ranges.json",
+   "bearing_loss": false,
+   "periods": 130,
+   "real": {
+    "split": "validation",
+    "kind": "real",
+    "engage": "configs/real/engage-052-val.json",
+    "stride": 3,
+    "source": "052"
+   }
+  },
+  "realL": {
+   "title": "Real AIS targets, bearings lost (used days)",
+   "ranges": "configs/real/real-ranges.json",
+   "bearing_loss": true,
+   "periods": 130,
+   "real": {
+    "split": "validation",
+    "kind": "real",
+    "engage": "configs/real/engage-052-val.json",
+    "stride": 3,
+    "source": "052"
+   }
+  }
+ },
+ "pairs": [
+  [
+   "joined",
+   "search+net, tuned"
+  ],
+  [
+   "joined",
+   "three starts"
+  ],
+  [
+   "search+net, tuned",
+   "three starts"
+  ],
+  [
+   "search+net, tuned",
+   "one and three starts"
+  ],
+  [
+   "three starts",
+   "told"
+  ],
+  [
+   "search+net, tuned",
+   "told"
+  ]
+ ],
+ "rules": [
+  {
+   "name": "G1",
+   "estimand": "man2L: joined / {candidate}",
+   "above": 1.0
+  },
+  {
+   "name": "G2",
+   "estimand": "man2: joined / {candidate}",
+   "above": 1.0
+  },
+  {
+   "name": "F1",
+   "estimand": "quietL: given a turn, {candidate}",
+   "below": 0.15
+  }
+ ],
+ "shard_size": 5,
+ "candidates": [
+  "search+net, tuned",
+  "three starts"
+ ],
+ "replace": [
+  {
+   "name": "W1",
+   "estimand": "man2L: {standing} / {candidate}",
+   "above": 1.0
+  },
+  {
+   "name": "W2",
+   "estimand": "man2: {standing} / {candidate}",
+   "above": 0.97
+  },
+  {
+   "name": "W3",
+   "estimand": "quietL: given a turn, {candidate} minus {standing}",
+   "below": 0.02
+  }
+ ],
+ "page": false,
+ "variants": {
+  "search+net, tuned": {
+   "net": "net",
+   "weight": 0.2,
+   "margin": 1.0
+  },
+  "three starts": {
+   "net": "net",
+   "weight": 0.2,
+   "margin": 1.0,
+   "pool": "wide"
+  },
+  "one and three starts": {
+   "net": "net",
+   "weight": 0.2,
+   "margin": 1.0,
+   "pool": "both"
+  }
+ },
+ "rate_pairs": [
+  [
+   "search+net, tuned",
+   "three starts"
+  ]
+ ],
+ "ctl": false,
+ "wide": true
+}
