@@ -1,0 +1,98 @@
+{
+ "window_s": {
+  "min": 2400,
+  "max": 7200
+ },
+ "dt_s": 5,
+ "ownship_speed_mps": {
+  "min": 2.5722222222222224,
+  "max": 7.716666666666667
+ },
+ "zig_angle_abs_rad": {
+  "min": 0.5235987755982988,
+  "max": 1.5707963267948966
+ },
+ "zig_fraction": {
+  "min": 0.4,
+  "max": 0.6
+ },
+ "target_range0_m": {
+  "min": 2000,
+  "max": 20000
+ },
+ "range_distribution": "log_uniform",
+ "target_speed_mps": {
+  "min": 2.2539474186232833,
+  "max": 10.693493555214898
+ },
+ "noise_sigma_rad_values": [
+  0.017453292519943295,
+  0.03490658503988659
+ ],
+ "dropout_fraction": {
+  "min": 0,
+  "max": 0.1
+ },
+ "ownship_turn_rate_rad_s": {
+  "min": 0.008726646259971648,
+  "max": 0.05235987755982989
+ },
+ "min_range_m": 100,
+ "zig_rule": "across_los",
+ "los_offset_rad": {
+  "min": 0.5235987755982988,
+  "max": 1.5707963267948966
+ },
+ "zig2_delay_s": {
+  "min": 180,
+  "max": 300
+ },
+ "target_manoeuvre_angle_abs_rad": {
+  "min": 0.17453292519943295,
+  "max": 1.9197795179473087
+ },
+ "target_turn_rate_rad_s": {
+  "min": 0.0027098288145499484,
+  "max": 0.005741233694459415
+ },
+ "target_speed_change_abs_mps": {
+  "min": 0.5,
+  "max": 2.8485629605504763
+ },
+ "target_speed_change_rate_mps2": {
+  "min": 0.001919334408853306,
+  "max": 0.021546608462674963
+ },
+ "target_leg_length_s": {
+  "mean": 8330.07254856073,
+  "sd": 8330.07254856073,
+  "min": 300.0
+ },
+ "target_change_kind_weights": {
+  "course": 0.4970746548092675,
+  "speed": 0.29300257430376786,
+  "both": 0.20992277088696465
+ },
+ "ownship_wander": {
+  "sd_rad": 0.02617993877991494,
+  "tau_s": 60,
+  "clip_rad": 0.06981317007977318
+ },
+ "ownship_oscillation": {
+  "amp_rad": {
+   "min": 0.017453292519943295,
+   "max": 0.05235987755982989
+  },
+  "period_s": {
+   "min": 120,
+   "max": 360
+  }
+ },
+ "ownship_wander_weights": {
+  "none": 0.4,
+  "wander": 0.3,
+  "oscillation": 0.3,
+  "both": 0
+ },
+ "description": "Motion by ship type: Annex B's ranges with the target's manoeuvre statistics fitted to the cargo tracks of the pool's training days by scripts/research/type_prior_fit.py (14831 periods)."
+}
