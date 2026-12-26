@@ -2306,3 +2306,14 @@ Work of 24 and 25 December (development unless stated; nothing trained on Modal,
   1.00, at 2.5 times the search time. The development lead (1.04 to 1.09 on seed 413) did not
   repeat: the search's starts are not the limit. The display is unchanged. Seed 415 used. The next
   fresh seed is 416.
+A speed hint for the target (owner 2026-12-26, "what if we can suggest the speed of the contact
+(via acoustic analysis tools)?"; development on used seed 413, nothing registered, trained or
+spent; `experiments/20261226-speed-hint/`, `scripts/research/speed_{dev,read}.py`): a Gaussian
+term on the log of the starting speed in the fit and the evidence of every history
+(`speed_dev.HintPrior`, the hooks of spec 030's carried prior). Bearings only ÷ with the hint in
+range, the display's splitter on 120 turning-target periods with bearings lost: 1.71 [1.36, 2.14]
+at 5%, 1.39 [1.13, 1.70] at 10%, 1.22 at 20%, 1.13 at 40% (medians 1.27, 1.04: a tail); the fit
+told the true turns gains too (1.41, 1.25), so it is information; largest with no ownship turn in
+the period (3.5 and 2.4 on 11 periods); nothing in range on steady targets; a hint 30% out stated
+as 10% costs 0.76 and 0.67. Not run: clean bearings, bearing errors, real tracks, `ctl`, a
+frequency line, a range fix. Next is the owner's choice.
