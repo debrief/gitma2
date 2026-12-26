@@ -2326,4 +2326,14 @@ spec 055 registered**: decision `experiments/20261226-speed-decision/`, plan
 `configs/speed/fresh-417.json` (never edited), workflow `speed/**` → `.github/workflows/speed.yml`
 (results `results/speed-<name>-<run id>` with `speed_read.py --plan` tables); S1 and S2 gains with
 bearings lost, S3 under all four errors, N1 no harm on steady targets. Seed 416 stays reserved for
-the retrained splitter networks; 417 test of this check. The next fresh seed is 418.
+the retrained splitter networks; 417 test of this check (used). The next fresh seed is 418.
+**Test record `experiments/20261226-speed-fresh/` (seed 417, 1,000 periods, scored once; CI run
+51963385531): the speed hint holds.** Bearings only ÷ with the hint in range: speed to 5% 1.500
+[1.326, 1.696] on turning targets with bearings lost (6.0% to 3.4%), with its change to 2% as well
+1.680 [1.489, 1.907], all four errors 1.316 [1.131, 1.534], steady targets 1.409 [1.209, 1.665]
+(no harm), drifting errors 1.39. Narrowed: smaller than development (1.71, 2.05, 1.48); median
+per-period ratio 1.30 and 14% of periods twice as bad, unflagged; largest with no ownship turn in
+the period (2.72); where the target changes speed 1.28 [1.05, 1.56], not nothing; the change ratio
+raises invented turns under drifting errors. Not tested on fresh data: a wrong or biased hint,
+real tracks (development: none), busier targets, `ctl`. Nothing is built: the page's splitter has
+no speed input; that is the owner's choice. The next fresh seed is 418.
