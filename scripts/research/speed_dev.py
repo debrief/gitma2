@@ -173,7 +173,7 @@ def main() -> None:
         name = f.parent.name + ("L" if lost else "")
         ps = [p for p in sd.periods(a.work, name, a.start + a.n) if p.ordinal >= a.start]
     net = sd.Net()
-    only = set(a.only.split(",")) - {""}
+    only = (set(a.only.split(",")) - {""}) or set(plan.get("treatments", []))
     out = json.loads(Path(a.out).read_text())["periods"] if Path(a.out).exists() else []
     done = {r["ordinal"] for r in out}
     for p in ps:

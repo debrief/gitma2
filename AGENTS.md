@@ -2317,3 +2317,13 @@ told the true turns gains too (1.41, 1.25), so it is information; largest with n
 the period (3.5 and 2.4 on 11 periods); nothing in range on steady targets; a hint 30% out stated
 as 10% costs 0.76 and 0.67. Not run: clean bearings, bearing errors, real tracks, `ctl`, a
 frequency line, a range fix. Next is the owner's choice.
+Follow-up (owner 2026-12-26: "if speed is available, it will be within 5%"; `five/` in the same
+record): at 5% the gain is 1.70 [1.30, 2.21] under drifting errors and 1.48 [1.14, 1.89] under all
+four, not shown on busier targets (1.06), real tracks (1.02) or steady targets; where the target
+changes speed in the period the single hint gains nothing (1.14, a fifth twice as bad; 2.04 where
+it does not); with the end ÷ start speed ratio to 2% as well, 2.05 [1.60, 2.60]. **Fourth check of
+spec 055 registered**: decision `experiments/20261226-speed-decision/`, plan
+`configs/speed/fresh-417.json` (never edited), workflow `speed/**` → `.github/workflows/speed.yml`
+(results `results/speed-<name>-<run id>` with `speed_read.py --plan` tables); S1 and S2 gains with
+bearings lost, S3 under all four errors, N1 no harm on steady targets. Seed 416 stays reserved for
+the retrained splitter networks; 417 test of this check. The next fresh seed is 418.

@@ -5,7 +5,7 @@ fits in the pool, weight 0.2, fewest turns within a score of 1), median errors, 
 and invented at 120 s, periods given a turn; then paired ratios bearings only ÷ hint, overall
 and by whether the period holds an ownship turn.
 
-    python scripts/research/speed_read.py --shards <dir> --out experiments/<id>
+    python scripts/research/speed_read.py --shards <dir> --out experiments/<id> [--plan <plan>]
 """
 
 from __future__ import annotations
@@ -75,8 +75,10 @@ def read(periods: list[dict[str, Any]]) -> dict[str, Any]:
                            "given_a_turn": given / len(periods),
                            "told_median": np.median(t, axis=0).tolist(),
                            "splitter_median": np.median(g, axis=0).tolist()}  # fmt: skip
+    change = np.array([any(k[1] for k in r.get("kinds", [])) for r in periods])
     groups = {"all": np.ones(len(periods), bool), "no ownship turn in the period": turns == 0,
-              "an ownship turn in the period": turns > 0}  # fmt: skip
+              "an ownship turn in the period": turns > 0,
+              "the target changes speed": change, "the target holds its speed": ~change}  # fmt: skip
     for name in ORDER[1:]:
         if name not in err:
             continue
@@ -126,14 +128,32 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--shards", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--plan")
     a = ap.parse_args()
     data: dict[str, list[dict[str, Any]]] = {}
     for f in sorted(Path(a.shards).glob("*.json")):
         z = json.loads(f.read_text())
         if z.get("periods") and "by" in z["periods"][0]:
             data.setdefault(z["split"], []).extend(z["periods"])
-    res = {k: read(v) for k, v in data.items()}
+    res: dict[str, Any] = {k: read(v) for k, v in data.items()}
     lines = table(res)
+    if a.plan:  # a registered check: each rule's verdict, from the plan written beforehand
+        plan = json.loads(Path(a.plan).read_text())
+        lines += [
+            "## Rules",
+            "",
+            "| rule | what | periods | ratio | holds |",
+            "|---|---|---|---|---|",
+        ]
+        verdicts = {}
+        for rule in plan["rules"]:
+            r = res[rule["split"]]["pairs"][f"splitter | {rule['hint']} | all"]["range"]
+            ok = bool(r["lo"] > rule["above"])
+            verdicts[rule["name"]] = {**rule, **r, "holds": ok}
+            lines.append(f"| {rule['name']} | {rule['what']} | {r['n']} | {r['ratio']:.3f} "
+                         f"[{r['lo']:.3f}, {r['hi']:.3f}] | {'yes' if ok else 'no'} |")  # fmt: skip
+        lines.append("")
+        res["rules"] = verdicts
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "summary.json").write_text(json.dumps(res, indent=1))
