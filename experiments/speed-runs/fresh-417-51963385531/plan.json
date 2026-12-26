@@ -1,0 +1,70 @@
+{
+ "description": "Spec 055, fourth check (2026-12-26): a speed input for the display's splitter. Owner: 'if speed is available, it will be within 5%'. The standing setting (search and the network's fits, weight 0.2, fewest turns within 1) with bearings only, with the target's starting speed to an sd of 5%, and with that and the end / start speed ratio to 2% (scripts/research/speed_dev.py), on fresh seed 417, scored once. Development: experiments/20261226-speed-hint/ (used seed 413).",
+ "seed": 417,
+ "count": 1350,
+ "shard_size": 25,
+ "treatments": [
+  "none",
+  "s05",
+  "s05r"
+ ],
+ "splits": {
+  "man2L": {
+   "title": "Annex B, bearings lost in and after own turns",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": true,
+   "periods": 400
+  },
+  "man2A": {
+   "title": "Annex B, all four bearing errors",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 200,
+   "condition": "all-central"
+  },
+  "man2-corr": {
+   "title": "Annex B, drifting bearing errors",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 200,
+   "condition": "corr-central"
+  },
+  "quietL": {
+   "title": "Steady targets, bearings lost",
+   "ranges": "configs/timelate/tl-quiet-ranges.json",
+   "bearing_loss": true,
+   "periods": 200
+  }
+ },
+ "rules": [
+  {
+   "name": "S1",
+   "split": "man2L",
+   "hint": "s05",
+   "above": 1.0,
+   "what": "bearings only / speed to 5%, range, whole interval above 1"
+  },
+  {
+   "name": "S2",
+   "split": "man2L",
+   "hint": "s05r",
+   "above": 1.0,
+   "what": "bearings only / speed to 5% and its change, range, whole interval above 1"
+  },
+  {
+   "name": "S3",
+   "split": "man2A",
+   "hint": "s05",
+   "above": 1.0,
+   "what": "the same as S1 under all four bearing errors"
+  },
+  {
+   "name": "N1",
+   "split": "quietL",
+   "hint": "s05",
+   "above": 0.9,
+   "what": "steady targets: bearings only / speed to 5%, range, whole interval above 0.90 (no harm)"
+  }
+ ],
+ "outcome": "The speed input holds if S1 and N1 hold. S2 says whether following the speed's change holds too; S3 whether it holds under bearing errors. Each is reported with its own verdict whatever the others give."
+}
