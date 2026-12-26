@@ -20,10 +20,11 @@ import numpy as np
 import split_read as sr
 
 WEIGHT, MARGIN = 0.2, 1.0
-ORDER = ("none", "s05", "s10", "s20", "s40", "s10r", "bad")
+ORDER = ("none", "s05", "s05r", "s10", "s20", "s40", "s10r", "bad")
 TITLE = {"none": "bearings only", "s05": "speed to 5%", "s10": "speed to 10%",
          "s20": "speed to 20%", "s40": "speed to 40%",
-         "s10r": "speed to 10% and its change to 2%", "bad": "30% out, stated 10%"}  # fmt: skip
+         "s10r": "speed to 10% and its change to 2%",
+         "s05r": "speed to 5% and its change to 2%", "bad": "30% out, stated 10%"}  # fmt: skip
 BOOT, SEED_BOOT = 2000, 17
 
 

@@ -10,6 +10,7 @@ splitter and the fit told the true turns under each treatment:
   stated with that sd;
 * ``s10r``: ``s10`` and the ratio of the speed at the period's end to that at its start, to 2%
   (a blade-rate change is a clean cue even where the turns-per-knot figure is not);
+* ``s05r``: the same with ``s05`` (the owner's figure, 2026-12-26: within 5% when available);
 * ``bad``: a hint 30% out (high or low by the sign of g) stated as good to 10%.
 
 The hint is one more measurement: a Gaussian residual on the log of the starting speed, added
@@ -126,6 +127,7 @@ def treatments(p: Any) -> dict[str, dict[str, ManoeuvrePrior]]:
         k: {"hint": s0 * math.exp(sd_ * g), "hint_sd": sd_} for k, sd_ in LEVELS.items()
     }
     kw["s10r"] = {**kw["s10"], "ratio": s1 / s0 * math.exp(RATIO_SD * g2), "ratio_sd": RATIO_SD}
+    kw["s05r"] = {**kw["s05"], "ratio": kw["s10r"]["ratio"], "ratio_sd": RATIO_SD}
     kw["bad"] = {"hint": s0 * math.exp(math.copysign(BAD, g)), "hint_sd": 0.10}
     out: dict[str, dict[str, ManoeuvrePrior]] = {"none": dict(sd.PRIORS)}
     for k, w in kw.items():
@@ -162,9 +164,14 @@ def main() -> None:
     plan = json.loads(Path(a.plan).read_text())
     sp = plan["splits"][a.split]
     lost = bool(sp["bearing_loss"])
-    f = pack(Path(a.work), sp["ranges"], sp.get("condition"), plan["count"], plan["seed"])
-    name = f.parent.name + ("L" if lost else "")
-    ps = [p for p in sd.periods(a.work, name, a.start + a.n) if p.ordinal >= a.start]
+    if "real" in sp:  # real AIS targets (the derived turns stand in for the truth)
+        import split_fresh as sf
+
+        ps = [p for p, _ in sf.real_periods(sp["real"], sp["ranges"], a.start, a.n, lost)]
+    else:
+        f = pack(Path(a.work), sp["ranges"], sp.get("condition"), plan["count"], plan["seed"])
+        name = f.parent.name + ("L" if lost else "")
+        ps = [p for p in sd.periods(a.work, name, a.start + a.n) if p.ordinal >= a.start]
     net = sd.Net()
     only = set(a.only.split(",")) - {""}
     out = json.loads(Path(a.out).read_text())["periods"] if Path(a.out).exists() else []
