@@ -14,6 +14,8 @@ import { segmentationInputs, layerFeeds, ROWS } from "../../viewer-data/js/hando
 import { TRANSITION } from "../../viewer-data/js/codes.js";
 import { PARAMS as C_PARAMS } from "../../viewer-data/js/pipeline.js";
 import { debriefSlicing, multiSlicing, joinedSlicing, DEBRIEF, MULTI, JOINED } from "./arctan.js";
+import { problem as evidenceProblem, searchHistories, drawTracks, wanderWarp, DOUBT } from "./evidence.js";
+import { MAX_ROWS, DT } from "./tlm.js";
 import { SPLITTER_INFO } from "./solver-info.js";
 
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
@@ -103,6 +105,37 @@ export const arctanJoined = {
   },
 };
 
+// ---------- evidence search with the learned model's proposals (spec 055) ----------
+// Reads 5-second bearings; the learned model reads at most two hours of them. Where the window does
+// not suit the model the search runs without it and says so.
+export const evidence = {
+  info: SPLITTER_INFO.evidence,
+  async split(p, ctx) {
+    const t0 = now();
+    const progress = ctx.progress || (() => {});
+    const cancelled = ctx.cancelled || (() => false);
+    const s = splitterArrays(p, DT, Infinity);
+    const received = s.valid.reduce((a, v) => a + v, 0);
+    if (received < 60 || s.t[s.n - 1] < 600) return { spans: [], rows_dt_s: s.dt, runtime_ms: now() - t0, message: "window too short to look for turns (it needs ten minutes and 60 bearings)" };
+    const fits = Math.abs(s.dt - DT) < 1e-6 && s.n <= MAX_ROWS;
+    const tick = async (stage, turns) => {
+      progress({ stage: stage === "network" ? "turn search: the learned model" : `turn search: ${turns} turn${turns === 1 ? "" : "s"} so far` });
+      await breathe();
+      if (cancelled()) throw new Error("cancelled");
+    };
+    const pb = evidenceProblem(s.t, s.ox, s.oy, s.z, s.valid, s.sigma);
+    const r = await searchHistories(pb, fits ? (feeds) => ctx.run("tlm-s1", feeds) : null, { tick });
+    const spans = r.turns.map((q) => ({ start_s: q.start, end_s: q.end, stat: Number.isFinite(q.lead) ? q.lead : undefined, earliest_s: q.from, latest_s: q.to, doubtful: q.doubtful }));
+    const doubtful = spans.filter((x) => x.doubtful).length;
+    const notes = [];
+    if (doubtful) notes.push(`${doubtful} of ${spans.length} turns cannot be told from no turn (lead under ${DOUBT})`);
+    if (!fits) notes.push("searched without the learned model, which reads 5-second bearings and at most two hours: on test data this was clearly worse");
+    // each track also carries a real-ship drift, which the fan display applies when asked
+    const draws = wanderWarp(r.problem, drawTracks(r.problem, r.judged));
+    return { spans, draws, rows_dt_s: s.dt, runtime_ms: now() - t0, message: notes.join("; ") || undefined };
+  },
+};
+
 // ---------- C: spec 005's classical segmenter (spec 021's port), its segmentation at the window's
 // last bearing. GLR and search nominate; the physics layer at confirmation's settings confirms
 // each nomination on its own prefix. No learned evidence (C, not E).
@@ -164,7 +197,7 @@ export const segmenterC = {
   },
 };
 
-export const SPLITTERS = [none, truth, arctanDebrief, arctanMulti, arctanJoined, segmenterC];
+export const SPLITTERS = [none, truth, arctanDebrief, arctanMulti, arctanJoined, evidence, segmenterC];
 export const splitterByName = (name) => SPLITTERS.find((x) => x.info.name === name) || none;
 
 export { compareLegs } from "./metrics.js";

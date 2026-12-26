@@ -14,6 +14,8 @@
 // bands at every time. Course and speed bands are the conditional Gaussian at the analyst's own
 // range at tr. Nothing here is calibrated on real data; it is right to the extent the legs, the
 // sigma and the priors are right.
+import { arcStates } from "./evidence.js";
+
 export const R_MIN = 300;
 export const R_MAX = 150000;
 export const SV = 15; // m/s, prior sd of each velocity component
@@ -83,6 +85,33 @@ function cholInverse(L) {
   return out;
 }
 
+// Where a turn lasts, the instant change of velocity at its middle cuts the corner. This is the
+// displacement it misses: course and speed changing steadily over `dur` seconds, less half the turn
+// at each velocity. With `jac`, its derivatives by the two velocities too: [x, y] by [v1x, v1y, v2x, v2y].
+function corner(v, j, dur, jac) {
+  const at = (q) => {
+    const c0 = Math.atan2(q[0], q[1]), s0 = Math.hypot(q[0], q[1]), dc = wrap(Math.atan2(q[2], q[3]) - c0), ds = Math.hypot(q[2], q[3]) - s0;
+    let x = 0, y = 0;
+    for (let i = 0; i < 8; i++) {
+      const u = (i + 0.5) / 8, s = s0 + u * ds, c = c0 + u * dc;
+      x += s * Math.sin(c); y += s * Math.cos(c);
+    }
+    return [dur * (x / 8 - (q[0] + q[2]) / 2), dur * (y / 8 - (q[1] + q[3]) / 2)];
+  };
+  const q = [v[2 * j], v[2 * j + 1], v[2 * j + 2], v[2 * j + 3]];
+  const p = at(q);
+  if (!jac) return { p };
+  const J = [[], []];
+  for (let k = 0; k < 4; k++) {
+    const h = 1e-4, up = q.slice(), dn = q.slice();
+    up[k] += h; dn[k] -= h;
+    const a = at(up), b = at(dn);
+    J[0].push((a[0] - b[0]) / (2 * h)); J[1].push((a[1] - b[1]) / (2 * h));
+  }
+  return { p, J };
+}
+const corners = (d, v, jac = false) => d.durs.map((dur, j) => (dur > 0 ? corner(v, j, dur, jac) : null));
+
 // The window's data: rows with a valid bearing, the reference row, the legs' time shares.
 // knots: times (problem frame, s) where one leg ends and the next begins.
 // skip: [start, end] spans (problem frame) whose bearings are left out (the target's turns, which
@@ -97,9 +126,14 @@ export function prepare(problem, knots = [], skip = []) {
   const ks = knots.filter((k) => k > 0 && k < T).sort((a, b) => a - b);
   const K = ks.length + 1;
   const edges = [-Infinity, ...ks, Infinity];
-  // signed time spent on each leg between tr and t
+  // each turn's length, where its span is known
+  const durs = ks.map((k) => { const s = skip.find(([a, b]) => a < k && k < b); return s ? s[1] - s[0] : 0; });
+  // the share of turn j done by time t
+  const done = (j, t) => (durs[j] > 0 ? Math.min(Math.max((t - ks[j]) / durs[j] + 0.5, 0), 1) : t >= ks[j] ? 1 : 0);
+  // signed time spent on each leg between tr and t, then the signed share of each turn between them
   const share = (t) => {
-    const a = new Float64Array(K);
+    const a = new Float64Array(2 * K - 1);
+    for (let j = 0; j < K - 1; j++) a[K + j] = done(j, t) - done(j, tr);
     const lo = Math.min(t, tr), hi = Math.max(t, tr), sg = t >= tr ? 1 : -1;
     for (let j = 0; j < K; j++) a[j] = sg * Math.max(0, Math.min(hi, edges[j + 1]) - Math.max(lo, edges[j]));
     return a;
@@ -110,13 +144,14 @@ export function prepare(problem, knots = [], skip = []) {
   for (let i = 0; i < n; i++) if ((!problem.bearing_valid || problem.bearing_valid[i]) && !skipped(problem.t_s[i])) rows.push(i);
   const A = rows.map((i) => share(problem.t_s[i]));
   const sigma = Math.max(problem.sigma_rad, 0.05 * DEG);
-  return { problem, n, T, iref, tr, ox: problem.own_x_m[iref], oy: problem.own_y_m[iref], knots: ks, K, edges, share, legOf, rows, A, sigma, m: 1 + 2 * K };
+  return { problem, n, T, iref, tr, ox: problem.own_x_m[iref], oy: problem.own_y_m[iref], knots: ks, durs, K, edges, share, legOf, rows, A, sigma, m: 1 + 2 * K };
 }
 
 // position at reference + velocities → position at row times
-function posAt(d, R, beta, v, a) {
+function posAt(d, R, beta, v, a, cs = corners(d, v)) {
   let x = d.ox + R * Math.sin(beta), y = d.oy + R * Math.cos(beta);
   for (let j = 0; j < d.K; j++) { x += a[j] * v[2 * j]; y += a[j] * v[2 * j + 1]; }
+  cs.forEach((c, j) => { if (c) { x += a[d.K + j] * c.p[0]; y += a[d.K + j] * c.p[1]; } });
   return [x, y];
 }
 
@@ -130,11 +165,13 @@ function evalAt(d, R, th, free = true) {
   const sb = Math.sin(th[0]), cb = Math.cos(th[0]);
   let J = 0;
   const row = new Float64Array(m);
+  const cs = corners(d, v, free);
   for (let k = 0; k < d.rows.length; k++) {
     const i = d.rows[k];
     const a = d.A[k];
     let x = d.ox + R * sb, y = d.oy + R * cb;
     for (let j = 0; j < d.K; j++) { x += a[j] * v[2 * j]; y += a[j] * v[2 * j + 1]; }
+    for (let j = 0; j < cs.length; j++) if (cs[j]) { x += a[d.K + j] * cs[j].p[0]; y += a[d.K + j] * cs[j].p[1]; }
     const dx = x - p.own_x_m[i], dy = y - p.own_y_m[i];
     const r2 = dx * dx + dy * dy;
     const e = wrap(Math.atan2(dx, dy) - p.bearing_rad[i]) / d.sigma;
@@ -143,6 +180,7 @@ function evalAt(d, R, th, free = true) {
     const gx = dy / r2 / d.sigma, gy = -dx / r2 / d.sigma;
     row[0] = gx * R * cb - gy * R * sb;
     for (let j = 0; j < d.K; j++) { row[1 + 2 * j] = gx * a[j]; row[2 + 2 * j] = gy * a[j]; }
+    for (let j = 0; j < cs.length; j++) if (cs[j] && a[d.K + j] !== 0) for (let q = 0; q < 4; q++) row[1 + 2 * j + q] += a[d.K + j] * (gx * cs[j].J[0][q] + gy * cs[j].J[1][q]);
     for (let q = 0; q < m; q++) {
       g[q] += row[q] * e;
       const rq = row[q];
@@ -331,6 +369,55 @@ function rangeBands(model, N) {
   const Rref = samples.map((s) => s.R).sort((a, b) => a - b);
   return { q, Rref, n: samples.length };
 }
+
+// Bands from the turn search's own tracks (spec 055, evidence.drawTracks): they carry the doubt about
+// when the target turned, and whether it did, which a fit on given legs leaves out.
+export function drawBands(model, draws, opts = {}) {
+  const p = model.d.problem;
+  // a draw may carry a warp (evidence.wanderWarp, real-ship drift): range × e^g(t) along the bearing
+  // lines; `opts.drift: false` leaves it out (the target keeps to legs and turns)
+  const drift = opts.drift !== false;
+  const warp = (h, t) => {
+    if (!drift || !h.warp) return [0, 0];
+    const k = Math.min(h.warp.g.length - 2, Math.floor(t / h.warp.node)), f = t / h.warp.node - k;
+    return [h.warp.g[k] * (1 - f) + h.warp.g[k + 1] * f, (h.warp.g[k + 1] - h.warp.g[k]) / h.warp.node];
+  };
+  const last = p.t_s.length - 1;
+  const at = draws.map((h) => {
+    const st = arcStates(h.theta, p.t_s, h.spans);
+    return model.disp.map((i) => {
+      const [x, y, vx, vy] = st[i], [g, dg] = warp(h, p.t_s[i]), e = Math.exp(g);
+      const a = Math.max(0, i - 6), b = Math.min(last, i + 6), dt = p.t_s[b] - p.t_s[a];
+      const ovx = (p.own_x_m[b] - p.own_x_m[a]) / dt, ovy = (p.own_y_m[b] - p.own_y_m[a]) / dt;
+      const rx = x - p.own_x_m[i], ry = y - p.own_y_m[i];
+      const on = drift && h.warp, wx = on ? ovx + ((vx - ovx) + rx * dg) * e : vx, wy = on ? ovy + ((vy - ovy) + ry * dg) * e : vy;
+      return [Math.log(Math.hypot(rx, ry)) + g, Math.atan2(wx, wy), Math.hypot(wx, wy)];
+    });
+  });
+  const lnRef = draws.map((h) => {
+    const [x, y] = arcStates(h.theta, p.t_s.slice(0, model.d.iref + 1), h.spans)[model.d.iref];
+    return Math.log(Math.hypot(x - model.d.ox, y - model.d.oy)) + warp(h, p.t_s[model.d.iref])[0];
+  });
+  const mean = lnRef.reduce((a, b) => a + b, 0) / lnRef.length;
+  const sxx = lnRef.reduce((a, b) => a + (b - mean) ** 2, 0);
+  const rows = model.disp.map((_, j) => {
+    let sx = 0, cx = 0;
+    for (const a of at) { sx += Math.sin(a[j][1]); cx += Math.cos(a[j][1]); }
+    const centre = Math.atan2(sx, cx);
+    const course = at.map((a) => centre + wrap(a[j][1] - centre)), speed = at.map((a) => a[j][2]);
+    const slope = (v) => (sxx > 0 ? v.reduce((q, x, i) => q + x * (lnRef[i] - mean), 0) / sxx : 0);
+    return { course, speed, kc: slope(course), ks: slope(speed) };
+  });
+  return { rows, lnRef, q: model.disp.map((_, j) => quantiles(at.map((a) => Math.exp(a[j][0])))), Rref: lnRef.map(Math.exp).sort((a, b) => a - b) };
+}
+
+// course and speed at one display row given the range at tr: every track moved along the draws' own
+// trend against log range (a linear adjustment)
+export function givenRange(bands, j, R) {
+  const r = bands.rows[j], dl = bands.lnRef.map((l) => Math.log(R) - l);
+  return { course: r.course.map((c, i) => c + r.kc * dl[i]), speed: r.speed.map((s, i) => Math.max(0, s + r.ks * dl[i])) };
+}
+export const bandOf = quantiles;
 
 // The conditional fit at a given range at tr (warm-started from the nearest grid point)
 export function conditional(model, R) {
