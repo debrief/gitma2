@@ -1,0 +1,103 @@
+# Spec 055: the leg splitters beside the standing time-late control
+# (scripts/research/split_fresh.py), in shards, CPU only. Push `splitter/<name>` with the plan
+# configs/split/<name>.json; the plan names the seed, the splits, the networks and the rules.
+# Results to the orphan branch results/splitter-<name>-<run id>.
+name: Leg splitters (spec 055)
+
+on:
+  push:
+    branches: ["splitter/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.plan.outputs.name }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          NAME="${GITHUB_REF_NAME#splitter/}"
+          test -f "configs/split/$NAME.json"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          python3 - "configs/split/$NAME.json" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          p = json.load(open(sys.argv[1]))
+          k = p["shard_size"] * 4  # each job runs four shards side by side
+          m = [{"split": s, "start": i, "n": min(k, v["periods"] - i)}
+               for s, v in p["splits"].items() for i in range(0, v["periods"], k)]
+          assert len(m) <= 256, "GitHub refuses a matrix over 256 jobs"
+          print("matrix=" + json.dumps({"include": m}))
+          PY
+
+  run:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      NUMBA_NUM_THREADS: "1"
+      PLAN: configs/split/${{ needs.setup.outputs.name }}.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: The page's own code needs its runtime
+        run: cd conformance/onnx && npm ci
+      - name: Run
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          SIZE=$(python3 -c "import json, os; print(json.load(open(os.environ['PLAN']))['shard_size'])")
+          END=$(( ${{ matrix.start }} + ${{ matrix.n }} ))
+          PIDS=()
+          for (( S=${{ matrix.start }}; S<END; S+=SIZE )); do
+            N=$(( END - S < SIZE ? END - S : SIZE ))
+            uv run python scripts/research/split_fresh.py shard --plan "$PLAN" \
+              --split "${{ matrix.split }}" --start "$S" --n "$N" --work "$RUNNER_TEMP/work-$S" \
+              --out "$RUNNER_TEMP/out/${{ matrix.split }}.$(printf '%05d' "$S").json" &
+            PIDS+=($!)
+          done
+          for P in "${PIDS[@]}"; do wait "$P"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: splitter-${{ matrix.split }}-${{ matrix.start }}
+          path: ${{ runner.temp }}/out/*
+
+  collect:
+    needs: [setup, run]
+    if: always() && needs.setup.result == 'success'
+    runs-on: ubuntu-latest
+    env:
+      NAME: ${{ needs.setup.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: splitter-*
+          path: ${{ runner.temp }}/shards
+          merge-multiple: true
+      - name: Push the results branch
+        run: |
+          DEST="experiments/splitter-runs/$NAME-$GITHUB_RUN_ID"
+          BRANCH="results/splitter-$NAME-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "configs/split/$NAME.json" "$RUNNER_TEMP/plan.json"
+          git checkout --orphan "$BRANCH"
+          git rm -rqf .
+          mkdir -p "$DEST"
+          cp -r "$RUNNER_TEMP/shards/." "$DEST/"
+          cp "$RUNNER_TEMP/plan.json" "$DEST/plan.json"
+          echo "{\"run_id\": \"$GITHUB_RUN_ID\", \"commit\": \"$GITHUB_SHA\"}" > "$DEST/ci.json"
+          git add -f "$DEST"
+          git commit -qm "Leg splitters $NAME ($GITHUB_RUN_ID)"
+          git push origin "$BRANCH"

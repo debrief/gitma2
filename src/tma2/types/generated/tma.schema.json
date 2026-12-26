@@ -958,8 +958,29 @@
             "additionalProperties": false,
             "description": "Spec 035: a closed time interval in a problem's own time (seconds from the window start).",
             "properties": {
+                "doubtful": {
+                    "description": "Spec 055: the bearings cannot tell this turn from no turn there (a history without it scores nearly as well).",
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                },
+                "earliest_s": {
+                    "description": "Spec 055: the earliest start of this turn among the histories nearly as good as the chosen one.",
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                },
                 "end_s": {
                     "type": "number"
+                },
+                "latest_s": {
+                    "description": "Spec 055: the latest end of this turn among those histories.",
+                    "type": [
+                        "number",
+                        "null"
+                    ]
                 },
                 "start_s": {
                     "type": "number"
@@ -6428,6 +6449,6 @@
     ],
     "title": "tma",
     "type": "object",
-    "version": "0.41.0"
+    "version": "0.42.0"
 }
 

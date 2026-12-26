@@ -7,6 +7,7 @@ that exist, and the monitor is a slice of the same stream seed far from the trai
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import math
@@ -115,6 +116,40 @@ def period_loss(
         return state, parts
     parts["manoeuvre"] = manoeuvre_bce(logit.float(), torch.from_numpy(label_np).to(device), w)
     return state + cfg.manoeuvre_weight * parts["manoeuvre"], parts
+
+
+def _accumulate(
+    model: Regressor,
+    x: pdata.PeriodTensors,
+    parts: int,
+    opt: torch.optim.Optimizer,
+    scaler: Any,
+    device: torch.device,
+    amp: bool,
+) -> torch.Tensor:
+    """The gradient of ``period_loss`` on the batch, accumulated over ``parts`` slices of it
+    (each weighted by its share of the batch's existing tokens, the loss's own normalisation).
+    Returns the batch's loss, detached; the caller clips and steps."""
+    n = x.mask.shape[0]
+    tokens = x.mask[:, :: model.patch].sum(axis=1).astype(np.float64)
+    opt.zero_grad(set_to_none=True)
+    total = torch.zeros((), device=device)
+    for rows in np.array_split(np.arange(n), parts):
+        if rows.size == 0 or tokens[rows].sum() == 0:
+            continue
+        part = dataclasses.replace(
+            x,
+            **{
+                f.name: getattr(x, f.name)[rows]
+                for f in dataclasses.fields(x)
+                if isinstance(getattr(x, f.name), np.ndarray) and getattr(x, f.name).shape[0] == n
+            },
+        )
+        loss, _ = period_loss(model, part, device, amp)
+        loss = loss * float(tokens[rows].sum() / tokens.sum())
+        scaler.scale(loss).backward()
+        total = total + loss.detach()
+    return total
 
 
 def evaluate_periods(
@@ -318,13 +353,17 @@ def train(
             g["lr"] = lr_at(cfg, update)
         if periods:
             xb = pre.get(update) if pre is not None else pdata.batch_at(cfg, mix, update)
-            loss, _ = period_loss(model, xb, device, amp)
+            if cfg.micro_batches > 1:
+                loss = _accumulate(model, xb, cfg.micro_batches, opt, scaler, device, amp)
+            else:
+                loss, _ = period_loss(model, xb, device, amp)
         else:
             x = batch_at(cfg, ranges, update, held, emix)
             offset = int(rng.integers(0, cfg.patch_rows))
             loss, _, _, _ = _loss(model, x, offset, device, amp)
-        opt.zero_grad(set_to_none=True)
-        scaler.scale(loss).backward()  # type: ignore[no-untyped-call]
+        if not (periods and cfg.micro_batches > 1):
+            opt.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()  # type: ignore[no-untyped-call]
         scaler.unscale_(opt)
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         scaler.step(opt)

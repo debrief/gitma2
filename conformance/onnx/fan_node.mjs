@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { bearings, windowRows, problemOf } from "../../site/static/demo-data/js/scenario.js";
 import { PRESETS, clone, normaliseScenario } from "../../site/static/demo-data/js/presets.js";
 import * as F from "../../site/static/demo-data/js/fan.js";
+import { arcStates } from "../../site/static/demo-data/js/evidence.js";
 
 function setup(id, seed) {
   const sc = normaliseScenario(clone(PRESETS.find((p) => p.id === id).scenario));
@@ -47,4 +48,16 @@ test("90% range band at the reference time holds the truth on most noise draws (
   }
   // measured 0.80 on 60 draws: a little narrow; this guards against a broken profile only
   assert.ok(hit / n >= 0.6, `covered ${hit} of ${n}`);
+});
+
+test("a turn that lasts is fitted without cutting its corner (noise-free arcs, true turn times)", () => {
+  const n = 1000, t = Array.from({ length: n }, (_, k) => 5 * k);
+  const spans = [[2000, 2300]], theta = [6000, 5000, 1.0, 5, 1.6, 0];
+  const own = t.map((s) => (s < 1200 ? [0, 5 * s] : s < 3400 ? [4 * (s - 1200), 6000 - 3 * (s - 1200)] : [8800 - 2 * (s - 3400), -600 + 5 * (s - 3400)]));
+  const track = arcStates(theta, t, spans);
+  const problem = { t_s: t, own_x_m: own.map((o) => o[0]), own_y_m: own.map((o) => o[1]), bearing_rad: track.map((p, k) => Math.atan2(p[0] - own[k][0], p[1] - own[k][1])), sigma_rad: Math.PI / 180, knots: [] };
+  const m = F.build(problem, [2150], { skip: spans, displayRows: 20 });
+  assert.ok(m.Jbest / n < 0.01, `misfit ${m.Jbest / n}`);
+  const i = m.d.iref, truth = Math.hypot(track[i][0] - own[i][0], track[i][1] - own[i][1]);
+  assert.ok(Math.abs(m.best.R / truth - 1) < 0.05, `range ${m.best.R} against ${truth}`);
 });

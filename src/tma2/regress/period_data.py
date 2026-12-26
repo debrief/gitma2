@@ -33,6 +33,7 @@ from numba import njit, prange, uint64
 from tma2.sim import mismatch as mm
 from tma2.sim import ranges as rg
 from tma2.sim import scenario as sc
+from tma2.sim.geometry import bearing_of, f32_angle
 from tma2.sim.prng import create_rng, derive_seed, mix64, uniform01, uniform_int
 
 from .data import stream_indices
@@ -58,6 +59,14 @@ SOURCES = ("ais", "wander")
 ALL_FAMILIES = FAMILIES + SOURCES
 SOURCE_STREAM = np.uint64(0x0A15_2026_1208_0001)  # source and track draws
 OVERLAYS = ("none", "correlated", "outliers", "both")
+# Leg-splitter fine-tune (2026-12-23): more ownship turns and bearings lost around every ownship
+# turn (``ownship`` in a mix file), from a sub-stream of their own.
+OWNSHIP_STREAM = np.uint64(0x5B11_77E2_2026_1223)
+MOST_EXTRA_TURNS = 8
+# columns of an engagement's ownship plan: the loss tail (s; NaN: nothing lost), the turn rate of
+# the extra turns, then (leg before it in s, signed angle) of each extra turn (NaN: none)
+O_TAIL, O_RATE, O_TURNS = 0, 1, 2
+O_LEN = O_TURNS + 2 * MOST_EXTRA_TURNS
 
 # The sub-stream's draws, in order.
 U_FAMILY, U_LEG, U_ANGLE, U_RATE, U_DV, U_ACC, U_COURSE, U_SPEED = range(8)
@@ -125,6 +134,18 @@ def load_mix(path: str) -> Mix:
     b = extra.get("bias")
     if b and not (float(b["bias_sd_rad"]["min"]) > 0 and float(b["bias_tau_s"]["min"]) > 0):
         raise ValueError("overlay.extra.bias: bias_sd_rad and bias_tau_s must be positive")
+    o = raw.get("ownship")
+    if o is not None:
+        if set(o) != {"extra_turns", "bearing_loss"}:
+            raise ValueError("ownship: extra_turns and bearing_loss")
+        x, y = o["extra_turns"], o["bearing_loss"]
+        if min(x["leg_s"]["min"], x["angle_abs_rad"]["min"], x["rate_rad_s"]["min"]) <= 0:
+            raise ValueError("ownship.extra_turns: legs, angles and rates must be positive")
+        if float(y["tail_s"]["min"]) < 0:
+            raise ValueError("ownship.bearing_loss: tail_s must not be negative")
+        if raw.get("sources") is not None and float(x["fraction"]) != 0.0:
+            raise ValueError("ownship.extra_turns changes generated engagements only: with "
+                             "sources its fraction must be 0")  # fmt: skip
     src = raw.get("sources")
     if src is not None:
         if set(src) != {"ais", "wander", "bank", "bank_sha256", "engage", "ais_ranges",
@@ -267,6 +288,78 @@ def assign(mix: Mix, u: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray,
     return family, overlay, R, M
 
 
+def ownship_plan(mix: Mix, seeds: np.ndarray) -> np.ndarray:
+    """[B, O_LEN] what a mix's ``ownship`` block does to each engagement; all NaN without one.
+    Every draw is made whichever options an engagement gets."""
+    n = seeds.shape[0]
+    plan = np.full((n, O_LEN), np.nan)
+    o = mix.raw.get("ownship")
+    if o is None:
+        return plan
+    x, y = o["extra_turns"], o["bearing_loss"]
+    for b in range(n):
+        s = create_rng(np.uint64(mix64(np.uint64(seeds[b]) ^ OWNSHIP_STREAM)))
+        u = [uniform01(s) for _ in range(4 + 3 * MOST_EXTRA_TURNS)]
+        if u[0] < float(y["fraction"]):
+            plan[b, O_TAIL] = _between(y["tail_s"], u[1])
+        if u[2] < float(x["fraction"]):
+            plan[b, O_RATE] = _between(x["rate_rad_s"], u[3])
+            for j in range(MOST_EXTRA_TURNS):
+                leg, angle, side = u[4 + 3 * j : 7 + 3 * j]
+                plan[b, O_TURNS + 2 * j] = _between(x["leg_s"], leg)
+                a = _between(x["angle_abs_rad"], angle)
+                plan[b, O_TURNS + 2 * j + 1] = a if side < 0.5 else -a
+    return plan
+
+
+@njit(cache=True)
+def _extra_turns(
+    plan: np.ndarray,
+    n_s: int,
+    dt: float,
+    after: int,
+    min_range: float,
+    own: np.ndarray,
+    tgt: np.ndarray,
+    clean: np.ndarray,
+    turns: np.ndarray,
+) -> int:
+    """Turn ownship again after its last scripted turn (which ends at row ``after``): from each
+    extra turn on, every later step of its path is rotated, so speed and wander are kept.
+    Rewrites ``own`` and ``clean`` and lists the turns' (first, last) rows in ``turns``; returns
+    their number. Nothing is changed when the new path would pass within ``min_range``."""
+    rate = plan[O_RATE]
+    if math.isnan(rate):
+        return 0
+    phi = np.zeros(n_s)
+    k, count = after, 0
+    for j in range(MOST_EXTRA_TURNS):
+        k += int(math.ceil(plan[O_TURNS + 2 * j] / dt))
+        angle = plan[O_TURNS + 2 * j + 1]
+        rows = int(math.ceil(abs(angle) / (rate * dt)))
+        if k + rows >= n_s:
+            break
+        for i in range(k + 1, n_s):
+            phi[i] += angle * min(1.0, (i - k) / rows)
+        turns[count, 0], turns[count, 1] = k + 1, k + rows
+        k, count = k + rows, count + 1
+    if count == 0:
+        return 0
+    path = np.empty((n_s, 2))
+    path[0, 0], path[0, 1] = own[0, 0], own[0, 1]
+    for i in range(1, n_s):
+        dx, dy = own[i, 0] - own[i - 1, 0], own[i, 1] - own[i - 1, 1]
+        c, s = math.cos(phi[i]), math.sin(phi[i])
+        path[i, 0] = path[i - 1, 0] + dx * c + dy * s
+        path[i, 1] = path[i - 1, 1] - dx * s + dy * c
+        if math.hypot(tgt[i, 0] - path[i, 0], tgt[i, 1] - path[i, 1]) < min_range:
+            return 0
+    for i in range(n_s):
+        own[i, 0], own[i, 1] = path[i, 0], path[i, 1]
+        clean[i] = bearing_of(tgt[i, 0] - path[i, 0], tgt[i, 1] - path[i, 1])
+    return count
+
+
 @njit(parallel=True, cache=True)
 def _fill(
     stream_seed: uint64,
@@ -282,9 +375,11 @@ def _fill(
     bearing: np.ndarray,
     valid: np.ndarray,
     man: np.ndarray,
+    plan: np.ndarray,
 ) -> None:
-    """Whole engagements: the kernel with each engagement's own ranges row, then the overlay
-    where the engagement has one. ``man``: rows inside a target manoeuvre (start … end)."""
+    """Whole engagements: the kernel with each engagement's own ranges row, then the extra
+    ownship turns, the overlay and the lost bearings where the engagement has them. ``man``:
+    rows inside a target manoeuvre (start … end)."""
     for b in prange(indices.shape[0]):
         own_b = np.zeros((rmax, 4))
         tgt_b = np.zeros((rmax, 4))
@@ -317,6 +412,24 @@ def _fill(
         if redraws[b] < 0:
             continue
         n_s = TI[sc.TI_SAMPLES]
+        turns = np.full((2 + MOST_EXTRA_TURNS, 2), -1, dtype=np.int64)
+        turns[0, 0], turns[0, 1] = TI[sc.TI_TURN_START], TI[sc.TI_ZIG]
+        turns[1, 0], turns[1, 1] = TI[sc.TI_TURN2_START], TI[sc.TI_ZIG2]
+        extra = _extra_turns(
+            plan[b],
+            n_s,
+            P[sc.P_DT],
+            max(TI[sc.TI_ZIG], TI[sc.TI_ZIG2], 0),
+            R[b, rg.R_MIN_RANGE],
+            own_b,
+            tgt_b,
+            clean,
+            turns[2:],
+        )
+        if extra > 0:
+            for i in range(n_s):
+                if valid_b[i]:
+                    bearing_b[i] = f32_angle(clean[i] + P[sc.P_SIGMA] * white[i])
         if not np.all(np.isnan(M[b])):
             eng = np.zeros(mm.E_LEN)
             comp = np.zeros((rmax, 4))
@@ -335,6 +448,13 @@ def _fill(
                 comp,
                 outlier,
             )
+        if not math.isnan(plan[b, O_TAIL]):
+            tail = int(math.ceil(plan[b, O_TAIL] / P[sc.P_DT]))
+            for j in range(turns.shape[0]):
+                if turns[j, 0] >= 0:
+                    for i in range(turns[j, 0], min(turns[j, 1] + tail + 1, n_s)):
+                        valid_b[i] = False
+                        bearing_b[i] = 0.0
         samples[b] = n_s
         sigma[b] = P[sc.P_SIGMA]
         for i in range(rmax):
@@ -437,7 +557,11 @@ def _bank(mix: Mix) -> dict[str, Any]:
     key = str(src["bank"])
     if key not in _BANKS:
         b = tbank.load(str(bank_path(key)))
-        if tbank.digest(b) != src["bank_sha256"]:
+        # A bank rebuilt from the same raw rows differs from the first in its last bits (two
+        # rebuilds on CI gave two digests, the same 42,371 periods and 44,968 spans), so a run
+        # that cannot reach the first bank may name the digest of the one it built; the run's
+        # record must then carry that digest (cputrain.yml copies bank.json into the results).
+        if tbank.digest(b) not in (src["bank_sha256"], os.environ.get("TMA2_BANK_ACCEPT")):
             raise ValueError(f"bank {key}: digest does not match the mix file")
         starts = np.searchsorted(b["spans"][:, 0], np.arange(b["tgt"].shape[0] + 1))
         _BANKS[key] = {**b, "span_starts": starts,
@@ -484,6 +608,30 @@ def _fill_sources(
         bearing[b, :m], valid[b, :m], man[b, :m] = e["bearing"][:m], e["valid"][:m], e["man"][:m]
 
 
+# An ownship around a banked track turns at 0.5 degrees a second or more (configs/real ranges);
+# its legs are straight, so a course rate above this is a turn.
+SOURCE_TURN_RATE = math.radians(0.1)
+
+
+def _lose_in_turns(
+    own: np.ndarray, dt: float, tail_s: float, bearing: np.ndarray, valid: np.ndarray
+) -> None:
+    """Lose the bearings of every ownship turn and of ``tail_s`` after it, the turns read from
+    the ownship's own path [S, 2] (an engagement from a source carries no turn table): rows
+    where the course of successive steps changes faster than ``SOURCE_TURN_RATE``."""
+    d = np.diff(own, axis=0)
+    course = np.arctan2(d[:, 0], d[:, 1])
+    rate = np.abs(np.angle(np.exp(1j * np.diff(course)))) / dt
+    turning = np.zeros(own.shape[0], dtype=np.bool_)
+    turning[1:-1] = (rate > SOURCE_TURN_RATE) & (np.hypot(d[1:, 0], d[1:, 1]) > 0)
+    rows = np.flatnonzero(turning)
+    tail = int(math.ceil(tail_s / dt))
+    for run in np.split(rows, np.flatnonzero(np.diff(rows) > 1) + 1):
+        if run.size:
+            valid[run[0] : run[-1] + tail + 1] = False
+            bearing[run[0] : run[-1] + tail + 1] = 0.0
+
+
 def periods_at(cfg: RegressorConfig, mix: Mix, indices: np.ndarray) -> PeriodTensors:
     """The periods of the given engagement indices of the stream."""
     if mix.rmax > cfg.max_rows:
@@ -502,13 +650,14 @@ def periods_at(cfg: RegressorConfig, mix: Mix, indices: np.ndarray) -> PeriodTen
     valid = np.zeros((n, rmax), dtype=np.bool_)
     man = np.zeros((n, rmax), dtype=np.bool_)
     source, track = source_draws(mix, seeds)
+    plan = ownship_plan(mix, seeds)
     sim = np.flatnonzero(source == 0)
     if sim.size == n:
-        _fill(seed, idx, R, M, rmax, samples, sigma, redraws, own, tgt, bearing, valid, man)
+        _fill(seed, idx, R, M, rmax, samples, sigma, redraws, own, tgt, bearing, valid, man, plan)
     elif sim.size:
         parts = (samples[sim], sigma[sim], redraws[sim], own[sim], tgt[sim], bearing[sim],
                  valid[sim], man[sim])  # fmt: skip
-        _fill(seed, idx[sim], R[sim], M[sim], rmax, *parts)
+        _fill(seed, idx[sim], R[sim], M[sim], rmax, *parts, plan[sim])
         for a, v in zip(
             (samples, sigma, redraws, own, tgt, bearing, valid, man), parts, strict=True
         ):
@@ -517,6 +666,9 @@ def periods_at(cfg: RegressorConfig, mix: Mix, indices: np.ndarray) -> PeriodTen
         _fill_sources(mix, seed, idx, source, track, rmax, samples, sigma, own, tgt, bearing,
                       valid, man)  # fmt: skip
         ext = source > 0
+        for b in np.flatnonzero(ext & ~np.isnan(plan[:, O_TAIL])):
+            _lose_in_turns(own[b, : samples[b]], mix.dt, float(plan[b, O_TAIL]), bearing[b],
+                           valid[b])  # fmt: skip
         family[ext] = len(FAMILIES) - 1 + source[ext]
         overlay[ext] = 0
         M[ext] = np.nan

@@ -1,8 +1,8 @@
 // The fan display (prototype, 2026-12-17): bearing residuals beside range, course and speed
 // strips with 50% and 90% bands, time down the left as in the demonstrator's other charts. The
 // analyst drags the solution in any strip and reads where it sits in the bands, and one joint
-// score against the best solution. Bands: a classical profile of a legs fit to the window's
-// bearings (static/demo-data/js/fan.js), computed in the page.
+// score against the best solution. Bands: the turn search's own tracks (evidence.js), or a
+// classical profile of a legs fit when other legs are chosen (fan.js), computed in the page.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import * as F from "../../static/demo-data/js/fan.js";
@@ -13,6 +13,7 @@ const BAND = "#4c78a8";
 const ANALYST = "#6a3d9a";
 const BEST = "#2ca02c";
 const TRUTH = "#d62728";
+const FOUND = "#ff7f0e"; // turns found from the bearings (spec 055)
 const fmt = (x, d = 1) => (Number.isFinite(x) ? x.toFixed(d) : "–");
 const ordinal = (n) => (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 const pct = (u) => { if (!Number.isFinite(u)) return "–"; const n = Math.min(99, Math.max(1, Math.round(100 * u))); return `${n}${ordinal(n)}`; };
@@ -33,8 +34,9 @@ function useSize(ref) {
 }
 
 // One strip: time runs down; value across (log for range). bands: [{lo: [..], hi: [..], opacity}]
-// over `times`; lines: [{values, colour, width, dash}]; dots: [[t, v]]. onDrag(t, v, phase).
-function Strip({ title, unit, times, t0, t1, bands = [], lines = [], dots = [], marks = [], log = false, domain, onDrag, testid, refLines = [], cursor = "ew-resize" }) {
+// over `times`; lines: [{values, colour, width, dash}]; dots: [[t, v]]; found: turns as intervals
+// [{t0, t1, doubtful}], a doubtful one drawn hollow with a question mark. onDrag(t, v, phase).
+function Strip({ title, unit, times, t0, t1, bands = [], lines = [], dots = [], marks = [], found = [], log = false, domain, onDrag, testid, refLines = [], cursor = "ew-resize" }) {
   const box = useRef(null);
   const { w, h } = useSize(box);
   const svg = useRef(null);
@@ -84,6 +86,15 @@ function Strip({ title, unit, times, t0, t1, bands = [], lines = [], dots = [], 
           <text x={W - 4} y={12} fontSize={10} textAnchor="end" fill="currentColor" fillOpacity={0.7}>{unit}</text>
           <rect x={PADL} y={PADT} width={W - PADL - PADR} height={H - PADT - PADB} fill="none" stroke="currentColor" strokeOpacity={0.2} />
           {marks.map((m, i) => <rect key={i} x={PADL} width={W - PADL - PADR} y={sy(Math.max(m[0], t0))} height={Math.max(sy(Math.min(m[1], t1)) - sy(Math.max(m[0], t0)), 1)} fill={m[2]} fillOpacity={0.12} />)}
+          {found.map((f, i) => {
+            const y0 = sy(Math.max(f.t0, t0)), h0 = Math.max(sy(Math.min(f.t1, t1)) - y0, 2);
+            return (
+              <g key={`f${i}`} data-testid={f.doubtful ? "fan-turn-doubtful" : "fan-turn"}>
+                <rect x={PADL} width={W - PADL - PADR} y={y0} height={h0} fill={f.doubtful ? "none" : FOUND} fillOpacity={0.16} stroke={FOUND} strokeOpacity={f.doubtful ? 0.9 : 0.35} strokeDasharray={f.doubtful ? "4 3" : undefined} />
+                {f.doubtful && <text x={W - PADR - 4} y={y0 + h0 / 2 + 4} fontSize={12} fontWeight={700} textAnchor="end" fill={FOUND}>?</text>}
+              </g>
+            );
+          })}
           {bands.map((b, k) => {
             const ok = times.map((_, i) => Number.isFinite(b.lo[i]) && Number.isFinite(b.hi[i]));
             const idx = times.map((_, i) => i).filter((i) => ok[i]);
@@ -108,18 +119,21 @@ function Strip({ title, unit, times, t0, t1, bands = [], lines = [], dots = [], 
 // seconds from it); t0: the window's start (s, scenario time); truth: {x, y, vx, vy} at the
 // problem's rows in the problem frame (or null); turns: the target's true manoeuvres in the window
 // [{start_s, end_s}] (problem frame); splitterSpans: the current solve's leg splitter spans (or
-// null); onTrack(track|null): the analyst's track for the plot.
+// null); foundSpans: the turns spec 055's search found, with their earliest start, latest end and
+// whether the bearings can tell them (or null while it runs; foundStage says where it is); foundDraws:
+// that search's sample of tracks, from which the bands are drawn when its legs are in use.
 // showTruth/setShowTruth: whether truth is drawn (held by the page, which also hides the true
 // target track on the plot; off by default).
 // plot: {layer (an SVG g in the plot), sx, sy (NM to pixels), origin (m), toWorld(event) → m}: the
 // analyst's track is drawn there and can be dragged toward or away from ownship.
-export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, foundSpans = null, foundStatus = "running", lost, plot, showTruth = false, setShowTruth = () => {} }) {
-  // default: legs found from the bearings (joined-legs splitter), as an analyst would have them;
+export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, foundSpans = null, foundDraws = null, foundStatus = "running", foundStage, foundMessage, lost, plot, showTruth = false, setShowTruth = () => {} }) {
+  // default: legs found from the bearings (spec 055's search), as an analyst would have them;
   // one leg while they are being found
   const [legsMode, setLegsMode] = useState("found");
   const [follow, setFollow] = useState(true);
   const [rangeView, setRangeView] = useState("auto"); // "abs" (km, log), "rel" (% from the best) or "auto"
-  const legs = legsMode === "truth" ? turns : legsMode === "splitter" && splitterSpans ? splitterSpans : legsMode === "found" && foundSpans ? foundSpans : [];
+  const legs = legsMode === "truth" ? turns : legsMode === "splitter" && splitterSpans ? splitterSpans : legsMode === "found" && foundSpans ? foundSpans : legsMode === "firm" && foundSpans ? foundSpans.filter((k) => !k.doubtful) : [];
+  const doubtful = (foundSpans || []).filter((k) => k.doubtful).length;
   const knots = legs.map((k) => (k.start_s + k.end_s) / 2);
   const skip = legs.filter((k) => k.end_s - k.start_s > 1).map((k) => [k.start_s, k.end_s]);
   const keyLegs = JSON.stringify(knots);
@@ -133,6 +147,9 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
       return { error: String(e && e.message ? e.message : e) };
     }
   }, [problem, keyLegs]);
+  // "real": the drawn tracks drift between their turns as real ships do (evidence.wanderWarp)
+  const [motion, setMotion] = useState("legs");
+  const searched = useMemo(() => (legsMode === "found" && foundDraws && foundDraws.length > 50 && model && model.best ? F.drawBands(model, foundDraws, { drift: motion === "real" }) : null), [model, foundDraws, legsMode, motion]);
   const [sol, setSol] = useState(null);
   useEffect(() => {
     if (model && model.best) setSol({ ...model.best, v: Float64Array.from(model.best.v) });
@@ -142,6 +159,9 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
   const ok = model && model.best && sol && sol.v.length === 2 * model.d.K;
   const cond = useMemo(() => (ok ? F.conditional(model, sol.R) : null), [ok && model, ok && sol.R]);
   const kb = useMemo(() => (cond ? F.kinBands(model, cond) : null), [cond]);
+  // course and speed at each display row given the analyst's range, from the search's tracks
+  const given = useMemo(() => (searched && ok ? model.disp.map((_, j) => F.givenRange(searched, j, sol.R)) : null), [searched, ok && sol.R]);
+  const givenQ = useMemo(() => (given ? given.map((g) => ({ c: F.bandOf(g.course), s: F.bandOf(g.speed) })) : null), [given]);
   const track = useMemo(() => (ok ? F.trackOf(model, sol) : null), [ok && sol, model]);
   const bestTrack = useMemo(() => (model && model.best ? F.trackOf(model, model.best) : null), [model]);
   const plotDrag = useRef(null);
@@ -231,7 +251,7 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
 
   // range strip: kilometres on a log axis, or per cent from the best solution where the bands
   // would be too thin to see on the kilometre axis
-  const rq = model.rangeBands.q;
+  const rq = searched ? searched.q : model.rangeBands.q;
   const rB = F.rangeLine(model, model.best);
   const rA = F.rangeLine(model, sol);
   const rT = truth ? model.disp.map((i) => Math.hypot(truth.x[i] - p.own_x_m[i], truth.y[i] - p.own_y_m[i])) : null;
@@ -249,8 +269,8 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
   const kinB = F.legKinematics(model.best.v, d.K);
   const unwrapTo = (c, ref) => ref + Math.atan2(Math.sin(c - ref), Math.cos(c - ref));
   const cRef = kb.mean.map((m) => m.course);
-  const cBand = (k) => legAt.map((j) => (kb.course[j] ? kb.course[j][k] / DEG : NaN));
-  const sBand = (k) => legAt.map((j) => (kb.speed[j] ? kb.speed[j][k] / KT : NaN));
+  const cBand = (k) => legAt.map((j, n) => (givenQ ? (unwrapTo(givenQ[n].c[2], cRef[j]) + givenQ[n].c[k] - givenQ[n].c[2]) / DEG : kb.course[j] ? kb.course[j][k] / DEG : NaN));
+  const sBand = (k) => legAt.map((j, n) => (givenQ ? givenQ[n].s[k] / KT : kb.speed[j] ? kb.speed[j][k] / KT : NaN));
   const cA = legAt.map((j) => unwrapTo(kin[j].course, cRef[j]) / DEG);
   const cB = legAt.map((j) => unwrapTo(kinB[j].course, cRef[j]) / DEG);
   const sA = legAt.map((j) => kin[j].speed / KT);
@@ -277,13 +297,18 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
   // scores and where the analyst sits in each band
   const sc = F.score(model, sol);
   const oneIn = sc.p > 0.5 ? null : Math.round(1 / sc.p);
-  const uR = F.rankIn(model.rangeBands.Rref, sol.R);
+  const uR = F.rankIn((searched || model.rangeBands).Rref, sol.R);
   const legRanks = kin.map((k, j) => {
-    const cs = kb.courseSamples[j].slice().sort((a, b) => a - b);
-    const ss = kb.speedSamples[j].slice().sort((a, b) => a - b);
+    // the search's tracks are read at the middle of the leg
+    const rowsOfLeg = legAt.map((_, n) => n).filter((n) => legAt[n] === j);
+    const g = given && rowsOfLeg.length ? given[rowsOfLeg[rowsOfLeg.length >> 1]] : null;
+    const cs = (g ? g.course.map((c) => unwrapTo(c, cRef[j])) : kb.courseSamples[j].slice()).sort((a, b) => a - b);
+    const ss = (g ? g.speed.slice() : kb.speedSamples[j].slice()).sort((a, b) => a - b);
     return { c: F.rankIn(cs, unwrapTo(k.course, cRef[j])), s: F.rankIn(ss, k.speed) };
   });
-  const marks = [...turns.map((m) => [m.start_s + t0, m.end_s + t0, TRUTH]), ...(lost || []).map(([a, b]) => [a, b, "#888"])];
+  const marks = [...(showTruth || legsMode === "truth" ? turns.map((m) => [m.start_s + t0, m.end_s + t0, TRUTH]) : []), ...(lost || []).map(([a, b]) => [a, b, "#888"])];
+  const turnTimes = (k) => [(Number.isFinite(k.earliest_s) ? k.earliest_s : k.start_s) + t0, (Number.isFinite(k.latest_s) ? k.latest_s : k.end_s) + t0];
+  const foundMarks = (foundSpans || []).map((k) => { const [a, b] = turnTimes(k); return { t0: a, t1: b, doubtful: k.doubtful }; });
   const refT = d.tr + t0;
   const truthLine = (vals) => (showTruth && vals ? [{ values: vals, colour: TRUTH, width: 1.2 }] : []);
   const legLabel = d.K === 1 ? "" : (j) => ` leg ${j + 1}`;
@@ -335,10 +360,17 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.2rem 0.9rem", marginBottom: "0.2rem" }}>
         <label title="The fan's model of the target: constant velocity on each leg, legs joined at the middle of each change (bearings inside a known turn are left out)">Legs{" "}
           <select value={legsMode} onChange={(e) => setLegsMode(e.target.value)} data-testid="fan-legs">
-            <option value="found">{foundStatus === "running" ? "found from bearings (finding…; one leg meanwhile)" : foundStatus === "error" ? "found from bearings (failed: one leg)" : `found from bearings: ${foundSpans ? foundSpans.length : 0} turn${foundSpans && foundSpans.length === 1 ? "" : "s"}`}</option>
+            <option value="found">{foundStatus === "running" ? "found from bearings (searching; one leg meanwhile)" : foundStatus === "error" ? "found from bearings (failed: one leg)" : `found from bearings: ${foundSpans ? foundSpans.length : 0} turn${foundSpans && foundSpans.length === 1 ? "" : "s"}`}</option>
+            {doubtful > 0 && <option value="firm">{`found, without the ${doubtful} that cannot be told`}</option>}
             <option value="one">one leg (whole window)</option>
             <option value="truth" disabled={!turns.length}>at the true manoeuvres (told)</option>
             <option value="splitter" disabled={!splitterSpans || !splitterSpans.length}>the solver's leg splitter</option>
+          </select>
+        </label>
+        <label title="How the target is taken to move between its turns when the bands are drawn. Legs and turns: straight legs at steady speed, as the simulator's targets move. Real ship: course and speed also drift slowly, by the amount measured on AIS tracks, so the bands are wider. Only for the legs found from the bearings.">Target motion{" "}
+          <select value={motion} onChange={(e) => setMotion(e.target.value)} disabled={!searched} data-testid="fan-motion">
+            <option value="legs">legs and turns</option>
+            <option value="real">real ship (drifts)</option>
           </select>
         </label>
         <label title="When you drag the range, course and speed move to their most likely values at that range"><input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} data-testid="fan-follow" /> course & speed follow range</label>
@@ -351,15 +383,23 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
         </label>
         <label><input type="checkbox" checked={showTruth} onChange={(e) => setShowTruth(e.target.checked)} /> truth (red, here and on the plot)</label>
       </div>
+      <div style={{ marginBottom: "0.2rem" }} data-testid="fan-turns" title="Orange: when each turn may have happened. Dashed, with a question mark: the bearings cannot tell this turn from no turn.">
+        <b style={{ color: FOUND }}>Turns</b>{" "}
+        {foundStatus === "running" ? `${foundStage || "turn search: starting"}…` : foundStatus === "error" ? "the search failed" : foundSpans && foundSpans.length ? foundSpans.map((k, i) => {
+          const [a, b] = turnTimes(k).map((t) => Math.round(t / 60));
+          return <span key={i}>{i ? ", " : ""}{a === b ? `${a}′` : `${a}′–${b}′`}{k.doubtful ? <b> cannot tell</b> : null}</span>;
+        }) : "none found"}
+        {foundStatus === "done" && foundMessage && /without the learned model|too short/.test(foundMessage) ? ` (${foundMessage})` : ""}
+      </div>
       <div style={{ display: "flex", gap: "0.3rem", flex: 1, minHeight: 280 }}>
-        <Strip testid="fan-residuals" title="Bearing error" unit="σ (grey: best)" times={absT} t0={t0} t1={T1 + t0} dots={resDots} domain={[-6, 6]} refLines={[-2, 2]} marks={marks} />
-        <Strip testid="fan-range" title={rel ? "Range ÷ best" : "Range"} unit={rel ? "% from best" : "km, log"} times={absT} t0={t0} t1={T1 + t0} log={!rel} domain={rDom} refLines={rel ? [0] : []} marks={marks} onDrag={onRange}
+        <Strip testid="fan-residuals" title="Bearing error" unit="σ (grey: best)" times={absT} t0={t0} t1={T1 + t0} dots={resDots} domain={[-6, 6]} refLines={[-2, 2]} marks={marks} found={foundMarks} />
+        <Strip testid="fan-range" title={rel ? "Range ÷ best" : "Range"} unit={rel ? "% from best" : "km, log"} times={absT} t0={t0} t1={T1 + t0} log={!rel} domain={rDom} refLines={rel ? [0] : []} marks={marks} found={foundMarks} onDrag={onRange}
           bands={[{ lo: col(0), hi: col(4), opacity: 0.18 }, { lo: col(1), hi: col(3), opacity: 0.35 }]}
           lines={[{ values: rBv, colour: BEST, width: 1, dash: "4 3" }, ...truthLine(rTv), { values: rAv, colour: ANALYST, width: 2.5 }]} />
-        <Strip testid="fan-course" title="Course" unit="° | your range" times={absT} t0={t0} t1={T1 + t0} domain={cDom} marks={marks} onDrag={onKin("course")}
+        <Strip testid="fan-course" title="Course" unit="° | your range" times={absT} t0={t0} t1={T1 + t0} domain={cDom} marks={marks} found={foundMarks} onDrag={onKin("course")}
           bands={[{ lo: cBand(0), hi: cBand(4), opacity: 0.18 }, { lo: cBand(1), hi: cBand(3), opacity: 0.35 }]}
           lines={[{ values: cB, colour: BEST, width: 1, dash: "4 3" }, ...truthLine(cT), { values: cA, colour: ANALYST, width: 2.5 }]} />
-        <Strip testid="fan-speed" title="Speed" unit="kt | your range" times={absT} t0={t0} t1={T1 + t0} domain={sDom} marks={marks} onDrag={onKin("speed")}
+        <Strip testid="fan-speed" title="Speed" unit="kt | your range" times={absT} t0={t0} t1={T1 + t0} domain={sDom} marks={marks} found={foundMarks} onDrag={onKin("speed")}
           bands={[{ lo: sBand(0), hi: sBand(4), opacity: 0.18 }, { lo: sBand(1), hi: sBand(3), opacity: 0.35 }]}
           lines={[{ values: sB, colour: BEST, width: 1, dash: "4 3" }, ...truthLine(sT), { values: sA, colour: ANALYST, width: 2.5 }]} />
       </div>
@@ -367,7 +407,8 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
         Drag the <b style={{ color: ANALYST }}>purple</b> line sideways in any strip, or drag the purple track on the plot toward or away from ownship: range shifts the whole line; course and speed set the leg you grab. Everything redraws as you drag. Bands: dark 50%, light 90%; green dashed: the best solution.
         Course and speed bands are given <i>your</i> range at {Math.round(refT / 60)}′, because the three trade against each other. The joint score compares your whole solution with the best, as a χ² tail on its {sc.dof} numbers.
         <br />
-        <b>Where the bands come from:</b> a classical profile computed in this page from the window's bearings only: constant velocity per leg (legs found from the bearings by the joined-legs splitter unless you choose otherwise), the stated bearing σ, flat in log range ({F.R_MIN / 1000}–{F.R_MAX / 1000} km), a weak speed prior (each velocity component sd {F.SV} m/s). Not ctl's output and not the AIS model's spread; calibrated on nothing real. On three presets over 60 noise draws the 90% range band held the truth 80–88% of the time with the true legs: a little narrow (not yet measured with found legs). Wrong legs, a wrong σ or real ship wander make the bands confidently wrong. Built in {fmt(model.ms, 0)} ms.
+        <b>Where the bands come from:</b> {searched ? <>{foundDraws.length} tracks drawn from the turn search in this page: its histories by how well each fits, and the spread within each. They include doubt about when the target turned and whether it did. On simulated periods that did not choose the settings the 90% range band held the truth 89% of the time on turning targets and 91% on steady ones, 87% with wild, correlated and biased bearings; the course band is a little narrow (87% on turning targets). On real ship tracks the range band held only 63 to 72% and the course band about 55%. {motion === "real" ? <><b>Real-ship motion is on:</b> each track also drifts in course and speed between its turns, by three times the drift measured on AIS tracks (the strength was chosen on 120 real periods). On 132 real periods that did not choose it the range band held 82%, course 82% and speed 86%: closer, still short of 90%. On simulated targets it makes the bands 2 to 5% wider.</> : <>For a real ship, set Target motion to “real ship”: the range band then held 82% on real periods that did not choose its setting.</>}</> : <>a classical profile on the legs chosen, taking their times as known: constant velocity per leg, the stated bearing σ, flat in log range ({F.R_MIN / 1000}–{F.R_MAX / 1000} km), a weak speed prior (each velocity component sd {F.SV} m/s). When the target turns these are too narrow: on simulated periods the 90% range band held the truth about 70–75% of the time. Choose the legs found from the bearings for fairer bands.</>}{" "}
+        The joint score and the green line are always the legs fit's. Not ctl's output and not the AIS model's spread; checked on simulated tracks only. <b>Turns</b> (orange): when each may have happened; dashed with a “?”, the bearings cannot tell it from no turn. On fresh simulated periods with otherwise clean bearings about 97% of the undashed turns were real and 68% of the dashed ones; with wild, correlated and biased bearings the undashed ones were real only 61% of the time. Wrong legs, a wrong σ or real ship wander make the bands confidently wrong. Built in {fmt(model.ms, 0)} ms.
       </div>
     </div>
     </>

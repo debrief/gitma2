@@ -1,0 +1,41 @@
+{
+  "description": "Leg-splitter fine-tune, seed 2 of 2 (owner 2026-12-23, 'Same, plus retrain the network', capped at $8 for both): spec 016's network tlm-s2, trained on for 20,000 updates of 256 periods (5.1 million) on configs/regress/split-mix.json, stream seed 411, with the manoeuvre logit's loss weighted 1.0 (0.1 before) and a third of the learning rate. One segment of at most 3 h 30 min on a T4 with four cores: at most $3.19. Read by configs/split/train-check.json.",
+  "gpu": "T4-4C",
+  "config": {
+    "id": "split-s2",
+    "seed": 2,
+    "warmup_updates": 500,
+    "total_updates": 20000,
+    "val_every_updates": 1000,
+    "limit_seconds": 12600,
+    "layers": 8,
+    "width": 256,
+    "heads": 8,
+    "feedforward": 1024,
+    "batch_scenarios": 256,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.01,
+    "val_count": 512,
+    "checkpoint_seconds": 900,
+    "precision": "amp",
+    "patch_rows": 6,
+    "max_rows": 1440,
+    "causal": false,
+    "manoeuvre_head": true,
+    "manoeuvre_weight": 1.0,
+    "n_features": 9,
+    "data": "periods",
+    "mix": "configs/regress/split-mix.json",
+    "stream_seed": 411,
+    "val_seed": 411,
+    "stream_start": 0,
+    "init_sha256": "ebd545a8660f4059a653b50c56948f299d5221a5caa02164293bb35fb7ba1b1a"
+  },
+  "segments": 1,
+  "segment_limit_seconds": 12600,
+  "init_from": {
+    "branch": "results/gputrain-tlm-s2-43507608865",
+    "dir": "experiments/gputrain-runs/tlm-s2-43507608865",
+    "sha256": "ebd545a8660f4059a653b50c56948f299d5221a5caa02164293bb35fb7ba1b1a"
+  }
+}

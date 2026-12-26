@@ -248,6 +248,7 @@ function Demo() {
   }, [base]);
 
   const worker = useRef(null);
+  const turnWorker = useRef(null); // the fan display's turn search, apart so that it does not hold up the solver
   const latest = useRef(-1);
   const latestCmp = useRef(-1);
   const latestSplit = useRef(-1);
@@ -255,7 +256,7 @@ function Demo() {
   const nextId = useRef(0);
   useEffect(() => {
     const w = new Worker(base + "worker.js", { type: "module" });
-    w.postMessage({
+    const init = {
       type: "init",
       ortBase: new URL(ortBase, window.location.origin).href,
       models: {
@@ -265,14 +266,21 @@ function Demo() {
         "tlm-s3": new URL(base + "tlm-s3.onnx", window.location.origin).href,
         "c-layer": new URL(cLayerUrl, window.location.origin).href,
       },
-    });
+    };
+    w.postMessage(init);
+    const tw = new Worker(base + "worker.js", { type: "module" });
+    tw.postMessage(init);
+    tw.onmessage = (ev) => {
+      const m = ev.data;
+      if (m.id === undefined || m.id !== latestSplit.current) return;
+      if (m.type === "split") setFanSplit((f) => (f ? { ...f, spans: m.spans, draws: m.draws, message: m.message, status: "done" } : f));
+      else if (m.type === "progress") setFanSplit((f) => (f ? { ...f, stage: m.stage } : f));
+      else if (m.type === "error") setFanSplit((f) => (f ? { ...f, status: "error" } : f));
+    };
+    tw.onerror = () => setFanSplit((f) => (f ? { ...f, status: "error" } : f));
+    turnWorker.current = tw;
     w.onmessage = (ev) => {
       const m = ev.data;
-      if (m.id !== undefined && m.id === latestSplit.current) {
-        if (m.type === "split") setFanSplit((f) => (f ? { ...f, spans: m.spans, status: "done" } : f));
-        else if (m.type === "error") setFanSplit((f) => (f ? { ...f, status: "error" } : f));
-        return;
-      }
       if (m.id !== undefined && m.id === latestCmp.current) {
         // spec 036: the comparison of leg splitters runs beside the solve
         if (m.type === "progress") setCmp((c) => (c ? { ...c, progress: m } : c));
@@ -289,7 +297,7 @@ function Demo() {
     };
     w.onerror = (e) => setSolve({ status: "error", error: e.message || "worker failed" });
     worker.current = w;
-    return () => w.terminate();
+    return () => { w.terminate(); tw.terminate(); };
   }, [base, ortBase, cLayerUrl]);
 
   // ---- derived from the committed scenario ----
@@ -326,15 +334,15 @@ function Demo() {
     worker.current.postMessage({ type: "solve", id, solver: sc.solver, splitter: splitterName, problem: derived.problem });
   }, [key, loaded, derived, sc.solver, splitterName, nonce]);
 
-  // the fan display's legs, found from the bearings by the joined-legs splitter (never told the
+  // the fan display's legs, found from the bearings by spec 055's evidence search (never told the
   // truth), on every committed change of the scenario while the fan is shown
   useEffect(() => {
-    if (!worker.current || !loaded || !fanMode || !derived.problem) return;
-    if (latestSplit.current >= 0) worker.current.postMessage({ type: "cancel", id: latestSplit.current });
+    if (!turnWorker.current || !loaded || !fanMode || !derived.problem) return;
+    if (latestSplit.current >= 0) turnWorker.current.postMessage({ type: "cancel", id: latestSplit.current });
     const id = nextId.current++;
     latestSplit.current = id;
     setFanSplit({ id, spans: null, status: "running" });
-    worker.current.postMessage({ type: "split", id, splitter: "arctan-joined", problem: derived.problem });
+    turnWorker.current.postMessage({ type: "split", id, splitter: "evidence", problem: derived.problem });
   }, [loaded, fanMode, derived]);
 
   // spec 036: run every leg splitter through the physics layer on this window
@@ -1067,7 +1075,7 @@ function Demo() {
           {fanMode && (
             <div className={styles.chartRow}>
               <div className={styles.chartPanel} data-testid="panel-fan">
-                {fanProps ? <FanDisplay key={fanProps.key} {...fanProps} splitterSpans={fanSplitter} foundSpans={fanSplit && fanSplit.status === "done" ? fanSplit.spans : null} foundStatus={fanSplit ? fanSplit.status : "running"} showTruth={fanTruth} setShowTruth={setFanTruth} plot={fanLayer && derived.origin ? { layer: fanLayer, sx, sy, origin: derived.origin, toWorld: (e) => toWorld(...toSvg(e)).map((v) => v * NM) } : null} /> : <span className={styles.small}>Fewer than four bearings in the window.</span>}
+                {fanProps ? <FanDisplay key={fanProps.key} {...fanProps} splitterSpans={fanSplitter} foundSpans={fanSplit && fanSplit.status === "done" ? fanSplit.spans : null} foundDraws={fanSplit && fanSplit.status === "done" ? fanSplit.draws : null} foundStatus={fanSplit ? fanSplit.status : "running"} foundStage={fanSplit ? fanSplit.stage : undefined} foundMessage={fanSplit ? fanSplit.message : undefined} showTruth={fanTruth} setShowTruth={setFanTruth} plot={fanLayer && derived.origin ? { layer: fanLayer, sx, sy, origin: derived.origin, toWorld: (e) => toWorld(...toSvg(e)).map((v) => v * NM) } : null} /> : <span className={styles.small}>Fewer than four bearings in the window.</span>}
               </div>
             </div>
           )}
@@ -1165,7 +1173,7 @@ function Demo() {
                   </table>
                   <div className={styles.small}>
                     Truth (red): {trueSpans.length ? trueSpans.map((m) => `${fmtMin(m.start_s + derived.t0)}–${fmtMin(m.end_s + derived.t0)}`).join(", ") : "none in the window"}.{" "}
-                    {splitterName !== "truth" && <>Splitter (orange): {found.length ? found.map((f) => `${fmtMin(f.start_s + derived.t0)}–${fmtMin(f.end_s + derived.t0)}${Number.isFinite(f.stat) ? ` (${fmt(f.stat, 0)})` : ""}`).join(", ") : "none"}.</>}{" "}
+                    {splitterName !== "truth" && <>Splitter (orange): {found.length ? found.map((f) => `${fmtMin(f.start_s + derived.t0)}–${fmtMin(f.end_s + derived.t0)}${Number.isFinite(f.stat) ? ` (${fmt(f.stat, 0)})` : ""}${f.doubtful ? " cannot tell" : ""}`).join(", ") : "none"}.</>}{" "}
                     Found: a stated span within 2 min of a true one, each used once; timing is the median offset of their centres. Splitter {fmt(sol.splitter_runtime_ms / 1000, 1)} s{sol.splitter_message ? `; ${sol.splitter_message}` : ""}.
                   </div>
                 </>
@@ -1235,9 +1243,9 @@ function Demo() {
               <li>Drag a <b>waypoint</b> (circle) to move it alone: the legs either side keep their speeds, so their lengths and durations change (later waypoints stay put but are reached later or sooner). Drag the <b>start</b> (filled circle) to move a whole track. Ctrl-click (⌘-click) a waypoint to delete it.</li>
               <li>Drag a leg's <b>square handle</b> to change its course and speed: the leg keeps its duration, so its length follows the speed, and every later leg swings round with it, so the rest of the track can move a long way.</li>
               <li>Click a leg to insert a waypoint; select a waypoint and press Delete (or right-click or ctrl-click it) to remove it. Undo with Ctrl+Z. Amber waypoints: the turn does not fit at its rate and is drawn tighter.</li>
-              <li><b>Fan display</b> (prototype; tick it above the charts, or open the page with <code>?view=fan</code>): bearing errors beside range, course and speed strips with 50% and 90% bands, and your own solution in purple, drawn on the plot too. Drag it in any strip and watch the joint score and the bearings. The bands are a classical profile of a legs fit to the window's bearings, computed in the page; they are not ctl's or the AIS model's, and are calibrated on nothing real.</li>
+              <li><b>Fan display</b> (prototype; tick it above the charts, or open the page with <code>?view=fan</code>): bearing errors beside range, course and speed strips with 50% and 90% bands, and your own solution in purple, drawn on the plot too. Drag it in any strip and watch the joint score and the bearings. The bands come from the turn search's own tracks, so they include doubt about when the target turned (or, if you choose other legs, a classical profile on those legs); they are not ctl's or the AIS model's, and are calibrated on nothing real. Its legs come from the evidence search (spec 055), which usually takes a few seconds after each change, at times a minute or more.</li>
               <li>Wheel to zoom, drag empty space to pan. The link in the address bar restores this exact scenario, noise draw and solver.</li>
-              <li>Leg splitters (spec 036): none; told the truth (an oracle); Debrief's 2015 arctan slicing (one split per steady ownship leg, ZigRatio); a multi-leg arctan slicing with independent slices; the arctan law with joined legs, searched over the whole window; and C, the project's classical segmenter (spec 005, spec 021's port). Their spans go to the segmented physics layer; "Run all splitters" compares them on this window.</li>
+              <li>Leg splitters (spec 036): none; told the truth (an oracle); Debrief's 2015 arctan slicing (one split per steady ownship leg, ZigRatio); a multi-leg arctan slicing with independent slices; the arctan law with joined legs, searched over the whole window; the evidence search with the learned model (spec 055; it marks a turn "cannot tell" when a history without it scores nearly as well); and C, the project's classical segmenter (spec 005, spec 021's port). Their spans go to the segmented physics layer; "Run all splitters" compares them on this window.</li>
               <li>Solvers: JavaScript batch least squares (spec 021's port of the Python reference); the physics layer of Gates 1–2 as an ONNX graph (<code>tl-layer.onnx</code>{tlInfo ? <> , SHA-256 <code>{tlInfo.onnx_sha256.slice(0, 16)}…</code></> : null}), with one leg or told the true manoeuvre times; and spec 016's whole-period learned model (three training seeds, 26 MB each, loaded on first use), which reads the whole window at once and also states where it thinks the target manoeuvred. For the time-late studies' standing system see <a href={timelateUrl}>Time-late</a>.</li>
             </ul>
           </details>

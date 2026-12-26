@@ -1,0 +1,186 @@
+{
+ "description": "Spec 055, smoke run on spent seed 341 of the second check's code: five periods a split, with the tuned setting, each bearing error alone, real AIS targets (spec 052's spent validation days) and the page's own code. Tests the workflow; never a result.",
+ "seed": 341,
+ "count": 1350,
+ "gh_plan": "configs/gateh/gh-a.json",
+ "settings": {
+  "steps": 12,
+  "max_manoeuvres": 10,
+  "candidates": 10
+ },
+ "networks": {
+  "net": {
+   "onnx": "site/static/demo-data/tlm-s1.onnx",
+   "sha256": "01d15b0c0aace2935cef3d5d47a1719fdacd48e182fe142fe1886d0041501fce",
+   "fill_gaps": true,
+   "thresholds": [
+    0.2,
+    0.3,
+    0.5
+   ],
+   "weight": 0.1
+  }
+ },
+ "net_alone": [
+  0.3,
+  0.5
+ ],
+ "splits": {
+  "man2L": {
+   "title": "Annex B, bearings lost in and after own turns",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": true,
+   "periods": 5
+  },
+  "man2": {
+   "title": "Annex B, clean",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 5
+  },
+  "quietL": {
+   "title": "Steady targets, bearings lost",
+   "ranges": "configs/timelate/tl-quiet-ranges.json",
+   "bearing_loss": true,
+   "periods": 5
+  },
+  "quiet": {
+   "title": "Steady targets, clean",
+   "ranges": "configs/timelate/tl-quiet-ranges.json",
+   "bearing_loss": false,
+   "periods": 5
+  },
+  "man2A": {
+   "title": "Annex B, all four errors",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 5,
+   "condition": "all-central"
+  },
+  "quietA": {
+   "title": "Steady targets, all four errors",
+   "ranges": "configs/timelate/tl-quiet-ranges.json",
+   "bearing_loss": false,
+   "periods": 5,
+   "condition": "all-central"
+  },
+  "shift": {
+   "title": "Busier targets, clean",
+   "ranges": "configs/timelate/tl-shift-ranges.json",
+   "bearing_loss": false,
+   "periods": 5
+  },
+  "man2-out": {
+   "title": "Annex B, out alone",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 5,
+   "condition": "out-central"
+  },
+  "man2-corr": {
+   "title": "Annex B, corr alone",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 5,
+   "condition": "corr-central"
+  },
+  "man2-bias": {
+   "title": "Annex B, bias alone",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 5,
+   "condition": "bias-central"
+  },
+  "man2-sigma": {
+   "title": "Annex B, sigma alone",
+   "ranges": "configs/timelate/tl-ranges.json",
+   "bearing_loss": false,
+   "periods": 5,
+   "condition": "sigma-central"
+  },
+  "real": {
+   "title": "Real AIS targets, clean",
+   "ranges": "configs/real/real-ranges.json",
+   "bearing_loss": false,
+   "periods": 5,
+   "real": {
+    "split": "validation",
+    "kind": "real",
+    "engage": "configs/real/engage-052-val.json",
+    "stride": 3,
+    "source": "052"
+   }
+  },
+  "realL": {
+   "title": "Real AIS targets, bearings lost",
+   "ranges": "configs/real/real-ranges.json",
+   "bearing_loss": true,
+   "periods": 5,
+   "real": {
+    "split": "validation",
+    "kind": "real",
+    "engage": "configs/real/engage-052-val.json",
+    "stride": 3,
+    "source": "052"
+   }
+  }
+ },
+ "pairs": [
+  [
+   "joined",
+   "search+net"
+  ],
+  [
+   "joined",
+   "search"
+  ],
+  [
+   "ctl",
+   "search+net"
+  ],
+  [
+   "ctl",
+   "search"
+  ],
+  [
+   "joined",
+   "ctl"
+  ],
+  [
+   "search+net",
+   "told"
+  ],
+  [
+   "search",
+   "search+net"
+  ],
+  [
+   "ctl",
+   "search, most evidence"
+  ],
+  [
+   "search+net",
+   "search+net, tuned"
+  ],
+  [
+   "ctl",
+   "search+net, tuned"
+  ],
+  [
+   "search+net",
+   "page"
+  ]
+ ],
+ "rules": [],
+ "shard_size": 5,
+ "candidates": [],
+ "replace": [],
+ "page": true,
+ "variants": {
+  "search+net, tuned": {
+   "net": "net",
+   "weight": 0.2,
+   "margin": 1.0
+  }
+ }
+}

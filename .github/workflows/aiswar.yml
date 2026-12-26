@@ -1,0 +1,15 @@
+name: ais-fetch-warship
+# Motion by ship type (2026-12-25): fetch military-flagged and law-enforcement vessels on the
+# days named in configs/real/selection-warship.json with ais-fetch.yml's jobs; the raw rows land
+# in real/ais-warship/ on results/ais-<run id> (never on main). Runs when that file changes.
+on:
+  push:
+    paths: ["configs/real/selection-warship.json"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    uses: ./.github/workflows/ais-fetch.yml
+    with:
+      selection: configs/real/selection-warship.json
+      outdir: real/ais-warship

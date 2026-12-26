@@ -3,6 +3,7 @@ model, training, the read-outs and the export check."""
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import subprocess
@@ -11,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pytest
 import torch
 
 from tma2.features.batch import generate_indices
@@ -509,3 +511,141 @@ def test_extra_overlays_leave_older_mixes_and_the_first_draws_alone() -> None:
     cfg = RegressorConfig(**plan["config"])
     assert cfg.init_sha256 == plan["init_from"]["sha256"] and cfg.manoeuvre_weight == 1.0
     assert plan["segments"] == 1 and plan["segment_limit_seconds"] <= 16200
+
+
+def _lost(x: pdata.PeriodTensors) -> np.ndarray:
+    out: np.ndarray = x.mask & (x.f[..., 4] == 0)
+    return out
+
+
+def test_ownship_block_adds_turns_and_loses_bearings() -> None:
+    """The leg-splitter mix (2026-12-23): the ``ownship`` block draws from its own sub-stream,
+    keeps the target, the ownship's speed and the bearing noise, and loses the bearings of every
+    ownship turn and its tail."""
+    mix = pdata.load_mix(str(ROOT / "configs/regress/split-mix.json"))
+    raw = {k: v for k, v in mix.raw.items() if k != "ownship"}
+    plain = dataclasses.replace(mix, raw=raw)
+    cfg = _cfg(mix=str(ROOT / "configs/regress/split-mix.json"))
+    idx = np.arange(400, dtype=np.int64)
+    a, b = pdata.periods_at(cfg, plain, idx), pdata.periods_at(cfg, mix, idx)
+    seeds, _u = pdata._draws(np.uint64(cfg.stream_seed), idx)
+    plan = pdata.ownship_plan(mix, seeds)
+    loses, turns = ~np.isnan(plan[:, pdata.O_TAIL]), ~np.isnan(plan[:, pdata.O_RATE])
+    assert np.isnan(pdata.ownship_plan(plain, seeds)).all()
+    assert abs(loses.mean() - 0.5) < 0.1 and abs(turns.mean() - 0.5) < 0.1
+    for f in ("mask", "man", "first", "rows", "family", "overlay"):
+        assert np.array_equal(getattr(a, f), getattr(b, f)), f
+    same = ~loses & ~turns
+    assert same.sum() > 50 and np.array_equal(a.f[same], b.f[same])
+    assert np.array_equal(a.y[same], b.y[same])
+    only = loses & ~turns  # the path is untouched; only validity and the bearing features move
+    assert not (_lost(a)[only] & ~_lost(b)[only]).any()
+    more = _lost(b).sum(1) - _lost(a).sum(1)
+    assert (more[~loses] == 0).all() and np.median(more[loses]) > 12
+    # extra turns keep every step's length (the frame turns, lengths do not)
+    step = [np.hypot(x.f[..., 2], x.f[..., 3]) for x in (a, b)]
+    assert np.allclose(step[0][turns], step[1][turns], atol=1e-3)
+    assert (np.abs(a.y[turns] - b.y[turns]).max(axis=(1, 2)) > 0.01).mean() > 0.3
+    assert np.isfinite(b.f).all() and np.isfinite(b.y).all()
+
+
+def test_extra_ownship_turns_kernel() -> None:
+    """Straight ownship north at 5 m/s: one extra turn of 90 degrees ends on an easterly course,
+    the clean bearing is the new geometry's, and a path passing too close is refused."""
+    n, dt = 400, 5.0
+    own = np.column_stack([np.zeros(n), np.arange(n) * 25.0, np.zeros(n), np.full(n, 5.0)])
+    tgt = np.tile(np.array([8000.0, 2000.0, 0.0, 0.0]), (n, 1))
+    plan = np.full(pdata.O_LEN, np.nan)
+    plan[pdata.O_RATE] = np.radians(1.0)
+    plan[pdata.O_TURNS :: 2] = 1e9
+    plan[pdata.O_TURNS + 1 :: 2] = 1.0
+    plan[pdata.O_TURNS : pdata.O_TURNS + 2] = [500.0, np.pi / 2]
+    for limit, want in ((100.0, 1), (8000.0, 0)):
+        o, clean, turns = own.copy(), np.zeros(n), np.full((8, 2), -1, dtype=np.int64)
+        assert pdata._extra_turns(plan, n, dt, 100, limit, o, tgt, clean, turns) == want
+        if not want:
+            assert np.array_equal(o, own) and not clean.any()
+            continue
+        assert turns[0].tolist() == [201, 218]
+        assert np.array_equal(o[:201, :2], own[:201, :2])
+        assert np.allclose(np.diff(o[218:, :2], axis=0), [25.0, 0.0], atol=1e-9)
+        z = np.arctan2(tgt[:, 0] - o[:, 0], tgt[:, 1] - o[:, 1])
+        assert np.allclose(np.cos(clean - z), 1.0)
+
+
+def test_leg_splitter_plans_fit_the_owners_cap() -> None:
+    """Two seeds, $8 in all (owner, 2026-12-23)."""
+    from tma2.regress.ledger import rate
+    from tma2.regress.remote import plan_limit_seconds
+
+    total = 0.0
+    for k in (1, 2):
+        plan = json.loads((ROOT / f"configs/regress/split-s{k}.json").read_text())
+        cfg = RegressorConfig(**plan["config"])
+        assert cfg.init_sha256 == plan["init_from"]["sha256"] and cfg.seed == k
+        assert cfg.mix == "configs/regress/split-mix.json" and cfg.manoeuvre_weight == 1.0
+        total += plan_limit_seconds(plan) / 3600 * rate(plan["gpu"])
+    assert total <= 8.0
+
+
+def test_bearings_lost_in_turns_read_from_a_source_ownship_path(tmp_path: Path) -> None:
+    """The AIS model's lost-bearings mix (owner 2026-12-23): an engagement around a banked track
+    carries no turn table, so the ownship's turns are read from its path. Straight legs lose
+    nothing; every turn loses its rows and the tail after it."""
+    n, dt = 400, 5.0
+    course = np.zeros(n)
+    course[100:120] = np.radians(1.0) * dt * np.arange(1, 21)  # 1 degree a second for 100 s
+    course[120:] = course[119]
+    step = 25.0 * np.column_stack([np.sin(course), np.cos(course)])
+    own = np.vstack([np.zeros((1, 2)), np.cumsum(step, axis=0)[:-1]]).astype(np.float32)
+    bearing, valid = np.ones(n), np.ones(n, dtype=np.bool_)
+    valid[5] = False
+    pdata._lose_in_turns(own.astype(np.float64), dt, 60.0, bearing, valid)
+    gone = np.flatnonzero(~valid)
+    assert gone[0] == 5 and gone[1] in (100, 101) and gone[-1] in (131, 132, 133)
+    assert np.array_equal(gone[1:], np.arange(gone[1], gone[-1] + 1))
+    assert (bearing[gone[1:]] == 0).all() and (bearing[valid] == 1).all()
+    # the committed mix: spec 054's with the loss, no extra turns, and a plan inside the cap
+    from tma2.regress.ledger import rate
+    from tma2.regress.remote import plan_limit_seconds
+
+    raw = json.loads((ROOT / "configs/regress/ais-loss-mix.json").read_text())
+    base = json.loads((ROOT / "configs/regress/ais-mix.json").read_text())
+    assert raw["ownship"]["extra_turns"]["fraction"] == 0 and raw["sources"] == base["sources"]
+    assert raw["ownship"]["bearing_loss"]["fraction"] == 0.5
+    plan = json.loads((ROOT / "configs/regress/ais-loss-s1.json").read_text())
+    cfg = RegressorConfig(**plan["config"])
+    assert cfg.init_sha256 == plan["init_from"]["sha256"] and cfg.mix.endswith("ais-loss-mix.json")
+    assert plan_limit_seconds(plan) / 3600 * rate(plan["gpu"]) <= 4.0
+    bad = {**raw, "ownship": {**raw["ownship"], "extra_turns": {
+        **raw["ownship"]["extra_turns"], "fraction": 0.5}}}  # fmt: skip
+    for k in ("base_ranges", "quiet_ranges"):
+        bad[k] = str(ROOT / bad[k])
+    (tmp_path / "bad.json").write_text(json.dumps(bad))
+    with pytest.raises(ValueError, match="extra_turns"):
+        pdata.load_mix(str(tmp_path / "bad.json"))
+    assert pdata.load_mix(str(ROOT / "configs/regress/ais-loss-mix.json")).raw["ownship"]
+
+
+def test_micro_batches_accumulate_the_batch_gradient() -> None:
+    """CPU training (2026-12-24): an update run in parts gives the whole batch's gradient."""
+    from tma2.regress.train import _accumulate
+
+    cfg = _cfg(batch_scenarios=12, passes=2, refine_layers=1)
+    mix = pdata.load_mix(cfg.mix)
+    x = pdata.batch_at(cfg, mix, 0)
+    torch.manual_seed(0)
+    model = Regressor(cfg).float()
+    opt = torch.optim.SGD(model.parameters(), lr=0.0)
+    scaler = torch.amp.GradScaler("cpu", enabled=False)
+    dev = torch.device("cpu")
+    loss, _ = period_loss(model, x, dev, False)
+    opt.zero_grad()
+    loss.backward()  # type: ignore[no-untyped-call]
+    whole = [p.grad.clone() for p in model.parameters() if p.grad is not None]
+    got = _accumulate(model, x, 5, opt, scaler, dev, False)
+    parts = [p.grad for p in model.parameters() if p.grad is not None]
+    assert abs(float(got) - float(loss.detach())) < 1e-5 * max(1.0, abs(float(loss.detach())))
+    scale = max(float(g.abs().max()) for g in whole)
+    assert max(float((a - b).abs().max()) for a, b in zip(whole, parts, strict=True)) < 1e-4 * scale
+    assert "micro_batches" not in cfg.to_json()

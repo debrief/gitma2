@@ -1,0 +1,368 @@
+{
+  "spec": "055",
+  "plan": "configs/split/fresh-415.json",
+  "seeds": {
+    "test": 415
+  },
+  "unit": "period",
+  "chained": false,
+  "systems": [
+    "joined",
+    "search",
+    "search, most evidence",
+    "search+net",
+    "search+net, tuned",
+    "three starts",
+    "one and three starts",
+    "net alone, 0.3",
+    "net alone, 0.5",
+    "told"
+  ],
+  "reported_beside": [
+    "every pair of the plan on every split",
+    "the size of W1 and of the same ratio on man2, with median per-period ratio and the shares better, twice as good and twice as bad",
+    "one and three starts pooled",
+    "turns found, invented and F1",
+    "steady targets given a turn, every system and split",
+    "splits quiet, man2A, shift",
+    "real AIS targets, clean and with bearings lost (used days; the derived manoeuvre table is not the truth)",
+    "course and speed",
+    "seconds a period for each search"
+  ],
+  "estimands": [
+    {
+      "name": "G1-tuned",
+      "split": "man2L",
+      "statistic": "ratio",
+      "of": [
+        "joined",
+        "search+net, tuned"
+      ],
+      "higher_is": "better",
+      "reports": [
+        "median_unit_ratio",
+        "share_better",
+        "share_2x_better",
+        "share_2x_worse",
+        "unit_count",
+        "trim_both",
+        "course_speed"
+      ],
+      "bound_thirds_na": "the splitters' stored records carry a period's median range error; the solve told the true turns is reported beside instead",
+      "rule": {
+        "kind": "gain",
+        "line": 1.0,
+        "require": "lower_above"
+      },
+      "tuning": {
+        "point": 4.9,
+        "sd_log_unit": 2.0,
+        "n_units": 400,
+        "fires": true
+      },
+      "planned_units": 600,
+      "constructed_ties": "none"
+    },
+    {
+      "name": "G2-tuned",
+      "split": "man2",
+      "statistic": "ratio",
+      "of": [
+        "joined",
+        "search+net, tuned"
+      ],
+      "higher_is": "better",
+      "reports": [
+        "median_unit_ratio",
+        "share_better",
+        "share_2x_better",
+        "share_2x_worse",
+        "unit_count",
+        "trim_both",
+        "course_speed"
+      ],
+      "bound_thirds_na": "the splitters' stored records carry a period's median range error; the solve told the true turns is reported beside instead",
+      "rule": {
+        "kind": "gain",
+        "line": 1.0,
+        "require": "lower_above"
+      },
+      "tuning": {
+        "point": 4.5,
+        "sd_log_unit": 2.0,
+        "n_units": 400,
+        "fires": true
+      },
+      "planned_units": 600,
+      "constructed_ties": "none"
+    },
+    {
+      "name": "F1-tuned",
+      "split": "quietL",
+      "statistic": "rate",
+      "of": [
+        "search+net, tuned"
+      ],
+      "higher_is": "worse",
+      "reports": [
+        "counts",
+        "unit_count"
+      ],
+      "rule": {
+        "kind": "cost",
+        "line": 0.15,
+        "require": "upper_below"
+      },
+      "tuning": {
+        "point": 0.018,
+        "sd_log_unit": 3.39,
+        "n_units": 300,
+        "fires": true
+      },
+      "planned_units": 400,
+      "constructed_ties": "none"
+    },
+    {
+      "name": "G1-three",
+      "split": "man2L",
+      "statistic": "ratio",
+      "of": [
+        "joined",
+        "three starts"
+      ],
+      "higher_is": "better",
+      "reports": [
+        "median_unit_ratio",
+        "share_better",
+        "share_2x_better",
+        "share_2x_worse",
+        "unit_count",
+        "trim_both",
+        "course_speed"
+      ],
+      "bound_thirds_na": "the splitters' stored records carry a period's median range error; the solve told the true turns is reported beside instead",
+      "rule": {
+        "kind": "gain",
+        "line": 1.0,
+        "require": "lower_above"
+      },
+      "tuning": {
+        "point": 4.9,
+        "sd_log_unit": 2.0,
+        "n_units": 400,
+        "fires": true
+      },
+      "planned_units": 600,
+      "constructed_ties": "none"
+    },
+    {
+      "name": "G2-three",
+      "split": "man2",
+      "statistic": "ratio",
+      "of": [
+        "joined",
+        "three starts"
+      ],
+      "higher_is": "better",
+      "reports": [
+        "median_unit_ratio",
+        "share_better",
+        "share_2x_better",
+        "share_2x_worse",
+        "unit_count",
+        "trim_both",
+        "course_speed"
+      ],
+      "bound_thirds_na": "the splitters' stored records carry a period's median range error; the solve told the true turns is reported beside instead",
+      "rule": {
+        "kind": "gain",
+        "line": 1.0,
+        "require": "lower_above"
+      },
+      "tuning": {
+        "point": 4.5,
+        "sd_log_unit": 2.0,
+        "n_units": 400,
+        "fires": true
+      },
+      "planned_units": 600,
+      "constructed_ties": "none"
+    },
+    {
+      "name": "F1-three",
+      "split": "quietL",
+      "statistic": "rate",
+      "of": [
+        "three starts"
+      ],
+      "higher_is": "worse",
+      "reports": [
+        "counts",
+        "unit_count"
+      ],
+      "rule": {
+        "kind": "cost",
+        "line": 0.15,
+        "require": "upper_below"
+      },
+      "tuning": {
+        "point": 0.018,
+        "sd_log_unit": 3.39,
+        "n_units": 300,
+        "fires": true
+      },
+      "planned_units": 400,
+      "constructed_ties": "none"
+    },
+    {
+      "name": "W1",
+      "split": "man2L",
+      "statistic": "ratio",
+      "of": [
+        "search+net, tuned",
+        "three starts"
+      ],
+      "higher_is": "better",
+      "reports": [
+        "median_unit_ratio",
+        "share_better",
+        "share_2x_better",
+        "share_2x_worse",
+        "unit_count",
+        "trim_both",
+        "course_speed"
+      ],
+      "bound_thirds_na": "the splitters' stored records carry a period's median range error; the solve told the true turns is reported beside instead",
+      "rule": {
+        "kind": "gain",
+        "line": 1.0,
+        "require": "lower_above"
+      },
+      "tuning": {
+        "point": 1.036,
+        "sd_log_unit": 0.21,
+        "n_units": 60,
+        "fires": true
+      },
+      "planned_units": 600,
+      "constructed_ties": "none"
+    },
+    {
+      "name": "W2",
+      "split": "man2",
+      "statistic": "ratio",
+      "of": [
+        "search+net, tuned",
+        "three starts"
+      ],
+      "higher_is": "better",
+      "reports": [
+        "median_unit_ratio",
+        "share_better",
+        "share_2x_better",
+        "share_2x_worse",
+        "unit_count",
+        "trim_both",
+        "course_speed"
+      ],
+      "bound_thirds_na": "the splitters' stored records carry a period's median range error; the solve told the true turns is reported beside instead",
+      "rule": {
+        "kind": "cost",
+        "line": 0.97,
+        "require": "lower_above"
+      },
+      "tuning": {
+        "point": 1.066,
+        "sd_log_unit": 0.38,
+        "n_units": 60,
+        "fires": true
+      },
+      "planned_units": 600,
+      "constructed_ties": "none"
+    },
+    {
+      "name": "W3",
+      "split": "quietL",
+      "statistic": "rate_difference",
+      "of": [
+        "search+net, tuned",
+        "three starts"
+      ],
+      "higher_is": "worse",
+      "reports": [
+        "counts",
+        "unit_count"
+      ],
+      "rule": {
+        "kind": "cost",
+        "line": 0.02,
+        "require": "upper_below"
+      },
+      "tuning": {
+        "point": 0.0,
+        "sd_log_unit": 0.1,
+        "n_units": 60,
+        "fires": true
+      },
+      "planned_units": 400,
+      "constructed_ties": "none"
+    }
+  ],
+  "soundness": [],
+  "forecasts": [
+    {
+      "estimand": "G1-tuned",
+      "value": "holds",
+      "written": "2026-12-25",
+      "source_run_date": "2026-12-25"
+    },
+    {
+      "estimand": "G2-tuned",
+      "value": "holds",
+      "written": "2026-12-25",
+      "source_run_date": "2026-12-25"
+    },
+    {
+      "estimand": "F1-tuned",
+      "value": "holds",
+      "written": "2026-12-25",
+      "source_run_date": "2026-12-25"
+    },
+    {
+      "estimand": "G1-three",
+      "value": "holds",
+      "written": "2026-12-25",
+      "source_run_date": "2026-12-25"
+    },
+    {
+      "estimand": "G2-three",
+      "value": "holds",
+      "written": "2026-12-25",
+      "source_run_date": "2026-12-25"
+    },
+    {
+      "estimand": "F1-three",
+      "value": "holds",
+      "written": "2026-12-25",
+      "source_run_date": "2026-12-25"
+    },
+    {
+      "estimand": "W1",
+      "value": "about even: 1.036 [0.999, 1.104] on 60 used periods; holds about nine times in ten if that is the true size, one in three at half of it; a restatement of the development run",
+      "written": "2026-12-25",
+      "source_run_date": "2026-12-25"
+    },
+    {
+      "estimand": "W2",
+      "value": "holds",
+      "written": "2026-12-25",
+      "source_run_date": "2026-12-25"
+    },
+    {
+      "estimand": "W3",
+      "value": "holds: no steady target was given a turn by either on 60 used periods",
+      "written": "2026-12-25",
+      "source_run_date": "2026-12-25"
+    }
+  ]
+}

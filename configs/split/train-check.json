@@ -1,0 +1,37 @@
+{
+  "description": "Written before the fine-tunes were launched (2026-12-23). What the retrained networks (configs/regress/split-s1.json, split-s2.json) must show on spent seed 341 before either is used anywhere. Development data: the periods research note 21 read. The threshold is chosen on the periods it is read on, which favours the network; failing is therefore decisive and passing is not a result.",
+  "data": {
+    "seed": 341,
+    "periods_per_split": 100,
+    "splits": [
+      "man2L",
+      "quietL",
+      "man2",
+      "quiet",
+      "man2B"
+    ],
+    "note": "L: bearings lost in every ownship turn and for 120 s after it, fed to the network as lost (not filled)"
+  },
+  "match_tolerance_s": 120,
+  "thresholds": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+  ],
+  "pass": {
+    "each_seed": true,
+    "one_threshold_for_both": [
+      "F1 on man2L at least 0.79",
+      "share of quietL periods given a turn at most 0.05"
+    ]
+  },
+  "control": "spec 016's tlm-s1 as it is, with the gaps filled (note 21: F1 0.74, steady targets given a turn 0.20 at threshold 0.3)",
+  "if_failed": "the retrained networks are not used; the fresh-seed check runs with the untouched network",
+  "if_passed": "the seed with the better man2L F1 replaces the untouched network as a second candidate in the fresh-seed check"
+}

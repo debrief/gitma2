@@ -2196,3 +2196,113 @@ calibrated: 90% coverage 0.875 to 0.892 real, 0.92 to 0.94 wander twins, 0.89 to
 holding by thirds of the bound, quiet and manoeuvring, and by the stated width (weakest 0.84);
 median interval × ÷ 1.05 real; width tracks error (rank 0.6); course and speed too wide in the
 middle (`experiments/20261217-ais054-calib/`, `scripts/research/ais054_calib{,_tables}.py`).
+
+Research note 21 (leg splitter, owner 2026-12-22; `docs/research/21-leg-splitter.md`,
+`experiments/20261222-splitter-dev/`; development on spent seed 341, nothing registered, trained or
+spent, no seed). The demonstrator's joined-legs splitter finds 90 of 187 turns (40 invented, median
+range error 12%); `ctl`'s evidence search from a prior-bounded start 133 (20, 4.1%); with spec 016's
+network as extra starts and 0.1 × its log-likelihood 135 (13, 3.7%), and with bearings lost around
+own turns 134 (11, 5.6%) against 83 (44, 28%). About 54 of the 187 turns are undetectable (omission
+adds under 25 to χ²); the combination finds 126 of the other 133. The network's failure on lost bearings
+is mostly repaired by filling the gaps for the network only (`split_dev.filled`), so Modal training
+of the splitter is not recommended. Differs from spec 045's proposer check (no gain; `ctl` there also
+starts from C″): include that start in any registered comparison. Scripts
+`scripts/research/split_{dev,fast,read,presets}.py`, `split_{joined,presets}.mjs`. Lessons: judge
+every history on the same prepared bearings (edited, widened sd) or evidences do not compare; before
+paying to retrain a network for missing inputs, impute them.
+
+055 (leg splitter: retrained network and a fresh-seed check, `specs/055-leg-splitter/`; owner
+2026-12-23, decision card "Same, plus retrain the network", Modal capped at $8; in progress).
+Mix key `ownship` in `regress/period_data.py` (further ownship turns, bearings lost in and after
+every ownship turn, own sub-stream; older mixes byte-identical); `configs/regress/split-mix.json`,
+plans `split-s1.json` and `split-s2.json` (spec 016's `tlm-s1`/`tlm-s2` trained on, 5.1 million
+periods each); kill rule written before launch: `configs/split/train-check.json`. Training stopped at three quarters by
+Modal's spend limit (owner: resume from 1 January). Development with `ctl` beside
+`experiments/20261223-splitter-dev2/`; decision `20261223-splitter-decision/` (plan
+`configs/split/fresh-412.json`, never edited). **Test record `experiments/20261223-splitter-fresh/`
+(seed 412, scored once): `search+net` (the evidence search plus spec 016's untouched network) passes
+and is built behind the fan display**: display's splitter ÷ it 7.99 [6.33, 10.22] with bearings lost,
+7.40 clean; `ctl` ÷ it 1.06 [0.94, 1.19] and 1.21 [1.08, 1.34]; steady targets given a turn 0.10
+(display today 0). `search` without the network fails the cost line with bearings lost (0.74
+[0.65, 0.85]). Not a replacement for `ctl`; under all four errors it is no better than `ctl`. Seeds
+410 and 411 streams, 412 test (used), 413 test of a second check (owner 2026-12-23, "more verification and
+tuning": decision `experiments/20261223-splitter-decision2/`, plan `configs/split/fresh-413.json`; a tuned
+scoring, weight 0.2 and margin 1 from `experiments/20261223-splitter-tune/`, against the built one, with
+each bearing error alone, real AIS targets and the page's own code reported beside); the retrained
+networks take 416 if they pass (414 is the stream of the AIS model's lost-bearings retrain; 415 is the third check's test seed, below); the next fresh seed is 416.
+**Second test record `experiments/20261223-splitter-fresh2/` (seed 413, 2,222 periods, scored once):
+the tuned setting passes and replaces the built one** (`evidence.js` `WEIGHT` 0.2, `MARGIN` 1,
+`choose`): steady targets given a turn 0.080 to 0.018 [0.005, 0.030], built ÷ tuned in range 0.996
+[0.953, 1.041] and 1.011; 15 fewer of 754 true turns found. Narrowed by the same record: display's
+old splitter ÷ new 4.9 [4.1, 5.8] and 4.5 (not the first check's 8.0 and 7.4: a tail statistic);
+`ctl` ÷ new 1.02 and 1.05, level, not better (the first check's clean 1.21 did not repeat); new ÷
+the fit told the true turns 1.5 to 1.6. Each error alone (80 periods): wild bearings and an untold
+sd harmless, a slow bias some, correlated error breaks it and `ctl` alike (12 to 13% range error);
+the network alone at 0.3 reads better under correlated error and far worse on clean and steady
+periods. Real AIS (126 used periods of spec 052's validation days): 1.2 to 1.4 over the old
+splitter, level with `ctl`, the fit told the derived turns far worse (0.59). The fan's 90% range
+band on fresh periods: 0.85 to 0.86 on turning targets (development said 0.92 to 0.96), 0.91 to
+0.95 steady, 0.78 all four errors, 0.56 on real tracks (course 0.42): not probabilities on real
+motion. The page's JavaScript equals Python at the built setting (1.00 to 1.02; 0.92 on real tracks
+with bearings lost, not run down); the tuned port is checked on six golden periods only.
+Bands' second repair (development, `experiments/20261223-fan-bands/` "The second repair";
+`scripts/research/fan_cases.py`, `fan_grid_tables.py`): `SOFTEN` 3 to 12, chosen by a rule on seed
+412's turning targets from 18 settings (scaling each history's spread instead over-fills the 50%
+band) and checked on 348 periods of seed 413 that did not choose it: 90% range band 0.89
+[0.86, 0.93] on turning targets (0.85), speed 0.90 (0.78), course 0.87 (0.82), all four errors
+0.87, half-width × ÷ 1.19 (1.14); real tracks 0.72 range and 0.56 course, still not
+probabilities. Not checked on a fresh seed.
+Real ship motion in the bands (owner 2026-12-23, "Try both, compare"; development on used real
+periods, `experiments/20261223-fan-motion/`, rule for the strength written first): spec 052's
+drift of course and speed added to each drawn track along the bearing lines
+(`evidence.wanderWarp`, `fan.drawBands(..., { drift })`; the display's "Target motion: real ship",
+off by default) at three times the fitted strength reads 0.82 [0.77, 0.86] for the 90% range band
+on 132 real periods that did not choose it (0.905 on the 120 that did; bands today 0.63 to 0.72),
+at 2 to 5% wider bands on simulated targets. Spec 054's `ais-ctl` states a better band with every
+bearing present (0.90 at half the width) and a worse one with bearings lost in ownship's turns
+(0.72, error three times larger; gap filling does not help): never trained with gaps; it exports
+to ONNX (`scripts/research/fan_model_export.py`) but is not in the page. Scripts
+`scripts/research/fan_model.py`, `fan_bands.mjs` (`FAN_WANDER`, `FAN_MODEL`). **Retrain approved** (owner 2026-12-23 19:38 UTC, card "Yes, one seed in January, cap $4"; no
+Modal run before 2027-01-01): `ais-ctl` trained on with bearings lost in ownship turns
+(`configs/regress/ais-loss-mix.json`: mix key `ownship` now also loses bearings on engagements
+around real tracks, turns read from the ownship's path, `period_data._lose_in_turns`; plan
+`ais-loss-s1.json`, stream seed 414, at most $2.99; pass line written first,
+`configs/split/ais-loss-check.json`). The splitter networks' check therefore takes seed 416 (415 went to the third check). Before
+launch: set `gputrain.yml`'s `SINCE` to 2027-01-01 and its cap to January's approvals. Lessons: a
+calibration measured with every bearing present says nothing about the same model with bearings
+lost; a strength chosen on 120 periods flattered by 0.08 on the next 132.
+**Built** (`site/static/demo-data/js/evidence.js`, splitter `evidence`, schema 0.42.0): a JavaScript
+port, checked by its decisions (`conformance/onnx/evidence_node.mjs`, golden periods from
+`evidence_golden.py`; `browser-port.md`: 90 of 100 periods the same history, totals level). The fan
+display runs it in its own worker, draws turns as intervals and marks a turn "cannot tell" when a
+history without it is within 5 in score (`turn-doubt.md`, read off seed 412, not registered; useless
+under all four errors). The fan's 90% range band held the truth
+only 0.56 of the time on turning targets; repaired (`experiments/20261223-fan-bands/`, development):
+turns no longer cut their corner, and the bands are tracks drawn from the search's histories
+(`drawTracks`, scores softened by 3): 0.92 to 0.96 on other periods, 0.83 under all four errors (development; the fresh seed 413 read 0.85 to 0.86 and 0.78, so a coverage from a hundred periods of the seed that shaped the design flatters by up to 0.1). Lesson: Python itself flips between near-tied histories on
+inputs changed by 1e-9, so compare ports by totals and by near-ties, not period by period.
+Work of 24 and 25 December (development unless stated; nothing trained on Modal, nothing spent):
+- **AIS model retrain on CI** (owner 2026-12-23 "Full run on CI"): `cputrain.yml` +
+  `cputrain-segment.yml` train a plan on CPU in chained resuming segments (push `cputrain/<plan>`;
+  config `micro_batches`, env `TMA2_BANK_ACCEPT`); plans `configs/regress/ais-loss-{ci,full-ci}.json`.
+  Short run published (`results/cputrain-ais-loss-ci-51520839629`; early look: bearings lost 6.1% to
+  2.3% range error, band 0.73 to 0.895 on 126 used real engagements, decides nothing); the full run
+  51520667298 is what `configs/split/ais-loss-check.json` decides. The Modal plan `ais-loss-s1` is
+  not launched unless the owner says so.
+- **Drifting (correlated) bearing errors** (`experiments/20261224-drift-dev/`,
+  `scripts/research/drift_{dev,read}.py`): not a splitter fault but lost information (the fit told
+  the true turns is 3.7 times worse); the widening already in the splitter is the remedy; whitening,
+  even with the true model, is not separated from it. No change.
+- **Motion by ship type** (owner 2026-12-25; `experiments/20261225-type-motion/`,
+  `scripts/research/type_{prior_fit,dev}.py`, workflows `aiswar.yml`, `typefit.yml`, `typedev.yml`,
+  settings `configs/real/types/`): cargo, tanker and fishing move alike, warships turn more; telling
+  the search the type, right or wrong or as a 70% label, is not shown to help, and pooling every
+  type's candidates gains nothing a three-start search under today's priors does not. Not built.
+- **Third check of spec 055, three search starts**: decision
+  `experiments/20261225-splitter-decision3/`, plan `configs/split/fresh-415.json` (never edited).
+  **Test record `experiments/20261225-splitter-fresh3/` (seed 415, scored once; 583 periods a split,
+  the pack holding fewer than the 600 planned): three starts do not replace the display's setting**:
+  standing ÷ three starts 0.994 [0.961, 1.030] with bearings lost (W1 fails), 1.016 clean, median
+  1.00, at 2.5 times the search time. The development lead (1.04 to 1.09 on seed 413) did not
+  repeat: the search's starts are not the limit. The display is unchanged. Seed 415 used. The next
+  fresh seed is 416.
