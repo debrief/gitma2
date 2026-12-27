@@ -1000,6 +1000,30 @@
             "title": "DemoSpan",
             "type": "object"
         },
+        "DemoSpeedReading": {
+            "additionalProperties": false,
+            "description": "A reading of the target's speed from outside the bearings (an acoustic analysis, say), at one time of a problem. Owner 2026-12-27; spec 055's fourth check.",
+            "properties": {
+                "sd_frac": {
+                    "description": "The reading's standard error as a fraction of the speed (0.05: good to 5%).",
+                    "type": "number"
+                },
+                "speed_mps": {
+                    "type": "number"
+                },
+                "t_s": {
+                    "description": "When the reading holds, seconds from the window start.",
+                    "type": "number"
+                }
+            },
+            "required": [
+                "t_s",
+                "speed_mps",
+                "sd_frac"
+            ],
+            "title": "DemoSpeedReading",
+            "type": "object"
+        },
         "DemoSplitterInfo": {
             "additionalProperties": false,
             "description": "Spec 036: what a leg-splitter plug-in declares.",
@@ -5921,6 +5945,16 @@
                 "sigma_rad": {
                     "type": "number"
                 },
+                "speed_readings": {
+                    "description": "Readings of the target's speed a splitter may use beside the bearings (the evidence search does); absent: bearings only.",
+                    "items": {
+                        "$ref": "#/$defs/DemoSpeedReading"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
                 "t_s": {
                     "items": {
                         "type": "number"
@@ -6449,6 +6483,6 @@
     ],
     "title": "tma",
     "type": "object",
-    "version": "0.42.0"
+    "version": "0.43.0"
 }
 

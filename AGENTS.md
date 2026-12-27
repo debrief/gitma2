@@ -2335,5 +2335,18 @@ the retrained splitter networks; 417 test of this check (used). The next fresh s
 per-period ratio 1.30 and 14% of periods twice as bad, unflagged; largest with no ownship turn in
 the period (2.72); where the target changes speed 1.28 [1.05, 1.56], not nothing; the change ratio
 raises invented turns under drifting errors. Not tested on fresh data: a wrong or biased hint,
-real tracks (development: none), busier targets, `ctl`. Nothing is built: the page's splitter has
-no speed input; that is the owner's choice. The next fresh seed is 418.
+real tracks (development: none), busier targets, `ctl`.  The next fresh seed is 418.
+**Speed entry built on the fan display** (owner 2026-12-27, card option 2: "speeds that can be
+updated as the contact speeds up or slows down", "with hints on what the actual speed is"): a
+"Target speed" panel takes readings (time, knots, ± %; `DemoSpeedReading`,
+`TmaProblem.speed_readings`, schema 0.43.0; page state, not saved with the scenario) and shows the
+simulated target's actual speed beside each as a hint. Each reading is one more measurement: a
+Gaussian on the log speed at its time in the evidence search's fit and evidence
+(`evidence.js` `speedResiduals`, `problem(..., speeds)`), and on its leg's speed in the fan's legs
+fit (`fan.js` `prepare`/`evalAt`); with none, nothing changes. Checked against Python
+(`conformance/onnx/speed_golden.py`, `demo/golden-speed.json`: treatment `s05` on five used
+periods of seed 413; four the same history, one a near tie in a turn's kind), in `fan_node.mjs`
+and `demo_page.mjs`. Not the tested form exactly: the check gave the end ÷ start ratio to 2%, the
+page takes timed readings (two 5% readings fix the ratio to about 7%); timed readings have no
+Python study. Found on the way: with no ownship turn and a steady target, a speed leaves two
+ranges that fit (the ghost family's quadratic); the legs fit's "best" is one of them.

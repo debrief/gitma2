@@ -22,7 +22,7 @@ export const golden = (path) => JSON.parse(readFileSync(path)).cases;
 
 export async function solve(c) {
   const t = Float64Array.from(c.z, (_, k) => k * c.dt);
-  const pb = E.problem(t, Float64Array.from(c.ox), Float64Array.from(c.oy), Float64Array.from(c.z), Uint8Array.from(c.valid, Number), c.sigma);
+  const pb = E.problem(t, Float64Array.from(c.ox), Float64Array.from(c.oy), Float64Array.from(c.z), Uint8Array.from(c.valid, Number), c.sigma, c.speeds || []);
   const t0 = performance.now();
   const r = await E.searchHistories(pb, network, { fill: c.lost, noise: c.noise });
   const states = E.arcStates(r.chosen.theta, t, r.chosen.spans);
