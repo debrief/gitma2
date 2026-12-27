@@ -123,12 +123,14 @@ export const evidence = {
       await breathe();
       if (cancelled()) throw new Error("cancelled");
     };
-    const pb = evidenceProblem(s.t, s.ox, s.oy, s.z, s.valid, s.sigma);
+    const speeds = (p.speed_readings || []).map((q) => ({ t: q.t_s, v: q.speed_mps, sd: q.sd_frac }));
+    const pb = evidenceProblem(s.t, s.ox, s.oy, s.z, s.valid, s.sigma, speeds);
     const r = await searchHistories(pb, fits ? (feeds) => ctx.run("tlm-s1", feeds) : null, { tick });
     const spans = r.turns.map((q) => ({ start_s: q.start, end_s: q.end, stat: Number.isFinite(q.lead) ? q.lead : undefined, earliest_s: q.from, latest_s: q.to, doubtful: q.doubtful }));
     const doubtful = spans.filter((x) => x.doubtful).length;
     const notes = [];
     if (doubtful) notes.push(`${doubtful} of ${spans.length} turns cannot be told from no turn (lead under ${DOUBT})`);
+    if (pb.speeds.length) notes.push(`used ${pb.speeds.length} speed reading${pb.speeds.length === 1 ? "" : "s"}`);
     if (!fits) notes.push("searched without the learned model, which reads 5-second bearings and at most two hours: on test data this was clearly worse");
     // each track also carries a real-ship drift, which the fan display applies when asked
     const draws = wanderWarp(r.problem, drawTracks(r.problem, r.judged));
