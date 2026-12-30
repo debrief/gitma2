@@ -278,6 +278,17 @@ try {
   const ranksMid = await page.locator("[data-testid=fan-ranks]").textContent();
   await page.mouse.up();
   check("fan display: dragging the track on the plot updates the strips while dragging", ranks0 !== ranksMid, { ranks0, ranksMid });
+  // a speed reading (owner 2026-12-27): added at the true speed, it shows on the panel and the turn
+  // search runs again with it
+  await page.locator("[data-testid=fan-reading-add]").click();
+  await page.locator("[data-testid=fan-reading]").first().waitFor({ timeout: 10000 });
+  const readingKt = Number(await page.locator("[data-testid=fan-reading-v-0]").inputValue());
+  await page.waitForFunction(() => /none found|\d′/.test(document.querySelector("[data-testid=fan-turns]")?.textContent || ""), null, { timeout: 180000 });
+  // the display rebuilds when the search returns: wait for the dot rather than count it mid-rebuild
+  await page.locator("[data-testid=fan-speed] circle[r=\"4\"]").first().waitFor({ timeout: 30000 }).catch(() => {});
+  check("fan display: a speed reading is added at the target's true speed and the search runs with it", readingKt > 0 && (await page.locator("[data-testid=fan-speed] circle[r=\"4\"]").count()) === 1, { readingKt });
+  await page.locator("[data-testid=fan-reading-remove-0]").click();
+  check("fan display: the reading can be removed", (await page.locator("[data-testid=fan-reading]").count()) === 0);
   await page.locator("[data-testid=toggle-fan]").uncheck();
 
   check("no page errors", errors.length === 0, errors.slice(0, 5));

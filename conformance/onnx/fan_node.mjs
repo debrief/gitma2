@@ -61,3 +61,20 @@ test("a turn that lasts is fitted without cutting its corner (noise-free arcs, t
   const i = m.d.iref, truth = Math.hypot(track[i][0] - own[i][0], track[i][1] - own[i][1]);
   assert.ok(Math.abs(m.best.R / truth - 1) < 0.05, `range ${m.best.R} against ${truth}`);
 });
+
+test("a speed reading moves the legs fit to it and counts in the score; none changes nothing", () => {
+  const { b, rows, problem } = setup("no-zig", 3);
+  const tv = Math.hypot(b.tvx[rows[0]], b.tvy[rows[0]]);
+  const bare = F.build(problem, [], { displayRows: 20 });
+  const none = F.build({ ...problem, speed_readings: [] }, [], { displayRows: 20 });
+  assert.deepEqual(Array.from(none.best.v), Array.from(bare.best.v));
+  const m = F.build({ ...problem, speed_readings: [{ t_s: 0, speed_mps: tv, sd_frac: 0.05 }] }, [], { displayRows: 20 });
+  const sp = (x) => F.legKinematics(x.best.v, 1)[0].speed;
+  assert.ok(Math.abs(sp(m) / tv - 1) < 0.05, `speed ${sp(m)} against the reading ${tv}`);
+  assert.ok(Math.abs(sp(bare) / tv - 1) > 0.1, "without it this window (no ownship turn) does not give the speed");
+  // the analyst's score counts the reading: the bare best, off in speed, is less likely
+  assert.ok(F.score(m, bare.best).dJ > 4);
+  // a reading outside the window is not used
+  const out = F.build({ ...problem, speed_readings: [{ t_s: 1e6, speed_mps: tv, sd_frac: 0.05 }] }, [], { displayRows: 20 });
+  assert.deepEqual(Array.from(out.best.v), Array.from(bare.best.v));
+});

@@ -377,11 +377,24 @@ const forward = (resid, idx, m) => (x, r) => idx.map((p) => {
   for (let i = 0; i < a.length; i++) a[i] = (a[i] - r[i]) / h;
   return a;
 });
+// Speed readings (pb.speeds: [{t, v, sd}], owner 2026-12-27): each is one more measurement, a
+// Gaussian on the log of the target's speed at its time (sd a fraction of the speed), in the fit and
+// in the evidence of every history. scripts/research/speed_dev.py's HintPrior is a reading at t = 0.
+const speedAt = (theta, spans, t) => {
+  let s = theta[3];
+  for (let j = 0; j < spans.length; j++) s += clamp((t - spans[j][0]) / (spans[j][1] - spans[j][0]), 0, 1) * theta[5 + 2 * j];
+  return Math.max(s, MIN_SPEED);
+};
+const nSpeeds = (pb) => (pb.speeds ? pb.speeds.length : 0);
+function speedResiduals(pb, theta, spans, out, o) {
+  for (const q of pb.speeds || []) out[o++] = Math.log(speedAt(theta, spans, q.t) / q.v) / q.sd;
+}
 const posterior = (pb, kinds, prior, m) => (x) => {
   const { theta, spans } = unpack(x, m), n = nValid(pb);
-  const out = new Float64Array(n + nPrior(m));
+  const out = new Float64Array(n + nPrior(m) + nSpeeds(pb));
   bearingResiduals(pb, theta, spans, out);
   priorResiduals(prior, theta, spans, kinds, out, n);
+  speedResiduals(pb, theta, spans, out, n + nPrior(m));
   return out;
 };
 
@@ -426,8 +439,8 @@ function logEvidence(pb, s, kinds, prior) {
   const { H, r, idx, range0 } = information(pb, s, kinds, prior);
   const det = lu(H);
   const pr = logPrior(prior, s.theta, s.spans, kinds, pb.t[pb.t.length - 1], range0);
-  const rd = r.subarray(0, nValid(pb));
-  const total = det ? -0.5 * dot(rd, rd) + pr.legs + pr.changes + pr.state + 0.5 * idx.length * LOG_2PI - 0.5 * det.logdet : -Infinity;
+  const rd = r.subarray(0, nValid(pb)), rs = r.subarray(r.length - nSpeeds(pb));
+  const total = det ? -0.5 * dot(rd, rd) - 0.5 * dot(rs, rs) + pr.legs + pr.changes + pr.state + 0.5 * idx.length * LOG_2PI - 0.5 * det.logdet : -Infinity;
   return { total: Number.isFinite(total) ? total : -Infinity, legs: pr.legs };
 }
 
@@ -550,8 +563,10 @@ function start(pb, prior) {
 }
 
 // ---------- the bearings' preparation (corr.py, thin.edit_wild) ----------
-export function problem(t, ox, oy, z, valid, sigma) {
-  return { t, ox, oy, z, valid, sigma, nValid: valid.reduce((a, v) => a + (v ? 1 : 0), 0) };
+// `speeds`: readings of the target's speed, [{t (s), v (m/s), sd (fraction)}], or none
+export function problem(t, ox, oy, z, valid, sigma, speeds = []) {
+  const ok = (speeds || []).filter((q) => q.v > 0 && q.sd > 0 && q.t >= 0 && q.t <= t[t.length - 1]);
+  return { t, ox, oy, z, valid, sigma, nValid: valid.reduce((a, v) => a + (v ? 1 : 0), 0), speeds: ok };
 }
 const median = (a) => {
   const s = Float64Array.from(a).sort(), h = s.length >> 1;
@@ -580,7 +595,7 @@ function editWild(pb) {
     for (let j = i - half; j <= i + half; j++) w.push(u[clamp(j, 0, u.length - 1)]);
     if (Math.abs(u[i] - median(w)) > 4.0 * pb.sigma) valid[k] = 0;
   });
-  return problem(pb.t, pb.ox, pb.oy, pb.z, valid, pb.sigma);
+  return problem(pb.t, pb.ox, pb.oy, pb.z, valid, pb.sigma, pb.speeds);
 }
 
 // corr.estimate: the correlated share of the bearing error and its time, from second differences
