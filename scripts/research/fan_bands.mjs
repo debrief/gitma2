@@ -28,6 +28,21 @@ async function run(file, out) {
   const rows = [];
   for (const c of JSON.parse(readFileSync(file)).cases) {
     const t = c.z.map((_, k) => 5 * k);
+    if (process.env.FAN_ONLY_MODEL) {
+      // the model's stated spread alone, on the display's rows (no search; the bands' rows exist)
+      const q = MODEL?.[c.id];
+      if (!q) continue;
+      const m = F.build({ t_s: t, bearing_rad: c.z, own_x_m: c.ox, own_y_m: c.oy, sigma_rad: c.sigma, bearing_valid: c.valid, knots: [] }, [], { skip: [] });
+      const tr = m.disp.map((i) => ({ r: Math.hypot(c.tgt[i][0] - c.ox[i], c.tgt[i][1] - c.oy[i]), c: Math.atan2(c.tgt[i][2], c.tgt[i][3]), s: Math.hypot(c.tgt[i][2], c.tgt[i][3]) }));
+      const qr = m.disp.map((i) => q.range[i]), qc = m.disp.map((i) => q.course[i]), qs = m.disp.map((i) => q.speed[i]);
+      rows.push({ id: c.id, rows: tr.length, res: { "AIS model": {
+        range: mean(tr.map((v, j) => held(v.r, qr[j]))), range50: mean(tr.map((v, j) => held(v.r, qr[j], 1, 3))),
+        err: median(tr.map((v, j) => Math.abs(Math.log(qr[j][2] / v.r)))), width: median(qr.map((x) => Math.sqrt(x[4] / x[0]))),
+        course: mean(tr.map((v, j) => held(qc[j][2] + wrap(v.c - qc[j][2]), qc[j]))), speed: mean(tr.map((v, j) => held(v.s, qs[j]))),
+      } } });
+      writeFileSync(out, JSON.stringify(rows));
+      continue;
+    }
     const pb = E.problem(t, c.ox, c.oy, c.z, c.valid, c.sigma);
     const r = await E.searchHistories(pb, network, { fill: c.lost, noise: c.noise });
     const p = { t_s: t, bearing_rad: c.z, own_x_m: c.ox, own_y_m: c.oy, sigma_rad: c.sigma, bearing_valid: c.valid, knots: [] };

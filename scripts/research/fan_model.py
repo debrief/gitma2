@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -93,7 +94,9 @@ def main(
     for p in ps:
         if len(p.t) > 1440:
             continue
-        res[f"{split}-{p.ordinal}"] = read(model, sd.filled(p) if lost else p)
+        # FAN_MODEL_RAW=1: lost bearings are given as lost (a model trained with gaps), not filled
+        fill = lost and not os.environ.get("FAN_MODEL_RAW")
+        res[f"{split}-{p.ordinal}"] = read(model, sd.filled(p) if fill else p)
         Path(out).write_text(json.dumps(res))
 
 
