@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- Spec 052 calibration slides deck (site/docs/process/reporting.md). Figures: site/static/img/2026-12-07-wander-calibration/. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calibrating the wander twin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 28px; }
+      .reveal h2 { font-size: 1.4em; text-transform: none; }
+      .reveal img { max-height: 56vh; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal ul { font-size: 0.9em; }
+      .reveal table { font-size: 0.7em; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.8em">Calibrating the wander twin</h1>
+          <p>A simulated twin that stands in for real targets for <code>ctl</code></p>
+          <p class="small">2026-12-07 · spec 052 · gitma2 · registered test on fresh AIS days, seed 397 · nothing trained</p>
+        </section>
+
+        <section>
+          <h2>Overview: the question</h2>
+          <ul>
+            <li>Spec 049: <code>ctl</code> was 2.14 times worse on real tracks than on Annex B twins.</li>
+            <li>Spec 052: adding real wander overshot the gap (real ÷ wander twin 0.70).</li>
+            <li>Owner: calibrate the twin, then register whether it stands in for real targets.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Two changes</h2>
+          <ul>
+            <li><b>Wander bank version 3</b>: each development period's quiet stretches spliced together. Version 2's flattened manoeuvres left residue.</li>
+            <li><b>Fitted manoeuvre plan</b>: spec 049's statistics from real tracks, about 0.7 manoeuvres a period against Annex B's 4.1.</li>
+            <li>Real engagement, ownship and bearing noise unchanged.</li>
+          </ul>
+          <img src="../../img/2026-12-07-wander-calibration/ranges.svg" alt="Course range over 15-minute windows: real and twins" style="max-height: 40vh" />
+        </section>
+
+        <section>
+          <h2>From development to test</h2>
+          <img src="../../img/2026-12-07-wander-calibration/steps.svg" alt="Real over twin in range for each twin tried and for the test" />
+          <p class="small">Each change alone moves the twin too far; together they bring all four systems near 1 on 97 development periods. Last column: the registered test, 577 fresh periods.</p>
+        </section>
+
+        <section>
+          <h2>The test, scored once</h2>
+          <table>
+            <tr><th>Real ÷ calibrated twin</th><th>Range</th><th>Course</th><th>Speed</th></tr>
+            <tr><td><code>ctl</code></td><td><b>0.97 [0.84, 1.14]</b></td><td>0.93</td><td>0.97</td></tr>
+            <tr><td>C″</td><td><b>0.93 [0.77, 1.14]</b></td><td>0.89</td><td>0.91</td></tr>
+            <tr><td>IMM</td><td><b>1.01 [0.93, 1.08]</b></td><td>0.92</td><td>1.01</td></tr>
+            <tr><td>EKF</td><td><b>0.76 [0.64, 0.92]</b></td><td>0.65</td><td>0.75</td></tr>
+          </table>
+          <p class="small">Band [0.67, 1.5], fixed before the run. Outcome: stands in for <code>ctl</code>; not shown for all four (EKF outside by 0.03).</p>
+        </section>
+
+        <section>
+          <h2>Not achieved</h2>
+          <ul>
+            <li>Direction not stable: validation read above 1 (1.22 for <code>ctl</code>), the test at or below. Bounded within about ±15%, not unbiased.</li>
+            <li>Distribution only: about two thirds of periods differ from their twin by more than 2×.</li>
+            <li>Not uniform: twin harder where the bound is tight (0.85), easier where loose (1.26).</li>
+            <li>The EKF, and course for the IMM and EKF.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What comes next</h2>
+          <ul>
+            <li>Later time-late studies may score <code>ctl</code> on the calibrated twin beside Annex B.</li>
+            <li>Seeds 396 and 397 used; next fresh 398.</li>
+            <li>The owner decides what follows.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>

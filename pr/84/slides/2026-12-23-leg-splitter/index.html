@@ -1,0 +1,177 @@
+<!doctype html>
+<!-- Spec 055 slides (site/docs/process/reporting.md). Figures: scripts/research/split_charts.py and split_example_charts.py. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A better leg splitter for the fan display</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 26px; }
+      .reveal h2 { font-size: 1.3em; text-transform: none; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal ul { font-size: 0.85em; }
+      .reveal li { margin: 0.15em 0; }
+      .reveal table { font-size: 0.6em; }
+      .reveal table td, .reveal table th { padding: 0.25em 0.45em; }
+      .reveal .good { color: #1a7f37; font-weight: bold; }
+      .reveal .bad { color: #b42318; font-weight: bold; }
+      .reveal .tag { display: inline-block; font-size: 0.55em; padding: 0.05em 0.4em; border-radius: 0.3em; background: #eef; color: #335; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.6em">A better leg splitter</h1>
+          <p>Finding when the target turned, from bearings alone, behind the fan display</p>
+          <p class="small">2026-12-23 · gitma2 · spec 055 · time-late mode · simulated tracks</p>
+        </section>
+
+        <section>
+          <h2>How it works</h2>
+          <ol style="font-size: 0.85em">
+            <li><b>Search whole histories.</b> Add, remove or change one turn at a time. Fit every history with a prior on how targets manoeuvre, and score it by its evidence.</li>
+            <li><b>Ask the learned model.</b> Spec 016's network, unchanged, proposes three more histories and has a small say in the scores.</li>
+            <li><b>Keep the best</b>, and compare it with the best history that lacks each turn. If that one is nearly as good, the turn is marked "cannot tell".</li>
+          </ol>
+          <p class="small">The display's old splitter added instant turns while the fit improved by a fixed amount. It had no idea of how targets behave.</p>
+        </section>
+
+        <section>
+          <h2>It passed on fresh data</h2>
+          <img src="../../img/2026-12-23-leg-splitter/splitters.svg" alt="Turns found and invented by four splitters" style="width: 92%" />
+          <p class="small">Median range error 37% before, 5.4% now; ctl 5.9%. Level with ctl (1.06 [0.94, 1.19]), not better, in about 4 s a period against 29 s. Search alone failed its line. <code>experiments/20261223-splitter-fresh/</code></p>
+        </section>
+
+        <section>
+          <h2>Example 1: it finds all three turns</h2>
+          <img src="../../img/2026-12-23-leg-splitter/example-usual.svg" alt="Track plot and timeline: ownship course and speed, bearings, target course, and turns found, all three true turns found" style="width: 94%; margin: 0" />
+          <p class="small">The second turn is made while ownship turns and the bearings are lost, and it is still found. The last turn is found, but read as smaller than it was.</p>
+        </section>
+
+        <section>
+          <h2>Example 2: where it loses</h2>
+          <img src="../../img/2026-12-23-leg-splitter/example-loses.svg" alt="Track plot and timeline: the true turn missed and one invented during an ownship turn" style="width: 94%; margin: 0" />
+          <p class="small">It misses the true turn and puts one inside ownship's own turn, where there are no bearings to contradict it. It does mark it "cannot tell". The worst of 46 periods against the old splitter.</p>
+        </section>
+
+        <section>
+          <h2>Example 3: a steady target given a turn</h2>
+          <img src="../../img/2026-12-23-leg-splitter/example-steady.svg" alt="Track plot and timeline: a steady target given a small turn marked cannot tell" style="width: 94%; margin: 0" />
+          <p class="small">A turn of a few degrees that is not there, marked "cannot tell". This happened on 2 of these 24 steady targets.</p>
+        </section>
+
+        <section>
+          <h2>Example 4: messy bearings</h2>
+          <img src="../../img/2026-12-23-leg-splitter/example-messy.svg" alt="Track plot and timeline with all four bearing errors: the true turn found and one invented" style="width: 94%; margin: 0" />
+          <p class="small">Wild, correlated and biased bearings with a slow error. The old splitter invents four turns and collapses onto ownship. The new one finds the turn, but invents another and is sure of it.</p>
+        </section>
+
+        <section>
+          <h2>When to believe a turn</h2>
+          <img src="../../img/2026-12-23-leg-splitter/doubt.svg" alt="Share of stated turns that are real, by lead" style="width: 92%" />
+          <p class="small">On steady targets all 32 invented turns (clean bearings or bearings lost) fell on the "cannot tell" side. The line at 5 was read off this seed afterwards, so it is not a tested claim. With messy bearings it does not separate real turns from false ones.</p>
+        </section>
+
+        <section>
+          <h2>What is on the page</h2>
+          <ul>
+            <li>Orange bands in every strip: when each turn may have happened. Dashed with a "?": cannot tell.</li>
+            <li>One choice drops the doubtful turns, so you can see whether they matter.</li>
+            <li>The true turns stay hidden until you tick "truth".</li>
+            <li>The search also joins the page's list of leg splitters.</li>
+          </ul>
+          <p class="small">The page runs a JavaScript port of the tested Python. On 100 development periods, 90 gave the same history; most of the rest are near-ties, and the totals are level. <code>browser-port.md</code></p>
+        </section>
+
+        <section>
+          <h2>The range bands: repaired twice</h2>
+          <table>
+            <tr><th>90% range band held the truth</th><th>At first</th><th>First repair, fresh test</th><th>Second repair</th></tr>
+            <tr><td>Turning targets</td><td class="bad">56 to 61%</td><td>85% [82, 88]</td><td class="good">89% [86, 93]</td></tr>
+            <tr><td>Steady targets</td><td></td><td>91 to 95%</td><td class="good">91% [85, 96]</td></tr>
+            <tr><td>Turning targets, all four errors</td><td class="bad">40%</td><td>78% [71, 84]</td><td>87% [79, 94]</td></tr>
+            <tr><td>Real ship tracks</td><td></td><td class="bad">56% [50, 61]</td><td class="bad">72% [65, 78]</td></tr>
+          </table>
+          <ul>
+            <li>First repair: the bands are 400 tracks drawn from the search's histories. Development said 92 to 96%; the fresh test said 85%.</li>
+            <li>Second repair: the tracks leaned too hard on the search's favourite history. Spreading the weight (softening 3 to 12) was chosen on one used seed and checked on 348 periods of another. Bands are about a third wider.</li>
+          </ul>
+          <p class="small">Speed band 90% (78% before), course 87% (82%). On real ship motion these bands are not probabilities (next slide). Development, not a registered test. <code>experiments/20261223-fan-bands/</code></p>
+        </section>
+
+        <section>
+          <h2>Real ships: two existing models tried for the bands</h2>
+          <table>
+            <tr><th>90% range band held the truth, real AIS targets</th><th>120 periods that chose the setting</th><th>132 that did not</th><th>Band × ÷</th></tr>
+            <tr><td>Bands as above (legs and turns)</td><td class="bad">72%</td><td class="bad">63% [58, 69]</td><td>1.04</td></tr>
+            <tr><td>Real-ship drift added to each track, × 3</td><td>90.5%</td><td class="good">82% [77, 86]</td><td>1.12</td></tr>
+            <tr><td>AIS-trained model's own spread, every bearing present</td><td class="good">90%</td><td class="good">90% [85, 94]</td><td>1.05</td></tr>
+            <tr><td>AIS-trained model, bearings lost in own turns</td><td class="bad">74%</td><td class="bad">72% [64, 80]</td><td>1.13</td></tr>
+          </table>
+          <ul>
+            <li>The drift is spec 052's fit to real ships' course and speed between turns. Each drawn track is moved along the bearing lines so that it drifts that way. It is in the page as "Target motion: real ship".</li>
+            <li>The AIS model is the better band with every bearing present, at half the width. With bearings lost in ownship's turns its error triples and its band does not follow: it was never trained with gaps.</li>
+            <li>The drift needed three times the fitted strength, and still reads 82%, not 90%. On simulated targets it costs 2 to 5% in width.</li>
+          </ul>
+          <p class="small">Development on used days; the strength was chosen by a rule written first. <code>experiments/20261223-fan-motion/</code></p>
+        </section>
+
+        <section>
+          <h2>A second check, and one tuning</h2>
+          <table>
+            <tr><th>2,222 periods, fresh seed 413, rules written first</th><th>As built</th><th>Tuned</th></tr>
+            <tr><td>Old splitter ÷ new in range error, bearings lost</td><td>4.9 [4.1, 5.8]</td><td>4.8 [4.1, 5.8]</td></tr>
+            <tr><td><code>ctl</code> ÷ new, bearings lost</td><td>1.02 [0.95, 1.11]</td><td>1.02 [0.93, 1.11]</td></tr>
+            <tr><td>Steady targets given a turn</td><td>8.0%</td><td class="good">1.8% [0.5, 3.0]</td></tr>
+            <tr><td>Turns found of 754, invented</td><td>540, 75</td><td>525, 61</td></tr>
+          </table>
+          <ul>
+            <li>The tuning: twice the weight on the network's opinion, and the history with fewest turns among those within 1 of the best score. It passed its rules and is now in the page.</li>
+            <li>The first check's "eight times better" did not repeat: four to five times, three to four at the median.</li>
+            <li>Level with <code>ctl</code>, not better, at about a seventh of its time.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Which bearing error hurts, and real ships</h2>
+          <table>
+            <tr><th>Each alone, 80 periods</th><th>Turns found of 137</th><th>Invented</th><th>Range error</th></tr>
+            <tr><td>Clean (400 periods, 754 turns)</td><td>565 of 754</td><td>58</td><td>4.2%</td></tr>
+            <tr><td>2% wild bearings</td><td>99</td><td>17</td><td>4.4%</td></tr>
+            <tr><td>Bearing sd not as stated</td><td>89</td><td>16</td><td>4.1%</td></tr>
+            <tr><td>Slow bias</td><td>95</td><td>25</td><td>6.8%</td></tr>
+            <tr><td>Correlated error</td><td class="bad">73</td><td>21</td><td class="bad">12.2%</td></tr>
+          </table>
+          <ul>
+            <li>Correlated error is what breaks it, and <code>ctl</code> equally (13.2%).</li>
+            <li>126 real AIS tracks (used days): 1.2 to 1.4 times better than the old splitter, level with <code>ctl</code>, and it declares twice the turns a smoothed track shows.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Not achieved</h2>
+          <ul>
+            <li>On real ships the 90% range band holds 63 to 72%, and 82% with the real-ship drift switched on: still not 90%. On simulated turning targets the course band holds 87%, and 79% with messy bearings. The second repair is not checked on a fresh seed.</li>
+            <li>Correlated bearing error: half the turns found; a steady target given a turn in 28% of periods with all four errors.</li>
+            <li>Still 1.5 to 1.6 times the error of a fit told the true turns: three turns in ten are missed.</li>
+            <li>The tuned setting in the page's own code is checked on six periods, not at the test's scale. No panel has reviewed either record.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Next</h2>
+          <ul>
+            <li>From 1 January: finish the two part-trained networks and judge them by the rule written before launch.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>
