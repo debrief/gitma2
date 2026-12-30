@@ -2,19 +2,22 @@
 // at once; ONNX solvers load ONNX Runtime Web (WASM, one thread) on first use. The page posts
 // one request per recompute and discards any result older than its latest request.
 //
-// In:  {type: "init", ortBase, models: {"tl-layer", "tlm-s1", "tlm-s2", "tlm-s3", "c-layer"}}  (URLs)
+// In:  {type: "init", ortBase, models: {"tl-layer", "tlm-s1", "tlm-s2", "tlm-s3", "c-layer", "ais-loss"}}  (URLs)
 //      {type: "solve", id, solver, splitter, problem}
 //      {type: "compare", id, solver, splitters: [names], problem}  (spec 036)
 //      {type: "split", id, splitter, problem}  (the fan display: a splitter alone)
+//      {type: "statement", id, problem}  (the fan display: the retrained AIS model's statement)
 //      {type: "cancel", id}
 // Out: {type: "ready"} | {type: "solved", id, solution} | {type: "progress", id, stage, ...}
 //      | {type: "compared-one", id, splitter, solution} | {type: "compared", id}
-//      | {type: "split", id, splitter, spans, message, runtime_ms} | {type: "error", id, message}
+//      | {type: "split", id, splitter, spans, message, runtime_ms} | {type: "statement", id, statement}
+//      | {type: "error", id, message}
 //
 // Spec 036: a solver that accepts knots first runs the leg splitter; only the "truth" splitter is
 // given the problem's true manoeuvre spans.
 import { solverByName } from "./js/solvers.js";
 import { splitterByName } from "./js/splitters.js";
+import * as AIS from "./js/aismodel.js";
 
 let ortBase = null;
 let urls = {};
@@ -94,6 +97,17 @@ self.onmessage = async (ev) => {
       const post = (p) => self.postMessage({ type: "progress", id: msg.id, ...p });
       const solution = await splitAndSolve(msg.solver, msg.splitter, msg.problem, context(msg.id, post));
       self.postMessage({ type: "solved", id: msg.id, solution });
+    }
+    if (msg.type === "statement") {
+      // the fan display's real-ship bands: what the AIS model states at every row (aismodel.js)
+      const why = AIS.refusal(msg.problem);
+      if (why) throw new Error(why);
+      const post = (p) => self.postMessage({ type: "progress", id: msg.id, ...p });
+      const t = performance.now();
+      const { feeds, th } = AIS.feeds(msg.problem);
+      const o = await context(msg.id, post).run(AIS.GRAPH, feeds);
+      self.postMessage({ type: "statement", id: msg.id, statement: AIS.statement(msg.problem, o, th), runtime_ms: performance.now() - t });
+      return;
     }
     if (msg.type === "split") {
       // the fan display's own legs: a splitter alone, never told the truth

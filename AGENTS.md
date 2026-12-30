@@ -2312,5 +2312,10 @@ Work of 24 and 25 December (development unless stated; nothing trained on Modal,
   band 0.888 [0.848, 0.924] (was 0.73), range error 2.2% (was 6.2%), search ÷ model 1.22
   [1.07, 1.41]; every bearing 0.906 and `ais-ctl` ÷ retrained 1.02. On simulated targets the search
   stays ahead (0.88 to 0.89). Readers: `fan_model.py` with `FAN_MODEL_RAW=1`, `fan_bands.mjs` with
-  `FAN_ONLY_MODEL=1`, `ais_loss_judge.py`. Not yet in the page; the Modal plan `ais-loss-s1` is
-  not needed. The next fresh seed is 416.
+  `FAN_ONLY_MODEL=1`, `ais_loss_judge.py`. **In the page** (owner 2026-12-30, card "Add it beside the drift
+  option"): the fan display's Target motion "real ship (AIS model, development)", off by default;
+  graph `site/static/demo-data/ais-loss.onnx` (29 MB, loaded when chosen; digests in
+  `ais-loss.json`), port `js/aismodel.js`, bands `fan.modelBands` (range points exact; course and
+  speed sampled, not conditional on the analyst's range), worker message `statement`; checked
+  against Python by `conformance/onnx/aismodel_node.mjs` (golden from `aismodel_golden.py`) and
+  in `demo_page.mjs`. The Modal plan `ais-loss-s1` is not needed. The next fresh seed is 416.

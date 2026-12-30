@@ -62,3 +62,15 @@ Simulated targets of used seed 413 (`simulated.json`; 40, 30 and 40 periods, not
 - By the pass line's own text, the model may now be exported and offered in the fan display beside
   the drift option, labelled development; whether it replaces the drift option is the owner's
   choice. Not built in this record.
+
+## In the page (2026-12-30, the owner's choice: "Add it beside the drift option")
+
+The fan display's Target motion now offers "real ship (AIS model, development)", off by default,
+beside "real ship (drifts)". The graph is `site/static/demo-data/ais-loss.onnx` (29.5 MB, loaded
+only when the option is chosen; digests in `ais-loss.json`; largest difference from PyTorch
+1.7e-4 on four used real periods). The page's port (`js/aismodel.js`, `fan.modelBands`) agrees
+with Python on the leg splitter's six golden periods (`conformance/onnx/aismodel_node.mjs`: range
+within 0.2%, sds within 0.5%). The range band's points are the model's log-normal exactly; course
+and speed are sampled from its velocity Gaussians and, unlike the search's bands, do not move with
+the analyst's range (the model states no link between them). Nothing was re-scored: the figures
+above are the model's, and the page's bands are that statement.

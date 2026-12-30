@@ -252,6 +252,13 @@ try {
   const bandReal = await band();
   await page.selectOption("[data-testid=fan-motion]", "legs");
   check("fan display: real-ship motion redraws the range band, legs and turns restores it", bandReal !== bandLegs && (await band()) === bandLegs);
+  // the retrained AIS model's own bands (a 29 MB graph, loaded when chosen)
+  await page.selectOption("[data-testid=fan-motion]", "model");
+  await page.waitForFunction((d) => document.querySelector("[data-testid=fan-range] path")?.getAttribute("d") !== d && !document.querySelector("[data-testid=fan-model-status]"), bandLegs, { timeout: 120000 });
+  const bandModel = await band();
+  const fanSource = (await page.locator("body").textContent()).match(/Where the bands come from:.{0,120}/)?.[0] || "";
+  await page.selectOption("[data-testid=fan-motion]", "legs");
+  check("fan display: the AIS model's bands are drawn and labelled a development result", bandModel !== bandLegs && bandModel !== bandReal && /network trained on real ship tracks/.test(fanSource) && (await band()) === bandLegs, { source: fanSource.slice(0, 80) });
   const fanBefore = await page.locator("[data-testid=fan-score]").textContent();
   const fanBox = await page.locator("[data-testid=fan-range]").boundingBox();
   await page.mouse.move(fanBox.x + fanBox.width * 0.5, fanBox.y + fanBox.height * 0.5);
