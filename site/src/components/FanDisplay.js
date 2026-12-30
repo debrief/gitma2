@@ -14,6 +14,7 @@ const ANALYST = "#6a3d9a";
 const BEST = "#2ca02c";
 const TRUTH = "#d62728";
 const FOUND = "#ff7f0e"; // turns found from the bearings (spec 055)
+const READING = "#111"; // speed readings
 const fmt = (x, d = 1) => (Number.isFinite(x) ? x.toFixed(d) : "–");
 const ordinal = (n) => (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 const pct = (u) => { if (!Number.isFinite(u)) return "–"; const n = Math.min(99, Math.max(1, Math.round(100 * u))); return `${n}${ordinal(n)}`; };
@@ -103,7 +104,7 @@ function Strip({ title, unit, times, t0, t1, bands = [], lines = [], dots = [], 
             return <path key={k} d={d} fill={BAND} fillOpacity={b.opacity} stroke="none" />;
           })}
           {refLines.map((v, i) => <line key={i} x1={sx(v)} x2={sx(v)} y1={PADT} y2={H - PADB} stroke="currentColor" strokeOpacity={0.4} strokeDasharray="3 3" />)}
-          {dots.map((p, i) => (Number.isFinite(p[1]) ? <circle key={i} cx={sx(p[1])} cy={sy(p[0])} r={1.4} fill={p[2] || ANALYST} /> : null))}
+          {dots.map((p, i) => (Number.isFinite(p[1]) ? <circle key={i} cx={sx(p[1])} cy={sy(p[0])} r={p[3] || 1.4} fill={p[2] || ANALYST} stroke={p[3] ? "#fff" : undefined} /> : null))}
           {lines.map((l, i) => <path key={i} d={path(l.values)} fill="none" stroke={l.colour} strokeWidth={l.width || 1.5} strokeDasharray={l.dash} />)}
           {ticks.map((v, i) => <text key={i} x={sx(v)} y={PADT - 4} fontSize={10} textAnchor="middle" fill="currentColor">{lab(v)}</text>)}
           {Array.from({ length: nt + 1 }, (_, i) => t0 + ((t1 - t0) * i) / nt).map((t, i) => (
@@ -115,6 +116,29 @@ function Strip({ title, unit, times, t0, t1, bands = [], lines = [], dots = [], 
   );
 }
 
+// One speed reading: time (minutes, scenario time), speed (kt) and accuracy (%), committed when a
+// field is left or Enter is pressed, so the turn search runs once per change. `actual`: the
+// simulated target's true speed then (kt), shown as a hint of what a reading would say.
+function ReadingRow({ r, actual, inWindow, onChange, onRemove, index }) {
+  const [d, setD] = useState({ t: (r.t_s / 60).toFixed(1), v: String(r.speed_kt), pct: String(r.pct) });
+  useEffect(() => setD({ t: (r.t_s / 60).toFixed(1), v: String(r.speed_kt), pct: String(r.pct) }), [r.t_s, r.speed_kt, r.pct]);
+  const commit = () => {
+    const t = Number(d.t) * 60, v = Number(d.v), pct = Number(d.pct);
+    if (!(Number.isFinite(t) && v > 0 && pct > 0)) { setD({ t: (r.t_s / 60).toFixed(1), v: String(r.speed_kt), pct: String(r.pct) }); return; }
+    if (t !== r.t_s || v !== r.speed_kt || pct !== r.pct) onChange({ t_s: t, speed_kt: v, pct });
+  };
+  const field = (k, width, testid) => <input type="number" step="any" value={d[k]} style={{ width }} data-testid={`${testid}-${index}`} onChange={(e) => setD({ ...d, [k]: e.target.value })} onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />;
+  return (
+    <span style={{ whiteSpace: "nowrap", opacity: inWindow ? 1 : 0.5 }} data-testid="fan-reading" title={inWindow ? undefined : "Outside the window: not used"}>
+      at {field("t", "4.2em", "fan-reading-t")}′ {field("v", "4.2em", "fan-reading-v")} kt ± {field("pct", "3.2em", "fan-reading-pct")}%
+      {Number.isFinite(actual) ? <span style={{ opacity: 0.75 }}> (actual {fmt(actual, 1)} kt{" "}<button className="button button--sm button--secondary" style={{ padding: "0 0.3rem" }} title="Set the reading to the simulated target's true speed at this time" onClick={() => onChange({ ...r, speed_kt: Number(actual.toFixed(1)) })}>use</button>)</span> : null}{" "}
+      <button className="button button--sm button--secondary" style={{ padding: "0 0.35rem" }} onClick={onRemove} title="Remove this reading" data-testid={`fan-reading-remove-${index}`}>×</button>
+    </span>
+  );
+}
+
+// speedReadings: [{t_s (scenario time), speed_kt, pct}], readings of the target's speed from outside
+// the bearings; setSpeedReadings replaces the list. They are in `problem.speed_readings` already.
 // problem: the window's TmaProblem (frame: metres from ownship at the window's first bearing,
 // seconds from it); t0: the window's start (s, scenario time); truth: {x, y, vx, vy} at the
 // problem's rows in the problem frame (or null); turns: the target's true manoeuvres in the window
@@ -126,7 +150,7 @@ function Strip({ title, unit, times, t0, t1, bands = [], lines = [], dots = [], 
 // target track on the plot; off by default).
 // plot: {layer (an SVG g in the plot), sx, sy (NM to pixels), origin (m), toWorld(event) → m}: the
 // analyst's track is drawn there and can be dragged toward or away from ownship.
-export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, foundSpans = null, foundDraws = null, foundStatus = "running", foundStage, foundMessage, lost, plot, showTruth = false, setShowTruth = () => {} }) {
+export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, foundSpans = null, foundDraws = null, foundStatus = "running", foundStage, foundMessage, lost, plot, showTruth = false, setShowTruth = () => {}, speedReadings = [], setSpeedReadings = () => {} }) {
   // default: legs found from the bearings (spec 055's search), as an analyst would have them;
   // one leg while they are being found
   const [legsMode, setLegsMode] = useState("found");
@@ -279,7 +303,7 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
   const sT = truth ? model.disp.map((i) => Math.hypot(truth.vx[i], truth.vy[i]) / KT) : null;
   const span = (arrs) => { const v = arrs.flat().filter(Number.isFinite); const lo = Math.min(...v), hi = Math.max(...v); const pad = Math.max((hi - lo) * 0.08, 0.5); return [lo - pad, hi + pad]; };
   const cDom = span([cBand(0), cBand(4), cA, showTruth && cT ? cT : []]);
-  const sDom = (() => { const s = span([sBand(0), sBand(4), sA, showTruth && sT ? sT : []]); return [Math.max(0, s[0]), s[1]]; })();
+  const sDom = (() => { const s = span([sBand(0), sBand(4), sA, showTruth && sT ? sT : [], speedReadings.filter((r) => r.t_s >= t0 && r.t_s <= T1 + t0).map((r) => r.speed_kt)]); return [Math.max(0, s[0]), s[1]]; })();
 
   // residuals (σ) of the analyst's solution, every bearing in the window; the best's in grey
   const resDots = [];
@@ -310,6 +334,20 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
   const turnTimes = (k) => [(Number.isFinite(k.earliest_s) ? k.earliest_s : k.start_s) + t0, (Number.isFinite(k.latest_s) ? k.latest_s : k.end_s) + t0];
   const foundMarks = (foundSpans || []).map((k) => { const [a, b] = turnTimes(k); return { t0: a, t1: b, doubtful: k.doubtful }; });
   const refT = d.tr + t0;
+  // speed readings: the true speed at a time (the hint), and the readings as dots on the speed strip
+  const actualAt = (ts) => {
+    if (!truth || !(ts >= t0 && ts <= T1 + t0)) return NaN;
+    let i = 0;
+    for (let k = 0; k < p.t_s.length; k++) if (Math.abs(p.t_s[k] + t0 - ts) < Math.abs(p.t_s[i] + t0 - ts)) i = k;
+    return Math.hypot(truth.vx[i], truth.vy[i]) / KT;
+  };
+  const inWin = (r) => r.t_s >= t0 && r.t_s <= T1 + t0;
+  const readingDots = speedReadings.filter(inWin).map((r) => [r.t_s, r.speed_kt, READING, 4]);
+  const addReading = () => {
+    // the first at the window's start, later ones at its end; the speed starts at the true one
+    const t = speedReadings.some(inWin) ? T1 + t0 : t0, a = actualAt(t);
+    setSpeedReadings([...speedReadings, { t_s: Math.round(t), speed_kt: Number.isFinite(a) ? Number(a.toFixed(1)) : 10, pct: 5 }]);
+  };
   const truthLine = (vals) => (showTruth && vals ? [{ values: vals, colour: TRUTH, width: 1.2 }] : []);
   const legLabel = d.K === 1 ? "" : (j) => ` leg ${j + 1}`;
   const reset = () => setSol({ ...model.best, v: Float64Array.from(model.best.v) });
@@ -391,6 +429,16 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
         }) : "none found"}
         {foundStatus === "done" && foundMessage && /without the learned model|too short/.test(foundMessage) ? ` (${foundMessage})` : ""}
       </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.2rem 0.9rem", alignItems: "baseline", marginBottom: "0.2rem" }} data-testid="fan-speeds" title="A speed for the target from outside the bearings, such as an acoustic analysis. Each reading says what the speed was at one time and how good it is; add another when the target speeds up or slows down. The turn search and the bands use them as further measurements. A reading that is wrong but stated as good makes the answer worse.">
+        <b>Target speed</b>
+        {speedReadings.length === 0 && <span style={{ opacity: 0.75 }}>none given (bearings only)</span>}
+        {speedReadings.map((r, i) => (
+          <ReadingRow key={i} index={i} r={r} actual={actualAt(r.t_s)} inWindow={inWin(r)}
+            onChange={(n) => setSpeedReadings(speedReadings.map((x, j) => (j === i ? n : x)))}
+            onRemove={() => setSpeedReadings(speedReadings.filter((_, j) => j !== i))} />
+        ))}
+        <button className="button button--sm button--secondary" style={{ padding: "0 0.5rem" }} onClick={addReading} data-testid="fan-reading-add">Add a speed reading</button>
+      </div>
       <div style={{ display: "flex", gap: "0.3rem", flex: 1, minHeight: 280 }}>
         <Strip testid="fan-residuals" title="Bearing error" unit="σ (grey: best)" times={absT} t0={t0} t1={T1 + t0} dots={resDots} domain={[-6, 6]} refLines={[-2, 2]} marks={marks} found={foundMarks} />
         <Strip testid="fan-range" title={rel ? "Range ÷ best" : "Range"} unit={rel ? "% from best" : "km, log"} times={absT} t0={t0} t1={T1 + t0} log={!rel} domain={rDom} refLines={rel ? [0] : []} marks={marks} found={foundMarks} onDrag={onRange}
@@ -399,7 +447,7 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
         <Strip testid="fan-course" title="Course" unit="° | your range" times={absT} t0={t0} t1={T1 + t0} domain={cDom} marks={marks} found={foundMarks} onDrag={onKin("course")}
           bands={[{ lo: cBand(0), hi: cBand(4), opacity: 0.18 }, { lo: cBand(1), hi: cBand(3), opacity: 0.35 }]}
           lines={[{ values: cB, colour: BEST, width: 1, dash: "4 3" }, ...truthLine(cT), { values: cA, colour: ANALYST, width: 2.5 }]} />
-        <Strip testid="fan-speed" title="Speed" unit="kt | your range" times={absT} t0={t0} t1={T1 + t0} domain={sDom} marks={marks} found={foundMarks} onDrag={onKin("speed")}
+        <Strip testid="fan-speed" title="Speed" unit="kt | your range" times={absT} t0={t0} t1={T1 + t0} domain={sDom} marks={marks} found={foundMarks} onDrag={onKin("speed")} dots={readingDots}
           bands={[{ lo: sBand(0), hi: sBand(4), opacity: 0.18 }, { lo: sBand(1), hi: sBand(3), opacity: 0.35 }]}
           lines={[{ values: sB, colour: BEST, width: 1, dash: "4 3" }, ...truthLine(sT), { values: sA, colour: ANALYST, width: 2.5 }]} />
       </div>
@@ -408,7 +456,7 @@ export default function FanDisplay({ problem, t0, truth, turns, splitterSpans, f
         Course and speed bands are given <i>your</i> range at {Math.round(refT / 60)}′, because the three trade against each other. The joint score compares your whole solution with the best, as a χ² tail on its {sc.dof} numbers.
         <br />
         <b>Where the bands come from:</b> {searched ? <>{foundDraws.length} tracks drawn from the turn search in this page: its histories by how well each fits, and the spread within each. They include doubt about when the target turned and whether it did. On simulated periods that did not choose the settings the 90% range band held the truth 89% of the time on turning targets and 91% on steady ones, 87% with wild, correlated and biased bearings; the course band is a little narrow (87% on turning targets). On real ship tracks the range band held only 63 to 72% and the course band about 55%. {motion === "real" ? <><b>Real-ship motion is on:</b> each track also drifts in course and speed between its turns, by three times the drift measured on AIS tracks (the strength was chosen on 120 real periods). On 132 real periods that did not choose it the range band held 82%, course 82% and speed 86%: closer, still short of 90%. On simulated targets it makes the bands 2 to 5% wider.</> : <>For a real ship, set Target motion to “real ship”: the range band then held 82% on real periods that did not choose its setting.</>}</> : <>a classical profile on the legs chosen, taking their times as known: constant velocity per leg, the stated bearing σ, flat in log range ({F.R_MIN / 1000}–{F.R_MAX / 1000} km), a weak speed prior (each velocity component sd {F.SV} m/s). When the target turns these are too narrow: on simulated periods the 90% range band held the truth about 70–75% of the time. Choose the legs found from the bearings for fairer bands.</>}{" "}
-        The joint score and the green line are always the legs fit's. Not ctl's output and not the AIS model's spread; checked on simulated tracks only. <b>Turns</b> (orange): when each may have happened; dashed with a “?”, the bearings cannot tell it from no turn. On fresh simulated periods with otherwise clean bearings about 97% of the undashed turns were real and 68% of the dashed ones; with wild, correlated and biased bearings the undashed ones were real only 61% of the time. Wrong legs, a wrong σ or real ship wander make the bands confidently wrong. Built in {fmt(model.ms, 0)} ms.
+        {speedReadings.some(inWin) ? <><b>Speed readings</b> (black dots on the speed strip) are used as further measurements by the turn search, the bands and the legs fit. On 1,000 fresh simulated periods one speed good to 5% cut the typical range error on turning targets from 6.0% to 3.4%, though about one period in seven got twice as bad; a speed that is wrong but stated as good makes things worse, and on real ship tracks no gain was seen. With no ownship turn in the window two different ranges can fit the same speed. </> : null}The joint score and the green line are always the legs fit's. Not ctl's output and not the AIS model's spread; checked on simulated tracks only. <b>Turns</b> (orange): when each may have happened; dashed with a “?”, the bearings cannot tell it from no turn. On fresh simulated periods with otherwise clean bearings about 97% of the undashed turns were real and 68% of the dashed ones; with wild, correlated and biased bearings the undashed ones were real only 61% of the time. Wrong legs, a wrong σ or real ship wander make the bands confidently wrong. Built in {fmt(model.ms, 0)} ms.
       </div>
     </div>
     </>

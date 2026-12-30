@@ -1,0 +1,184 @@
+{
+ "spec": "055",
+ "plan": "configs/speed/fresh-417.json",
+ "seeds": {
+  "test": 417
+ },
+ "unit": "period",
+ "chained": false,
+ "systems": [
+  "bearings only",
+  "speed to 5%",
+  "speed to 5% and its change to 2%",
+  "told"
+ ],
+ "reported_beside": [
+  "drifting bearing errors alone (man2-corr)",
+  "the fit told the true turns under each treatment",
+  "turns found and invented, steady targets given a turn",
+  "course and speed",
+  "periods where the target changes speed against those where it does not",
+  "periods with and without an ownship turn"
+ ],
+ "estimands": [
+  {
+   "name": "S1",
+   "split": "man2L",
+   "statistic": "ratio",
+   "of": [
+    "bearings only",
+    "speed to 5%"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "course_speed"
+   ],
+   "bound_thirds_na": "the stored records carry a period's median range error; the fit told the true turns is reported beside instead",
+   "rule": {
+    "kind": "gain",
+    "line": 1.0,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.708,
+    "sd_log_unit": 1.26,
+    "n_units": 120,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "S2",
+   "split": "man2L",
+   "statistic": "ratio",
+   "of": [
+    "bearings only",
+    "speed to 5% and its change to 2%"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "course_speed"
+   ],
+   "bound_thirds_na": "the stored records carry a period's median range error; the fit told the true turns is reported beside instead",
+   "rule": {
+    "kind": "gain",
+    "line": 1.0,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 2.046,
+    "sd_log_unit": 1.36,
+    "n_units": 120,
+    "fires": true
+   },
+   "planned_units": 400,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "S3",
+   "split": "man2A",
+   "statistic": "ratio",
+   "of": [
+    "bearings only",
+    "speed to 5%"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "course_speed"
+   ],
+   "bound_thirds_na": "the stored records carry a period's median range error; the fit told the true turns is reported beside instead",
+   "rule": {
+    "kind": "gain",
+    "line": 1.0,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.482,
+    "sd_log_unit": 1.13,
+    "n_units": 80,
+    "fires": true
+   },
+   "planned_units": 200,
+   "constructed_ties": "none"
+  },
+  {
+   "name": "N1",
+   "split": "quietL",
+   "statistic": "ratio",
+   "of": [
+    "bearings only",
+    "speed to 5%"
+   ],
+   "higher_is": "better",
+   "reports": [
+    "median_unit_ratio",
+    "share_better",
+    "share_2x_better",
+    "share_2x_worse",
+    "unit_count",
+    "trim_both",
+    "course_speed"
+   ],
+   "bound_thirds_na": "the stored records carry a period's median range error; the fit told the true turns is reported beside instead",
+   "rule": {
+    "kind": "noninferior",
+    "line": 0.9,
+    "require": "lower_above"
+   },
+   "tuning": {
+    "point": 1.123,
+    "sd_log_unit": 0.91,
+    "n_units": 60,
+    "fires": true
+   },
+   "planned_units": 200,
+   "constructed_ties": "none"
+  }
+ ],
+ "soundness": [],
+ "forecasts": [
+  {
+   "estimand": "S1",
+   "value": "holds; a restatement of today's development run (1.71 on 120 used periods); expect a smaller figure, about 1.4 to 1.7",
+   "written": "2026-12-26",
+   "source_run_date": "2026-12-26"
+  },
+  {
+   "estimand": "S2",
+   "value": "holds; a restatement (2.05)",
+   "written": "2026-12-26",
+   "source_run_date": "2026-12-26"
+  },
+  {
+   "estimand": "S3",
+   "value": "holds, less surely (1.48 on 80 used periods)",
+   "written": "2026-12-26",
+   "source_run_date": "2026-12-26"
+  },
+  {
+   "estimand": "N1",
+   "value": "holds (1.12 on 60 used periods; the line is 0.90)",
+   "written": "2026-12-26",
+   "source_run_date": "2026-12-26"
+  }
+ ]
+}

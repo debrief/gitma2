@@ -31,7 +31,7 @@ from pydantic import (
 
 
 metamodel_version = "1.12.0"
-version = "0.42.0"
+version = "0.43.0"
 
 
 class ConfiguredBaseModel(BaseModel):
@@ -686,7 +686,10 @@ class PlatformState(ConfiguredBaseModel):
     y_m: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformState', 'PredictionRow', 'TmaSolution'],
          'unit': {'ucum_code': 'm'}} })
     course_rad: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformState', 'PredictionRow'], 'unit': {'ucum_code': 'rad'}} })
-    speed_mps: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformState', 'PredictionRow', 'NaiveMeans'],
+    speed_mps: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformState',
+                       'PredictionRow',
+                       'NaiveMeans',
+                       'DemoSpeedReading'],
          'unit': {'ucum_code': 'm/s'}} })
 
 
@@ -926,7 +929,10 @@ class PredictionRow(ConfiguredBaseModel):
          'unit': {'ucum_code': 's'}} })
     range_m: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PredictionRow'], 'unit': {'ucum_code': 'm'}} })
     course_rad: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformState', 'PredictionRow'], 'unit': {'ucum_code': 'rad'}} })
-    speed_mps: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformState', 'PredictionRow', 'NaiveMeans'],
+    speed_mps: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformState',
+                       'PredictionRow',
+                       'NaiveMeans',
+                       'DemoSpeedReading'],
          'unit': {'ucum_code': 'm/s'}} })
     x_m: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformState', 'PredictionRow', 'TmaSolution'],
          'unit': {'ucum_code': 'm'}} })
@@ -1348,7 +1354,10 @@ class NaiveMeans(ConfiguredBaseModel):
     log_range_km: float = Field(default=..., description="""Mean of ln(range in km).""", json_schema_extra = { "linkml_meta": {'domain_of': ['NaiveMeans']} })
     course_sin: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NaiveMeans']} })
     course_cos: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['NaiveMeans']} })
-    speed_mps: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformState', 'PredictionRow', 'NaiveMeans'],
+    speed_mps: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformState',
+                       'PredictionRow',
+                       'NaiveMeans',
+                       'DemoSpeedReading'],
          'unit': {'ucum_code': 'm/s'}} })
     n: int = Field(default=..., description="""Number of labels averaged.""", json_schema_extra = { "linkml_meta": {'domain_of': ['MetricsRecord', 'NaiveMeans', 'CurvePoint']} })
 
@@ -4032,13 +4041,27 @@ class DemoSpan(ConfiguredBaseModel):
     doubtful: Optional[bool] = Field(default=None, description="""Spec 055: the bearings cannot tell this turn from no turn there (a history without it scores nearly as well).""", json_schema_extra = { "linkml_meta": {'domain_of': ['DemoSpan']} })
 
 
+class DemoSpeedReading(ConfiguredBaseModel):
+    """
+    A reading of the target's speed from outside the bearings (an acoustic analysis, say), at one time of a problem. Owner 2026-12-27; spec 055's fourth check.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://github.com/debrief/gitma/schema/tma'})
+
+    t_s: float = Field(default=..., description="""When the reading holds, seconds from the window start.""", json_schema_extra = { "linkml_meta": {'domain_of': ['DemoSpeedReading', 'TmaProblem', 'TmaSolution']} })
+    speed_mps: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformState',
+                       'PredictionRow',
+                       'NaiveMeans',
+                       'DemoSpeedReading']} })
+    sd_frac: float = Field(default=..., description="""The reading's standard error as a fraction of the speed (0.05: good to 5%).""", json_schema_extra = { "linkml_meta": {'domain_of': ['DemoSpeedReading']} })
+
+
 class TmaProblem(ConfiguredBaseModel):
     """
     Spec 035 FR-024: what a demonstrator solver is given. Frame: x east, y north, metres; bearings true, radians; times in seconds from the window start.
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://github.com/debrief/gitma/schema/tma'})
 
-    t_s: list[float] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaProblem', 'TmaSolution']} })
+    t_s: list[float] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['DemoSpeedReading', 'TmaProblem', 'TmaSolution']} })
     bearing_rad: list[float] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Observation', 'TmaProblem']} })
     own_x_m: list[float] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaProblem']} })
     own_y_m: list[float] = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaProblem']} })
@@ -4052,6 +4075,7 @@ class TmaProblem(ConfiguredBaseModel):
                        'HeadroomPredictionHeader',
                        'Gate2Decision',
                        'TmaProblem']} })
+    speed_readings: Optional[list[DemoSpeedReading]] = Field(default=None, description="""Readings of the target's speed a splitter may use beside the bearings (the evidence search does); absent: bearings only.""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaProblem']} })
 
 
 class TmaSolution(ConfiguredBaseModel):
@@ -4069,7 +4093,7 @@ class TmaSolution(ConfiguredBaseModel):
                        'DetectorConfig',
                        'TmaSolution']} })
     runtime_ms: float = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['TmaSolution']} })
-    t_s: Optional[list[float]] = Field(default=None, description="""Times of the estimated track (a time-late solver answers at every bearing; a causal one at its scored rows).""", json_schema_extra = { "linkml_meta": {'domain_of': ['TmaProblem', 'TmaSolution']} })
+    t_s: Optional[list[float]] = Field(default=None, description="""Times of the estimated track (a time-late solver answers at every bearing; a causal one at its scored rows).""", json_schema_extra = { "linkml_meta": {'domain_of': ['DemoSpeedReading', 'TmaProblem', 'TmaSolution']} })
     x_m: Optional[list[float]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformState', 'PredictionRow', 'TmaSolution']} })
     y_m: Optional[list[float]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['PlatformState', 'PredictionRow', 'TmaSolution']} })
     vx_mps: Optional[list[float]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['TmaSolution']} })
@@ -4223,6 +4247,7 @@ DemoTrack.model_rebuild()
 DemoWindow.model_rebuild()
 DemoScenario.model_rebuild()
 DemoSpan.model_rebuild()
+DemoSpeedReading.model_rebuild()
 TmaProblem.model_rebuild()
 TmaSolution.model_rebuild()
 DemoSplitterInfo.model_rebuild()

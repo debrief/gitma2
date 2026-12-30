@@ -6,7 +6,7 @@ description: >-
   principle I). Frame: local flat-earth Cartesian, x east, y north, metres, origin at ownship's
   window-start position. Bearings and courses are true, clockwise from north, radians in [0, 2π).
   Speeds in m/s. Times in seconds since window start. All stored floats are float32-rounded.
-version: 0.42.0
+version: 0.43.0
 license: Apache-2.0
 prefixes:
   linkml: https://w3id.org/linkml/
@@ -2249,6 +2249,13 @@ classes:
       latest_s: { range: float, description: "Spec 055: the latest end of this turn among those histories." }
       doubtful: { range: boolean, description: "Spec 055: the bearings cannot tell this turn from no turn there (a history without it scores nearly as well)." }
 
+  DemoSpeedReading:
+    description: "A reading of the target's speed from outside the bearings (an acoustic analysis, say), at one time of a problem. Owner 2026-12-27; spec 055's fourth check."
+    attributes:
+      t_s: { range: float, required: true, description: "When the reading holds, seconds from the window start." }
+      speed_mps: { range: float, required: true }
+      sd_frac: { range: float, required: true, description: "The reading's standard error as a fraction of the speed (0.05: good to 5%)." }
+
   TmaProblem:
     description: "Spec 035 FR-024: what a demonstrator solver is given. Frame: x east, y north, metres; bearings true, radians; times in seconds from the window start."
     attributes:
@@ -2261,6 +2268,7 @@ classes:
       sigma_rad: { range: float, required: true }
       bearing_valid: { range: integer, multivalued: true, description: "1 where the bearing was received, 0 where it was lost (an ownship turn and its tail); absent: every bearing received. Lost rows keep their place so the time grid stays regular." }
       knots: { range: DemoSpan, multivalued: true, inlined_as_list: true, description: "Manoeuvre spans a solver may use when it accepts knots (the oracle is told the truth's)." }
+      speed_readings: { range: DemoSpeedReading, multivalued: true, inlined_as_list: true, description: "Readings of the target's speed a splitter may use beside the bearings (the evidence search does); absent: bearings only." }
 
   TmaSolution:
     description: "Spec 035 FR-024: a solver's answer: the estimated track over the problem's times, its state and covariance at the window end, and how the solve went."

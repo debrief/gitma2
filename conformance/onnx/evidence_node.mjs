@@ -21,6 +21,38 @@ for (const c of cases) {
   });
 }
 
+// speed readings (owner 2026-12-27): the Python splitter of spec 055's fourth check, given the
+// starting speed to 5% (speed_golden.py, used seed 413)
+const speedCases = golden(new URL("demo/golden-speed.json", import.meta.url).pathname);
+for (const c of speedCases) {
+  test(`${c.id}: with a speed reading, the same history as Python`, async () => {
+    const r = await solve(c);
+    const d = compare(c, r);
+    if (!d.same) {
+      // a near tie (the port's record, browser-port.md): the page must hold Python's history at
+      // Python's score, and prefer its own by less than the margin
+      const kin = (h) => JSON.stringify(h.kinds.map((k) => k.map(Number)));
+      const twin = r.judged.find((h) => h.spans.length === c.chosen.spans.length && kin(h) === kin(c.chosen) && h.spans.every((x, i) => Math.abs(x[0] - c.chosen.spans[i][0]) < 10 && Math.abs(x[1] - c.chosen.spans[i][1]) < 10));
+      assert.ok(twin, `Python's history is not among the page's: ${JSON.stringify(c.chosen.spans)}`);
+      assert.ok(Math.abs(twin.score - c.chosen.score) < 0.1, `its score differs by ${twin.score - c.chosen.score}`);
+      assert.ok(r.chosen.spans.length === c.chosen.spans.length && r.chosen.score - twin.score < E.MARGIN, "not a near tie");
+      return;
+    }
+    assert.ok(d.time < 5, `turn times differ by ${d.time} s`);
+    assert.ok(d.move < 0.01, `track differs by ${d.move} of range`);
+    assert.ok(Math.abs(d.score) < 0.05, `score differs by ${d.score}`);
+  });
+}
+
+test("a speed reading is a measurement: it pulls the speed, and none changes nothing", async () => {
+  const c = speedCases.find((x) => x.chosen.spans.length === 0);
+  const out = [];
+  for (const speeds of [undefined, [], [{ t: 0, v: 2 * c.speeds[0].v, sd: 0.02 }]]) out.push(await solve({ ...c, speeds }));
+  assert.deepEqual(Array.from(out[0].chosen.theta), Array.from(out[1].chosen.theta));
+  assert.ok(Math.abs(out[2].chosen.theta[3] / (2 * c.speeds[0].v) - 1) < 0.05, "the fit follows a tight reading");
+  assert.equal(E.problem([0, 5], [0, 0], [0, 0], [0, 0], [1, 1], 0.01, [{ t: 99, v: 3, sd: 0.05 }, { t: 0, v: -1, sd: 0.05 }]).speeds.length, 0, "readings outside the window or without a speed are dropped");
+});
+
 test("the declared history: fewest turns within the margin of the best score", () => {
   const h = (score, n) => ({ score, spans: Array.from({ length: n }, (_, i) => [100 * i, 100 * i + 50]) });
   assert.equal(E.choose([h(10, 2), h(9.5, 1), h(8.9, 0)]).spans.length, 1); // 0 turns is outside the margin

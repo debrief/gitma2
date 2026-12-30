@@ -7,6 +7,8 @@
 // bearing beta from ownship at tr) and one velocity per leg. Bearings carry Gaussian noise of the
 // stated sigma. Priors: flat in log range on [R_MIN, R_MAX]; each velocity component N(0, SV^2)
 // (a weak prior: about 95% of speeds under 40 kt).
+// Readings of the target's speed (problem.speed_readings, owner 2026-12-27) are further measurements
+// of the speed of the leg each falls in, Gaussian with the reading's own sd.
 //
 // Bands. The range axis is profiled: at each range on a grid the other parameters are fitted by
 // Gauss-Newton, and a Laplace approximation gives their conditional Gaussian and the range's
@@ -144,7 +146,9 @@ export function prepare(problem, knots = [], skip = []) {
   for (let i = 0; i < n; i++) if ((!problem.bearing_valid || problem.bearing_valid[i]) && !skipped(problem.t_s[i])) rows.push(i);
   const A = rows.map((i) => share(problem.t_s[i]));
   const sigma = Math.max(problem.sigma_rad, 0.05 * DEG);
-  return { problem, n, T, iref, tr, ox: problem.own_x_m[iref], oy: problem.own_y_m[iref], knots: ks, durs, K, edges, share, legOf, rows, A, sigma, m: 1 + 2 * K };
+  // readings of the target's speed (problem.speed_readings), each on the leg its time falls in
+  const speeds = (problem.speed_readings || []).filter((q) => q.speed_mps > 0 && q.sd_frac > 0 && q.t_s >= 0 && q.t_s <= T).map((q) => ({ j: legOf(q.t_s), v: q.speed_mps, sd: q.sd_frac * q.speed_mps }));
+  return { problem, n, T, iref, tr, ox: problem.own_x_m[iref], oy: problem.own_y_m[iref], knots: ks, durs, K, edges, share, legOf, rows, A, sigma, speeds, m: 1 + 2 * K };
 }
 
 // position at reference + velocities → position at row times
@@ -192,6 +196,19 @@ function evalAt(d, R, th, free = true) {
     const e = th[q] / SV;
     J += e * e;
     if (free) { g[q] += e / SV; H[q][q] += 1 / (SV * SV); }
+  }
+  // a speed reading: one more measurement of its leg's speed, (speed - reading) / sd
+  for (const q of d.speeds) {
+    const a = 1 + 2 * q.j, vx = th[a], vy = th[a + 1], sp = Math.hypot(vx, vy);
+    const e = (sp - q.v) / q.sd;
+    J += e * e;
+    if (!free || sp < 1e-9) continue;
+    const gx = vx / (sp * q.sd), gy = vy / (sp * q.sd);
+    g[a] += gx * e;
+    g[a + 1] += gy * e;
+    H[a][a] += gx * gx;
+    H[a][a + 1] += gx * gy;
+    H[a + 1][a + 1] += gy * gy;
   }
   if (free) for (let q = 0; q < m; q++) for (let s = 0; s < q; s++) H[q][s] = H[s][q];
   return { J, g, H };
