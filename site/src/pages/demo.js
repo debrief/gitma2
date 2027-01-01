@@ -254,6 +254,11 @@ function Demo() {
   const latestCmp = useRef(-1);
   const latestSplit = useRef(-1);
   const [fanSplit, setFanSplit] = useState(null); // the fan display's own legs: {key, spans|null}
+  // the fan display's target motion ("legs", "real": drift, "model": the retrained AIS model's own
+  // statement, asked of the turn worker when chosen) and that statement: {id, status, statement, message}
+  const [fanMotion, setFanMotion] = useState("legs");
+  const [fanStated, setFanStated] = useState(null);
+  const latestStated = useRef(-1);
   const nextId = useRef(0);
   useEffect(() => {
     const w = new Worker(base + "worker.js", { type: "module" });
@@ -266,6 +271,7 @@ function Demo() {
         "tlm-s2": new URL(base + "tlm-s2.onnx", window.location.origin).href,
         "tlm-s3": new URL(base + "tlm-s3.onnx", window.location.origin).href,
         "c-layer": new URL(cLayerUrl, window.location.origin).href,
+        "ais-loss": new URL(base + "ais-loss.onnx", window.location.origin).href,
       },
     };
     w.postMessage(init);
@@ -273,6 +279,12 @@ function Demo() {
     tw.postMessage(init);
     tw.onmessage = (ev) => {
       const m = ev.data;
+      if (m.id !== undefined && m.id === latestStated.current) {
+        if (m.type === "statement") setFanStated((f) => (f ? { ...f, statement: m.statement, status: "done" } : f));
+        else if (m.type === "progress") setFanStated((f) => (f ? { ...f, message: m.stage } : f));
+        else if (m.type === "error") setFanStated((f) => (f ? { ...f, status: "error", message: m.message } : f));
+        return;
+      }
       if (m.id === undefined || m.id !== latestSplit.current) return;
       if (m.type === "split") setFanSplit((f) => (f ? { ...f, spans: m.spans, draws: m.draws, message: m.message, status: "done" } : f));
       else if (m.type === "progress") setFanSplit((f) => (f ? { ...f, stage: m.stage } : f));
@@ -353,6 +365,14 @@ function Demo() {
     setFanSplit({ id, spans: null, status: "running" });
     turnWorker.current.postMessage({ type: "split", id, splitter: "evidence", problem: fanProblem });
   }, [loaded, fanMode, fanProblem]);
+  // the AIS model's statement for the fan's bands, only while that option is chosen (a 29 MB graph)
+  useEffect(() => {
+    if (!turnWorker.current || !loaded || !fanMode || fanMotion !== "model" || !derived.problem) return;
+    const id = nextId.current++;
+    latestStated.current = id;
+    setFanStated({ id, statement: null, status: "running" });
+    turnWorker.current.postMessage({ type: "statement", id, problem: derived.problem });
+  }, [loaded, fanMode, fanMotion, derived]);
 
   // spec 036: run every leg splitter through the physics layer on this window
   const startCompare = (only = null) => {
@@ -1084,7 +1104,7 @@ function Demo() {
           {fanMode && (
             <div className={styles.chartRow}>
               <div className={styles.chartPanel} data-testid="panel-fan">
-                {fanProps ? <FanDisplay key={fanProps.key} {...fanProps} splitterSpans={fanSplitter} foundSpans={fanSplit && fanSplit.status === "done" ? fanSplit.spans : null} foundDraws={fanSplit && fanSplit.status === "done" ? fanSplit.draws : null} foundStatus={fanSplit ? fanSplit.status : "running"} foundStage={fanSplit ? fanSplit.stage : undefined} foundMessage={fanSplit ? fanSplit.message : undefined} showTruth={fanTruth} setShowTruth={setFanTruth} speedReadings={speedReadings} setSpeedReadings={setSpeedReadings} plot={fanLayer && derived.origin ? { layer: fanLayer, sx, sy, origin: derived.origin, toWorld: (e) => toWorld(...toSvg(e)).map((v) => v * NM) } : null} /> : <span className={styles.small}>Fewer than four bearings in the window.</span>}
+                {fanProps ? <FanDisplay key={fanProps.key} {...fanProps} splitterSpans={fanSplitter} foundSpans={fanSplit && fanSplit.status === "done" ? fanSplit.spans : null} foundDraws={fanSplit && fanSplit.status === "done" ? fanSplit.draws : null} foundStatus={fanSplit ? fanSplit.status : "running"} foundStage={fanSplit ? fanSplit.stage : undefined} foundMessage={fanSplit ? fanSplit.message : undefined} showTruth={fanTruth} setShowTruth={setFanTruth} motion={fanMotion} setMotion={setFanMotion} stated={fanMotion === "model" && fanStated && fanStated.status === "done" ? fanStated.statement : null} statedStatus={fanStated ? fanStated.status : "running"} statedMessage={fanStated ? fanStated.message : undefined} speedReadings={speedReadings} setSpeedReadings={setSpeedReadings} plot={fanLayer && derived.origin ? { layer: fanLayer, sx, sy, origin: derived.origin, toWorld: (e) => toWorld(...toSvg(e)).map((v) => v * NM) } : null} /> : <span className={styles.small}>Fewer than four bearings in the window.</span>}
               </div>
             </div>
           )}

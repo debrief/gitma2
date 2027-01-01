@@ -428,6 +428,30 @@ export function drawBands(model, draws, opts = {}) {
   return { rows, lnRef, q: model.disp.map((_, j) => quantiles(at.map((a) => Math.exp(a[j][0])))), Rref: lnRef.map(Math.exp).sort((a, b) => a - b) };
 }
 
+// Bands from a model's own statement (aismodel.js `statement`: per row a log-normal range and a
+// Gaussian in each velocity component), in the shape `drawBands` returns. The range band's points
+// are exact; course and speed are sampled from the velocity Gaussians. The model states no link
+// between range and velocity, so course and speed here do not move with the analyst's range.
+const Z_QS = [-1.6448536269514722, -0.6744897501960817, 0, 0.6744897501960817, 1.6448536269514722];
+export function modelBands(model, st, N = 400) {
+  const r = rng(13);
+  const c = Math.cos(st.th), s = Math.sin(st.th);
+  const iref = model.d.iref;
+  const lnRef = Array.from({ length: N }, () => Math.log(st.range[iref]) + st.sdLn[iref] * r.n());
+  const rows = model.disp.map((i) => {
+    const centre = Math.atan2(st.track[i][2], st.track[i][3]);
+    const course = [], speed = [];
+    for (let q = 0; q < N; q++) {
+      const a = st.v[i][0] + st.sv[i][0] * r.n(), b = st.v[i][1] + st.sv[i][1] * r.n();
+      const vx = a * c + b * s, vy = b * c - a * s;
+      course.push(centre + wrap(Math.atan2(vx, vy) - centre));
+      speed.push(Math.hypot(vx, vy));
+    }
+    return { course, speed, kc: 0, ks: 0 };
+  });
+  return { rows, lnRef, q: model.disp.map((i) => Z_QS.map((z) => st.range[i] * Math.exp(z * st.sdLn[i]))), Rref: lnRef.map(Math.exp).sort((a, b) => a - b), stated: true };
+}
+
 // course and speed at one display row given the range at tr: every track moved along the draws' own
 // trend against log range (a linear adjustment)
 export function givenRange(bands, j, R) {

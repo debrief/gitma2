@@ -2306,6 +2306,19 @@ Work of 24 and 25 December (development unless stated; nothing trained on Modal,
   1.00, at 2.5 times the search time. The development lead (1.04 to 1.09 on seed 413) did not
   repeat: the search's starts are not the limit. The display is unchanged. Seed 415 used. The next
   fresh seed is 416.
+- **AIS model retrained with lost bearings: passes its line** (`experiments/20261230-ais-loss-check/`;
+  CI run 51520667298, checkpoint `605cb175…` on `results/cputrain-ais-loss-full-ci-51520667298`,
+  15,421 of 16,000 updates; development on the 126 used real engagements): bearings lost, 90% range
+  band 0.888 [0.848, 0.924] (was 0.73), range error 2.2% (was 6.2%), search ÷ model 1.22
+  [1.07, 1.41]; every bearing 0.906 and `ais-ctl` ÷ retrained 1.02. On simulated targets the search
+  stays ahead (0.88 to 0.89). Readers: `fan_model.py` with `FAN_MODEL_RAW=1`, `fan_bands.mjs` with
+  `FAN_ONLY_MODEL=1`, `ais_loss_judge.py`. **In the page** (owner 2026-12-30, card "Add it beside the drift
+  option"): the fan display's Target motion "real ship (AIS model, development)", off by default;
+  graph `site/static/demo-data/ais-loss.onnx` (29 MB, loaded when chosen; digests in
+  `ais-loss.json`), port `js/aismodel.js`, bands `fan.modelBands` (range points exact; course and
+  speed sampled, not conditional on the analyst's range), worker message `statement`; checked
+  against Python by `conformance/onnx/aismodel_node.mjs` (golden from `aismodel_golden.py`) and
+  in `demo_page.mjs`. The Modal plan `ais-loss-s1` is not needed.
 A speed hint for the target (owner 2026-12-26, "what if we can suggest the speed of the contact
 (via acoustic analysis tools)?"; development on used seed 413, nothing registered, trained or
 spent; `experiments/20261226-speed-hint/`, `scripts/research/speed_{dev,read}.py`): a Gaussian

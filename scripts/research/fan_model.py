@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -36,8 +37,10 @@ Z = np.array(
 SAMPLES = 400
 
 
-def read(model: torch.nn.Module, p) -> dict[str, list]:  # type: ignore[no-untyped-def]
-    """``p``: a script period (``ghost_common.P``); only its bearings, ownship and stated sd."""
+def stated(model: torch.nn.Module, p):  # type: ignore[no-untyped-def]
+    """Per row of a script period (``ghost_common.P``; only its bearings, ownship and stated sd):
+    the model's own track, ln(range / 10 km), the sds of ln range and of the two velocity
+    components, and the velocity means (model frame, units of 10 m/s)."""
     cfg = model.cfg
     q = SimpleNamespace(
         ordinal=p.ordinal, first=0, rows=len(p.t), dt=5.0,
@@ -58,9 +61,14 @@ def read(model: torch.nn.Module, p) -> dict[str, list]:  # type: ignore[no-untyp
     vm = np.stack([np.interp(k, last, mean[:, c]) for c in (1, 2)], axis=1)
     n = min(trk.shape[0], q.rows)
     ln = np.log(np.hypot(trk[:n, 0] - q.own[:n, 1], trk[:n, 1] - q.own[:n, 2]) / L_UNIT)
+    return trk, ln, s, vm, n
+
+
+def read(model: torch.nn.Module, p) -> dict[str, list]:  # type: ignore[no-untyped-def]
+    trk, ln, s, vm, n = stated(model, p)
     th = float(first_bearing(p.z[None, :], p.valid[None, :])[0])
     c, sn = np.cos(th), np.sin(th)
-    e = np.random.default_rng(q.ordinal).standard_normal((n, SAMPLES, 2))
+    e = np.random.default_rng(p.ordinal).standard_normal((n, SAMPLES, 2))
     v = vm[:n, None, :] + e * s[:n, None, 1:]
     vx, vy = V_UNIT * (v[..., 0] * c + v[..., 1] * sn), V_UNIT * (v[..., 1] * c - v[..., 0] * sn)
     centre = np.arctan2(trk[:n, 2], trk[:n, 3])
@@ -93,7 +101,9 @@ def main(
     for p in ps:
         if len(p.t) > 1440:
             continue
-        res[f"{split}-{p.ordinal}"] = read(model, sd.filled(p) if lost else p)
+        # FAN_MODEL_RAW=1: lost bearings are given as lost (a model trained with gaps), not filled
+        fill = lost and not os.environ.get("FAN_MODEL_RAW")
+        res[f"{split}-{p.ordinal}"] = read(model, sd.filled(p) if fill else p)
         Path(out).write_text(json.dumps(res))
 
 

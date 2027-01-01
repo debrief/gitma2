@@ -252,6 +252,13 @@ try {
   const bandReal = await band();
   await page.selectOption("[data-testid=fan-motion]", "legs");
   check("fan display: real-ship motion redraws the range band, legs and turns restores it", bandReal !== bandLegs && (await band()) === bandLegs);
+  // the retrained AIS model's own bands (a 29 MB graph, loaded when chosen)
+  await page.selectOption("[data-testid=fan-motion]", "model");
+  await page.waitForFunction((d) => document.querySelector("[data-testid=fan-range] path")?.getAttribute("d") !== d && !document.querySelector("[data-testid=fan-model-status]"), bandLegs, { timeout: 120000 });
+  const bandModel = await band();
+  const fanSource = (await page.locator("body").textContent()).match(/Where the bands come from:.{0,120}/)?.[0] || "";
+  await page.selectOption("[data-testid=fan-motion]", "legs");
+  check("fan display: the AIS model's bands are drawn and labelled a development result", bandModel !== bandLegs && bandModel !== bandReal && /network trained on real ship tracks/.test(fanSource) && (await band()) === bandLegs, { source: fanSource.slice(0, 80) });
   const fanBefore = await page.locator("[data-testid=fan-score]").textContent();
   const fanBox = await page.locator("[data-testid=fan-range]").boundingBox();
   await page.mouse.move(fanBox.x + fanBox.width * 0.5, fanBox.y + fanBox.height * 0.5);
@@ -277,6 +284,8 @@ try {
   await page.locator("[data-testid=fan-reading]").first().waitFor({ timeout: 10000 });
   const readingKt = Number(await page.locator("[data-testid=fan-reading-v-0]").inputValue());
   await page.waitForFunction(() => /none found|\d′/.test(document.querySelector("[data-testid=fan-turns]")?.textContent || ""), null, { timeout: 180000 });
+  // the display rebuilds when the search returns: wait for the dot rather than count it mid-rebuild
+  await page.locator("[data-testid=fan-speed] circle[r=\"4\"]").first().waitFor({ timeout: 30000 }).catch(() => {});
   check("fan display: a speed reading is added at the target's true speed and the search runs with it", readingKt > 0 && (await page.locator("[data-testid=fan-speed] circle[r=\"4\"]").count()) === 1, { readingKt });
   await page.locator("[data-testid=fan-reading-remove-0]").click();
   check("fan display: the reading can be removed", (await page.locator("[data-testid=fan-reading]").count()) === 0);
