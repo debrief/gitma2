@@ -1,0 +1,96 @@
+{
+ "description": "Danish tracks check (owner 2027-01-01, 'yes' to: test the current AIS model on Danish tracks, no training, no Modal; if it does clearly worse there, recommend adding them to training; if it holds up, more tracks are unlikely to be the best next step). Written before any Danish day was fetched. The AIS model (spec 054's ais-ctl trained on with lost bearings, the model behind the fan display's 'real ship (AIS model, development)' option) has met ships in US waters only (NOAA). Here it reads engagements built the same way around ships in Danish waters (configs/real/selection-dk.json, engagement seed 418), and, in the same run on the same machine, the 126 used US engagements of experiments/20261230-ais-loss-check/. The evidence search (the display's splitter) is scored on the same rows as the yardstick. Development: one pool of each, one training seed, nothing registered; the Danish pool is opened once.",
+ "model": {
+  "checkpoint": "results/cputrain-ais-loss-full-ci-51520667298",
+  "path": "experiments/gputrain-runs/ais-loss-full-ci-51520667298/checkpoint.safetensors",
+  "sha256": "605cb1759634017f20016c0659dfa7875c3f5fbab52a04173e6f8b7dc2963760",
+  "config": "configs/regress/ais-loss-full-ci.json",
+  "lost_bearings": "given as lost (FAN_MODEL_RAW=1)"
+ },
+ "reader": "scripts/research/fan_cases.py, fan_model.py and fan_bands.mjs with FAN_MODEL (the search and the model on the same display rows) and FAN_WANDER=3; scripts/research/dk_judge.py",
+ "seed": 413,
+ "count": 1350,
+ "splits": {
+  "real": {
+   "title": "US tracks (used days), every bearing",
+   "ranges": "configs/real/real-ranges.json",
+   "bearing_loss": false,
+   "periods": 130,
+   "real": {
+    "split": "validation",
+    "kind": "real",
+    "engage": "configs/real/engage-052-val.json",
+    "stride": 3,
+    "source": "052"
+   }
+  },
+  "realL": {
+   "title": "US tracks (used days), bearings lost",
+   "ranges": "configs/real/real-ranges.json",
+   "bearing_loss": true,
+   "periods": 130,
+   "real": {
+    "split": "validation",
+    "kind": "real",
+    "engage": "configs/real/engage-052-val.json",
+    "stride": 3,
+    "source": "052"
+   }
+  },
+  "dk": {
+   "title": "Danish tracks, every bearing",
+   "ranges": "configs/real/real-ranges.json",
+   "bearing_loss": false,
+   "real": {
+    "split": "test",
+    "kind": "real",
+    "engage": "configs/real/engage-dk.json",
+    "target": 250,
+    "source": "dk"
+   }
+  },
+  "dkL": {
+   "title": "Danish tracks, bearings lost",
+   "ranges": "configs/real/real-ranges.json",
+   "bearing_loss": true,
+   "real": {
+    "split": "test",
+    "kind": "real",
+    "engage": "configs/real/engage-dk.json",
+    "target": 250,
+    "source": "dk"
+   }
+  }
+ },
+ "stride_rule": "Danish splits: stride = pool periods // 250 (at least 1), so about 250 engagements spread over every fetched day; filled in by scripts/research/dk_cases.py resolve inside the run and recorded with the results",
+ "rule": {
+  "written": "2027-01-01, before any Danish day was fetched",
+  "conditions": {
+   "bearings lost in ownship's turns (the display's default)": [
+    "realL",
+    "dkL"
+   ],
+   "every bearing": [
+    "real",
+    "dk"
+   ]
+  },
+  "band_line": 0.85,
+  "lead_worse_below": 0.8,
+  "lead_holds_at_least": 0.9,
+  "readings": "band: the share of display rows where the model's 90% range band holds the truth, pooled over engagements. lead: the geometric mean over engagements of the search's median range error over the model's. Intervals: 95%, bootstrap over engagements, each pool on its own.",
+  "clearly_worse": "either, in either condition: W1 the Danish band's interval lies wholly below 0.85 (the line the model had to meet on US tracks); or W2 the model's lead on Danish tracks over its lead on US tracks has an interval wholly below 1 and a point below 0.80 (it loses a fifth or more of its advantage over the search)",
+  "holds_up": "neither fires and, in both conditions, the Danish band's point is at least 0.85 and the lead's Danish over US point is at least 0.90",
+  "otherwise": "not separated: reported as such, with the size the check could have seen",
+  "then": "clearly worse: recommend adding Danish tracks to training (the owner's choice; nothing is trained here). holds up: more AIS tracks are unlikely to be the best next step. Either way the readings beside are reported.",
+  "beside": [
+   "the model's and the search's median range error on each pool, and their Danish over US ratios (the pools may differ in difficulty, which is why the rule reads the lead and not the error)",
+   "the search's own band and the drift band",
+   "course and speed bands, band widths",
+   "by vessel class and by whether the period holds a derived manoeuvre",
+   "how the pools differ: classes, speed, course moved, range",
+   "the US figures against experiments/20261230-ais-loss-check/ (0.888 and 1.22 with bearings lost, 0.906 with every bearing), as a check of the run"
+  ],
+  "limits": "The yardstick is the search, which may itself fare differently on Danish tracks. Ownship and bearings are simulated as before. The Danish archive reports every few seconds and is thinned to a minute to match NOAA. One training seed; the US engagements are used ones. A lead lost by less than about a fifth is not something this check is sized to call."
+ }
+}

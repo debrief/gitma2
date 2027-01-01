@@ -1,0 +1,70 @@
+{
+ "description": "Danish tracks check (owner 2027-01-01): does the AIS model, trained on ships in US waters only, do clearly worse on ships somewhere else? A pool of days from the Danish Maritime Authority's historical AIS archive, written before any of them was fetched. Days: every second fortnight of 2025, drawn by scripts/research/real_days.py with this salt (a hash, before any track was looked at). Vessels: as spec 049 (classes, per-class count, underway rule, ranked by a hash of (salt, day, mmsi)). Rows are reshaped to NOAA's columns and thinned to one report a minute by tma2.real.aisdk. The raw rows are not committed: the constitution's exception covers public-domain AIS, and this archive is free to reuse with attribution but is not public domain.",
+ "source": "http://aisdata.ais.dk.s3.eu-central-1.amazonaws.com/aisdk-{day}.zip",
+ "licence": "Contains data from the Danish Maritime Authority that is used in accordance with the conditions for the use of Danish public data (https://dma.dk/safety-at-sea/navigational-information/download-data/conditions-for-the-use-of-data)",
+ "salt": "gitma2-dk-2027",
+ "year": 2025,
+ "fortnights": 26,
+ "per_fortnight": 1,
+ "every": 2,
+ "split_shares": {
+  "test": 1
+ },
+ "underway_sog_kn": 3.0,
+ "min_underway_reports": 120,
+ "per_class": 16,
+ "classes": {
+  "cargo": {
+   "types": [
+    [
+     70,
+     79
+    ]
+   ]
+  },
+  "tanker": {
+   "types": [
+    [
+     80,
+     89
+    ]
+   ]
+  },
+  "passenger": {
+   "types": [
+    [
+     60,
+     69
+    ]
+   ]
+  },
+  "fishing": {
+   "types": [
+    [
+     30,
+     30
+    ]
+   ]
+  },
+  "other": {
+   "min_length_m": 20
+  }
+ },
+ "days": [
+  "2025-01-03",
+  "2025-02-04",
+  "2025-03-07",
+  "2025-03-28",
+  "2025-04-24",
+  "2025-06-03",
+  "2025-06-26",
+  "2025-07-21",
+  "2025-08-18",
+  "2025-09-22",
+  "2025-10-13",
+  "2025-11-18",
+  "2025-12-08"
+ ],
+ "source_alt": "http://aisdata.ais.dk.s3.eu-central-1.amazonaws.com/2025/aisdk-{day}.zip",
+ "source_note": "The archive's bucket (listed by .github/workflows/aisdk-probe.yml, results/aisdk-probe-53121824261) holds recent days at its root and older ones under the year; the fetch tries both. One file is about 600 MB zipped, 17 million rows."
+}

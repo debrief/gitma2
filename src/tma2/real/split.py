@@ -33,6 +33,9 @@ SOURCES = {  # spec 052: a fresh pool of days beside spec 049's
     "052": (Path("configs/real/selection-052.json"), Path("real/ais-052")),
     # note 20 (research sprint): a larger pool, raw rows on the results branch only
     "sprint": (Path("configs/real/selection-sprint.json"), Path("real/ais-sprint")),
+    # Danish tracks check (2027-01-01): Danish Maritime Authority days reshaped by real.aisdk;
+    # fetched inside the run that reads them, never committed
+    "dk": (Path("configs/real/selection-dk.json"), Path("real/ais-dk")),
 }
 
 
