@@ -2363,3 +2363,9 @@ and `demo_page.mjs`. Not the tested form exactly: the check gave the end ÷ star
 page takes timed readings (two 5% readings fix the ratio to about 7%); timed readings have no
 Python study. Found on the way: with no ownship turn and a steady target, a speed leaves two
 ranges that fit (the ghost family's quadratic); the legs fit's "best" is one of them.
+Retrained splitter networks (Modal, resumed and finished 2027-01-01; about $4.80 of the $8
+approved): read by the rule written before launch (`configs/split/train-check.json`, plan
+`configs/split/dev-341-nets.json`, record `experiments/20270101-splitter-nets/`, spent seed 341):
+**fail** (split-s1 F1 0.782 against 0.79; split-s2 0.800). Better detectors alone (steady targets
+given a turn 0.20 to 0.04) but no gain inside the display's splitter (untouched ÷ retrained 0.97
+[0.92, 1.02]). Not used; seed 416 stays unused and is skipped. The next fresh seed is 418.
