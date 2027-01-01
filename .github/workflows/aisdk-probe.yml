@@ -19,30 +19,34 @@ jobs:
           set -u
           mkdir -p "$RUNNER_TEMP/out"
           cd "$RUNNER_TEMP/out"
-          for u in http://aisdata.ais.dk/ https://aisdata.ais.dk/ https://web.ais.dk/aisdata/ http://web.ais.dk/aisdata/ ; do
-            f="listing-$(echo "$u" | tr -c 'a-z0-9\n' '_').html"
-            code=$(curl -sS -L -m 90 -o "$f" -w '%{http_code} %{size_download} %{url_effective}' "$u" 2>&1 || echo fail)
-            echo "$u -> $code" | tee -a probe.txt
+          B=http://aisdata.ais.dk.s3.eu-central-1.amazonaws.com
+          : > files.txt
+          for q in "delimiter=/" "prefix=2025/&delimiter=/" "prefix=aisdk-2025" "prefix=2025/aisdk-2025" ; do
+            code=$(curl -sS -L -m 90 -o list.xml -w '%{http_code} %{size_download}' "$B/?list-type=2&$q" 2>&1 || echo fail)
+            echo "$q -> $code" | tee -a probe.txt
+            grep -oE '<(Key|Prefix)>[^<]*' list.xml | sed 's/<[A-Za-z]*>//' | sort -u > keys.txt || true
+            wc -l < keys.txt | tee -a probe.txt
+            head -40 keys.txt | tee -a probe.txt
+            grep -E '2025.*\.(zip|rar|csv|zst|gz)$' keys.txt >> files.txt || true
+            grep -oE '<Key>[^<]*</Key><LastModified>[^<]*</LastModified><ETag>[^<]*</ETag><Size>[0-9]*' list.xml | head -5 | tee -a probe.txt || true
           done
-          grep -ohE 'aisdk[-_][0-9][^"<> ]*\.(zip|rar|csv|zst|gz)' listing-*.html | sort -u > files.txt || true
+          sort -u -o files.txt files.txt
           wc -l files.txt | tee -a probe.txt
-          head -3 files.txt | tee -a probe.txt; tail -40 files.txt | tee -a probe.txt
-          grep -c 2025 files.txt | tee -a probe.txt || true
-          head -c 3000 "$(ls -S listing-*.html | head -1)" > listing-head.txt
+          head -c 3000 list.xml > listing-head.txt
       - name: One day
         run: |
           set -u
           cd "$RUNNER_TEMP/out"
-          name=$(grep -E '2025-0?6-1[0-9]' files.txt | head -1)
+          B=http://aisdata.ais.dk.s3.eu-central-1.amazonaws.com
+          name=$(grep -E '2025-06-1[0-9]' files.txt | head -1)
           [ -n "$name" ] || name=$(grep 2025 files.txt | head -1)
           [ -n "$name" ] || { echo "no 2025 file listed" | tee -a probe.txt; exit 0; }
-          for base in http://aisdata.ais.dk/ https://aisdata.ais.dk/ https://web.ais.dk/aisdata/ http://aisdata.ais.dk/2025/ ; do
-            if curl -sS -fL -m 1500 -o "$RUNNER_TEMP/day.bin" "$base$name"; then echo "fetched $base$name" | tee -a probe.txt; break; fi
-          done
+          curl -sS -fL -m 1500 -o "$RUNNER_TEMP/day.bin" "$B/$name" && echo "fetched $B/$name" | tee -a probe.txt
           ls -l "$RUNNER_TEMP/day.bin" | tee -a probe.txt
           sha256sum "$RUNNER_TEMP/day.bin" | tee -a probe.txt
           unzip -l "$RUNNER_TEMP/day.bin" | tee -a probe.txt
           unzip -p "$RUNNER_TEMP/day.bin" | python3 "$GITHUB_WORKSPACE/scripts/research/aisdk_probe.py" | tee -a probe.txt
+          unzip -p "$RUNNER_TEMP/day.bin" | PYTHONPATH="$GITHUB_WORKSPACE/src" python3 -m tma2.real.aisdk | wc -l | tee -a probe.txt
       - name: Push the findings
         run: |
           set -euo pipefail

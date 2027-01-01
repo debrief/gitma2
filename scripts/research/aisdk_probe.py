@@ -62,4 +62,7 @@ print("ship type (class A, under way, reports):", typ.most_common())
 print("navigational status:", nav.most_common(8))
 gaps.sort()
 if gaps:
-    print("spacing quantiles 5/25/50/75/95:", [gaps[int(len(gaps) * q)] for q in (0.05, 0.25, 0.5, 0.75, 0.95)])
+    print(
+        "spacing quantiles 5/25/50/75/95:",
+        [gaps[int(len(gaps) * q)] for q in (0.05, 0.25, 0.5, 0.75, 0.95)],
+    )
