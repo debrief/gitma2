@@ -29,6 +29,7 @@ import dataclasses
 import hashlib
 import json
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
@@ -63,11 +64,18 @@ def fetch(net: dict[str, Any], work: Path) -> Path:
     """The network's weights from its results branch, checked against the plan's digest."""
     out = work / f"{net['sha256']}.safetensors"
     if not out.exists():
-        subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", net["branch"]], check=True)
-        raw = subprocess.run(
-            ["git", "show", f"FETCH_HEAD:{net['dir']}/checkpoint.safetensors"],
-            check=True, capture_output=True,
-        ).stdout  # fmt: skip
+        import fcntl
+
+        # shards of one job share a checkout: one fetch at a time (FETCH_HEAD is shared too)
+        with open(Path(tempfile.gettempdir()) / "split-fresh-fetch.lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            subprocess.run(
+                ["git", "fetch", "-q", "--depth", "1", "origin", net["branch"]], check=True
+            )
+            raw = subprocess.run(
+                ["git", "show", f"FETCH_HEAD:{net['dir']}/checkpoint.safetensors"],
+                check=True, capture_output=True,
+            ).stdout  # fmt: skip
         if hashlib.sha256(raw).hexdigest() != net["sha256"]:
             raise SystemExit(f"{net['branch']}: weights are not the plan's")
         out.write_bytes(raw)
