@@ -1,0 +1,126 @@
+<!doctype html>
+<!-- Spec 042 slides deck (site/docs/process/reporting.md). Figures: site/static/img/2026-11-30-following-gate/. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A gate that follows the errors</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 28px; }
+      .reveal h2 { font-size: 1.4em; text-transform: none; }
+      .reveal img { max-height: 56vh; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal ul { font-size: 0.9em; }
+      .reveal table { font-size: 0.7em; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.8em">A gate that follows the errors</h1>
+          <p>Two development steps, no fresh seed, and a cause first got wrong</p>
+          <p class="small">2026-11-30 · spec 042 · gitma2 · development on spent seeds 321 and 375 · nothing trained</p>
+        </section>
+
+        <section>
+          <h2>Overview: where spec 041 left it</h2>
+          <ul>
+            <li>The hardened cut control: false manoeuvres on quiet targets down from 61% to 30% under the primary errors, for about 5% in range.</li>
+            <li>One fixed scan gate did far better there (3%) and cost 11% on clean data.</li>
+            <li>So: let the gate's threshold follow the errors the row can estimate.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Overview: the parts</h2>
+          <ul>
+            <li><b>A two-level gate.</b> No manoeuvre is declared unless a split scan reaches a threshold: low normally, high where the row's own estimates say the errors are not white at the stated sd.</li>
+            <li><b>A last look.</b> The declared history must also beat "no manoeuvre".</li>
+            <li>Every setting and both earlier controls are read from one stored search per estimate.</li>
+          </ul>
+          <p class="small">Line for a fresh seed: under half the hardened control's false rate under the mixes, within 3% cost on every manoeuvring condition.</p>
+        </section>
+
+        <section>
+          <h2>Step 1: the flag that looked right was not</h2>
+          <table>
+            <thead><tr><th>Gate 15 / 115 where</th><th>false, primary</th><th>false, primary without outliers</th><th>cost, outliers alone</th></tr></thead>
+            <tbody>
+              <tr><td>a wild bearing was edited</td><td>0.06</td><td>0.52</td><td>+13%</td></tr>
+              <tr><td>correlated share ≥ 0.2</td><td>0.25</td><td>0.23</td><td>+3%</td></tr>
+            </tbody>
+          </table>
+          <p class="small">The risk was named before the runs: the flag fired on the mix's outliers. Best within the cost line: 0.25 against a line of 0.15. Stop.</p>
+        </section>
+
+        <section>
+          <h2>Not achieved: my explanation</h2>
+          <ul>
+            <li>I wrote that the gate fails under the mixes because nothing sees their slow bias. Untested, and wrong.</li>
+            <li>A reviewer tabulated the result by the true bearing sd over the stated one. The mixes draw it between 0.67 and 1.5.</li>
+            <li>The correlation estimate assumes the stated sd, so a larger one reads as "no correlation".</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Where the false manoeuvres are</h2>
+          <img src="../../img/2026-11-30-following-gate/bysd.svg" alt="False manoeuvres by true sd over stated sd, primary condition" />
+          <p class="small">Quiet targets under the primary condition. Where the stated sd is right, the hardened control is at 2 to 7%; where the true sd is over 1.3 times it, 91%.</p>
+        </section>
+
+        <section>
+          <h2>What the estimates read</h2>
+          <img src="../../img/2026-11-30-following-gate/sees.svg" alt="How often each flag fires by condition" />
+          <p class="small">Step 2 adds the scale: second-difference variance at lags of 80 to 120 s over the stated variance. It tracks the true sd (median 0.7, 1.0, 1.4, 1.9 across the four bands) and is noisy on clean data.</p>
+        </section>
+
+        <section>
+          <h2>Step 2: better, and short by 0.02</h2>
+          <img src="../../img/2026-11-30-following-gate/held.svg" alt="False manoeuvres by condition: hardened, first gate, second gate" />
+          <p class="small">Last look 3; gate 15, raised to 90 where share ≥ 0.2 or scale ≥ 1.7. Cost 0 to 3% everywhere. Primary: 0.168 against the line of 0.151 (dotted).</p>
+        </section>
+
+        <section>
+          <h2>The stop is the 3% line's</h2>
+          <img src="../../img/2026-11-30-following-gate/frontier.svg" alt="Every setting of the second step: false rate against worst cost" />
+          <p class="small">At a 4% line five settings pass the stop; at 5%, eighteen (best 0.08). The cost is paid on clean data at close range, where the scale estimate picks up the bearing's own curvature.</p>
+        </section>
+
+        <section>
+          <h2>Not achieved</h2>
+          <ul>
+            <li>No setting for a fresh seed, twice. Seed 376 was not generated; nothing here is a test result.</li>
+            <li>Slow bias alone: 0.21 against the hardened control's 0.11 (forecast before step 2).</li>
+            <li>An estimate free of geometry: the errors alone read 1.01; as used, 7 to 12% of clean moments read 1.7 or more.</li>
+            <li>The systems beside, the thirds of the bound, the matching: they belonged to the quoted run.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What the second review withdrew</h2>
+          <ul>
+            <li>"Would probably pass on a fresh seed": the cost clause passes about one time in four at the planned size.</li>
+            <li>"The search runs at the stated sd, so give it the estimate": untested. Where the stated sd is right the search alone still gives 0.47 false; the gate and last look bring it to 0.01.</li>
+            <li>The narrow miss quoted from its favourable seed.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What comes next</h2>
+          <ul>
+            <li>Recommended: two cheap checks on the spent seeds. The estimate taken on residuals; and one search told the true sd and share, to size the prize.</li>
+            <li>Or stop and write specs 039 to 042 up as a whole; or overrule the stop rule and score the second gate on a fresh seed.</li>
+            <li>The owner decides. Nothing is carried; C″ stands.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>
