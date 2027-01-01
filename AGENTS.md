@@ -2363,3 +2363,15 @@ and `demo_page.mjs`. Not the tested form exactly: the check gave the end ÷ star
 page takes timed readings (two 5% readings fix the ratio to about 7%); timed readings have no
 Python study. Found on the way: with no ownship turn and a steady target, a speed leaves two
 ranges that fit (the ghost family's quadratic); the legs fit's "best" is one of them.
+Danish tracks check (owner 2027-01-01, "is it worth trying to find some more tracks, for
+training?", then "yes" to a free test first; development, nothing trained or spent; in progress):
+does the AIS model behind the fan display (trained on ships in US waters only) do clearly worse on
+ships elsewhere? Days of the Danish Maritime Authority's AIS archive
+(`configs/real/selection-dk.json`; free to reuse with attribution, **not public domain**, so no
+raw row is committed: the constitution's exception covers public-domain AIS only) are reshaped to
+NOAA's columns and thinned to a report a minute (`src/tma2/real/aisdk.py`), built into engagements
+as spec 052's (`configs/real/engage-dk.json`, source `dk` in `real/split.py`), and scored beside
+the 126 used US engagements in one CI run (`.github/workflows/dkcheck.yml`, runs when
+`configs/split/dk-check.json` changes; results `results/dkcheck-<run id>`). The plan holds the
+rule for "clearly worse", written before any Danish day was fetched; `scripts/research/dk_cases.py`,
+`dk_judge.py`. Seed 418 (engagements around Danish tracks); the next fresh seed is 419.
