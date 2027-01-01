@@ -1535,6 +1535,18 @@ histories 1.07 [0.94, 1.21] real and 0.89 twin with the evidence, a constant rul
 The best of `ctl`'s top three histories by evidence is about 1.2 better than its declaration
 (hindsight). Seed 398 claimed (spec 053 stream); the next fresh seed is 399.
 
+History check before a multi-period model (owner 2027-01-01, card "Longer history across
+periods"; development on used data, nothing registered, trained or spent, no seed;
+`experiments/20270101-history-curve/`, `scripts/research/hist_curve.py`): the AIS model behind the
+fan display and the evidence search, given only the last 30, 60, 90 or 120 minutes of an
+engagement and scored on its last 30. On the 126 used real engagements range error stops falling
+at about 90 minutes of history (90 ÷ 120: model 0.95 [0.82, 1.08], search 1.05), so reading
+further back than two hours is not recommended. Two half-hour periods joined across an hour's gap:
+the search gains 1.5 from joining (7.4% to 4.9%), the model is worse with the gap than on the last
+period alone (0.63; it never met long gaps in training) and 3.5 times worse than with every
+bearing (2.4%). Recommended (owner's choice): fine-tune the same model in its two-hour window on a
+mix with long gaps, pass mark first. The next fresh seed is 419.
+
 ## Stack (owner decisions, 2026-10-31)
 
 Python 3.12 throughout: PyTorch models (from spec 003), NumPy/numba generator and reference
