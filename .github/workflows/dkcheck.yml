@@ -1,0 +1,145 @@
+# Danish tracks check (2027-01-01): the AIS model and the evidence search on engagements around
+# ships in Danish waters, beside the used US engagements, in one run on one machine. The Danish
+# days (configs/real/selection-dk.json; Danish Maritime Authority, free to reuse with
+# attribution, not public domain) are fetched, reshaped to NOAA's columns and thinned
+# (tma2.real.aisdk), and kept as artifacts of the run only: no raw row is committed. Results
+# (per-engagement rows, no vessel named) go to the orphan branch results/dkcheck-<run id>.
+# Runs when the plan changes on a branch.
+name: Danish tracks check
+
+on:
+  push:
+    paths: ["configs/split/dk-check.json"]
+
+permissions:
+  contents: write
+
+env:
+  SEL: configs/real/selection-dk.json
+  PLAN: configs/split/dk-check.json
+
+jobs:
+  days:
+    runs-on: ubuntu-latest
+    outputs:
+      days: ${{ steps.d.outputs.days }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: d
+        run: echo "days=$(python3 -c 'import json,os;print(json.dumps(json.load(open(os.environ["SEL"]))["days"]))')" >> "$GITHUB_OUTPUT"
+
+  fetch:
+    needs: days
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        day: ${{ fromJson(needs.days.outputs.days) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch, reshape and select
+        run: |
+          set -euo pipefail
+          DAY="${{ matrix.day }}"
+          SRC="$RUNNER_TEMP/src.zip"
+          OK=""
+          for KEY in source source_alt; do
+            URL=$(python3 -c "import json;print(json.load(open('$SEL'))['$KEY'].format(day='$DAY'))")
+            for i in 1 2; do
+              if curl -sS -fL -m 1500 -o "$SRC" "$URL"; then OK=1; break 2; fi
+              sleep 20
+            done
+          done
+          test -n "$OK"
+          SHA=$(sha256sum "$SRC" | cut -d' ' -f1)
+          mkdir -p "$RUNNER_TEMP/out"
+          unzip -p "$SRC" | PYTHONPATH=src python3 -m tma2.real.aisdk | PYTHONPATH=src python3 -m tma2.real.ais \
+            --config "$SEL" --day "$DAY" \
+            --out "$RUNNER_TEMP/out/$DAY.csv.gz" --summary "$RUNNER_TEMP/out/$DAY.json" \
+            --source-sha256 "$SHA" --source-url "$URL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dk-day-${{ matrix.day }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 30
+
+  score:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      NUMBA_NUM_THREADS: "1"
+      PYTHONPATH: src:scripts/research
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: The page's own code needs its runtime
+        run: cd conformance/onnx && npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dk-day-*
+          path: real/ais-dk
+          merge-multiple: true
+      - name: The model's checkpoint
+        run: |
+          set -euo pipefail
+          read -r BRANCH FILE SHA < <(python3 -c "import json,os;m=json.load(open(os.environ['PLAN']))['model'];print(m['checkpoint'],m['path'],m['sha256'])")
+          git fetch -q origin "$BRANCH"
+          git show "FETCH_HEAD:$FILE" > "$RUNNER_TEMP/checkpoint.safetensors"
+          echo "$SHA  $RUNNER_TEMP/checkpoint.safetensors" | sha256sum -c -
+      - name: Strides
+        run: |
+          set -euo pipefail
+          ls -l real/ais-dk/
+          mkdir -p "$RUNNER_TEMP/out/days"
+          cp real/ais-dk/*.json "$RUNNER_TEMP/out/days/"
+          uv run python scripts/research/dk_cases.py resolve "$PLAN" "$RUNNER_TEMP/out/plan.json"
+      - name: Score
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/out/plan.json"
+          CFG=$(python3 -c "import json,os;print(json.load(open(os.environ['PLAN']))['model']['config'])")
+          PIDS=()
+          for S in $(python3 -c "import json;print(' '.join(json.load(open('$P'))['splits']))"); do
+            N=$(python3 -c "import json;print(json.load(open('$P'))['splits']['$S']['periods'])")
+            (
+              set -euo pipefail
+              W="$RUNNER_TEMP/work-$S"
+              mkdir -p "$W"
+              uv run python scripts/research/fan_cases.py "$P" "$S" 0 "$N" "$W/w" "$W/cases.json"
+              FAN_MODEL_RAW=1 uv run python scripts/research/fan_model.py "$P" "$S" 0 "$N" "$W/w" \
+                "$RUNNER_TEMP/checkpoint.safetensors" "$CFG" "$W/model.json"
+              uv run python scripts/research/dk_cases.py info "$P" "$S" 0 "$N" "$RUNNER_TEMP/out/$S.info.json"
+              FAN_MODEL="$W/model.json" FAN_WANDER=3 node scripts/research/fan_bands.mjs run \
+                "$W/cases.json" "$RUNNER_TEMP/out/$S.rows.json" > "$W/log.txt" 2>&1 || { tail -20 "$W/log.txt"; exit 1; }
+            ) &
+            PIDS+=($!)
+          done
+          FAIL=0
+          for X in "${PIDS[@]}"; do wait "$X" || FAIL=1; done
+          test "$FAIL" = 0
+          uv run python scripts/research/dk_judge.py "$P" "$RUNNER_TEMP/out" "$RUNNER_TEMP/out"
+          cat "$RUNNER_TEMP/out/tables.md"
+      - name: Push the results branch
+        if: always()
+        run: |
+          set -euo pipefail
+          DEST="experiments/dkcheck-runs/$GITHUB_RUN_ID"
+          BRANCH="results/dkcheck-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "{\"run_id\": \"$GITHUB_RUN_ID\", \"commit\": \"$GITHUB_SHA\", \"cpu\": \"$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs)\"}" > "$RUNNER_TEMP/out/ci.json"
+          git checkout -q --orphan "$BRANCH"
+          git rm -rqf . || true
+          rm -rf real
+          mkdir -p "$DEST"
+          cp -r "$RUNNER_TEMP/out/." "$DEST/"
+          git add -f "$DEST"
+          git commit -qm "Danish tracks check ($GITHUB_RUN_ID)"
+          git push origin "$BRANCH"

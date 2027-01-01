@@ -2369,3 +2369,20 @@ approved): read by the rule written before launch (`configs/split/train-check.js
 **fail** (split-s1 F1 0.782 against 0.79; split-s2 0.800). Better detectors alone (steady targets
 given a turn 0.20 to 0.04) but no gain inside the display's splitter (untouched ÷ retrained 0.97
 [0.92, 1.02]). Not used; seed 416 stays unused and is skipped. The next fresh seed is 418.
+Danish tracks check (owner 2027-01-01, "is it worth trying to find some more tracks, for
+training?", then "yes" to a free test first; development, nothing trained or spent; done):
+does the AIS model behind the fan display (trained on ships in US waters only) do clearly worse on
+ships elsewhere? Days of the Danish Maritime Authority's AIS archive
+(`configs/real/selection-dk.json`; free to reuse with attribution, **not public domain**, so no
+raw row is committed: the constitution's exception covers public-domain AIS only) are reshaped to
+NOAA's columns and thinned to a report a minute (`src/tma2/real/aisdk.py`), built into engagements
+as spec 052's (`configs/real/engage-dk.json`, source `dk` in `real/split.py`), and scored beside
+the 126 used US engagements in one CI run (`.github/workflows/dkcheck.yml`, runs when
+`configs/split/dk-check.json` changes; results `results/dkcheck-<run id>`). The plan holds the
+rule for "clearly worse", written before any Danish day was fetched; `scripts/research/dk_cases.py`,
+`dk_judge.py`. **Outcome (`experiments/20270101-dk-check/`, run 53122845832, 256 Danish and 126 US engagements):
+holds up.** Bearings lost: 90% range band 0.919 [0.898, 0.938] Danish against 0.888 US; search ÷
+model 1.25 against 1.22; the lead Danish ÷ US 1.03 [0.87, 1.21] in both conditions. The Danish
+pool is easier (fewer derived manoeuvres), so errors are not compared directly. More tracks from
+elsewhere are not the next step on this evidence; it does not test whether more tracks of any
+kind would help. Seed 418 (engagements around Danish tracks); the next fresh seed is 419.

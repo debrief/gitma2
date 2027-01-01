@@ -1,0 +1,62 @@
+name: aisdk-probe
+# Danish tracks check (2027-01-01): can CI runners reach the Danish Maritime Authority's AIS
+# archive, what are its files called and what do their rows hold? Findings (no raw rows: the
+# listing, the header, counts) go to the orphan branch results/aisdk-probe-<run id>. Runs when
+# this file changes on a branch.
+on:
+  push:
+    paths: [".github/workflows/aisdk-probe.yml"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Listings
+        run: |
+          set -u
+          mkdir -p "$RUNNER_TEMP/out"
+          cd "$RUNNER_TEMP/out"
+          B=http://aisdata.ais.dk.s3.eu-central-1.amazonaws.com
+          : > files.txt
+          for q in "delimiter=/" "prefix=2025/&delimiter=/" "prefix=aisdk-2025" "prefix=2025/aisdk-2025" ; do
+            code=$(curl -sS -L -m 90 -o list.xml -w '%{http_code} %{size_download}' "$B/?list-type=2&$q" 2>&1 || echo fail)
+            echo "$q -> $code" | tee -a probe.txt
+            grep -oE '<(Key|Prefix)>[^<]*' list.xml | sed 's/<[A-Za-z]*>//' | sort -u > keys.txt || true
+            wc -l < keys.txt | tee -a probe.txt
+            head -40 keys.txt | tee -a probe.txt
+            grep -E '2025.*\.(zip|rar|csv|zst|gz)$' keys.txt >> files.txt || true
+            grep -oE '<Key>[^<]*</Key><LastModified>[^<]*</LastModified><ETag>[^<]*</ETag><Size>[0-9]*' list.xml | head -5 | tee -a probe.txt || true
+          done
+          sort -u -o files.txt files.txt
+          wc -l files.txt | tee -a probe.txt
+          head -c 3000 list.xml > listing-head.txt
+      - name: One day
+        run: |
+          set -u
+          cd "$RUNNER_TEMP/out"
+          B=http://aisdata.ais.dk.s3.eu-central-1.amazonaws.com
+          name=$(grep -E '2025-06-1[0-9]' files.txt | head -1)
+          [ -n "$name" ] || name=$(grep 2025 files.txt | head -1)
+          [ -n "$name" ] || { echo "no 2025 file listed" | tee -a probe.txt; exit 0; }
+          curl -sS -fL -m 1500 -o "$RUNNER_TEMP/day.bin" "$B/$name" && echo "fetched $B/$name" | tee -a probe.txt
+          ls -l "$RUNNER_TEMP/day.bin" | tee -a probe.txt
+          sha256sum "$RUNNER_TEMP/day.bin" | tee -a probe.txt
+          unzip -l "$RUNNER_TEMP/day.bin" | tee -a probe.txt
+          unzip -p "$RUNNER_TEMP/day.bin" | python3 "$GITHUB_WORKSPACE/scripts/research/aisdk_probe.py" | tee -a probe.txt
+          unzip -p "$RUNNER_TEMP/day.bin" | PYTHONPATH="$GITHUB_WORKSPACE/src" python3 -m tma2.real.aisdk | wc -l | tee -a probe.txt
+      - name: Push the findings
+        run: |
+          set -euo pipefail
+          BRANCH="results/aisdk-probe-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan "$BRANCH"
+          git rm -rqf .
+          mkdir -p probe
+          cp "$RUNNER_TEMP/out/probe.txt" "$RUNNER_TEMP/out/files.txt" "$RUNNER_TEMP/out/listing-head.txt" probe/
+          git add -f probe
+          git commit -qm "Danish AIS archive probe $GITHUB_RUN_ID"
+          git push origin "$BRANCH"
