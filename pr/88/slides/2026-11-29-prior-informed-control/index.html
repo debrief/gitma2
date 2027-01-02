@@ -1,0 +1,98 @@
+<!doctype html>
+<!-- Spec 039 slides deck (site/docs/process/reporting.md). Figures: site/static/img/2026-11-29-prior-informed-control/. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A classical system told how targets manoeuvre</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/white.min.css" />
+    <style>
+      .reveal { font-size: 28px; }
+      .reveal h2 { font-size: 1.4em; text-transform: none; }
+      .reveal img { max-height: 56vh; }
+      .reveal .small { font-size: 0.6em; color: #555; margin: 0.3em 0; }
+      .reveal ul { font-size: 0.9em; }
+      .reveal table { font-size: 0.7em; }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section>
+          <h1 style="font-size: 1.8em">A classical system told how targets manoeuvre</h1>
+          <p>Better than C″ in range; the regressor question still open</p>
+          <p class="small">2026-11-29 · spec 039 · gitma2 · a registered study, not a gate · nothing trained</p>
+        </section>
+
+        <section>
+          <h2>Overview: the missing control</h2>
+          <ul>
+            <li>Specs 037 and 038: a learned regressor leads C″, and we could not say whether that is prior knowledge.</li>
+            <li>Twice the prior control could not move the classical solve.</li>
+            <li>This task: classical estimators told what the regressor is told.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Overview: two controls</h2>
+          <ul>
+            <li><b>Range and speed read-out</b>: profile the solve's cost over range, weight by the generator's distributions, report the posterior median.</li>
+            <li><b>Cut control</b>: the time-late search over manoeuvre histories, cut off at the present moment. Causal; about 13 s an estimate.</li>
+          </ul>
+          <p class="small">Developed on spent seed 370; readings registered; seed 373 scored once.</p>
+        </section>
+
+        <section>
+          <h2>The systems on the test seed</h2>
+          <img src="../../img/2026-11-29-prior-informed-control/systems.svg" alt="Each system against C″-robust in range" />
+          <p class="small">500 engagements, in distribution. The cut control closes most of the gap on clean bearings, a third to a half under mismatch.</p>
+        </section>
+
+        <section>
+          <h2>On every split scored</h2>
+          <img src="../../img/2026-11-29-prior-informed-control/by-split.svg" alt="Each system against C″-robust on six pairs" />
+          <p class="small">Better than C″-robust in range on all six (1.19 to 1.42). Course and speed are level on busier targets under mismatch.</p>
+        </section>
+
+        <section>
+          <h2>"Level with the regressor" is a cancellation</h2>
+          <img src="../../img/2026-11-29-prior-informed-control/by-bound.svg" alt="By thirds of the range bound" />
+          <p class="small">Left: the cut control wins where the bearings decide and loses where they do not. Right: the read-out costs where the bound is tight.</p>
+        </section>
+
+        <section>
+          <h2>What the panel narrowed</h2>
+          <ul>
+            <li>The cut control repairs C″'s failures; where C″ is near the told-truth solve it is level or worse.</li>
+            <li>Under mismatch about half its gain is wild-bearing editing.</li>
+            <li>It was built on this simulator; no split is outside its prior.</li>
+            <li>The read-out tests itself, not the prior hypothesis.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Not achieved</h2>
+          <ul>
+            <li>An answer to "prior or bearings".</li>
+            <li>Separation of segmenter, motion model and prior.</li>
+            <li>Held-course targets and a false-manoeuvre rate in real time.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Next (the owner's choice)</h2>
+          <ul>
+            <li>Three separating controls on a spent seed, on CPU.</li>
+            <li>Spec 040 (steady-leg headroom) with the cut control as a reference and hard bounds inside the told-truth solve.</li>
+            <li>No claim yet about replacing C″; no GPU.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+    <script>
+      Reveal.initialize({ hash: true, slideNumber: "c/t", embedded: window.self !== window.top });
+    </script>
+  </body>
+</html>
