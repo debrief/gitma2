@@ -1550,6 +1550,17 @@ mix with long gaps, pass mark first. **Owner 2027-01-02: "Yes, on Modal, cap $4"
 blocks of 5 to 60 minutes lost, observed periods of at least 10 minutes;
 `configs/regress/ais-gap-mix.json`), plan `configs/regress/ais-gap-s1.json` (from checkpoint
 `605cb175…`, stream seed 419, at most $3.48); `gputrain.yml` counts from 2027-01-01 against $4.
+**Read against the pass mark (`experiments/20270102-gap-check/`, run 53267048344, checkpoint
+`734072b2…`, about $2.70; development, 252 used real engagement rows, one seed): fails.** Joined
+search ÷ new model 1.05 [0.87, 1.27] and today's model on the last period alone ÷ new model with
+the gap 1.02 [0.87, 1.20] (both needed 1.10 with the lower limit above 1); band 0.94 and no cost
+with every bearing hold. Training repaired the fault (with the gap 8.8% to 5.3%) but the model
+gains nothing shown in range from the earlier period (alone ÷ with the gap 1.05), only in speed
+(1.48 [1.24, 1.78]). Not used; the fan display is unchanged. Owner 2027-01-02 08:37 UTC allowed up
+to $20 "if it probably brings benefits": not spent, the owner's choice. Reader
+`scripts/research/gap_judge.py`. Lesson: a model that is already as good on one period as the
+search is on two has to be compared with itself on one period; repairing a fault is not using
+the information.
 The next fresh seed is 420.
 
 ## Stack (owner decisions, 2026-10-31)
