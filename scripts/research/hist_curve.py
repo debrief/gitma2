@@ -75,6 +75,7 @@ def run(argv: list[str]) -> None:
     import split_fast
     import split_fresh as sf
 
+    from tma2.regress.frame import L_UNIT
     from tma2.regress.model import RegressorConfig
     from tma2.regress.predict import load_model
 
@@ -106,23 +107,33 @@ def run(argv: list[str]) -> None:
         rng = np.hypot(p.tgt[:, 0] - p.own[:, 0], p.tgt[:, 1] - p.own[:, 1])
         r: dict[str, Any] = {
             "range_m": float(np.median(rng[-SCORED_ROWS:])),
-            "turns": {}, "model": {}, "sd": {}, "search": {}, "took": {},
+            "turns": {}, "model": {}, "sd": {}, "cover": {}, "search": {}, "took": {},
         }  # fmt: skip
         hists: tuple[Any, ...] = HIST_MIN
         if os.environ.get("GAP"):
-            # two 30-minute periods with the bearings between them lost: the first and the last
-            # half hour of the engagement, read as one period with a gap
-            hists = ("gap",)
+            # GAP=1: two 30-minute periods with the bearings between them lost (the first and
+            # the last half hour, read as one period with a gap); GAP=2: three periods of 25
+            # minutes with two equal gaps between them
+            hists = ("gap",) if os.environ["GAP"] == "1" else ("gap3",)
         for h in hists:
             if h == "gap":
                 mid = (p.t >= 1800.0) & (p.t < p.t[-1] - 1800.0)
                 q = dataclasses.replace(p, valid=p.valid & ~mid)
+            elif h == "gap3":
+                end, g = float(p.t[-1]), (float(p.t[-1]) - 4500.0) / 2
+                mid = ((p.t >= 1500.0) & (p.t < 1500.0 + g)) | (
+                    (p.t >= 3000.0 + g) & (p.t < end - 1500.0)
+                )
+                q = dataclasses.replace(p, valid=p.valid & ~mid)
             else:
                 q = crop(p, h * 12)
             r["turns"][h] = int(len(q.own_turns))
-            trk, _ln, s, _vm, m = fm.stated(model, q)
+            trk, ln, s, _vm, m = fm.stated(model, q)
             assert m == len(q.t)
             r["model"][h] = err(trk, q)
+            true = np.log(np.hypot(q.tgt[:, 0] - q.own[:, 0], q.tgt[:, 1] - q.own[:, 1]) / L_UNIT)
+            z = (true[-SCORED_ROWS:] - ln[-SCORED_ROWS:]) / s[-SCORED_ROWS:, 0]
+            r["cover"][h] = float(np.mean(np.abs(z) <= 1.6448536269514722))
             r["sd"][h] = float(np.median(s[-SCORED_ROWS:, 0]))
             if search:
                 t0 = time.perf_counter()
