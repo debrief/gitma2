@@ -1,0 +1,31 @@
+{
+ "description": "Written 2027-01-02, before the fine-tune exists (owner 2027-01-02 07:28 UTC, decision card 'Yes, on Modal, cap $4'). What the AIS model trained on with long gaps in contact (configs/regress/ais-gap-s1.json) must show to count as a gain. Development: the 126 real engagements of spec 052's validation days (splits real and realL of configs/split/fresh-413.json), all used before; they chose nothing about this model's training. No unopened real days remain, so a pass is a development result, not a registered one. One training seed.",
+ "reader": "scripts/research/hist_curve.py: every system is scored on the last 30 minutes of each two-hour engagement, median |ln range ratio| per engagement; ratios are geometric means over engagements with a bootstrap interval over engagements (an engagement's real and realL rows are drawn together). The 90% range band is the model's own 5% and 95% points (log-normal about its track, scripts/research/fan_model.py), pooled over the scored rows.",
+ "case": "two half-hour periods joined across a gap: the first and the last 30 minutes of the engagement, the 60 minutes of bearings between them lost (GAP=1), given to the model as lost",
+ "today": {
+  "record": "experiments/20270101-history-curve/ (checkpoint 605cb175…)",
+  "median_range_error": {
+   "real": {"model_last_period_alone": 0.046, "model_with_gap": 0.085, "search_joined": 0.049, "model_every_bearing": 0.024},
+   "realL": {"model_last_period_alone": 0.057, "model_with_gap": 0.099, "search_joined": 0.062, "model_every_bearing": 0.029}
+  }
+ },
+ "pass": {
+  "all_of": [
+   "G1 with the gap, real and realL pooled: the joined search's range error over the new model's is at least 1.10, with the interval's lower limit above 1.00",
+   "G2 with the gap, real and realL pooled: today's model reading the last period alone, its range error over the new model's with the gap, is at least 1.10, with the interval's lower limit above 1.00",
+   "G3 with the gap: the new model's 90% range band holds the truth on at least 0.85 of the scored rows, real and realL pooled",
+   "G4 every bearing (no gap), real and realL pooled: today's model's range error over the new model's is at least 0.95 (at most 5% worse), and the new model's 90% range band holds at least 0.85"
+  ]
+ },
+ "reported_beside": [
+  "each line on real and on realL separately, with the median per-engagement ratio and the shares better, twice as good and twice as bad",
+  "course and speed errors in the same case",
+  "a second layout the training also holds: three periods of 25 minutes with gaps of 22.5 minutes",
+  "the history curve without gaps (last 30, 60, 90, 120 minutes), new model against today's",
+  "seed 413's simulated targets (man2, man2L; 30 / 30 / 30 minutes), where the search is known to be ahead of the AIS models: not a pass line",
+  "the new model's error with the gap over its error with every bearing, beside the search's"
+ ],
+ "if_failed": "the model is not used; today's model stays behind the fan display. No second seed and no further spend without a new approval.",
+ "if_passed": "a development result: the model is offered to the owner as a replacement for today's behind the fan display's real-ship setting (owner's choice), and a check on engagements that did not enter any earlier choice (the Danish pool's workflow) is proposed before anything is claimed.",
+ "spend": "one seed, at most $2.99 by the plan (3 h 50 min on a T4 with four cores); the owner's cap is $4"
+}
