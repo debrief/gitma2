@@ -34,9 +34,14 @@ concurrency:
 # re-test" (about $20): $20 more. Raise CAP_USD only with a new approval.
 # Owner 2026-12-23, decision card "Same, plus retrain the network": two leg-splitter seeds, capped
 # at $8 on top of the $72.16 the ledger holds for December, so the cap comes down to $80.
+# January 2027 (the budget reset): the window restarts. Owner 2027-01-02 07:28 UTC, decision card
+# "Yes, on Modal, cap $4": one fine-tune of the AIS model with long gaps in contact
+# (configs/regress/ais-gap-s1.json, at most $3.48 by the ledger's rate). The splitter networks'
+# last segments, finished on 2027-01-01 under December's approval, belong to runs started in
+# December and are outside this window.
 env:
-  CAP_USD: "80"
-  SINCE: "2026-12-01"
+  CAP_USD: "4"
+  SINCE: "2027-01-01"
 
 jobs:
   segment1:
