@@ -68,6 +68,10 @@ MOST_EXTRA_TURNS = 8
 O_TAIL, O_RATE, O_TURNS = 0, 1, 2
 O_LEN = O_TURNS + 2 * MOST_EXTRA_TURNS
 
+# Long gaps in contact (2027-01-02, ``gaps`` in a mix file): a period becomes two or three
+# observed periods with the bearings between them lost, from a sub-stream of their own.
+GAP_STREAM = np.uint64(0x6A95_2027_0102_0001)
+
 # The sub-stream's draws, in order.
 U_FAMILY, U_LEG, U_ANGLE, U_RATE, U_DV, U_ACC, U_COURSE, U_SPEED = range(8)
 U_OVERLAY, U_KIND, U_TAU, U_SHARE, U_OUT_RATE, U_OUT_SPREAD = range(8, 14)
@@ -146,6 +150,14 @@ def load_mix(path: str) -> Mix:
         if raw.get("sources") is not None and float(x["fraction"]) != 0.0:
             raise ValueError("ownship.extra_turns changes generated engagements only: with "
                              "sources its fraction must be 0")  # fmt: skip
+    g = raw.get("gaps")
+    if g is not None:
+        if set(g) != {"fraction", "two_gaps", "gap_s", "period_min_s"}:
+            raise ValueError("gaps: fraction, two_gaps, gap_s and period_min_s")
+        if not 0 < float(g["gap_s"]["min"]) <= float(g["gap_s"]["max"]):
+            raise ValueError("gaps.gap_s: 0 < min <= max")
+        if float(g["period_min_s"]) <= 0:
+            raise ValueError("gaps.period_min_s must be positive")
     src = raw.get("sources")
     if src is not None:
         if set(src) != {"ais", "wander", "bank", "bank_sha256", "engage", "ais_ranges",
@@ -310,6 +322,43 @@ def ownship_plan(mix: Mix, seeds: np.ndarray) -> np.ndarray:
                 a = _between(x["angle_abs_rad"], angle)
                 plan[b, O_TURNS + 2 * j + 1] = a if side < 0.5 else -a
     return plan
+
+
+def gap_rows(mix: Mix, seeds: np.ndarray, rows: np.ndarray) -> list[list[tuple[int, int]]]:
+    """Per period, the (first, end) rows of its long gaps (``gaps`` in the mix; none without).
+    A share ``fraction`` of periods gets one gap, or two with probability ``two_gaps``, each
+    ``gap_s`` long, wherever every observed period keeps ``period_min_s``; a period too short
+    for two gaps gets one, too short for one gets none. Every draw is made whatever is used."""
+    out: list[list[tuple[int, int]]] = [[] for _ in range(seeds.shape[0])]
+    g = mix.raw.get("gaps")
+    if g is None:
+        return out
+    lo, hi = (int(round(float(g["gap_s"][k]) / mix.dt)) for k in ("min", "max"))
+    keep = int(round(float(g["period_min_s"]) / mix.dt))
+    for b in range(seeds.shape[0]):
+        s = create_rng(np.uint64(mix64(np.uint64(seeds[b]) ^ GAP_STREAM)))
+        u = [uniform01(s) for _ in range(7)]
+        if u[0] >= float(g["fraction"]):
+            continue
+        n, count = int(rows[b]), 2 if u[1] < float(g["two_gaps"]) else 1
+        while count and n < count * lo + (count + 1) * keep:
+            count -= 1
+        if not count:
+            continue
+        spare = n - count * lo - (count + 1) * keep  # rows free to share out
+        length = []
+        for j in range(count):
+            extra = min(int(u[2 + j] * (hi - lo + 1)), hi - lo, spare)
+            length.append(lo + extra)
+            spare -= extra
+        w = np.array(u[4 : 5 + count]) + 1e-9  # how the rest is shared among observed periods
+        obs = keep + np.floor(spare * w / w.sum()).astype(np.int64)
+        at = 0
+        for j in range(count):
+            at += int(obs[j])
+            out[b].append((at, at + length[j]))
+            at += length[j]
+    return out
 
 
 @njit(cache=True)
@@ -684,7 +733,12 @@ def periods_at(cfg: RegressorConfig, mix: Mix, indices: np.ndarray) -> PeriodTen
     src = np.minimum(first[:, None] + k, rmax - 1)
     take = np.arange(n)[:, None]
     own_p, tgt_p = own[take, src], tgt[take, src]
-    f, th = period_features(own_p, bearing[take, src], valid[take, src], mask, sigma, rows, mix.dt)
+    bearing_p, valid_p = bearing[take, src], valid[take, src]
+    for i, spans in enumerate(gap_rows(mix, seeds, rows)):
+        for g0, g1 in spans:
+            valid_p[i, g0:g1] = False
+            bearing_p[i, g0:g1] = 0.0
+    f, th = period_features(own_p, bearing_p, valid_p, mask, sigma, rows, mix.dt)
     y = targets(own_p, tgt_p, th) * mask[..., None]
     return PeriodTensors(f, y, mask, man[take, src] & mask, idx, first, rows, family, overlay, M)
 

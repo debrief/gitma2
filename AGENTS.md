@@ -1545,7 +1545,12 @@ further back than two hours is not recommended. Two half-hour periods joined acr
 the search gains 1.5 from joining (7.4% to 4.9%), the model is worse with the gap than on the last
 period alone (0.63; it never met long gaps in training) and 3.5 times worse than with every
 bearing (2.4%). Recommended (owner's choice): fine-tune the same model in its two-hour window on a
-mix with long gaps, pass mark first. The next fresh seed is 419.
+mix with long gaps, pass mark first. **Owner 2027-01-02: "Yes, on Modal, cap $4"**: pass mark
+`configs/split/gap-check.json` (written first), mix key `gaps` (`period_data.gap_rows`: one or two
+blocks of 5 to 60 minutes lost, observed periods of at least 10 minutes;
+`configs/regress/ais-gap-mix.json`), plan `configs/regress/ais-gap-s1.json` (from checkpoint
+`605cb175…`, stream seed 419, at most $3.48); `gputrain.yml` counts from 2027-01-01 against $4.
+The next fresh seed is 420.
 
 ## Stack (owner decisions, 2026-10-31)
 
@@ -2398,3 +2403,4 @@ model 1.25 against 1.22; the lead Danish ÷ US 1.03 [0.87, 1.21] in both conditi
 pool is easier (fewer derived manoeuvres), so errors are not compared directly. More tracks from
 elsewhere are not the next step on this evidence; it does not test whether more tracks of any
 kind would help. Seed 418 (engagements around Danish tracks); the next fresh seed is 419.
+Seed 419 is the stream of the long-gap fine-tune (the history check, above); the next fresh seed is 420.
